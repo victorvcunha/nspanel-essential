@@ -44,10 +44,8 @@ namespace esphome::nspanel_easy {
 static constexpr uint8_t BUTTON_PAGES = 4;      ///< buttonpage01 to buttonpage04
 static constexpr uint8_t BUTTONS_PER_PAGE = 8;  ///< button01 to button08
 
-static constexpr uint8_t BUTTON_PIC_DARK = 46;           ///< Button background, dark theme
-static constexpr uint8_t BUTTON_PIC_DARK_PRESSED = 47;   ///< Active button background, dark theme
-static constexpr uint8_t BUTTON_PIC_LIGHT = 79;          ///< Button background, light theme
-static constexpr uint8_t BUTTON_PIC_LIGHT_PRESSED = 80;  ///< Active button background, light theme
+static constexpr uint8_t BUTTON_PIC = 46;          ///< Button background
+static constexpr uint8_t BUTTON_PIC_PRESSED = 47;  ///< Active button background
 
 /// @brief How long a button for an automation, button, input button, scene or script shows on after an activation.
 static constexpr uint32_t BUTTON_MOMENTARY_MS = 800;

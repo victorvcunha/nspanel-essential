@@ -11,16 +11,10 @@ substitutions:
   ## Change only in your      ##
   ## local yaml substitutions ##
   ##############################
-  THEME_DARK_LABEL: Dark
   THEME_DARK_COLOR_PCO_MAIN: ${COLOR_WHITE}                # Foreground font color for main information
   THEME_DARK_COLOR_PCO_SECONDARY: ${COLOR_GRAY_LIGHT}      # Foreground font color for secondary information
   THEME_DARK_COLOR_PCO_NAVIGATION: ${COLOR_GRAY_MOSS}      # Foreground font color for navigation components, like back button or page index
   THEME_DARK_COLOR_PCO_UNSUPPORTED: ${COLOR_GRAY_DARKEST}  #  Foreground font color for unsupported or unavailable components
-  THEME_LIGHT_LABEL: Light (Under construction)
-  THEME_LIGHT_COLOR_PCO_MAIN: ${COLOR_BLACK}               # BLACK - main text on white bg
-  THEME_LIGHT_COLOR_PCO_SECONDARY: ${COLOR_GRAY_MEDIUM}    # Mid gray for secondary
-  THEME_LIGHT_COLOR_PCO_NAVIGATION: ${COLOR_GRAY_DARK}     # Colors::RGB565_GRAY_DARK for navigation
-  THEME_LIGHT_COLOR_PCO_UNSUPPORTED: ${COLOR_GRAY_LIGHT}   # Light gray - visually "faded"
   button_back_font: "8"
   COLOR_BLACK: '0'              # Colors::RGB565_BLACK
   COLOR_BLUE_INDIGO: '10597'    # Colors::RGB565_BLUE_INDIGO
@@ -36,35 +30,13 @@ substitutions:
   GPIO_DISPLAY_POWER_PIN:
     number: 4
     inverted: true
+  # NSPanel Essential: only the NSPanel US in portrait. The ID is the one the display stores (EEPROM).
   DISPLAY_MODES:
-    EU:
-      FILE: "landscape"
-      ID: 1
-      IDX: 0
-      TEXT: "NSPanel EU"
     US:
       FILE: "portrait"
       ID: 2
-      IDX: 1
+      IDX: 0
       TEXT: "NSPanel US"
-    US_LAND:
-      FILE: "landscape"
-      ID: 3
-      IDX: 2
-      TEXT: "NSPanel US Landscape"
-    # The landscape TFT rotated by 180 degrees. Listed next to the US Landscape model, but its ID comes
-    # after Blank's, as the IDs are stored on the displays and cannot change. So the position of an option
-    # (IDX) is no longer its ID minus one: see `display_mode_id_of()` and `display_mode_index_of()`.
-    US_LAND_LEFT:
-      FILE: "landscape_left"
-      ID: 5
-      IDX: 3
-      TEXT: "NSPanel US Landscape (buttons on the left)"
-    BLANK:
-      FILE: "blank"
-      ID: 4
-      IDX: 4
-      TEXT: "NSPanel Blank"
 
   TAG_HW_DISPLAY: nspanel.hw.display
   include_action_wake_up: false
@@ -271,7 +243,6 @@ script:
       # Report Nextion status
       - lambda: |-
           ESP_LOGCONFIG("${TAG_HW_DISPLAY}", "Nextion:");
-          ESP_LOGCONFIG("${TAG_HW_DISPLAY}", "  Theme: %s", background_type->current_option().c_str());
           ESP_LOGCONFIG("${TAG_HW_DISPLAY}", "  Queue size:  %zu", disp1->queue_size());
           if (disp1->is_setup())
             ESP_LOGCONFIG("${TAG_HW_DISPLAY}", "  Is setup: True");
@@ -517,7 +488,6 @@ script:
           theme_update->stop();
           theme_update_all->stop();
           theme_update_dark->stop();
-          theme_update_light->stop();
           timer_dim->stop();
           timer_page->stop();
           timer_reset_all->stop();
@@ -538,21 +508,14 @@ script:
     max_runs: 3
     then:
       - lambda: |-
-          ESP_LOGI("${TAG_HW_DISPLAY}", "Apply theme: %s", background_type->current_option().c_str());
+          // NSPanel Essential: only the dark theme
+          ESP_LOGI("${TAG_HW_DISPLAY}", "Apply theme");
           theme_update_start = display_start;
-          current_theme = (background_type->current_option() == "${THEME_LIGHT_LABEL}") ?
-                                                                ThemeMode::LIGHT : ThemeMode::DARK;
           theme_update_all->execute();
       - script.wait: theme_update_all
 
-      - lambda: |-
-          if (current_theme == ThemeMode::LIGHT) {
-            theme_update_light->execute();
-          } else {
-            theme_update_dark->execute();
-          }
+      - script.execute: theme_update_dark
       - script.wait: theme_update_dark
-      - script.wait: theme_update_light
 
       - lambda: |-
           // `theme_apply` is a TFT macro: it repaints every themed component
@@ -574,10 +537,8 @@ script:
 
   - id: theme_update_all
     mode: restart
-    then:
-      - lambda: |-
-          ESP_LOGI("${TAG_HW_DISPLAY}", "Applying theme: %s", (current_theme == ThemeMode::LIGHT) ? "LIGHT" : "DARK");
-          disp1->send_command_printf("theme=%" PRIu8, (current_theme == ThemeMode::LIGHT) ? 1 : 0);
+    then:  # Modules with themed pictures extend this
+      - lambda: ESP_LOGV("${TAG_HW_DISPLAY}", "Applying theme");
 
   - id: theme_update_dark
     mode: restart
@@ -588,16 +549,6 @@ script:
           disp1->send_command("color_pco_secondary=${THEME_DARK_COLOR_PCO_SECONDARY}");
           disp1->send_command("color_pco_navigation=${THEME_DARK_COLOR_PCO_NAVIGATION}");
           disp1->send_command("color_pco_unsupported=${THEME_DARK_COLOR_PCO_UNSUPPORTED}");
-
-  - id: theme_update_light
-    mode: restart
-    then:
-      - lambda: |-
-          ESP_LOGI("${TAG_HW_DISPLAY}", "Applying LIGHT theme");
-          disp1->send_command("color_pco_main=${THEME_LIGHT_COLOR_PCO_MAIN}");
-          disp1->send_command("color_pco_secondary=${THEME_LIGHT_COLOR_PCO_SECONDARY}");
-          disp1->send_command("color_pco_navigation=${THEME_LIGHT_COLOR_PCO_NAVIGATION}");
-          disp1->send_command("color_pco_unsupported=${THEME_LIGHT_COLOR_PCO_UNSUPPORTED}");
 
   ###### Timers ######
   - id: timer_dim        # Handles the brightness dimming after a timeout
@@ -796,33 +747,12 @@ script:
       - script.execute: wait_for_display
 
 select:
-  - id: background_type
-    name: Background type
-    platform: template
-    options:
-      - ${THEME_DARK_LABEL}
-      - ${THEME_LIGHT_LABEL}
-    initial_option: ${THEME_DARK_LABEL}
-    optimistic: true
-    restore_value: true
-    internal: false
-    disabled_by_default: false
-    entity_category: config
-    icon: mdi:theme-light-dark
-    update_interval: never
-    on_value:
-      then:
-        - script.execute: theme_update
-
   - id: display_model
     name: Display model
     platform: template
     options:
-      - ${DISPLAY_MODES.EU.TEXT}
       - ${DISPLAY_MODES.US.TEXT}
-      - ${DISPLAY_MODES.US_LAND.TEXT}
-      - ${DISPLAY_MODES.US_LAND_LEFT.TEXT}
-    initial_option: ${DISPLAY_MODES.EU.TEXT}
+    initial_option: ${DISPLAY_MODES.US.TEXT}
     optimistic: true
     restore_value: false
     entity_category: config
@@ -833,14 +763,8 @@ select:
             display_valid = (i < UINT8_MAX);
             if (!display_valid) return;
 
-            display_portrait = (i == ${DISPLAY_MODES.US.IDX});
-
-            // The positions and IDs in DISPLAY_MODES must be the ones of the table in hw_display.h
-            static_assert(display_mode_id_of(${DISPLAY_MODES.EU.IDX}) == ${DISPLAY_MODES.EU.ID} and
-                          display_mode_id_of(${DISPLAY_MODES.US.IDX}) == ${DISPLAY_MODES.US.ID} and
-                          display_mode_id_of(${DISPLAY_MODES.US_LAND.IDX}) == ${DISPLAY_MODES.US_LAND.ID} and
-                          display_mode_id_of(${DISPLAY_MODES.US_LAND_LEFT.IDX}) == ${DISPLAY_MODES.US_LAND_LEFT.ID} and
-                          display_mode_id_of(${DISPLAY_MODES.BLANK.IDX}) == ${DISPLAY_MODES.BLANK.ID},
+            // The position and ID in DISPLAY_MODES must be the ones of the table in hw_display.h
+            static_assert(display_mode_id_of(${DISPLAY_MODES.US.IDX}) == ${DISPLAY_MODES.US.ID},
                           "DISPLAY_MODES does not match DISPLAY_MODE_IDS");
 
             // Persist to Nextion EEPROM

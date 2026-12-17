@@ -104,7 +104,7 @@ struct HwButtonBarArea {
   uint16_t w;  ///< Width
   uint16_t h;  ///< Height
   /**
-   * @brief Whether the bar is vertical (US Landscape models, buttons on the side)
+   * @brief Whether the bar is vertical (buttons on the side; no supported model has one)
    * @return true when the bar is taller than wide (h > w), false otherwise
    */
   constexpr bool is_vertical() const { return h > w; }
@@ -118,20 +118,12 @@ struct HwButtonBarArea {
 /**
  * @brief Hardware button bar areas, indexed by [display model][button]
  *
- * Display model, by the position of its option in the "Display model" selector: 0 = EU, 1 = US Portrait,
- * 2 = US Landscape, 3 = US Landscape with the buttons on the left, 4 = Blank (no bars).
- * Button: 0 = left, 1 = right.
- *
- * The last model is the US Landscape one rotated by 180 degrees, so its bars are the same ones
- * mirrored on both axes: x = 480 - 467 - 3, and the two buttons swap their vertical positions.
+ * Display model, by the position of its option in the "Display model" selector: 0 = US Portrait,
+ * the only model of NSPanel Essential. Button: 0 = left, 1 = right.
  */
-constexpr uint8_t HW_BUTTON_BAR_MODELS = 5;
+constexpr uint8_t HW_BUTTON_BAR_MODELS = 1;
 constexpr HwButtonBarArea HW_BUTTON_BAR_AREAS[HW_BUTTON_BAR_MODELS][2] = {
-    {{47, 312, 120, 3}, {288, 312, 120, 3}},  // EU
     {{16, 471, 120, 3}, {183, 471, 120, 3}},  // US Portrait
-    {{467, 173, 3, 120}, {467, 27, 3, 120}},  // US Landscape
-    {{10, 27, 3, 120}, {10, 173, 3, 120}},    // US Landscape, buttons on the left
-    {{0, 0, 0, 0}, {0, 0, 0, 0}},             // Blank
 };
 
 }  // namespace esphome::nspanel_easy

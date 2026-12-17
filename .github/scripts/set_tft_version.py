@@ -26,8 +26,6 @@ from pathlib import Path
 
 # Pages holding the "version" variable, relative to the repository root
 TFT_VERSION_FILES = (
-    'hmi/src/nspanel_blank/pages/blank.page.toml',
-    'hmi/src/nspanel_landscape/pages/boot.page.toml',
     'hmi/src/nspanel_portrait/pages/boot.page.toml',
 )
 

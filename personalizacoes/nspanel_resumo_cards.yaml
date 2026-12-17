@@ -1,3 +1,4 @@
+---
 blueprint:
   name: NSPanel Easy - Cards do resumo (ações e destaque)
   description: >
@@ -374,3 +375,4 @@ actions:
               page: entitypage01
               id: destaque
               val: "{{ destaque | int(0) }}"
+...

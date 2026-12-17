@@ -1718,7 +1718,6 @@ blueprint:
           description: >
             Choose the pages where the labels of the hardware buttons will be displayed.
 
-            ***Note:** The labels are not visible on the US landscape model.*
           default:
             - 'home'
           selector:
@@ -1837,7 +1836,6 @@ blueprint:
           description: >
             Select whether the label shows the text or the icon set below.
 
-            ***Note:** This label is not visible on the US landscape model.*
           default: Text
           selector: &hardware-button-label-type-selector
             select:
@@ -1961,7 +1959,6 @@ blueprint:
           description: >
             Select whether the label shows the text or the icon set below.
 
-            ***Note:** This label is not visible on the US landscape model.*
           default: Text
           selector: *hardware-button-label-type-selector
         right_button_name:
@@ -6129,9 +6126,6 @@ trigger_variables:
     {%- set m = nspanel_entities | select("search", "^sensor\\..+_current_page$") | list %}
     {{ m[0] if m | count > 0 else "sensor." ~ entity_prefix ~ "_current_page" }}
 
-  background_type: >-
-    {%- set m = nspanel_entities | select("search", "^select\\..+_background_type$") | list %}
-    {{ m[0] if m | count > 0 else "select." ~ entity_prefix ~ "_background_type" }}
 
   nspaneltemp: >-
     {%- set m = nspanel_entities | select("search", "^sensor\\..+_temperature$") | list %}

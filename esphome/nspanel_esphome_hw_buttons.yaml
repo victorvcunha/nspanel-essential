@@ -551,9 +551,6 @@ script:
 
           const uint8_t display_mode_index = display_model->active_index().value_or(UINT8_MAX);
           if (display_mode_index == UINT8_MAX) return;
-          const uint8_t display_mode_idx = display_mode_index + 1;
-          const bool is_eu = (display_mode_idx == 1);
-          if (display_mode_idx != 1 and display_mode_idx != 2) return;  // Not shown on the US Landscape models
 
           // Page background: the label area is repainted with it before the text is drawn
           static constexpr uint8_t XSTR_FILL_CROP_IMAGE = 0;
@@ -569,13 +566,13 @@ script:
           if (current_page_id == get_page_id("home")) {
             background = "pic_background_main";
             fill = XSTR_FILL_CROP_IMAGE;
-            left = is_eu ? LabelPosition{47, 286} : LabelPosition{16, 446};
-            right = is_eu ? LabelPosition{288, 286} : LabelPosition{184, 446};
+            left = LabelPosition{16, 446};
+            right = LabelPosition{184, 446};
           } else if (current_page_id == get_page_id("screensaver")) {
             background = "screensaver_bco";
             fill = XSTR_FILL_SOLID_COLOR;
-            left = is_eu ? LabelPosition{47, 286} : LabelPosition{16, 446};
-            right = is_eu ? LabelPosition{288, 286} : LabelPosition{184, 446};
+            left = LabelPosition{16, 446};
+            right = LabelPosition{184, 446};
           } else {
             if (show) ESP_LOGW("${TAG_HW_BUTTONS}", "Labels not supported on page '%s'", page_names[current_page_id]);
             return;

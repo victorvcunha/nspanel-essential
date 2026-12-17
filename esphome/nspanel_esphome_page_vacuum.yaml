@@ -86,15 +86,10 @@ script:
           blueprint_setting_received();
           details_render_title(*entity);
           const VacuumView view = vacuum_view(*entity, entity_snapshot.find("battery"));
-          #ifdef NSPANEL_EASY_HW_DISPLAY
-          const bool light_theme = (current_theme == ThemeMode::LIGHT);
-          #else  // NSPANEL_EASY_HW_DISPLAY
-          const bool light_theme = false;
-          #endif  // NSPANEL_EASY_HW_DISPLAY
           constexpr int32_t GREY_WHITE = 59164;  // nextion.color.grey_white
 
           disp1->set_component_text("state_label", view.state_label.c_str());
-          disp1->send_command_printf("vacuum_pic.pic=%d", vacuum_picture(view, light_theme));
+          disp1->send_command_printf("vacuum_pic.pic=%d", vacuum_picture(view));
           action_icon->execute("vacuum", "bt_start_pause", view.running ? Icons::MDI_PAUSE : Icons::MDI_PLAY,
                                GREY_WHITE, view.start_pause, false, true);
           action_icon->execute("vacuum", "bt_stop", Icons::MDI_STOP, GREY_WHITE, view.stop, false, true);

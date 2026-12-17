@@ -18,7 +18,6 @@ substitutions:
   tft_upload_watchdog_timeout: 15s
   ##############################################
   TAG_UPLOAD_TFT: "nspanel.addon.upload_tft"
-  DISPLAY_MODES_BLANK_TEXT: ${DISPLAY_MODES.BLANK.TEXT}
   include_action_upload_tft: false
   _pkg_action_upload_tft:  # To do: move this to an external package after v2024.6.0
     api:
@@ -198,8 +197,8 @@ script:
               }
             }  // if (!below_min_version)
 
-            // Only proceed when a standard TFT is selected (indices 1+)
-            if (!display_valid || display_model->current_option() == "${DISPLAY_MODES_BLANK_TEXT}") {
+            // Only proceed when the display model is known
+            if (!display_valid) {
               ESP_LOGD("${TAG_UPLOAD_TFT}", "No hardware TFT selected");
               return;
             }
@@ -365,11 +364,7 @@ script:
           } else {
             // Build URL from selected model
             static const char* const FILENAMES[] = {
-              "${DISPLAY_MODES.EU.FILE}",            // 0: NSPanel EU
-              "${DISPLAY_MODES.US.FILE}",            // 1: NSPanel US
-              "${DISPLAY_MODES.US_LAND.FILE}",       // 2: NSPanel US Landscape
-              "${DISPLAY_MODES.US_LAND_LEFT.FILE}",  // 3: NSPanel US Landscape (buttons on the left)
-              "${DISPLAY_MODES.BLANK.FILE}",         // 4: NSPanel Blank
+              "${DISPLAY_MODES.US.FILE}",  // 0: NSPanel US
             };
             static const size_t FILENAMES_COUNT = sizeof(FILENAMES) / sizeof(FILENAMES[0]);
 
@@ -527,9 +522,4 @@ script:
           if (tft_upload_result) tft_auto_upload_register("${version}", true);
           ESP_LOGI("addon_upload_tft.script.upload_tft_attempt", "Restarting ESPHome");
           App.safe_reboot();
-
-select:
-  - id: !extend display_model
-    options:
-      - ${DISPLAY_MODES.BLANK.TEXT}
 ...

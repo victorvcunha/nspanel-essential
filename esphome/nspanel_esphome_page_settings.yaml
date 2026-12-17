@@ -56,17 +56,6 @@ script:
 
           const uint8_t value = atoi(params[2].c_str());
 
-          if (params[1] == "theme") {
-            // CSV Format: settings,theme,<target>
-            // target: 0 = dark, 1 = light
-
-            if (value > 1) return;
-            auto call = background_type->make_call();
-            call.set_index(value);
-            call.perform();  // triggers background_type.on_value -> theme_update
-            return;
-          }
-
           if (params[1] != "bright" && params[1] != "dim") return;
           if (value > 100) return;
 

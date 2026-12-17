@@ -59,7 +59,7 @@ Mudanças já feitas:
 ## Roteiro
 
 1. ~~Fork e base: aplicar as mudanças direto na fonte; GitHub Actions gerando o `.tft` (`hmi_build.yml`) e compilando o firmware.~~ Feito.
-2. Enxugar: remover os outros modelos e o tema claro.
+2. ~~Enxugar: remover os outros modelos e o tema claro.~~ Feito: só a fonte `nspanel_portrait`; o firmware tem um único modelo (`NSPanel US`, ID 2 na EEPROM) e não tem mais o select `Background type`. As imagens do tema claro continuam nos slots do `.tft` (o ID é a posição na lista e o firmware usa os números); `hmi/dev/pics` e `docs/` ainda citam os outros modelos.
 3. Firmware: cor do botão ligado; rótulos dos botões físicos em qualquer página; página principal configurável; resumo nativo (destaque e ações); versão e URL do `.tft` apontando para as releases do próprio repositório.
 4. Blueprint: simplificar e incorporar o dos cards.
 5. Visual Guition nas páginas de detalhe.

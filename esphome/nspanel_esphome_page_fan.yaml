@@ -115,11 +115,6 @@ script:
           const FanFeatures fan = fan_features(*entity);
           const bool on = (entity->state == "on");
           const bool clear_all_pending = entity_snapshot.constructor || entity_snapshot.settled;
-          #ifdef NSPANEL_EASY_HW_DISPLAY
-          const int picture_shift = (current_theme == ThemeMode::LIGHT) ? 1 : 0;
-          #else  // NSPANEL_EASY_HW_DISPLAY
-          const int picture_shift = 0;
-          #endif  // NSPANEL_EASY_HW_DISPLAY
           constexpr uint16_t GREY_WHITE = 59164;  // nextion.color.grey_white
           constexpr uint16_t GREY_DARK = 10596;   // nextion.color.grey_dark
 
@@ -138,8 +133,8 @@ script:
           };
           auto mode_button_pictures = [&](int slot) {
             const int base = 114 + ((slot - 1) * 4);
-            disp1->send_command_printf("mode_bt%d.pic=%d", slot, base + 2 + picture_shift);
-            disp1->send_command_printf("mode_bt%d.pic2=%d", slot, base + picture_shift);
+            disp1->send_command_printf("mode_bt%d.pic=%d", slot, base + 2);
+            disp1->send_command_printf("mode_bt%d.pic2=%d", slot, base);
           };
 
           if (fan.oscillate) {

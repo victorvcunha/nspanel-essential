@@ -77,9 +77,9 @@ const char *vacuum_battery_icon(int level) {
   return LEVELS[step < 1 ? 0 : (step > 9 ? 8 : step - 1)];
 }
 
-int vacuum_picture(const VacuumView &view, bool light_theme) {
+int vacuum_picture(const VacuumView &view) {
   const int base = view.mower ? 100 : 96;  // Active dark, active light, docked dark, docked light
-  return base + (view.active ? 0 : 2) + (light_theme ? 1 : 0);
+  return base + (view.active ? 0 : 2);  // Only the dark pictures
 }
 
 }  // namespace esphome::nspanel_easy

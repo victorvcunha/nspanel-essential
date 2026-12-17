@@ -50,13 +50,12 @@ VacuumView vacuum_view(const SnapshotEntity &entity, const SnapshotEntity *batte
 const char *vacuum_battery_icon(int level);
 
 /**
- * @brief Picture of the page for the state and theme.
+ * @brief Picture of the page for the state (dark theme).
  *
  * @param view What the page shows.
- * @param light_theme Whether the panel uses the light theme.
  * @return The picture id.
  */
-int vacuum_picture(const VacuumView &view, bool light_theme);
+int vacuum_picture(const VacuumView &view);
 
 }  // namespace esphome::nspanel_easy
 

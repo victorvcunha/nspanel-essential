@@ -101,12 +101,10 @@ script:
           const bool has_mute = (supported_features & ${MEDIA_PLAYER_FEATURE_VOLUME_MUTE}) != 0;
           const bool has_vol_set = (supported_features & ${MEDIA_PLAYER_FEATURE_VOLUME_SET}) != 0;
 
-          // Media title and artist. Display-width limits differ by orientation;
+          // Media title and artist, with the width limits of the portrait display;
           // wrapText handles per-locale byte widths for multi-byte scripts.
-          disp1->set_component_text("track", wrapText(view.title, display_portrait ? 16 : 27,
-                                                      ${LANG_BYTES_PER_CHAR}).c_str());
-          disp1->set_component_text("artist", wrapText(view.artist, display_portrait ? 26 : 40,
-                                                       ${LANG_BYTES_PER_CHAR}).c_str());
+          disp1->set_component_text("track", wrapText(view.title, 16, ${LANG_BYTES_PER_CHAR}).c_str());
+          disp1->set_component_text("artist", wrapText(view.artist, 26, ${LANG_BYTES_PER_CHAR}).c_str());
 
           // Button - ON/OFF. The HMI touch event fires "media_player,toggle", which
           // HA accepts for any entity exposing on/off/play/pause/stop. Show the

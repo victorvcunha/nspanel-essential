@@ -385,7 +385,7 @@ void home_weather_resolve() {
 
   // is_new_device is always false: the "Easy" TFT project is abandoned.
   const WeatherPicVariant &variant =
-      select_weather_variant(get_weather_pics(index), false, current_theme != ThemeMode::LIGHT);
+      select_weather_variant(get_weather_pics(index), false, true);
   const uint16_t pic = sun_info.is_up ? variant.sun_up : variant.sun_down;
 
   ESP_LOGD(TAG, "Update weather pic: %" PRIu16 " (condition %" PRIu8 ", sun up: %s, stale: %s)", pic,

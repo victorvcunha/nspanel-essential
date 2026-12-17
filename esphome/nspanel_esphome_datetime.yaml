@@ -65,8 +65,7 @@ script:
             // The stacked components are hidden by the page on load; they are hidden here only when the layout
             // changes while the page is shown, so a panel not using them never addresses them
             static bool stacked_shown = false;
-            if (id(screensaver_display_time_font) != 12 ||
-                display_model->current_option() != "${DISPLAY_MODES.US.TEXT}") {
+            if (id(screensaver_display_time_font) != 12) {
               if (stacked_shown) {
                 disp1->hide_component("time_hour");
                 disp1->hide_component("time_minute");

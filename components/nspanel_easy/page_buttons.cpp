@@ -68,14 +68,7 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
     return;
   }  // if (icon_only)
 
-#ifdef NSPANEL_EASY_HW_DISPLAY
-  const bool light_theme = (current_theme == ThemeMode::LIGHT);
-#else   // NSPANEL_EASY_HW_DISPLAY
-  const bool light_theme = false;
-#endif  // NSPANEL_EASY_HW_DISPLAY
-  const uint8_t button_pic_id = light_theme ? BUTTON_PIC_LIGHT : BUTTON_PIC_DARK;
-  const uint8_t button_pressed_pic_id = light_theme ? BUTTON_PIC_LIGHT_PRESSED : BUTTON_PIC_DARK_PRESSED;
-  const uint16_t pic_id = effective_state ? button_pressed_pic_id : button_pic_id;
+  const uint16_t pic_id = effective_state ? BUTTON_PIC_PRESSED : BUTTON_PIC;
   const uint16_t fg_color = effective_state ? Colors::RGB565_BLUE_INDIGO : Colors::RGB565_WHITE;
 
   // Nextion object name limit: 14 chars + NUL = 15

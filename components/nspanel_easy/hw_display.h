@@ -21,17 +21,6 @@
 namespace esphome::nspanel_easy {
 
 /**
- * @brief Display theme modes.
- *
- * Stored as a single byte (uint8_t) for use in Nextion EEPROM
- * and ESPHome globals with restore_value.
- */
-enum class ThemeMode : uint8_t {
-  DARK = 0,   ///< Dark theme  - light text on dark background
-  LIGHT = 1,  ///< Light theme - dark text on light background
-};
-extern ThemeMode current_theme;  ///< Active display theme
-/**
  * @brief Counts the starts of the display: its setup, and each restart reported with `display_ack`.
  *
  * Wraps around, as only equality with `theme_display_start` matters.
@@ -113,13 +102,10 @@ extern uint8_t display_mode_eeprom;
 /**
  * @brief ID of each display model, by the position of its option in the "Display model" selector.
  *
- * The ID is what the display stores (EEPROM) and reports. It was the position plus one until the
- * model with the buttons on the left was added: that one is listed next to the US Landscape model,
- * but its ID comes after Blank's, as the IDs already stored on the displays cannot change.
- *
- * Positions: EU, US, US Landscape, US Landscape (buttons on the left), Blank.
+ * The ID is what the display stores (EEPROM) and reports. NSPanel Essential supports only the
+ * NSPanel US in portrait, which keeps the ID 2 of NSPanel Easy.
  */
-constexpr uint8_t DISPLAY_MODE_IDS[] = {1, 2, 3, 5, 4};
+constexpr uint8_t DISPLAY_MODE_IDS[] = {2};
 
 /// @brief Number of display models.
 constexpr uint8_t DISPLAY_MODE_COUNT = sizeof(DISPLAY_MODE_IDS) / sizeof(DISPLAY_MODE_IDS[0]);
@@ -146,7 +132,6 @@ constexpr uint8_t display_mode_index_of(uint8_t mode_id) {
   }  // for each display model
   return UINT8_MAX;
 }
-extern bool display_portrait;
 extern bool display_valid;
 
 /**

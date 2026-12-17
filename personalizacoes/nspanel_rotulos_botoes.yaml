@@ -4,6 +4,7 @@
 # Cole na área "My customization" do YAML do NSPanel
 # (se já existir um bloco "substitutions:", junte a linha abaixo a ele).
 # ---------------------------------------------------------------------------
+---
 substitutions:
   # o rótulo acompanha a cor da barra e é redesenhado quando o estado muda
   buttons_bar_text_follow_color: "true"
@@ -44,3 +45,4 @@ script:
           };
           desenha(16, id(button_left_label), cor_esq);
           desenha(184, id(button_right_label), cor_dir);
+...

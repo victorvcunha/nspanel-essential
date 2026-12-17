@@ -36,12 +36,9 @@
 ---
 name: Version, Release & Tags
 
+# NSPanel Essential: só manual até as versões e releases próprias (passo 3 do roteiro)
 on:  # yamllint disable-line rule:truthy
-  push:
-    branches:
-      - main
-    paths-ignore:
-      - 'versioning/version.yaml'
+  workflow_dispatch:
 
 jobs:
   # ---------------------------------------------------------------------------

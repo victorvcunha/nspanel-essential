@@ -7,8 +7,9 @@ name: Build HMI
 #   the source, which is committed to the pull request in place of the HMI
 #   file. The HMI and TFT files are built from the source to check it, and
 #   attached to the run for testing, but not committed.
-# - dev: after a merge that changes the source, the HMI and TFT files are built
-#   and committed, so dev always carries the files its source builds.
+# - main (NSPanel Essential): after a push that changes the source, the HMI and
+#   TFT files are built and committed, so main always carries the files its
+#   source builds.
 # - test/** branches: the same as dev. A test branch combines pull requests to
 #   try them together on a panel, which downloads its TFT file from the branch,
 #   so the branch has to carry the files its source builds. These branches are
@@ -30,7 +31,7 @@ on:
       - '.github/workflows/hmi_build.yml'
   push:
     branches:
-      - dev
+      - main
       - 'test/**'
     paths:
       # The built files too: a branch rebuilt from pull requests comes without them
@@ -246,7 +247,7 @@ jobs:
           exit 1
 
   # ===========================================================================
-  # dev and test/** branches: commit the HMI and TFT files built from the source
+  # main and test/** branches: commit the HMI and TFT files built from the source
   # of the branch. Never executes pull request code, so it may hold write access.
   # ===========================================================================
   commit-build:
@@ -255,7 +256,7 @@ jobs:
     if: >-
       needs.build.outputs.files_changed == 'true' &&
       github.event_name != 'pull_request' &&
-      (github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/test/'))
+      (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/test/'))
     permissions:
       contents: write
     runs-on: ubuntu-latest

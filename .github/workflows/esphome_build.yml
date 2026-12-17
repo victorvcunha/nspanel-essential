@@ -7,10 +7,7 @@ on:
   # dev: the sizes of the builds are kept in a file on the branch (see "Commit build sizes")
   push:
     branches:
-      - dev
-  schedule:
-    # Run daily at 10:00 AM UTC
-    - cron: '0 10 * * *'
+      - main
   workflow_dispatch:
 
 env:

@@ -39,11 +39,8 @@ WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
 # Variants, as "name|source|rotation|hard_coded_display_mode":
-# - nspanel_landscape_left: US panel in landscape with the hardware buttons on the left, which is
-#   the landscape TFT rotated by 180 degrees (rotation 90 instead of 270), with its own display mode.
-VARIANTS=(
-    "nspanel_landscape_left|nspanel_landscape|90|5"
-)
+# NSPanel Essential: only the US portrait TFT, with no variants.
+VARIANTS=()
 BUILT_VARIANTS=()
 
 for name in "${NAMES[@]}"; do

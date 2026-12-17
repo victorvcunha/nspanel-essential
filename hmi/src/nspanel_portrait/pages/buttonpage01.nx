@@ -19,38 +19,11 @@ on buttonpage01.load:
   {
     page_index.txt+="○"
   }
-  // Light mode only: set background images and foreground colors
-  if(theme==1)
-  {
-    // Page background
-    b[0].pic=pic_background_main
-    // Page label
-    page_label.pco=color_pco_main
-    page_label.picc=pic_background_main
-    label_chips.pco=color_pco_main
-    label_chips.picc=pic_background_main
-    // Page index dots
-    page_index.pco=color_pco_navigation
-    page_index.picc=pic_background_main
-    // Back button
-    button_back.pco=color_pco_navigation
-    button_back.picc=pic_background_main
-    button_back.picc2=pic_background_main
-    // Button sub-components (pic, icon, text, bri slots: ids 11-42)
-    for(sys0=11;sys0<=42;sys0++)
-    {
-      b[sys0].picc=pic_background_main
-    }
-  }
   button_back.font=button_back_font
   // Chips, at the same position as on the home page (shown when chips_buttons is set)
   for(sys0=51;sys0<=60;sys0++)
   {
     b[sys0].font=chip_font
-    if(theme==1)
-    {
-      b[sys0].picc=pic_background_main
-    }
     b[sys0].txt=""
   }
   // Visual Guition: sem título, sem chips e sem o X

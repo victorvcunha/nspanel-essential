@@ -4,17 +4,6 @@ on home_simple.load:
   {
     b[sys0].font=chip_font
   }
-  // Light mode only: background image and foreground colors
-  if(theme==1)
-  {
-    b[0].pic=pic_background_main
-    for(sys0=7;sys0<=19;sys0++)
-    {
-      b[sys0].picc=pic_background_main
-    }
-    time.pco=color_pco_main
-    meridiem.pco=color_pco_main
-  }
   // A tile for each custom button shown on home (bits 7 to 12 of vis_home, as on home), followed by tm_sync
   vis_shown.val=-1
   // The page shows copies of home's global components: first copy right away, then every second

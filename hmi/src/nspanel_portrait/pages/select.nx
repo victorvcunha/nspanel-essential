@@ -3,7 +3,7 @@ on select.load:
   {
     page home_page_id
   }
-  // set background image based on theme
+  // set background image
   select.pic=pic_background_main
   dim=brightness
   sendme

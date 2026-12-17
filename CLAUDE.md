@@ -1,0 +1,62 @@
+# NSPanel Essential
+
+Fork independente do NSPanel Easy (edwardtfn/NSPanel-Easy, licença MIT), a partir da **v2026.12.0**. Não acompanha mais o projeto original. Manter o aviso de copyright original no LICENSE.
+
+## Decisões
+
+- Nome: **NSPanel Essential**. Repositório público no GitHub do Victor.
+- Hardware: só **Sonoff NSPanel US em pé** (`nspanel_portrait`, Nextion NX4832F035, rotação 180°). Remover EU, paisagem, blank e o tema claro.
+- Idioma da interface e da documentação: português.
+- Visual: igual ao painel Guition ESP32-4848S040C_I (LVGL) do quarto principal.
+  - Fundo `#0B1426`.
+  - Cards `#16233D` com borda `#2A3A5C`; ligado `#1B2D4D` com borda ciano `#3BC9F5`.
+  - Ícone ligado âmbar `#FFC94D`, desligado `#7E8BA3`; texto `#E6ECF5`, secundário `#8E9BB3`/`#B8C4D8`; alerta `#FFB020`.
+
+## Painéis em uso (todos NSPanel US, firmware/TFT/blueprint 2026.12.0)
+
+- `nspanel_entrada`: Interruptor da Entrada
+- `nspanel_hugo`: Interruptor 1 do Quarto Hugo
+- `nspanel_alice`: Interruptor 1 do Quarto Alice
+
+HA em `http://192.168.31.3:8123`. O `.tft` personalizado é servido de `/config/www/nspanel/nspanel_portrait_custom.tft` (substitution `nextion_update_url`).
+
+## Estado atual (feito por patches, a migrar para código direto)
+
+`projeto_fonte/` tem os scripts que geraram o `.tft` atual a partir da fonte oficial:
+
+- `gerar_imagens.py`: imagens no estilo Guition. Recompõe os 59 slots do tema escuro a partir de `hmi/dev/pics/mapping.yaml`, além das novas 136 (resumo normal), 137 (ativo) e 138 (alerta).
+- `personalizar.py`: edita `hmi/src/nspanel_portrait` (TOML + .nx).
+- `build_tft.sh`: compila com o nxwright (commit `a392a62`, o mesmo do `hmi_build.yml`). Compilada sem alterações, a fonte gera um `.tft` idêntico byte a byte ao oficial.
+- `simular.py`: simulador headless do nxwright, com capturas e testes de toque e deslize. No simulador, o eixo vertical sai invertido em relação ao aparelho.
+
+Mudanças já feitas:
+
+- **Páginas de botões:**
+  - Sem título, sem X e sem chips; grade 2×4 de cards 145×100 com ícone centralizado, status abaixo e nome embaixo; pontinhos de página no rodapé.
+  - Timer `cor_guition` (50 ms) corrige a cor do texto do botão ligado. O firmware força `10597`; corrigir no firmware.
+  - Guarda contra deslize (`swipex2/swipey2` + `sys1`) para não acionar o botão.
+- **Navegação:**
+  - Puxar de cima para baixo abre o resumo (`entitypage01`); empurrar para cima volta (`resumo_origem=dp`).
+  - Na `buttonpage01`, deslizar para a direita leva à última página de botões ativa.
+- **Resumo (`entitypage01`):**
+  - Relógio (font-05) copiado de `home.time`/`home.date`; `page_label` (font-02) com o nome do painel.
+  - 8 cards 2×4 com fundo próprio (`cardNNbg`, IDs 3–10) e hotspots `card01..08` que mandam `localevent "entitypage01,short_click,cardNN"`.
+  - Destaque pela variável global `entitypage01.destaque` (2 bits por card: 0 normal, 1 ativo, 2 alerta), aplicada por `destaque_tm` (150 ms).
+- **Home escondida:** com `api==1`, o Preinitialize vai para a `buttonpage01`.
+- **YAML (`nspanel_rotulos_botoes.yaml`):** `!extend refresh_hardware_buttons_labels` desenha os rótulos dos botões físicos nas páginas de botões (xstr y 446), com `buttons_bar_text_follow_color: "true"`.
+- **Blueprint `nspanel_resumo_cards.yaml`:** ação e destaque dos cards (evento `esphome.nspanel_easy`, `component_val` em `entitypage01.destaque`).
+
+## Problemas conhecidos
+
+- **Timeout Page:** o firmware manda para a "home" → a Home redireciona → o firmware vê a página recarregada e zera todos os timers. Na `buttonpage01`, a página recarrega a cada timeout e a tela nunca escurece nem apaga. Paliativo: Timeout Page = 0. Correção: tornar a `buttonpage01` a página principal de verdade (`home_page_id`) no firmware.
+- Faixa roxa na página de mídia (do `.tft` original).
+- Páginas de detalhe (luz, ar, persiana, mídia) ainda com os controles originais.
+- O Victor relatou outros bugs, ainda não detalhados.
+
+## Roteiro
+
+1. Fork e base: aplicar as mudanças direto na fonte; GitHub Actions gerando o `.tft` (`hmi_build.yml`) e compilando o firmware.
+2. Enxugar: remover os outros modelos e o tema claro.
+3. Firmware: cor do botão ligado; rótulos dos botões físicos em qualquer página; página principal configurável; resumo nativo (destaque e ações); versão e URL do `.tft` apontando para as releases do próprio repositório.
+4. Blueprint: simplificar e incorporar o dos cards.
+5. Visual Guition nas páginas de detalhe.

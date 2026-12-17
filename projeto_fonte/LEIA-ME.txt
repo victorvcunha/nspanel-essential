@@ -1,0 +1,5 @@
+Ordem para regenerar (NSPanel Easy em /home/claude/nsp/NSPanel-Easy, nxwright no venv):
+1. python3 gerar_imagens.py                      -> saida/imagens_hmi (imagens recompostas)
+2. python3 personalizar.py <hmi/src/nspanel_portrait> <fonte_nova> saida/imagens_hmi
+3. ./build_tft.sh <fonte_nova> nspanel_portrait_custom.tft
+4. ./staging.sh <fonte_nova> <pasta_sim> && python simular.py <pasta_sim> <capturas>

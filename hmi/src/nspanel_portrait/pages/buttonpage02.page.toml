@@ -49,9 +49,9 @@ txt_maxl = 100
 name = "page_index"
 type = "text"
 sendkey = 3
-x = 194
-y = 43
-w = 62
+x = 110
+y = 460
+w = 100
 h = 20
 sta = 0
 font = "font-09"
@@ -107,9 +107,9 @@ type = "variable"
 [[component]]
 name = "button01pic"
 type = "text"
-x = 38
-y = 74
-w = 100
+x = 10
+y = 4
+w = 145
 h = 100
 sta = 0
 picc = "picture-0000"
@@ -119,9 +119,9 @@ txt_maxl = 0
 [[component]]
 name = "button02pic"
 type = "text"
-x = 181
-y = 74
-w = 100
+x = 165
+y = 4
+w = 145
 h = 100
 sta = 0
 picc = "picture-0000"
@@ -131,9 +131,9 @@ txt_maxl = 0
 [[component]]
 name = "button03pic"
 type = "text"
-x = 38
-y = 176
-w = 100
+x = 10
+y = 114
+w = 145
 h = 100
 sta = 0
 picc = "picture-0000"
@@ -143,9 +143,9 @@ txt_maxl = 0
 [[component]]
 name = "button04pic"
 type = "text"
-x = 181
-y = 176
-w = 100
+x = 165
+y = 114
+w = 145
 h = 100
 sta = 0
 picc = "picture-0000"
@@ -155,9 +155,9 @@ txt_maxl = 0
 [[component]]
 name = "button05pic"
 type = "text"
-x = 38
-y = 279
-w = 100
+x = 10
+y = 224
+w = 145
 h = 100
 sta = 0
 picc = "picture-0000"
@@ -167,9 +167,9 @@ txt_maxl = 0
 [[component]]
 name = "button06pic"
 type = "text"
-x = 181
-y = 279
-w = 100
+x = 165
+y = 224
+w = 145
 h = 100
 sta = 0
 picc = "picture-0000"
@@ -179,9 +179,9 @@ txt_maxl = 0
 [[component]]
 name = "button07pic"
 type = "text"
-x = 38
-y = 380
-w = 100
+x = 10
+y = 334
+w = 145
 h = 100
 sta = 0
 picc = "picture-0000"
@@ -191,9 +191,9 @@ txt_maxl = 0
 [[component]]
 name = "button08pic"
 type = "text"
-x = 181
-y = 380
-w = 100
+x = 165
+y = 334
+w = 145
 h = 100
 sta = 0
 picc = "picture-0000"
@@ -203,120 +203,128 @@ txt_maxl = 0
 [[component]]
 name = "button01text"
 type = "text"
-x = 47
-y = 126
-w = 82
-h = 40
+x = 18
+y = 74
+w = 129
+h = 26
 sta = 0
 bco = "#000000"
 picc = "picture-0000"
-ycen = 2
+ycen = 1
 txt = ""
 txt_maxl = 22
+xcen = 1
 
 [[component]]
 name = "button02text"
 type = "text"
-x = 190
-y = 126
-w = 82
-h = 40
+x = 173
+y = 74
+w = 129
+h = 26
 sta = 0
 bco = "#000000"
 picc = "picture-0000"
-ycen = 2
+ycen = 1
 txt = ""
 txt_maxl = 22
+xcen = 1
 
 [[component]]
 name = "button03text"
 type = "text"
-x = 47
-y = 227
-w = 82
-h = 40
+x = 18
+y = 184
+w = 129
+h = 26
 sta = 0
 bco = "#000000"
 picc = "picture-0000"
-ycen = 2
+ycen = 1
 txt = ""
 txt_maxl = 22
+xcen = 1
 
 [[component]]
 name = "button04text"
 type = "text"
-x = 190
-y = 227
-w = 82
-h = 40
+x = 173
+y = 184
+w = 129
+h = 26
 sta = 0
 bco = "#000000"
 picc = "picture-0000"
-ycen = 2
+ycen = 1
 txt = ""
 txt_maxl = 22
+xcen = 1
 
 [[component]]
 name = "button05text"
 type = "text"
-x = 47
-y = 329
-w = 82
-h = 40
+x = 18
+y = 294
+w = 129
+h = 26
 sta = 0
 bco = "#000000"
 picc = "picture-0000"
-ycen = 2
+ycen = 1
 txt = ""
 txt_maxl = 22
+xcen = 1
 
 [[component]]
 name = "button06text"
 type = "text"
-x = 190
-y = 329
-w = 82
-h = 40
+x = 173
+y = 294
+w = 129
+h = 26
 sta = 0
 bco = "#000000"
 picc = "picture-0000"
-ycen = 2
+ycen = 1
 txt = ""
 txt_maxl = 22
+xcen = 1
 
 [[component]]
 name = "button07text"
 type = "text"
-x = 47
-y = 430
-w = 82
-h = 40
+x = 18
+y = 404
+w = 129
+h = 26
 sta = 0
 bco = "#000000"
 picc = "picture-0000"
-ycen = 2
+ycen = 1
 txt = ""
 txt_maxl = 22
+xcen = 1
 
 [[component]]
 name = "button08text"
 type = "text"
-x = 190
-y = 430
-w = 82
-h = 40
+x = 173
+y = 404
+w = 129
+h = 26
 sta = 0
 bco = "#000000"
 picc = "picture-0000"
-ycen = 2
+ycen = 1
 txt = ""
 txt_maxl = 22
+xcen = 1
 
 [[component]]
 name = "button01icon"
 type = "text"
-x = 38
-y = 78
+x = 58
+y = 10
 w = 48
 h = 48
 sta = 0
@@ -324,12 +332,14 @@ font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button02icon"
 type = "text"
-x = 181
-y = 78
+x = 213
+y = 10
 w = 48
 h = 48
 sta = 0
@@ -337,12 +347,14 @@ font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button03icon"
 type = "text"
-x = 38
-y = 180
+x = 58
+y = 120
 w = 48
 h = 48
 sta = 0
@@ -350,12 +362,14 @@ font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button04icon"
 type = "text"
-x = 181
-y = 180
+x = 213
+y = 120
 w = 48
 h = 48
 sta = 0
@@ -363,12 +377,14 @@ font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button05icon"
 type = "text"
-x = 38
-y = 283
+x = 58
+y = 230
 w = 48
 h = 48
 sta = 0
@@ -376,12 +392,14 @@ font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button06icon"
 type = "text"
-x = 181
-y = 283
+x = 213
+y = 230
 w = 48
 h = 48
 sta = 0
@@ -389,12 +407,14 @@ font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button07icon"
 type = "text"
-x = 38
-y = 384
+x = 58
+y = 340
 w = 48
 h = 48
 sta = 0
@@ -402,12 +422,14 @@ font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button08icon"
 type = "text"
-x = 181
-y = 384
+x = 213
+y = 340
 w = 48
 h = 48
 sta = 0
@@ -415,189 +437,207 @@ font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button01bri"
 type = "text"
-x = 84
-y = 84
-w = 48
-h = 30
+x = 18
+y = 56
+w = 129
+h = 20
 sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
 txt_maxl = 4
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button02bri"
 type = "text"
-x = 226
-y = 84
-w = 48
-h = 30
+x = 173
+y = 56
+w = 129
+h = 20
 sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
 txt_maxl = 4
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button03bri"
 type = "text"
-x = 83
-y = 186
-w = 48
-h = 30
+x = 18
+y = 166
+w = 129
+h = 20
 sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
 txt_maxl = 4
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button04bri"
 type = "text"
-x = 226
-y = 186
-w = 48
-h = 30
+x = 173
+y = 166
+w = 129
+h = 20
 sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
 txt_maxl = 4
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button05bri"
 type = "text"
-x = 83
-y = 289
-w = 48
-h = 30
+x = 18
+y = 276
+w = 129
+h = 20
 sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
 txt_maxl = 4
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button06bri"
 type = "text"
-x = 225
-y = 289
-w = 48
-h = 30
+x = 173
+y = 276
+w = 129
+h = 20
 sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
 txt_maxl = 4
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button07bri"
 type = "text"
-x = 83
-y = 390
-w = 48
-h = 30
+x = 18
+y = 386
+w = 129
+h = 20
 sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
 txt_maxl = 4
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button08bri"
 type = "text"
-x = 226
-y = 390
-w = 48
-h = 30
+x = 173
+y = 386
+w = 129
+h = 20
 sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
 txt = ""
 txt_maxl = 4
+xcen = 1
+ycen = 1
 
 [[component]]
 name = "button01"
 type = "hotspot"
 sendkey = 3
-x = 38
-y = 74
-w = 100
+x = 10
+y = 4
+w = 145
 h = 100
 
 [[component]]
 name = "button02"
 type = "hotspot"
 sendkey = 3
-x = 181
-y = 74
-w = 100
+x = 165
+y = 4
+w = 145
 h = 100
 
 [[component]]
 name = "button03"
 type = "hotspot"
 sendkey = 3
-x = 38
-y = 176
-w = 100
+x = 10
+y = 114
+w = 145
 h = 100
 
 [[component]]
 name = "button04"
 type = "hotspot"
 sendkey = 3
-x = 181
-y = 176
-w = 100
+x = 165
+y = 114
+w = 145
 h = 100
 
 [[component]]
 name = "button05"
 type = "hotspot"
 sendkey = 3
-x = 38
-y = 279
-w = 100
+x = 10
+y = 224
+w = 145
 h = 100
 
 [[component]]
 name = "button06"
 type = "hotspot"
 sendkey = 3
-x = 181
-y = 279
-w = 100
+x = 165
+y = 224
+w = 145
 h = 100
 
 [[component]]
 name = "button07"
 type = "hotspot"
 sendkey = 3
-x = 38
-y = 380
-w = 100
+x = 10
+y = 334
+w = 145
 h = 100
 
 [[component]]
 name = "button08"
 type = "hotspot"
 sendkey = 3
-x = 181
-y = 380
-w = 100
+x = 165
+y = 334
+w = 145
 h = 100
 
 [[component]]
@@ -777,3 +817,9 @@ xcen = 0
 ycen = 2
 txt = ""
 txt_maxl = 100
+
+[[component]]
+name = "cor_guition"
+type = "timer"
+tim = 50
+en = 1

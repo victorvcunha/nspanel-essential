@@ -1,0 +1,376 @@
+blueprint:
+  name: NSPanel Easy - Cards do resumo (ações e destaque)
+  description: >
+    Para o NSPanel com o visual Guition. Executa uma ação quando um card da página de
+    resumo (Entities page 01) é tocado, e destaca o card (borda ciano, ou âmbar para alerta)
+    quando a entidade escolhida está ligada, aberta, tocando ou com valor maior que zero.
+    Os cards seguem a ordem da Entities page 01: 1 e 2 na primeira linha, 3 e 4 na segunda,
+    e assim por diante.
+  domain: automation
+  input:
+    nspanel:
+      name: NSPanel
+      description: O dispositivo ESPHome do NSPanel.
+      selector:
+        device:
+          filter:
+            - integration: esphome
+    card01_secao:
+      name: Card 1
+      icon: mdi:numeric-1-box-outline
+      collapsed: false
+      input:
+        card01_acao:
+          name: Ação ao tocar
+          default: []
+          selector:
+            action: {}
+        card01_entidade:
+          name: Entidade do destaque
+          description: >
+            O card fica destacado quando ela está ligada, aberta, tocando, em uso ou com
+            valor maior que zero. Deixe vazio para o card nunca ficar destacado.
+          default: []
+          selector:
+            entity: {}
+        card01_tipo:
+          name: Cor do destaque
+          default: ativo
+          selector:
+            select:
+              options:
+                - label: Ativo (borda ciano)
+                  value: ativo
+                - label: Alerta (borda e texto âmbar)
+                  value: alerta
+    card02_secao:
+      name: Card 2
+      icon: mdi:numeric-2-box-outline
+      collapsed: true
+      input:
+        card02_acao:
+          name: Ação ao tocar
+          default: []
+          selector:
+            action: {}
+        card02_entidade:
+          name: Entidade do destaque
+          description: >
+            O card fica destacado quando ela está ligada, aberta, tocando, em uso ou com
+            valor maior que zero. Deixe vazio para o card nunca ficar destacado.
+          default: []
+          selector:
+            entity: {}
+        card02_tipo:
+          name: Cor do destaque
+          default: ativo
+          selector:
+            select:
+              options:
+                - label: Ativo (borda ciano)
+                  value: ativo
+                - label: Alerta (borda e texto âmbar)
+                  value: alerta
+    card03_secao:
+      name: Card 3
+      icon: mdi:numeric-3-box-outline
+      collapsed: true
+      input:
+        card03_acao:
+          name: Ação ao tocar
+          default: []
+          selector:
+            action: {}
+        card03_entidade:
+          name: Entidade do destaque
+          description: >
+            O card fica destacado quando ela está ligada, aberta, tocando, em uso ou com
+            valor maior que zero. Deixe vazio para o card nunca ficar destacado.
+          default: []
+          selector:
+            entity: {}
+        card03_tipo:
+          name: Cor do destaque
+          default: ativo
+          selector:
+            select:
+              options:
+                - label: Ativo (borda ciano)
+                  value: ativo
+                - label: Alerta (borda e texto âmbar)
+                  value: alerta
+    card04_secao:
+      name: Card 4
+      icon: mdi:numeric-4-box-outline
+      collapsed: true
+      input:
+        card04_acao:
+          name: Ação ao tocar
+          default: []
+          selector:
+            action: {}
+        card04_entidade:
+          name: Entidade do destaque
+          description: >
+            O card fica destacado quando ela está ligada, aberta, tocando, em uso ou com
+            valor maior que zero. Deixe vazio para o card nunca ficar destacado.
+          default: []
+          selector:
+            entity: {}
+        card04_tipo:
+          name: Cor do destaque
+          default: ativo
+          selector:
+            select:
+              options:
+                - label: Ativo (borda ciano)
+                  value: ativo
+                - label: Alerta (borda e texto âmbar)
+                  value: alerta
+    card05_secao:
+      name: Card 5
+      icon: mdi:numeric-5-box-outline
+      collapsed: true
+      input:
+        card05_acao:
+          name: Ação ao tocar
+          default: []
+          selector:
+            action: {}
+        card05_entidade:
+          name: Entidade do destaque
+          description: >
+            O card fica destacado quando ela está ligada, aberta, tocando, em uso ou com
+            valor maior que zero. Deixe vazio para o card nunca ficar destacado.
+          default: []
+          selector:
+            entity: {}
+        card05_tipo:
+          name: Cor do destaque
+          default: ativo
+          selector:
+            select:
+              options:
+                - label: Ativo (borda ciano)
+                  value: ativo
+                - label: Alerta (borda e texto âmbar)
+                  value: alerta
+    card06_secao:
+      name: Card 6
+      icon: mdi:numeric-6-box-outline
+      collapsed: true
+      input:
+        card06_acao:
+          name: Ação ao tocar
+          default: []
+          selector:
+            action: {}
+        card06_entidade:
+          name: Entidade do destaque
+          description: >
+            O card fica destacado quando ela está ligada, aberta, tocando, em uso ou com
+            valor maior que zero. Deixe vazio para o card nunca ficar destacado.
+          default: []
+          selector:
+            entity: {}
+        card06_tipo:
+          name: Cor do destaque
+          default: ativo
+          selector:
+            select:
+              options:
+                - label: Ativo (borda ciano)
+                  value: ativo
+                - label: Alerta (borda e texto âmbar)
+                  value: alerta
+    card07_secao:
+      name: Card 7
+      icon: mdi:numeric-7-box-outline
+      collapsed: true
+      input:
+        card07_acao:
+          name: Ação ao tocar
+          default: []
+          selector:
+            action: {}
+        card07_entidade:
+          name: Entidade do destaque
+          description: >
+            O card fica destacado quando ela está ligada, aberta, tocando, em uso ou com
+            valor maior que zero. Deixe vazio para o card nunca ficar destacado.
+          default: []
+          selector:
+            entity: {}
+        card07_tipo:
+          name: Cor do destaque
+          default: ativo
+          selector:
+            select:
+              options:
+                - label: Ativo (borda ciano)
+                  value: ativo
+                - label: Alerta (borda e texto âmbar)
+                  value: alerta
+    card08_secao:
+      name: Card 8
+      icon: mdi:numeric-8-box-outline
+      collapsed: true
+      input:
+        card08_acao:
+          name: Ação ao tocar
+          default: []
+          selector:
+            action: {}
+        card08_entidade:
+          name: Entidade do destaque
+          description: >
+            O card fica destacado quando ela está ligada, aberta, tocando, em uso ou com
+            valor maior que zero. Deixe vazio para o card nunca ficar destacado.
+          default: []
+          selector:
+            entity: {}
+        card08_tipo:
+          name: Cor do destaque
+          default: ativo
+          selector:
+            select:
+              options:
+                - label: Ativo (borda ciano)
+                  value: ativo
+                - label: Alerta (borda e texto âmbar)
+                  value: alerta
+
+mode: queued
+max_exceeded: silent
+
+triggers:
+  - trigger: event
+    id: toque
+    event_type: esphome.nspanel_easy
+    event_data:
+      device_id: !input nspanel
+      type: button_click
+      page: entitypage01
+      command: short_click
+  # o painel abriu o resumo: manda o destaque atual (cobre também o painel reiniciado)
+  - trigger: event
+    id: atualizar
+    event_type: esphome.nspanel_easy
+    event_data:
+      device_id: !input nspanel
+      type: page_changed
+      page: entitypage01
+  - trigger: event
+    id: atualizar
+    event_type: esphome.nspanel_easy
+    event_data:
+      device_id: !input nspanel
+      type: boot
+  - trigger: homeassistant
+    id: atualizar
+    event: start
+  - trigger: state
+    id: atualizar
+    entity_id: !input card01_entidade
+  - trigger: state
+    id: atualizar
+    entity_id: !input card02_entidade
+  - trigger: state
+    id: atualizar
+    entity_id: !input card03_entidade
+  - trigger: state
+    id: atualizar
+    entity_id: !input card04_entidade
+  - trigger: state
+    id: atualizar
+    entity_id: !input card05_entidade
+  - trigger: state
+    id: atualizar
+    entity_id: !input card06_entidade
+  - trigger: state
+    id: atualizar
+    entity_id: !input card07_entidade
+  - trigger: state
+    id: atualizar
+    entity_id: !input card08_entidade
+
+variables:
+  nspanel: !input nspanel
+  e1: !input card01_entidade
+  t1: !input card01_tipo
+  e2: !input card02_entidade
+  t2: !input card02_tipo
+  e3: !input card03_entidade
+  t3: !input card03_tipo
+  e4: !input card04_entidade
+  t4: !input card04_tipo
+  e5: !input card05_entidade
+  t5: !input card05_tipo
+  e6: !input card06_entidade
+  t6: !input card06_tipo
+  e7: !input card07_entidade
+  t7: !input card07_tipo
+  e8: !input card08_entidade
+  t8: !input card08_tipo
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: toque
+        sequence:
+          - choose:
+              - conditions: "{{ trigger.event.data.component == 'card01' }}"
+                sequence: !input card01_acao
+              - conditions: "{{ trigger.event.data.component == 'card02' }}"
+                sequence: !input card02_acao
+              - conditions: "{{ trigger.event.data.component == 'card03' }}"
+                sequence: !input card03_acao
+              - conditions: "{{ trigger.event.data.component == 'card04' }}"
+                sequence: !input card04_acao
+              - conditions: "{{ trigger.event.data.component == 'card05' }}"
+                sequence: !input card05_acao
+              - conditions: "{{ trigger.event.data.component == 'card06' }}"
+                sequence: !input card06_acao
+              - conditions: "{{ trigger.event.data.component == 'card07' }}"
+                sequence: !input card07_acao
+              - conditions: "{{ trigger.event.data.component == 'card08' }}"
+                sequence: !input card08_acao
+      - conditions:
+          - condition: trigger
+            id: atualizar
+        sequence:
+          - variables:
+              # 2 bits por card (0 normal, 1 ativo, 2 alerta), card 1 nos bits mais baixos
+              destaque: >-
+                {%- set inativos = ['off', 'closed', 'closing', 'idle', 'standby', 'paused_off', 'unavailable',
+                                    'unknown', 'none', '', 'locked', 'not_home', 'disarmed', 'docked'] -%}
+                {%- set ents = [e1, e2, e3, e4, e5, e6, e7, e8] -%}
+                {%- set tipos = [t1, t2, t3, t4, t5, t6, t7, t8] -%}
+                {%- set ns = namespace(m=0) -%}
+                {%- for i in range(8) -%}
+                  {%- set e = ents[i] -%}
+                  {%- if e is string and e | length > 0 -%}
+                    {%- set st = states(e) | lower -%}
+                    {%- set ativo = st not in inativos and not (is_number(st) and st | float(0) <= 0) -%}
+                    {%- if ativo -%}
+                      {%- set ns.m = ns.m + (2 if tipos[i] == 'alerta' else 1) * (4 ** i) -%}
+                    {%- endif -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {{ ns.m }}
+              # nome das ações do NSPanel: o do evento, ou o do sensor "Device name"
+              prefixo: >-
+                {%- if trigger.event is defined and trigger.event.data.device_name is defined -%}
+                  {{ trigger.event.data.device_name }}
+                {%- else -%}
+                  {%- set s = device_entities(nspanel) | select('search', '^sensor\\..+_device_name$') | list -%}
+                  {{ states(s[0]) if s | count > 0 else '' }}
+                {%- endif -%}
+          - condition: template
+            value_template: "{{ prefixo | length > 0 and prefixo not in ['unknown', 'unavailable'] }}"
+          - action: "esphome.{{ prefixo }}_component_val"
+            data:
+              page: entitypage01
+              id: destaque
+              val: "{{ destaque | int(0) }}"

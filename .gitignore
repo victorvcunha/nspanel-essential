@@ -28,4 +28,4 @@ local
 # Arquivo original dos scripts de personalização
 projeto_fonte.zip
 # Saídas geradas pelos scripts
-projeto_fonte/saida/
+ferramentas/saida/

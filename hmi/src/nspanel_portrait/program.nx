@@ -10,6 +10,8 @@ int vis_home=0
 int is_buttonpage01=0, is_buttonpage02=0, is_buttonpage03=0, is_buttonpage04=0
 int is_entitypage01=0, is_entitypage02=0, is_entitypage03=0, is_entitypage04=0
 int home_page_id=1, back_page_id=1, wakeup_page_id=1
+int resumo_origem=0  // página de onde o resumo foi aberto
+int resumo_aplicado=-1  // último destaque desenhado nos cards do resumo
 int theme=0  // 0 = Dark, 1 = Light
 int pic_background_main=0 // Background picture to be used on pages by default
 int pic_button_off=46 // Background picture for non-pressed buttons on buttonpageXX

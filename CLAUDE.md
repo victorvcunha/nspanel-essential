@@ -20,14 +20,17 @@ Fork independente do NSPanel Easy (edwardtfn/NSPanel-Easy, licença MIT), a part
 
 HA em `http://192.168.31.3:8123`. O `.tft` personalizado é servido de `/config/www/nspanel/nspanel_portrait_custom.tft` (substitution `nextion_update_url`).
 
-## Estado atual (feito por patches, a migrar para código direto)
+## Estado atual
 
-`projeto_fonte/` tem os scripts que geraram o `.tft` atual a partir da fonte oficial:
+As mudanças do visual Guition já estão direto na fonte `hmi/src/nspanel_portrait` (aplicadas uma única vez com `ferramentas/personalizar.py`, que não deve ser rodado de novo). Compilada, a fonte gera um `.tft` idêntico byte a byte ao `nspanel_portrait_custom.tft` instalado nos painéis.
 
-- `gerar_imagens.py`: imagens no estilo Guition. Recompõe os 59 slots do tema escuro a partir de `hmi/dev/pics/mapping.yaml`, além das novas 136 (resumo normal), 137 (ativo) e 138 (alerta).
-- `personalizar.py`: edita `hmi/src/nspanel_portrait` (TOML + .nx).
-- `build_tft.sh`: compila com o nxwright (commit `a392a62`, o mesmo do `hmi_build.yml`). Compilada sem alterações, a fonte gera um `.tft` idêntico byte a byte ao oficial.
-- `simular.py`: simulador headless do nxwright, com capturas e testes de toque e deslize. No simulador, o eixo vertical sai invertido em relação ao aparelho.
+- **CI:** `hmi_build.yml` compila os `.hmi`/`.tft` a cada push na `main` que mexa em `hmi/src` e faz o commit dos arquivos gerados. `esphome_build.yml` compila o firmware a cada push na `main`. `versioning.yml` está só manual até o passo 3. Os workflows do projeto original que dependiam de segredos (Discord, Claude) ou da comunidade (stale, labeler, métricas, docs) foram removidos.
+- **`ferramentas/`:**
+  - `gerar_imagens.py` (+ `compor.py`): gera as imagens no estilo Guition (59 slots do tema escuro a partir de `hmi/dev/pics/mapping.yaml`, mais 136, 137 e 138). Roda no Windows com `pillow`, `pyyaml` e `pycairo`; as imagens geradas vão para `hmi/src/nspanel_portrait/pictures/picture-NNNN.png`.
+  - `simular.py`: simulador headless do nxwright, com capturas e testes de toque e deslize. No simulador, o eixo vertical sai invertido em relação ao aparelho.
+  - `personalizar.py`: histórico do patch já aplicado.
+- **`personalizacoes/`:** `nspanel_rotulos_botoes.yaml` (colar no YAML do painel) e o blueprint `nspanel_resumo_cards.yaml`, até serem incorporados ao firmware e ao blueprint (passos 3 e 4).
+- Compilação local no Windows: instalar o nxwright `a392a62` num venv e repetir os passos de `hmi/dev/scripts/hmi_build.sh` (o script espera `venv/bin`, então não roda direto no Windows).
 
 Mudanças já feitas:
 
@@ -43,8 +46,8 @@ Mudanças já feitas:
   - 8 cards 2×4 com fundo próprio (`cardNNbg`, IDs 3–10) e hotspots `card01..08` que mandam `localevent "entitypage01,short_click,cardNN"`.
   - Destaque pela variável global `entitypage01.destaque` (2 bits por card: 0 normal, 1 ativo, 2 alerta), aplicada por `destaque_tm` (150 ms).
 - **Home escondida:** com `api==1`, o Preinitialize vai para a `buttonpage01`.
-- **YAML (`nspanel_rotulos_botoes.yaml`):** `!extend refresh_hardware_buttons_labels` desenha os rótulos dos botões físicos nas páginas de botões (xstr y 446), com `buttons_bar_text_follow_color: "true"`.
-- **Blueprint `nspanel_resumo_cards.yaml`:** ação e destaque dos cards (evento `esphome.nspanel_easy`, `component_val` em `entitypage01.destaque`).
+- **YAML (`personalizacoes/nspanel_rotulos_botoes.yaml`):** `!extend refresh_hardware_buttons_labels` desenha os rótulos dos botões físicos nas páginas de botões (xstr y 446), com `buttons_bar_text_follow_color: "true"`.
+- **Blueprint `personalizacoes/nspanel_resumo_cards.yaml`:** ação e destaque dos cards (evento `esphome.nspanel_easy`, `component_val` em `entitypage01.destaque`).
 
 ## Problemas conhecidos
 
@@ -55,7 +58,7 @@ Mudanças já feitas:
 
 ## Roteiro
 
-1. Fork e base: aplicar as mudanças direto na fonte; GitHub Actions gerando o `.tft` (`hmi_build.yml`) e compilando o firmware.
+1. ~~Fork e base: aplicar as mudanças direto na fonte; GitHub Actions gerando o `.tft` (`hmi_build.yml`) e compilando o firmware.~~ Feito.
 2. Enxugar: remover os outros modelos e o tema claro.
 3. Firmware: cor do botão ligado; rótulos dos botões físicos em qualquer página; página principal configurável; resumo nativo (destaque e ações); versão e URL do `.tft` apontando para as releases do próprio repositório.
 4. Blueprint: simplificar e incorporar o dos cards.

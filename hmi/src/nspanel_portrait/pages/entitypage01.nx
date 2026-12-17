@@ -23,15 +23,196 @@ on entitypage01.load:
   {
     vis page_index,0
   }
-  // set background image and fg color to all components
-  b[0].pic=pic_background_main
-  for(sys0=3;sys0<=29;sys0++)
+  // fundo do resumo (imagem 136) e cores no estilo da Guition
+  b[0].pic=136
+  for(sys0=11;sys0<=37;sys0++)
   {
-    b[sys0].picc=pic_background_main
+    b[sys0].picc=136
     b[sys0].pco=color_pco_main
   }
+  // rótulos dos cards (IDs 11 a 19) em cinza-azulado; nome do painel em branco-gelo
+  for(sys0=11;sys0<=19;sys0++)
+  {
+    b[sys0].pco=36054
+  }
+  page_label.pco=59262
+  // relógio e data copiados da Home (o firmware atualiza os componentes globais de lá)
+  relogio.txt=home.time.txt
+  data.txt=home.date.txt
+  // destaque dos cards (2 bits por card), como na Guition
+  resumo_aplicado=destaque.val
+  sys0=destaque.val
+  // card 1
+  sys1=sys0%4
+  sys0=sys0/4
+  if(sys1==1)
+  {
+    sys2=137
+    sys3=65535
+  }else if(sys1==2)
+  {
+    sys2=138
+    sys3=64900
+  }else
+  {
+    sys2=136
+    sys3=59262
+  }
+  card01bg.picc=sys2
+  value01_icon.picc=sys2
+  value01_label.picc=sys2
+  value01.picc=sys2
+  value01.pco=sys3
+  // card 2
+  sys1=sys0%4
+  sys0=sys0/4
+  if(sys1==1)
+  {
+    sys2=137
+    sys3=65535
+  }else if(sys1==2)
+  {
+    sys2=138
+    sys3=64900
+  }else
+  {
+    sys2=136
+    sys3=59262
+  }
+  card02bg.picc=sys2
+  value02_icon.picc=sys2
+  value02_label.picc=sys2
+  value02.picc=sys2
+  value02.pco=sys3
+  // card 3
+  sys1=sys0%4
+  sys0=sys0/4
+  if(sys1==1)
+  {
+    sys2=137
+    sys3=65535
+  }else if(sys1==2)
+  {
+    sys2=138
+    sys3=64900
+  }else
+  {
+    sys2=136
+    sys3=59262
+  }
+  card03bg.picc=sys2
+  value03_icon.picc=sys2
+  value03_label.picc=sys2
+  value03.picc=sys2
+  value03.pco=sys3
+  // card 4
+  sys1=sys0%4
+  sys0=sys0/4
+  if(sys1==1)
+  {
+    sys2=137
+    sys3=65535
+  }else if(sys1==2)
+  {
+    sys2=138
+    sys3=64900
+  }else
+  {
+    sys2=136
+    sys3=59262
+  }
+  card04bg.picc=sys2
+  value04_icon.picc=sys2
+  value04_label.picc=sys2
+  value04.picc=sys2
+  value04.pco=sys3
+  // card 5
+  sys1=sys0%4
+  sys0=sys0/4
+  if(sys1==1)
+  {
+    sys2=137
+    sys3=65535
+  }else if(sys1==2)
+  {
+    sys2=138
+    sys3=64900
+  }else
+  {
+    sys2=136
+    sys3=59262
+  }
+  card05bg.picc=sys2
+  value05_icon.picc=sys2
+  value05_label.picc=sys2
+  value05.picc=sys2
+  value05.pco=sys3
+  // card 6
+  sys1=sys0%4
+  sys0=sys0/4
+  if(sys1==1)
+  {
+    sys2=137
+    sys3=65535
+  }else if(sys1==2)
+  {
+    sys2=138
+    sys3=64900
+  }else
+  {
+    sys2=136
+    sys3=59262
+  }
+  card06bg.picc=sys2
+  value06_icon.picc=sys2
+  value06_label.picc=sys2
+  value06.picc=sys2
+  value06.pco=sys3
+  // card 7
+  sys1=sys0%4
+  sys0=sys0/4
+  if(sys1==1)
+  {
+    sys2=137
+    sys3=65535
+  }else if(sys1==2)
+  {
+    sys2=138
+    sys3=64900
+  }else
+  {
+    sys2=136
+    sys3=59262
+  }
+  card07bg.picc=sys2
+  value07_icon.picc=sys2
+  value07_label.picc=sys2
+  value07.picc=sys2
+  value07.pco=sys3
+  // card 8
+  sys1=sys0%4
+  sys0=sys0/4
+  if(sys1==1)
+  {
+    sys2=137
+    sys3=65535
+  }else if(sys1==2)
+  {
+    sys2=138
+    sys3=64900
+  }else
+  {
+    sys2=136
+    sys3=59262
+  }
+  card08bg.picc=sys2
+  value08_icon.picc=sys2
+  value08_label.picc=sys2
+  value08.picc=sys2
+  value08.pco=sys3
+  vis button_back,0
   button_back.font=button_back_font
-  button_back.picc2=pic_background_main
+  button_back.picc2=136
   button_back.pco=color_pco_navigation
   page_index.pco=color_pco_navigation
   dim=brightness
@@ -78,51 +259,15 @@ on swipe.up:
   if(tch1==0)
   {
     swipec=swipey-tch3
-    // From Up to Down
-    if(swipec>100)
-    {
-      if(is_entitypage04==1)
-      {
-        page entitypage04
-      }else if(is_entitypage03==1)
-      {
-        page entitypage03
-      }else if(is_entitypage02==1)
-      {
-        page entitypage02
-      }else
-      {
-        page home_page_id
-      }
-    }
-    // Down to Up
-    swipec2=0-swipedy
+    // Empurrar de baixo para cima: volta para a página de onde veio
     if(swipec<-100)
     {
-      if(is_entitypage02==1) // Check if entitypage02 is active
+      if(resumo_origem>0)
       {
-        if(is_entitypage03==1) // Then check if entitypage03 is also active
-        {
-          page entitypage03 // Navigate to entitypage03 if both are active
-        }else if(is_entitypage04==1) // If entitypage03 is not active, but entitypage04 is
-        {
-          page entitypage04 // Navigate to entitypage04, skipping entitypage03
-        }else
-        {
-          page home_page_id // Fallback if neither entitypage03 nor entitypage04 is active
-        }
-      }else if(is_entitypage03==1) // If entitypage02 is not active, check entitypage03 directly
-      {
-        if(is_entitypage04==1) // Check if entitypage04 is active
-        {
-          page entitypage04 // Navigate to entitypage04, effectively skipping two pages
-        }else
-        {
-          page home_page_id // Fallback to home otherwise
-        }
+        page resumo_origem
       }else
       {
-        page home_page_id // Fallback to home if none of the conditions are met
+        page buttonpage01
       }
     }
   }
@@ -133,3 +278,399 @@ on swipestore.timer:
 
 on button_back.down:
   page home_page_id
+
+on card01.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on card01.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): avisa o HA, que executa a ação do card
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "entitypage01,short_click,card01",0
+    printh 00
+    printh FF FF FF
+  }
+
+on card02.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on card02.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): avisa o HA, que executa a ação do card
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "entitypage01,short_click,card02",0
+    printh 00
+    printh FF FF FF
+  }
+
+on card03.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on card03.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): avisa o HA, que executa a ação do card
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "entitypage01,short_click,card03",0
+    printh 00
+    printh FF FF FF
+  }
+
+on card04.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on card04.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): avisa o HA, que executa a ação do card
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "entitypage01,short_click,card04",0
+    printh 00
+    printh FF FF FF
+  }
+
+on card05.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on card05.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): avisa o HA, que executa a ação do card
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "entitypage01,short_click,card05",0
+    printh 00
+    printh FF FF FF
+  }
+
+on card06.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on card06.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): avisa o HA, que executa a ação do card
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "entitypage01,short_click,card06",0
+    printh 00
+    printh FF FF FF
+  }
+
+on card07.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on card07.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): avisa o HA, que executa a ação do card
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "entitypage01,short_click,card07",0
+    printh 00
+    printh FF FF FF
+  }
+
+on card08.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on card08.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): avisa o HA, que executa a ação do card
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "entitypage01,short_click,card08",0
+    printh 00
+    printh FF FF FF
+  }
+
+on relogio_tm.timer:
+  relogio.txt=home.time.txt
+  data.txt=home.date.txt
+
+on destaque_tm.timer:
+  if(destaque.val!=resumo_aplicado)
+  {
+    // destaque dos cards (2 bits por card), como na Guition
+    resumo_aplicado=destaque.val
+    sys0=destaque.val
+    // card 1
+    sys1=sys0%4
+    sys0=sys0/4
+    if(sys1==1)
+    {
+      sys2=137
+      sys3=65535
+    }else if(sys1==2)
+    {
+      sys2=138
+      sys3=64900
+    }else
+    {
+      sys2=136
+      sys3=59262
+    }
+    card01bg.picc=sys2
+    value01_icon.picc=sys2
+    value01_label.picc=sys2
+    value01.picc=sys2
+    value01.pco=sys3
+    // card 2
+    sys1=sys0%4
+    sys0=sys0/4
+    if(sys1==1)
+    {
+      sys2=137
+      sys3=65535
+    }else if(sys1==2)
+    {
+      sys2=138
+      sys3=64900
+    }else
+    {
+      sys2=136
+      sys3=59262
+    }
+    card02bg.picc=sys2
+    value02_icon.picc=sys2
+    value02_label.picc=sys2
+    value02.picc=sys2
+    value02.pco=sys3
+    // card 3
+    sys1=sys0%4
+    sys0=sys0/4
+    if(sys1==1)
+    {
+      sys2=137
+      sys3=65535
+    }else if(sys1==2)
+    {
+      sys2=138
+      sys3=64900
+    }else
+    {
+      sys2=136
+      sys3=59262
+    }
+    card03bg.picc=sys2
+    value03_icon.picc=sys2
+    value03_label.picc=sys2
+    value03.picc=sys2
+    value03.pco=sys3
+    // card 4
+    sys1=sys0%4
+    sys0=sys0/4
+    if(sys1==1)
+    {
+      sys2=137
+      sys3=65535
+    }else if(sys1==2)
+    {
+      sys2=138
+      sys3=64900
+    }else
+    {
+      sys2=136
+      sys3=59262
+    }
+    card04bg.picc=sys2
+    value04_icon.picc=sys2
+    value04_label.picc=sys2
+    value04.picc=sys2
+    value04.pco=sys3
+    // card 5
+    sys1=sys0%4
+    sys0=sys0/4
+    if(sys1==1)
+    {
+      sys2=137
+      sys3=65535
+    }else if(sys1==2)
+    {
+      sys2=138
+      sys3=64900
+    }else
+    {
+      sys2=136
+      sys3=59262
+    }
+    card05bg.picc=sys2
+    value05_icon.picc=sys2
+    value05_label.picc=sys2
+    value05.picc=sys2
+    value05.pco=sys3
+    // card 6
+    sys1=sys0%4
+    sys0=sys0/4
+    if(sys1==1)
+    {
+      sys2=137
+      sys3=65535
+    }else if(sys1==2)
+    {
+      sys2=138
+      sys3=64900
+    }else
+    {
+      sys2=136
+      sys3=59262
+    }
+    card06bg.picc=sys2
+    value06_icon.picc=sys2
+    value06_label.picc=sys2
+    value06.picc=sys2
+    value06.pco=sys3
+    // card 7
+    sys1=sys0%4
+    sys0=sys0/4
+    if(sys1==1)
+    {
+      sys2=137
+      sys3=65535
+    }else if(sys1==2)
+    {
+      sys2=138
+      sys3=64900
+    }else
+    {
+      sys2=136
+      sys3=59262
+    }
+    card07bg.picc=sys2
+    value07_icon.picc=sys2
+    value07_label.picc=sys2
+    value07.picc=sys2
+    value07.pco=sys3
+    // card 8
+    sys1=sys0%4
+    sys0=sys0/4
+    if(sys1==1)
+    {
+      sys2=137
+      sys3=65535
+    }else if(sys1==2)
+    {
+      sys2=138
+      sys3=64900
+    }else
+    {
+      sys2=136
+      sys3=59262
+    }
+    card08bg.picc=sys2
+    value08_icon.picc=sys2
+    value08_label.picc=sys2
+    value08.picc=sys2
+    value08.pco=sys3
+  }

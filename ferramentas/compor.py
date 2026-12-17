@@ -3,12 +3,12 @@ Reimplementação em Pillow do generate_images.sh, com fundo e botões trocávei
 import os, sys, yaml
 from PIL import Image
 
-PICS = "/home/claude/nsp/NSPanel-Easy/hmi/dev/pics"
+PICS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "hmi", "dev", "pics")
 def compor(out_dir, fundo, trocas=None, orient="portrait", coords_novas=None):
     trocas = trocas or {}
     coords_novas = coords_novas or {}
     os.makedirs(out_dir, exist_ok=True)
-    m = yaml.safe_load(open(os.path.join(PICS, "mapping.yaml")))
+    m = yaml.safe_load(open(os.path.join(PICS, "mapping.yaml"), encoding="utf-8"))
     bg = Image.open(fundo).convert("RGBA")
     feitos = {}
     for e in m:

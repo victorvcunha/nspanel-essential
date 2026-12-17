@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# Rótulos dos botões físicos também nas páginas de botões
+# (o NSPanel Easy só desenha na Home e no protetor de tela)
+# Cole na área "My customization" do YAML do NSPanel
+# (se já existir um bloco "substitutions:", junte a linha abaixo a ele).
+# ---------------------------------------------------------------------------
+substitutions:
+  # o rótulo acompanha a cor da barra e é redesenhado quando o estado muda
+  buttons_bar_text_follow_color: "true"
+
+script:
+  - id: !extend refresh_hardware_buttons_labels
+    then:
+      - lambda: |-
+          if (system_flags.tft_upload_active) return;
+          if (current_page_id >= PAGE_COUNT) return;
+          // Só nas páginas de botões (imagem de fundo 0, usada no recorte)
+          const char *fundo = nullptr;
+          if (current_page_id == get_page_id("buttonpage01") || current_page_id == get_page_id("buttonpage02") ||
+              current_page_id == get_page_id("buttonpage03") || current_page_id == get_page_id("buttonpage04")) {
+            fundo = "0";
+          }
+          if (fundo == nullptr) return;
+
+          // Cor igual à da barra (ligado/desligado); sem entidade, a cor do rótulo do blueprint
+          const auto &hw = id(hardware_settings);
+          uint16_t cor_esq = hw.button_left_enabled ? (hw.button_left_state ? id(buttons_color_on) : id(buttons_color_off))
+                                                    : id(button_left_label_color);
+          uint16_t cor_dir = hw.button_right_enabled ? (hw.button_right_state ? id(buttons_color_on) : id(buttons_color_off))
+                                                     : id(button_right_label_color);
+
+          auto desenha = [&](uint16_t x, const std::string &rotulo, uint16_t cor) {
+            uint8_t fonte = 1;  // texto
+            if (rotulo.size() == 3) {  // um único ícone MDI usa a fonte de ícones
+              const uint32_t cp = nspanel_easy::decode_nextion_icon_utf8(rotulo.c_str(), rotulo.size());
+              if (cp >= 0xE000 && cp <= 0xFD16) fonte = 7;
+            }
+            std::string txt = rotulo;
+            for (size_t p = 0; (p = txt.find('\\', p)) != std::string::npos; p += 2) txt.replace(p, 1, "\\\\");
+            for (size_t p = 0; (p = txt.find('"', p)) != std::string::npos; p += 2) txt.replace(p, 1, "\\\"");
+            // xstr x,y,w,h,fonte,cor,fundo,centro-x,centro-y,preenchimento(0 = recorte de imagem),"texto"
+            disp1->send_command_printf("xstr %u,446,120,24,%u,%u,%s,1,1,0,\"%s\"", static_cast<unsigned>(x),
+                                       static_cast<unsigned>(fonte), static_cast<unsigned>(cor), fundo, txt.c_str());
+          };
+          desenha(16, id(button_left_label), cor_esq);
+          desenha(184, id(button_right_label), cor_dir);

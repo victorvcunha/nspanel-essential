@@ -9,15 +9,13 @@ de Edward Firmo (licença MIT), a partir da versão **v2026.12.0**. Não acompan
 mais o projeto original. O README original foi mantido em
 [README.upstream.md](README.upstream.md) e a documentação original em `docs/`.
 
-## Estado
+## Estrutura
 
-Em transição. Hoje o `.tft` personalizado é gerado pelos scripts de
-[`projeto_fonte/`](projeto_fonte/), que aplicam patches sobre a fonte original:
-
-1. `gerar_imagens.py`: gera as imagens no estilo Guition.
-2. `personalizar.py`: edita `hmi/src/nspanel_portrait`.
-3. `build_tft.sh`: compila o `.tft` com o nxwright.
-4. `staging.sh` + `simular.py`: simulam o `.tft` e geram capturas.
+- `hmi/src/nspanel_portrait`: fonte da interface Nextion, já com o visual Guition.
+  O GitHub Actions compila o `.tft` a cada push na `main` e faz o commit em `hmi/`.
+- `ferramentas/`: geração das imagens no estilo Guition e simulador do `.tft`.
+- `personalizacoes/`: YAML dos rótulos dos botões físicos e blueprint dos cards do
+  resumo, até serem incorporados ao firmware e ao blueprint.
 
 ## Roteiro
 

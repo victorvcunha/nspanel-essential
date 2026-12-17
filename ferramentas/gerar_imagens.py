@@ -7,10 +7,18 @@ Nextion Editor) e prévias com textos de exemplo.
 import math
 import os
 
-import cairocffi as cairo
+import sys
+
+try:
+    import cairocffi as cairo
+except ImportError:  # no Windows, o pycairo já traz o cairo
+    import cairo
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = "/home/claude/nsp/saida"
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
+# Uso: gerar_imagens.py [pasta de saída]  (padrão: ferramentas/saida)
+OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(AQUI, "saida")
 os.makedirs(OUT, exist_ok=True)
 W, H = 320, 480
 
@@ -95,16 +103,15 @@ def card(nome, cor, borda, larg, w=BW, h=BH, m=0, r=16):
     return caminho
 
 
-FONTES = "/home/claude/nsp/fontes"
+FONTES = os.path.join(OUT, "fontes")
 os.makedirs(FONTES, exist_ok=True)
-fundo = tela("../fontes/fundo.png")
+fundo = tela("fontes/fundo.png")
 c_off = card("botao_off.png", CARD, BORDA, 1)
 c_on = card("botao_on.png", LIGADO, BORDA_LIG, 2)
 
 # ------------------------------------------------------------------ imagens para o .hmi
-import sys
-sys.path.insert(0, "/home/claude/nsp/tools")
-from compor import compor
+sys.path.insert(0, AQUI)
+from compor import compor  # noqa: E402
 SLOTS = os.path.join(OUT, "imagens_hmi")
 feitos = compor(SLOTS, fundo, {
     "buttons_pages_background_inactive_dark": c_off,
@@ -125,10 +132,16 @@ with open(os.path.join(SLOTS, "LEIA-ME.txt"), "w") as f:
         f.write(f"{slot:>3}  {ident}\n")
 
 # ------------------------------------------------------------------ prévias
-MDI = ImageFont.truetype("/home/claude/nsp/mdi/package/fonts/materialdesignicons-webfont.ttf", 30)
-MDI_S = ImageFont.truetype("/home/claude/nsp/mdi/package/fonts/materialdesignicons-webfont.ttf", 26)
-F = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+# Opcionais: precisam da fonte MDI (MDI_TTF) e da DejaVu (DEJAVU_DIR)
+MDI_TTF = os.environ.get("MDI_TTF", "")
+DEJAVU_DIR = os.environ.get("DEJAVU_DIR", "/usr/share/fonts/truetype/dejavu")
+if not (os.path.isfile(MDI_TTF) and os.path.isdir(DEJAVU_DIR)):
+    print("imagens do .hmi em", SLOTS, "(sem prévias: defina MDI_TTF e DEJAVU_DIR)")
+    sys.exit(0)
+MDI = ImageFont.truetype(MDI_TTF, 30)
+MDI_S = ImageFont.truetype(MDI_TTF, 26)
+F = os.path.join(DEJAVU_DIR, "DejaVuSans.ttf")
+FB = os.path.join(DEJAVU_DIR, "DejaVuSans-Bold.ttf")
 f16, f18, f22, f26 = (ImageFont.truetype(F, s) for s in (13, 15, 18, 22))
 fb22 = ImageFont.truetype(FB, 20)
 

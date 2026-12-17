@@ -53,20 +53,13 @@ on buttonpage01.load:
     }
     b[sys0].txt=""
   }
-  if(chips_buttons==1)
+  // Visual Guition: sem título, sem chips e sem o X
+  vis page_label,0
+  vis label_chips,0
+  vis button_back,0
+  for(sys0=51;sys0<=60;sys0++)
   {
-    // The title goes under the chips
-    vis page_label,0
-    sys0=51  // id of chip_relay1 on this page
-    call chips_copy_home
-  }else
-  {
-    // No chips: the title stays at the top, where the chips would be
-    vis label_chips,0
-    for(sys0=51;sys0<=60;sys0++)
-    {
-      vis sys0,0
-    }
+    vis sys0,0
   }
   // Set up button slots from bitmask
   for(sys0=0;sys0<8;sys0++)
@@ -115,10 +108,19 @@ on swipe.up:
   if(tch0==0)
   {
     swipec=swipex-tch2
-    // From Left to Right
+    // From Left to Right: última página de botões ativa (loop)
     if(swipec>swipedx)
     {
-      page home_page_id
+      if(is_buttonpage04>=1)
+      {
+        page buttonpage04
+      }else if(is_buttonpage03>=1)
+      {
+        page buttonpage03
+      }else if(is_buttonpage02>=1)
+      {
+        page buttonpage02
+      }
     }
     // Right to Left
     swipec2=0-swipedx
@@ -143,51 +145,14 @@ on swipe.up:
   if(tch1==0)
   {
     swipec=swipey-tch3
-    // From Up to Down
+    // Puxar de cima para baixo: abre o resumo
+    // (no aparelho o sinal é o inverso do simulador: tela montada com rotação de 180°)
     if(swipec>100)
     {
-      if(is_buttonpage04>=1)
+      if(is_entitypage01>=1)
       {
-        page buttonpage04
-      }else if(is_buttonpage03>=1)
-      {
-        page buttonpage03
-      }else if(is_buttonpage02>=1)
-      {
-        page buttonpage02
-      }else
-      {
-        page home_page_id
-      }
-    }
-    // Down to Up
-    swipec2=0-swipedy
-    if(swipec<-100)
-    {
-      if(is_buttonpage02>=1)
-      {
-        if(is_buttonpage03>=1)
-        {
-          page buttonpage03
-        }else if(is_buttonpage04>=1)
-        {
-          page buttonpage04
-        }else
-        {
-          page home_page_id
-        }
-      }else if(is_buttonpage03>=1)
-      {
-        if(is_buttonpage04>=1)
-        {
-          page buttonpage04
-        }else
-        {
-          page home_page_id
-        }
-      }else
-      {
-        page home_page_id
+        resumo_origem=dp
+        page entitypage01
       }
     }
   }
@@ -210,10 +175,27 @@ on click_timer.timer:
   click_timer.en=0
 
 on button01.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
   click_comp.txt="button01"
   click_timer.en=1
 
 on button01.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1>40)
+  {
+    click_timer.en=0  // foi um deslize: não aciona o botão
+  }
   if(click_timer.en==1)
   {
     click_timer.en=0
@@ -238,10 +220,27 @@ on button01.up:
   }
 
 on button02.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
   click_comp.txt="button02"
   click_timer.en=1
 
 on button02.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1>40)
+  {
+    click_timer.en=0  // foi um deslize: não aciona o botão
+  }
   if(click_timer.en==1)
   {
     click_timer.en=0
@@ -266,10 +265,27 @@ on button02.up:
   }
 
 on button03.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
   click_comp.txt="button03"
   click_timer.en=1
 
 on button03.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1>40)
+  {
+    click_timer.en=0  // foi um deslize: não aciona o botão
+  }
   if(click_timer.en==1)
   {
     click_timer.en=0
@@ -294,10 +310,27 @@ on button03.up:
   }
 
 on button04.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
   click_comp.txt="button04"
   click_timer.en=1
 
 on button04.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1>40)
+  {
+    click_timer.en=0  // foi um deslize: não aciona o botão
+  }
   if(click_timer.en==1)
   {
     click_timer.en=0
@@ -322,10 +355,27 @@ on button04.up:
   }
 
 on button05.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
   click_comp.txt="button05"
   click_timer.en=1
 
 on button05.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1>40)
+  {
+    click_timer.en=0  // foi um deslize: não aciona o botão
+  }
   if(click_timer.en==1)
   {
     click_timer.en=0
@@ -350,10 +400,27 @@ on button05.up:
   }
 
 on button06.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
   click_comp.txt="button06"
   click_timer.en=1
 
 on button06.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1>40)
+  {
+    click_timer.en=0  // foi um deslize: não aciona o botão
+  }
   if(click_timer.en==1)
   {
     click_timer.en=0
@@ -378,10 +445,27 @@ on button06.up:
   }
 
 on button07.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
   click_comp.txt="button07"
   click_timer.en=1
 
 on button07.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1>40)
+  {
+    click_timer.en=0  // foi um deslize: não aciona o botão
+  }
   if(click_timer.en==1)
   {
     click_timer.en=0
@@ -406,10 +490,27 @@ on button07.up:
   }
 
 on button08.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
   click_comp.txt="button08"
   click_timer.en=1
 
 on button08.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1>40)
+  {
+    click_timer.en=0  // foi um deslize: não aciona o botão
+  }
   if(click_timer.en==1)
   {
     click_timer.en=0
@@ -430,5 +531,23 @@ on button08.up:
       prints lastclick.txt,0
       printh 00
       printh FF FF FF
+    }
+  }
+
+on cor_guition.timer:
+  // nome (IDs 19 a 26) e status (IDs 35 a 42) no estilo da Guition:
+  // o firmware escreve o botão ligado em cinza-escuro (10597), feito para o card claro original
+  for(sys0=19;sys0<=26;sys0++)
+  {
+    if(b[sys0].pco==10597)
+    {
+      b[sys0].pco=65535
+    }
+  }
+  for(sys0=35;sys0<=42;sys0++)
+  {
+    if(b[sys0].pco!=48699)
+    {
+      b[sys0].pco=48699
     }
   }

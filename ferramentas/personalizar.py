@@ -19,7 +19,7 @@ def ler(p):
 
 
 def gravar(p, s):
-    open(p, "w", encoding="utf-8").write(s)
+    open(p, "w", encoding="utf-8", newline="\n").write(s)
 
 
 def troca(s, velho, novo, n=1):

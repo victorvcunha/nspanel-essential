@@ -93,6 +93,22 @@ Os controles são os originais, com as cores do painel Guition:
   (laranja para aquecer, azul para resfriar...) e os outros ficam em `#7E8BA3`.
 - **Listas e teclado:** seleção, confirmação e teclado numérico usam os mesmos cards.
 
+### Luz
+
+Como o detalhe da luz do painel Guition, tudo fica numa tela só, conforme o que a luz tem:
+
+- **Cabeçalho:** ícone e nome da luz, o botão de liga/desliga (âmbar quando ligada) e o X. Com efeitos, o botão
+  dos efeitos fica no lugar do ícone e o efeito atual aparece no card da cor.
+- **Cor:** um slider vertical de cor no lugar da roda de cores do Guition, que não cabe na tela estreita do
+  NSPanel. Escolhe o tom com a saturação toda; o título "Cor" fica na cor escolhida. Para voltar ao branco, use
+  as temperaturas abaixo.
+- **Brilho:** slider vertical (de 1% a 100%), à direita do card da cor; numa luz sem cor, no centro. Com a luz
+  desligada, o valor mostra "--".
+- **Temperaturas predefinidas:** no rodapé, 6 bolinhas (2200, 2700, 3000, 4000, 5000 e 6500 K, dentro da faixa
+  da luz). A mais próxima da temperatura atual (até 250 K) fica com a borda ciano. Numa luz com modo branco e sem
+  temperatura, o rodapé tem só o botão de branco.
+- **Só liga/desliga:** um botão grande de liga/desliga no centro.
+
 ## Botões físicos
 
 Os dois botões abaixo da tela controlam os relés ou as entidades escolhidas no blueprint.

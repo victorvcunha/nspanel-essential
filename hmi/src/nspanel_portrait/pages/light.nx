@@ -1,36 +1,45 @@
+// Página da luz, como o detalhe da luz do painel Guition: tudo numa tela só.
+// Luz com cor: card da cor (slider vertical do matiz) à esquerda e card do brilho à direita.
+// Luz sem cor: o card do brilho no centro. Com temperatura: as temperaturas predefinidas no rodapé.
 on light.load:
   if(api==0)
   {
     page home_page_id
   }
-  // Hide new hotspots
-  vis sub_calc,0
-  vis sub_hsv,0
-  vis sub_send,0
-  // All tab controls hidden by default; mask-driven logic below sets visibility
-  vis light_button,0
-  vis lightslider,0
-  vis light_value,0
-  vis light_value_2,0
-  vis temp_button,0
-  vis tempslider,0
-  vis temp_value,0
-  vis temp_value_2,0
-  vis color_button,0
-  vis colorwheel,0
+  // Tudo escondido; o timer features mostra o que a luz tem (light_features_mask, do firmware)
   vis effect_button,0
-  // vis power_button,0 // Light always have on/off
+  vis pnl_cor,0
+  vis pnl_bri,0
+  vis pnl_bri_c,0
+  vis cor_title,0
+  vis effect_label,0
+  vis colorslider,0
+  vis light_value,0
+  vis bri_caption,0
+  vis lightslider,0
+  vis light_value_2,0
+  vis bri_caption_c,0
+  vis lightslider_c,0
+  vis dot0,0
+  vis dot1,0
+  vis dot2,0
+  vis dot3,0
+  vis dot4,0
+  vis dot5,0
+  vis dot_w,0
+  vis power_big,0
+  vis hsv2rgb,0
+  vis rgb888to565,0
+  vis sub_send,0
+  vis sub_dots,0
+  vis sub_kelvin,0
+  kmin.val=2000
+  kmax.val=6500
+  preset.val=-1
   light_value.pco=color_pco_main
   light_value_2.pco=color_pco_main
-  temp_value.pco=color_pco_main
-  temp_value_2.pco=color_pco_main
-  effect_button.pco=color_pco_secondary
-  effect_label.pco=color_pco_secondary
-  power_button.pco=color_pco_secondary
-  // Back button (shown on all pages)
-  button_back.font=button_back_font
+  cor_title.pco=color_pco_main
   button_back.pco=color_pco_navigation
-  // Header (shown on all pages)
   icon_state.pco=color_pco_main
   page_label.pco=color_pco_main
   dim=brightness
@@ -39,14 +48,30 @@ on light.load:
 on light.unload:
   light_features_mask=0
 
+on button_back.down:
+  page back_page_id
+
+on power_button.up:
+  power_button.pco=15966
+
+on power_big.up:
+  power_big.pco=15966
+
+on effect_button.up:
+  effect_button.pco=15966
+
+// ------------------------------------------------------------------ brilho
+on lightslider.slide:
+  lightslider_c.val=lightslider.val
+  covx lightslider.val,va1.txt,0,0
+  light_value.txt=va1.txt+boot.units_sep.txt+"%"
+  light_value_2.txt=light_value.txt
+
 on lightslider.up:
   covx lightslider.val,va1.txt,0,0
-  light_value.txt=va1.txt
-  light_value.txt+=boot.units_sep.txt
-  light_value.txt+="%"
-  light_value_2.txt=va1.txt
-  light_value_2.txt+=boot.units_sep.txt
-  light_value_2.txt+="%"
+  light_value.txt=va1.txt+boot.units_sep.txt+"%"
+  light_value_2.txt=light_value.txt
+  lightslider_c.val=lightslider.val
   lightsetting.txt="light,brightness_pct,"+va1.txt
   printh 92
   prints "localevent",0
@@ -55,19 +80,52 @@ on lightslider.up:
   printh 00
   printh FF FF FF
 
-on lightslider.slide:
-  covx lightslider.val,va1.txt,0,0
-  light_value.txt=va1.txt
-  light_value.txt+=boot.units_sep.txt
-  light_value.txt+="%"
-  light_value_2.txt=va1.txt
-  light_value_2.txt+=boot.units_sep.txt
-  light_value_2.txt+="%"
+on lightslider_c.slide:
+  lightslider.val=lightslider_c.val
+  covx lightslider_c.val,va1.txt,0,0
+  light_value_2.txt=va1.txt+boot.units_sep.txt+"%"
+  light_value.txt=light_value_2.txt
 
-on hsv2rgb.up:
+on lightslider_c.up:
+  lightslider.val=lightslider_c.val
+  covx lightslider_c.val,va1.txt,0,0
+  light_value_2.txt=va1.txt+boot.units_sep.txt+"%"
+  light_value.txt=light_value_2.txt
+  lightsetting.txt="light,brightness_pct,"+va1.txt
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints lightsetting.txt,0
+  printh 00
+  printh FF FF FF
+
+// ------------------------------------------------------------------ cor (matiz, saturação total)
+on colorslider.slide:
+  // Prévia: o título "Cor" na cor escolhida
+  h.val=colorslider.val*1536
+  h.val/=360
+  s.val=255
+  v.val=255
+  click hsv2rgb,1
+  click rgb888to565,1
+  cor_title.pco=rgb565.val
+
+on colorslider.up:
+  h.val=colorslider.val*1536
+  h.val/=360
+  s.val=255
+  v.val=255
+  click hsv2rgb,1
+  click rgb888to565,1
+  cor_title.pco=rgb565.val
+  // Em cor, nenhuma temperatura fica escolhida
+  preset.val=-1
+  click sub_dots,1
+  click sub_send,1
+
+on hsv2rgb.down:
   // https://de.wikipedia.org/wiki/HSV-Farbraum#Umrechnung_HSV_in_RGB
-  // The values range from 0..255 instead of 0..1
-  // h ranges from 0..(6*256)
+  // Valores de 0 a 255 em vez de 0 a 1; h vai de 0 a 6*256
   if(s.val>=256)
   {
     s.val=255
@@ -85,8 +143,8 @@ on hsv2rgb.up:
   f.val=h.val&0xff
   p.val=256-s.val
   p.val*=v.val
-  p.val=p.val>>8// / 256
-  q.val=s.val*f.val// 0-256*256 = 0-65536
+  p.val=p.val>>8
+  q.val=s.val*f.val
   q.val=65536-q.val
   q.val*=v.val
   q.val=q.val>>16
@@ -95,7 +153,6 @@ on hsv2rgb.up:
   t.val=65536-t.val
   t.val*=v.val
   t.val=t.val>>16
-  //
   f.val=h.val>>8
   if(f.val==1)
   {
@@ -129,7 +186,7 @@ on hsv2rgb.up:
     b.val=p.val
   }
 
-on rgb888to565.up:
+on rgb888to565.down:
   r.val=r.val&0xff
   g.val=g.val&0xff
   b.val=b.val&0xff
@@ -142,338 +199,8 @@ on rgb888to565.up:
   sys2+=sys1
   rgb565.val=sys2
 
-on tempslider.up:
-  sys0=tempslider.minval+tempslider.maxval-tempslider.val
-  covx sys0,va1.txt,0,0
-  temp_value.txt=va1.txt
-  temp_value.txt+=boot.units_sep.txt
-  temp_value.txt+="K"
-  temp_value_2.txt=va1.txt
-  temp_value_2.txt+=boot.units_sep.txt
-  temp_value_2.txt+="K"
-  lightsetting.txt="light,color_temp_kelvin,"+va1.txt
-  printh 92
-  prints "localevent",0
-  printh 00
-  prints lightsetting.txt,0
-  printh 00
-  printh FF FF FF
-
-on tempslider.slide:
-  sys0=tempslider.minval+tempslider.maxval-tempslider.val
-  covx sys0,va1.txt,0,0
-  temp_value.txt=va1.txt
-  temp_value.txt+=boot.units_sep.txt
-  temp_value.txt+="K"
-  temp_value_2.txt=va1.txt
-  temp_value_2.txt+=boot.units_sep.txt
-  temp_value_2.txt+="K"
-
-on colorwheel.down:
-  // Mark wheel as actively touched.
-  va_active.val=1
-  va_idle.val=0
-  va_committed.val=0
-  //
-  // Compute initial field/ring from press coords.
-  sya0=tch0
-  sya1=tch1
-  sys0=colorwheel.w/2
-  sys0+=colorwheel.x
-  sys1=colorwheel.h/2
-  sys1+=colorwheel.y
-  sya0-=sys0
-  sya1-=sys1
-  click sub_calc,1
-  //
-  // Save as last values, update preview.
-  va_lastF.val=field.val
-  va_lastR.val=ring.val
-  click sub_hsv,1
-  //
-  // Start polling.
-  tm_poll.en=1
-
-on colorwheel.up:
-  // Stop polling.
-  tm_poll.en=0
-  va_active.val=0
-  //
-  // If we haven't already committed during idle, send now.
-  if(va_committed.val==0)
-  {
-    click sub_send,1
-  }
-
-on button_back.down:
-  page back_page_id
-
-on power_button.up:
-  power_button.pco=15966
-
-on effect_button.up:
-  effect_button.pco=15966
-
-on light_button.down:
-  // Show brightness controls
-  light_button.val=1
-  vis lightslider,1
-  vis light_value,1
-  vis light_value_2,1
-  // Hide temperature controls
-  temp_button.val=0
-  vis tempslider,0
-  vis temp_value,0
-  // Hide color controls
-  color_button.val=0
-  vis colorwheel,0
-
-on temp_button.down:
-  sys0=light_features_mask&16
-  if(sys0>0)
-  {
-    // White without colour temperature: there is no slider to show, so the
-    // button sets the light to white, keeping the tab shown and its brightness
-    temp_button.val=0
-    covx lightslider.val,va1.txt,0,0
-    lightsetting.txt="light,white,"+va1.txt
-    printh 92
-    prints "localevent",0
-    printh 00
-    prints lightsetting.txt,0
-    printh 00
-    printh FF FF FF
-  }else
-  {
-    // Hide brightness controls
-    light_button.val=0
-    vis lightslider,0
-    vis light_value,0
-    // Show temperature controls
-    temp_button.val=1
-    vis tempslider,1
-    vis temp_value,1
-    vis temp_value_2,1
-    // Hide color controls
-    color_button.val=0
-    vis colorwheel,0
-  }
-
-on color_button.down:
-  // Hide brightness controls
-  light_button.val=0
-  vis lightslider,0
-  vis light_value,0
-  // Hide temperature controls
-  temp_button.val=0
-  vis tempslider,0
-  vis temp_value,0
-  // Hide color controls
-  color_button.val=1
-  vis colorwheel,1
-
-on sub_calc.down:
-  // Field/ring calculation subroutine. Reads sya0, sya1 (relative coords).
-  // Writes field.val and ring.val.
-  // Caller must set sya0, sya1 before calling: click sub_calc,1
-  //
-  // Determine ring (squared radius comparison).
-  ring.val=0
-  sys0=sya0*sya0
-  sys1=sya1*sya1
-  sys0+=sys1
-  if(sys0>=156)
-  {
-    ring.val++
-  }
-  if(sys0>=625)
-  {
-    ring.val++
-  }
-  if(sys0>=1406)
-  {
-    ring.val++
-  }
-  if(sys0>=2500)
-  {
-    ring.val++
-  }
-  if(sys0>=3906)
-  {
-    ring.val++
-  }
-  if(sys0>=5625)
-  {
-    ring.val++
-  }
-  if(sys0>=7656)
-  {
-    ring.val++
-  }
-  //
-  // Determine quadrant. Pixel y is inverted vs. math y.
-  sya1*=-1
-  sys2=0
-  if(sya1<0)
-  {
-    sys2+=2
-  }
-  sys0=sya0*sya1
-  if(sys0<0)
-  {
-    sys2+=1
-    sys1=sya1
-    sya1=sya0
-    sya0=sys1
-  }
-  field.val=sys2*6
-  //
-  // Drop signs.
-  if(sya0<0)
-  {
-    sya0*=-1
-  }
-  if(sya1<0)
-  {
-    sya1*=-1
-  }
-  //
-  // Determine field within quadrant (tan*100000 comparison).
-  // Guard against division by zero when touch is exactly on the vertical axis
-  // (sya0==0 means tan(angle)=infinity, which falls past every threshold).
-  if(sya0==0)
-  {
-    field.val+=5
-  }else
-  {
-    sys0=100000*sya1
-    sys0/=sya0
-    if(sys0>=26794)
-    {
-      field.val++
-    }
-    if(sys0>=57735)
-    {
-      field.val++
-    }
-    if(sys0>=99999)
-    {
-      field.val++
-    }
-    if(sys0>=173205)
-    {
-      field.val++
-    }
-    if(sys0>=373205)
-    {
-      field.val++
-    }
-  }
-
-on tm_poll.timer:
-  // Safety: if not active, disable and bail.
-  if(va_active.val==0)
-  {
-    tm_poll.en=0
-  }
-  //
-  // Pre-compute bounds (Nextion if doesn't accept inline math).
-  sys0=colorwheel.x
-  sys1=colorwheel.x+colorwheel.w
-  sys2=colorwheel.y
-  sya0=colorwheel.y+colorwheel.h
-  //
-  // Bounds check: ignore samples outside the wheel.
-  // Keeps last valid field/ring per design choice.
-  if(tch0<sys0)
-  {
-    tm_poll.en=tm_poll.en
-  }else if(tch0>=sys1)
-  {
-    tm_poll.en=tm_poll.en
-  }else if(tch1<sys2)
-  {
-    tm_poll.en=tm_poll.en
-  }else if(tch1>=sya0)
-  {
-    tm_poll.en=tm_poll.en
-  }else
-  {
-    // In bounds. Compute relative coords and run calc.
-    sya0=tch0
-    sya1=tch1
-    sys0=colorwheel.w/2
-    sys0+=colorwheel.x
-    sys1=colorwheel.h/2
-    sys1+=colorwheel.y
-    sya0-=sys0
-    sya1-=sys1
-    click sub_calc,1
-    //
-    // Did field or ring change?
-    if(field.val!=va_lastF.val)
-    {
-      va_lastF.val=field.val
-      va_lastR.val=ring.val
-      va_idle.val=0
-      va_committed.val=0
-      click sub_hsv,1
-    }else if(ring.val!=va_lastR.val)
-    {
-      va_lastF.val=field.val
-      va_lastR.val=ring.val
-      va_idle.val=0
-      va_committed.val=0
-      click sub_hsv,1
-    }else
-    {
-      // No change. Bump idle counter.
-      va_idle.val++
-      if(va_idle.val>=10)
-      {
-        // 10 ticks * 100ms = 1s of stillness. Commit.
-        if(va_committed.val==0)
-        {
-          click sub_send,1
-        }
-      }
-    }
-  }
-
-on sub_hsv.down:
-  // HSV preview subroutine. Reads field.val, ring.val.
-  // Computes RGB and draws preview circle inside color_button.
-  // Does NOT send to HA.
-  //
-  h.val=23-field.val
-  h.val*=6*256
-  h.val/=24
-  //
-  s.val=ring.val*256
-  s.val/=8
-  //
-  v.val=255
-  click hsv2rgb,0
-  click rgb888to565,0
-  //
-  // Draw filled preview circle, full size of color_button minus 1px margin.
-  // Center: (x + w/2, y + h/2). Radius: min(w,h)/2 - 1.
-  sys0=color_button.w
-  sys0/=2
-  sys0+=color_button.x
-  sys1=color_button.h
-  sys1/=2
-  sys1+=color_button.y
-  sys2=color_button.w
-  if(color_button.h<sys2)
-  {
-    sys2=color_button.h
-  }
-  sys2/=2
-  cirs sys0,sys1,sys2,rgb565.val
-
 on sub_send.down:
-  // Send current color to HA. Reads r.val, g.val, b.val (already computed by sub_hsv).
+  // Manda a cor (r, g, b, já calculados) para o HA
   covx r.val,va1.txt,0,0
   covx g.val,va2.txt,0,0
   covx b.val,va3.txt,0,0
@@ -487,57 +214,165 @@ on sub_send.down:
   va1.txt=""
   va2.txt=""
   va3.txt=""
-  va_committed.val=1
 
+// ------------------------------------------------------------------ temperaturas predefinidas
+on sub_dots.down:
+  // Desenha as bolinhas: a de preset.val (0 a 5) com a borda ciano; -1 nenhuma
+  dot0.picc=@pic(picture-0139)
+  dot1.picc=@pic(picture-0139)
+  dot2.picc=@pic(picture-0139)
+  dot3.picc=@pic(picture-0139)
+  dot4.picc=@pic(picture-0139)
+  dot5.picc=@pic(picture-0139)
+  if(preset.val==0)
+  {
+    dot0.picc=@pic(picture-0141)
+  }else if(preset.val==1)
+  {
+    dot1.picc=@pic(picture-0141)
+  }else if(preset.val==2)
+  {
+    dot2.picc=@pic(picture-0141)
+  }else if(preset.val==3)
+  {
+    dot3.picc=@pic(picture-0141)
+  }else if(preset.val==4)
+  {
+    dot4.picc=@pic(picture-0141)
+  }else if(preset.val==5)
+  {
+    dot5.picc=@pic(picture-0141)
+  }
+
+on sub_kelvin.down:
+  // Temperatura da bolinha preset.val (2200, 2700, 3000, 4000, 5000 e 6500 K), dentro da faixa da luz,
+  // mandada para o HA
+  if(preset.val==0)
+  {
+    kelvin.val=2200
+  }else if(preset.val==1)
+  {
+    kelvin.val=2700
+  }else if(preset.val==2)
+  {
+    kelvin.val=3000
+  }else if(preset.val==3)
+  {
+    kelvin.val=4000
+  }else if(preset.val==4)
+  {
+    kelvin.val=5000
+  }else
+  {
+    kelvin.val=6500
+  }
+  if(kelvin.val<kmin.val)
+  {
+    kelvin.val=kmin.val
+  }
+  if(kelvin.val>kmax.val)
+  {
+    kelvin.val=kmax.val
+  }
+  click sub_dots,1
+  covx kelvin.val,va1.txt,0,0
+  lightsetting.txt="light,color_temp_kelvin,"+va1.txt
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints lightsetting.txt,0
+  printh 00
+  printh FF FF FF
+  cor_title.pco=color_pco_main
+
+on dot0.down:
+  preset.val=0
+  click sub_kelvin,1
+
+on dot1.down:
+  preset.val=1
+  click sub_kelvin,1
+
+on dot2.down:
+  preset.val=2
+  click sub_kelvin,1
+
+on dot3.down:
+  preset.val=3
+  click sub_kelvin,1
+
+on dot4.down:
+  preset.val=4
+  click sub_kelvin,1
+
+on dot5.down:
+  preset.val=5
+  click sub_kelvin,1
+
+on dot_w.down:
+  // Luz com modo branco e sem temperatura: volta ao branco, com o brilho mostrado
+  covx lightslider.val,va1.txt,0,0
+  lightsetting.txt="light,white,"+va1.txt
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints lightsetting.txt,0
+  printh 00
+  printh FF FF FF
+
+// ------------------------------------------------------------------ o que a luz tem
 on features.timer:
   if(light_features_mask>0)
   {
     features.en=0
-    // Feature mask: bit0=brightness, bit1=temp, bit2=color, bit3=effects, bit4=white (without temp)
-    // Show tab buttons for supported features only; activate highest-priority tab
-    sys0=light_features_mask&1
-    sys1=0
+    // Bits: 0 brilho, 1 temperatura, 2 cor, 3 efeitos, 4 branco (sem temperatura)
+    sys0=light_features_mask&4
+    sys1=light_features_mask&1
     if(sys0>0)
     {
-      vis light_button,1
-      light_button.val=1
-      vis lightslider,1
-      vis light_value,1
+      vis pnl_cor,1
+      vis cor_title,1
+      vis effect_label,1
+      vis colorslider,1
+      if(sys1>0)
+      {
+        vis pnl_bri,1
+        vis light_value,1
+        vis bri_caption,1
+        vis lightslider,1
+      }
+    }else if(sys1>0)
+    {
+      vis pnl_bri_c,1
       vis light_value_2,1
-      sys1=1
+      vis bri_caption_c,1
+      vis lightslider_c,1
+    }else
+    {
+      vis power_big,1
     }
     sys0=light_features_mask&2
     if(sys0>0)
     {
-      vis temp_button,1
-      if(sys1==0)
-      {
-        temp_button.val=1
-        vis tempslider,1
-        vis temp_value,1
-        vis temp_value_2,1
-        sys1=1
-      }
-    }
-    sys0=light_features_mask&4
-    if(sys0>0)
+      vis dot0,1
+      vis dot1,1
+      vis dot2,1
+      vis dot3,1
+      vis dot4,1
+      vis dot5,1
+    }else
     {
-      vis color_button,1
-      if(sys1==0)
+      sys0=light_features_mask&16
+      if(sys0>0)
       {
-        color_button.val=1
-        vis colorwheel,1
+        vis dot_w,1
       }
     }
     sys0=light_features_mask&8
     if(sys0>0)
     {
+      // Efeitos: o botão fica no lugar do ícone, no cabeçalho
+      vis icon_state,0
       vis effect_button,1
-    }
-    sys0=light_features_mask&16
-    if(sys0>0)
-    {
-      // The temperature button sets the light to white (see temp_button)
-      vis temp_button,1
     }
   }

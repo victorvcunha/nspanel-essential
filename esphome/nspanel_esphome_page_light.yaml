@@ -17,7 +17,7 @@ display:
         - lambda: |-
             if (page_id != get_page_id("light")) return;  // Page light
             if (touch_event) return;                      // Ignore touch and process only release
-            if (component_id == 21) {                     // power button
+            if (component_id == 4 or component_id == 25) {  // power button (header) or power_big (on/off light)
               ESP_LOGD("${TAG_PAGE_LIGHT}", "Power button tapped, informing HA");
               fire_ha_event("action_call", {
                 {"action", "light.toggle"},
@@ -25,7 +25,7 @@ display:
               });
               return;
             }
-            if (component_id == 32) {                     // effect_button
+            if (component_id == 3) {                      // effect_button
               ESP_LOGD("${TAG_PAGE_LIGHT}", "Effect button tapped, opening popup select");
               popup_select_open->execute(
                 get_page_id("light"),
@@ -130,8 +130,10 @@ script:
           }
 
   # Renders the light page from the Blueprint's entity snapshot (#636): the title and icon, then the
-  # brightness, colour temperature and effect, as the Blueprint wrote them (the effect list, the features
-  # mask and the picker context only when the page opens).
+  # brightness, colour, colour temperature preset and effect, as the Blueprint wrote them (the effect list,
+  # the features mask and the picker context only when the page opens).
+  # NSPanel Essential: the layout of the Guition panel's light details: colour (hue) and brightness sliders
+  # side by side (brightness alone in the middle without colour) and the colour temperature presets below.
   - id: !extend entity_snapshot_received
     then:
       - lambda: |-
@@ -146,21 +148,44 @@ script:
           const LightFeatures features = light_features(*entity);
           const char *unit_space = entity_snapshot.compact_unit_display ? "" : " ";
 
+          // Power: amber when on, as an icon switched on in the Guition palette
+          const bool is_on = entity->state == "on";
+          const uint16_t power_color = is_on ? Colors::GUITION_ICON_ON : Colors::GUITION_ICON_OFF;
+          disp1->send_command_printf("power_button.pco=%" PRIu16, power_color);
+          disp1->send_command_printf("power_big.pco=%" PRIu16, power_color);
+
           if (features.brightness) {
             const int brightness_pct = light_brightness_pct(*entity);
-            disp1->send_command_printf("lightslider.val=%d", brightness_pct);
-            disp1->send_command_printf("light_value.txt=\"%d%s%%\"", brightness_pct, unit_space);
-            disp1->send_command_printf("light_value_2.txt=\"%d%s%%\"", brightness_pct, unit_space);
-            disp1->send_command("power_button.pco=48699");  // NSPanel Essential: Guition secondary text (#B8C4D8)
+            const int slider = std::max(brightness_pct, 1);  // the sliders start at 1%, as in the Guition panel
+            disp1->send_command_printf("lightslider.val=%d", slider);
+            disp1->send_command_printf("lightslider_c.val=%d", slider);
+            if (is_on) {
+              disp1->send_command_printf("light_value.txt=\"%d%s%%\"", brightness_pct, unit_space);
+              disp1->send_command_printf("light_value_2.txt=\"%d%s%%\"", brightness_pct, unit_space);
+            } else {
+              disp1->send_command("light_value.txt=\"--\"");
+              disp1->send_command("light_value_2.txt=\"--\"");
+            }  // if (on)
           }  // if (brightness)
 
+          if (features.color) {
+            // The hue slider shows the light's colour; the card's title takes the colour while the light is in it
+            const int hue = light_hue(*entity);
+            if (hue >= 0) {
+              disp1->send_command_printf("colorslider.val=%d", hue);
+              disp1->send_command_printf("cor_title.pco=%" PRIu16, light_hue_rgb565(hue));
+            } else {
+              disp1->send_command("cor_title.pco=color_pco_main");
+            }  // if (in a colour)
+          }  // if (color)
+
           if (features.color_temp) {
+            // The page keeps the presets within the light's range, and highlights the one it is at
             const LightColorTemp temp = light_color_temp(*entity);
-            disp1->send_command_printf("temp_value.txt=\"%dK\"", temp.current);
-            disp1->send_command_printf("temp_value_2.txt=\"%dK\"", temp.current);
-            disp1->send_command_printf("tempslider.val=%d", temp.min + temp.max - temp.current);
-            disp1->send_command_printf("tempslider.minval=%d", temp.min);
-            disp1->send_command_printf("tempslider.maxval=%d", temp.max);
+            disp1->send_command_printf("kmin.val=%d", temp.min);
+            disp1->send_command_printf("kmax.val=%d", temp.max);
+            disp1->send_command_printf("preset.val=%d", light_preset_index(*entity, temp));
+            disp1->send_command("click sub_dots,1");
           }  // if (color_temp)
 
           // The active effect, shown under the effect button (#274); lights report "None" without one.
@@ -191,7 +216,8 @@ script:
           }  // if (effects)
 
           if (entity_snapshot.constructor) {
-            // Bit 0 brightness, bit 1 temperature, bit 2 colour, bit 3 effects, bit 4 white without temperature
+            // Bit 0 brightness, bit 1 temperature, bit 2 colour, bit 3 effects, bit 4 white without temperature,
+            // bit 5 always set
             disp1->send_command_printf("light_features_mask=%d", features.mask());
             disp1->send_command("features.en=1");
           }  // if (page opened)

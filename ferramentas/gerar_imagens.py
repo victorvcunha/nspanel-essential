@@ -4,6 +4,7 @@
 Gera as imagens que substituem slots do .hmi (mesmo ID, via "Replace" no
 Nextion Editor) e prévias com textos de exemplo.
 """
+import colorsys
 import math
 import os
 
@@ -240,6 +241,100 @@ tela("imagens_hmi/136.png", TILES, tam=(TILE_W, TILE_H), extras=[CONFIG])
 # 137 = ativo (borda ciano), 138 = alerta (borda âmbar)
 tela("imagens_hmi/137.png", TILES, tam=(TILE_W, TILE_H), extras=[CONFIG], borda="#3BC9F5", larg_borda=2)
 tela("imagens_hmi/138.png", TILES, tam=(TILE_W, TILE_H), extras=[CONFIG], borda="#FFB020", larg_borda=2)
+
+# ------------------------------------------------------------------ página da luz (como o detalhe da luz da Guition)
+# Cards de 148 x 348: cor à esquerda e brilho à direita; sem cor, o brilho fica no centro.
+# No rodapé, as temperaturas predefinidas (bolinhas), com a borda ciano na escolhida.
+LUZ_PAINEL = (148, 348)
+LUZ_PAINEIS_COR = [(8, 56), (164, 56)]
+LUZ_PAINEL_CENTRO = [(86, 56)]
+LUZ_SLIDER = (92, 280)                 # dentro do card, a 28 px da borda e 62 px do alto
+LUZ_DOT = (46, 40)
+LUZ_DOTS = [(6 + n * 52, 422) for n in range(6)]
+LUZ_DOT_CORES = ["#FF9A3C", "#FFB46B", "#FFC687", "#FFE4C4", "#FFF2E6", "#DDE8FF"]   # 2200 K a 6500 K
+LUZ_BRANCO = "#FFF2E6"
+
+
+def luz_fundo(nome, paineis, borda_dot=BORDA, larg_dot=2):
+    sup = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
+    ctx = cairo.Context(sup)
+    ctx.set_source_rgb(*rgb(FUNDO))
+    ctx.paint()
+    for x, y in paineis:
+        caixa(ctx, x + 0.5, y + 0.5, LUZ_PAINEL[0] - 1, LUZ_PAINEL[1] - 1, 16)
+        ctx.set_source_rgb(*rgb(CARD))
+        ctx.fill_preserve()
+        ctx.set_line_width(1)
+        ctx.set_source_rgb(*rgb(BORDA))
+        ctx.stroke()
+    for (x, y), cor in zip(LUZ_DOTS, LUZ_DOT_CORES):
+        b = larg_dot / 2
+        caixa(ctx, x + b, y + b, LUZ_DOT[0] - larg_dot, LUZ_DOT[1] - larg_dot, LUZ_DOT[1] / 2 - b)
+        ctx.set_source_rgb(*rgb(cor))
+        ctx.fill_preserve()
+        ctx.set_line_width(larg_dot)
+        ctx.set_source_rgb(*rgb(borda_dot))
+        ctx.stroke()
+    caminho = os.path.join(SLOTS, nome)
+    sup.write_to_png(caminho)
+    Image.open(caminho).convert("RGB").save(caminho)
+
+
+def luz_barra(nome, preencher):
+    """Slider vertical de 92 x 280, raio 22, sobre o card. preencher(ctx) pinta a barra."""
+    w, h = LUZ_SLIDER
+    sup = cairo.ImageSurface(cairo.FORMAT_RGB24, w, h)
+    ctx = cairo.Context(sup)
+    ctx.set_source_rgb(*rgb(CARD))
+    ctx.paint()
+    caixa(ctx, 0, 0, w, h, 22)
+    preencher(ctx, w, h)
+    ctx.fill()
+    caminho = os.path.join(SLOTS, nome)
+    sup.write_to_png(caminho)
+    Image.open(caminho).convert("RGB").save(caminho)
+
+
+def matiz(ctx, w, h):
+    # de baixo (0°) para cima (360°): o valor do slider vertical cresce para cima
+    grad = cairo.LinearGradient(0, h, 0, 0)
+    for n in range(13):
+        r, g, b = colorsys.hsv_to_rgb(n / 12 % 1.0, 1, 1)
+        grad.add_color_stop_rgb(n / 12, r, g, b)
+    ctx.set_source(grad)
+
+
+luz_fundo("139.png", LUZ_PAINEIS_COR)                                # luz com cor (o brilho à direita)
+luz_fundo("140.png", LUZ_PAINEL_CENTRO)                              # luz sem cor (o brilho no centro)
+luz_fundo("141.png", LUZ_PAINEIS_COR, borda_dot=CIANO, larg_dot=4)  # bolinhas escolhidas (recortadas)
+luz_barra("142.png", lambda ctx, w, h: ctx.set_source_rgb(*rgb(BORDA)))      # trilho do brilho
+luz_barra("143.png", lambda ctx, w, h: ctx.set_source_rgb(*rgb("#F5E6C8")))  # brilho preenchido
+luz_barra("144.png", matiz)                                                  # cor (matiz)
+sup = cairo.ImageSurface(cairo.FORMAT_RGB24, *LUZ_DOT)                       # branco (luz sem temperatura)
+ctx = cairo.Context(sup)
+ctx.set_source_rgb(*rgb(FUNDO))
+ctx.paint()
+caixa(ctx, 1, 1, LUZ_DOT[0] - 2, LUZ_DOT[1] - 2, LUZ_DOT[1] / 2 - 1)
+ctx.set_source_rgb(*rgb(LUZ_BRANCO))
+ctx.fill_preserve()
+ctx.set_line_width(2)
+ctx.set_source_rgb(*rgb(BORDA))
+ctx.stroke()
+sup.write_to_png(os.path.join(SLOTS, "145.png"))
+Image.open(os.path.join(SLOTS, "145.png")).convert("RGB").save(os.path.join(SLOTS, "145.png"))
+sup = cairo.ImageSurface(cairo.FORMAT_RGB24, 84, 8)                         # marcador do slider de cor
+ctx = cairo.Context(sup)
+ctx.set_source_rgb(*rgb(FUNDO))
+ctx.paint()
+ctx.rectangle(1, 1, 82, 6)
+ctx.set_source_rgb(*rgb("#E6ECF5"))
+ctx.fill()
+sup.write_to_png(os.path.join(SLOTS, "146.png"))
+Image.open(os.path.join(SLOTS, "146.png")).convert("RGB").save(os.path.join(SLOTS, "146.png"))
+for slot, ident in {146: "light_hue_marker", 139: "light_background_color", 140: "light_background_centered", 141: "light_presets_selected",
+                    142: "light_brightness_track", 143: "light_brightness_fill", 144: "light_hue", 145: "light_white"}.items():
+    feitos[slot] = ident
+
 with open(os.path.join(SLOTS, "LEIA-ME.txt"), "w") as f:
     f.write("Cada arquivo N.png substitui a imagem de ID N no Nextion Editor (Picture > Replace).\n")
     f.write("136.png e uma imagem NOVA (Add): fundo da pagina de resumo (entitypage01).\n\n")

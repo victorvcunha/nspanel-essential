@@ -93,6 +93,77 @@ std::string light_current_effect(const SnapshotEntity &entity) {
   return effect.substr(first, last - first + 1);
 }
 
+bool light_in_color_mode(const SnapshotEntity &entity) {
+  if (entity.state != "on") {
+    return false;
+  }
+  const std::string mode = entity.attribute("color_mode");
+  return mode == "hs" || mode == "xy" || mode == "rgb" || mode == "rgbw" || mode == "rgbww";
+}
+
+int light_preset_index(const SnapshotEntity &entity, const LightColorTemp &temp) {
+  float number = 0.0f;
+  if (entity.state != "on" || light_in_color_mode(entity) ||
+      !light_number(entity.attribute("color_temp_kelvin"), number)) {
+    return -1;
+  }
+  const int current = static_cast<int>(number);
+  int best = -1;
+  int best_distance = 0;
+  for (int n = 0; n < LIGHT_PRESETS_COUNT; n++) {
+    const int target = std::min(std::max(LIGHT_PRESETS_KELVIN[n], temp.min), temp.max);
+    const int distance = std::abs(current - target);
+    if (best < 0 || distance < best_distance) {
+      best = n;
+      best_distance = distance;
+    }
+  }  // for each preset
+  return best_distance <= 250 ? best : -1;
+}
+
+int light_hue(const SnapshotEntity &entity) {
+  if (!light_in_color_mode(entity)) {
+    return -1;
+  }
+  const std::vector<std::string> *hs = entity.list("hs_color");
+  float hue = 0.0f;
+  if (hs == nullptr || hs->empty() || !light_number(hs->front(), hue)) {
+    return -1;
+  }
+  const int rounded = static_cast<int>(lroundf(hue)) % 360;
+  return rounded < 0 ? rounded + 360 : rounded;
+}
+
+uint16_t light_hue_rgb565(int hue) {
+  // The same conversion as the page's hsv2rgb (saturation and value 255), so the tint matches
+  const int h = std::min(std::max(hue, 0), 359) * 1536 / 360;
+  const int f = h & 0xff;
+  const int q = ((65536 - 255 * f) * 255) >> 16;
+  const int t = ((65536 - (256 - f) * 255) * 255) >> 16;
+  int r = 255, g = 255, b = 255;
+  switch (h >> 8) {
+    case 1:
+      r = q, g = 255, b = 0;
+      break;
+    case 2:
+      r = 0, g = 255, b = t;
+      break;
+    case 3:
+      r = 0, g = q, b = 255;
+      break;
+    case 4:
+      r = t, g = 0, b = 255;
+      break;
+    case 5:
+      r = 255, g = 0, b = q;
+      break;
+    default:
+      r = 255, g = t, b = 0;
+      break;
+  }  // switch (sector)
+  return static_cast<uint16_t>(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
+}
+
 }  // namespace esphome::nspanel_essential
 
 #endif  // NSPANEL_ESSENTIAL_PAGE_LIGHT

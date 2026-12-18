@@ -7,34 +7,19 @@ y = 0
 w = 320
 h = 480
 sta = 2
-bco = "#000000"
+bco = "#0b1426"
 pic = "picture-0000"
-
-[[component]]
-name = "light_value"
-type = "text"
-x = 117
-y = 169
-w = 83
-h = 20
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-txt = ""
 
 [[component]]
 name = "page_label"
 type = "text"
-sendkey = 3
 x = 46
 y = 8
-w = 204
+w = 162
 h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
+bco = "#0b1426"
 picc = "picture-0000"
 pco = "#e6ecf5"
 xcen = 0
@@ -42,185 +27,53 @@ txt = ""
 txt_maxl = 100
 
 [[component]]
-name = "lightslider"
-type = "slider"
-sendkey = 3
-x = 117
-y = 194
-w = 85
-h = 235
-mode = 1
-sta = 2
-psta = 1
-pic = "picture-0028"
-pic1 = "picture-0029"
-pic2 = "picture-0018"
-val = 0
-
-[[component]]
-name = "ring"
-type = "number"
-sendkey = 3
-x = 312
-y = 440
-w = 8
-h = 40
-sta = 0
-font = "font-01"
-bco = "#000000"
-picc = "picture-0000"
-xcen = 2
-
-[[component]]
-name = "field"
-type = "number"
-sendkey = 3
-x = 305
-y = 440
-w = 9
-h = 40
-sta = 0
-font = "font-01"
-bco = "#000000"
-picc = "picture-0000"
-xcen = 2
-
-[[component]]
-name = "hsv2rgb"
-type = "hotspot"
-sendkey = 3
-x = 51
-y = 459
-w = 40
-h = 20
-
-[[component]]
-name = "rgb888to565"
-type = "hotspot"
-sendkey = 3
-x = 8
-y = 458
-w = 40
-h = 20
-
-[[component]]
-name = "temp_value"
-type = "text"
-sendkey = 3
-x = 117
-y = 169
-w = 83
-h = 20
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-txt = ""
-
-[[component]]
-name = "tempslider"
-type = "slider"
-sendkey = 3
-x = 117
-y = 194
-w = 85
-h = 235
-mode = 1
-sta = 2
-psta = 1
-pic = "picture-0021"
-pic1 = "picture-0021"
-pic2 = "picture-0095"
-val = 0
-maxval = 6535
-minval = 2000
-
-[[component]]
-name = "colorwheel"
-type = "picture"
-sendkey = 3
-x = 61
-y = 211
-w = 200
-h = 200
-pic = "picture-0017"
-
-[[component]]
-name = "rgb565"
-type = "variable"
-
-[[component]]
-name = "va1"
-type = "variable"
-sta = 1
-txt_maxl = 20
-
-[[component]]
-name = "va2"
-type = "variable"
-sta = 1
-
-[[component]]
-name = "va3"
-type = "variable"
-sta = 1
-
-[[component]]
-name = "currenttab"
-type = "variable"
-
-[[component]]
-name = "light_value_2"
-type = "text"
-x = 25
-y = 123
-w = 50
-h = 20
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-xcen = 2
-txt = ""
-
-[[component]]
-name = "temp_value_2"
-type = "text"
-x = 129
-y = 123
-w = 55
-h = 20
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-xcen = 2
-txt = ""
-
-[[component]]
 name = "icon_state"
 type = "text"
-sendkey = 3
 x = 10
 y = 8
 w = 35
 h = 35
 sta = 0
 font = "font-08"
-bco = "#000000"
+bco = "#0b1426"
 picc = "picture-0000"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
 
 [[component]]
-name = "lightsetting"
-type = "variable"
-sta = 1
-txt = ""
-txt_maxl = 255
+name = "effect_button"
+type = "text"
+sendkey = 3
+x = 2
+y = 0
+w = 44
+h = 48
+sta = 0
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0000"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue673"
+txt_maxl = 3
+
+[[component]]
+name = "power_button"
+type = "text"
+sendkey = 3
+x = 210
+y = 0
+w = 50
+h = 48
+sta = 0
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0000"
+pco = "#7e8ba3"
+xcen = 1
+txt = "\ue424"
+txt_maxl = 3
 
 [[component]]
 name = "button_back"
@@ -234,28 +87,383 @@ sta = 0
 style = 0
 font = "font-08"
 picc = "picture-0000"
-bco = "#000000"
+bco = "#0b1426"
 picc2 = "picture-0000"
-bco2 = "#000000"
+bco2 = "#0b1426"
 pco = "#8e9bb3"
-txt = ""
+txt = "\ue158"
 txt_maxl = 3
 
 [[component]]
-name = "power_button"
+name = "pnl_cor"
+type = "text"
+x = 8
+y = 56
+w = 148
+h = 348
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "pnl_bri"
+type = "text"
+x = 164
+y = 56
+w = 148
+h = 348
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "pnl_bri_c"
+type = "text"
+x = 86
+y = 56
+w = 148
+h = 348
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0140"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "cor_title"
+type = "text"
+x = 14
+y = 64
+w = 136
+h = 30
+sta = 0
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = "Cor"
+txt_maxl = 10
+
+[[component]]
+name = "effect_label"
+type = "text"
+x = 14
+y = 94
+w = 136
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#7e8ba3"
+xcen = 1
+txt = ""
+txt_maxl = 40
+
+[[component]]
+name = "colorslider"
+type = "slider"
+sendkey = 3
+x = 36
+y = 118
+w = 92
+h = 280
+mode = 1
+sta = 2
+psta = 1
+pic = "picture-0144"
+pic1 = "picture-0144"
+pic2 = "picture-0146"
+val = 0
+minval = 0
+maxval = 359
+
+[[component]]
+name = "light_value"
+type = "text"
+x = 170
+y = 64
+w = 136
+h = 30
+sta = 0
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 10
+
+[[component]]
+name = "bri_caption"
+type = "text"
+x = 170
+y = 94
+w = 136
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#7e8ba3"
+xcen = 1
+txt = "Brilho"
+txt_maxl = 10
+
+[[component]]
+name = "lightslider"
+type = "slider"
+sendkey = 3
+x = 192
+y = 118
+w = 92
+h = 280
+mode = 1
+sta = 2
+psta = 0
+pic = "picture-0142"
+pic1 = "picture-0143"
+pco = "#f5e6c8"
+wid = 0
+hig = 0
+val = 1
+minval = 1
+maxval = 100
+
+[[component]]
+name = "light_value_2"
+type = "text"
+x = 92
+y = 64
+w = 136
+h = 30
+sta = 0
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0140"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 10
+
+[[component]]
+name = "bri_caption_c"
+type = "text"
+x = 92
+y = 94
+w = 136
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0140"
+pco = "#7e8ba3"
+xcen = 1
+txt = "Brilho"
+txt_maxl = 10
+
+[[component]]
+name = "lightslider_c"
+type = "slider"
+sendkey = 3
+x = 114
+y = 118
+w = 92
+h = 280
+mode = 1
+sta = 2
+psta = 0
+pic = "picture-0142"
+pic1 = "picture-0143"
+pco = "#f5e6c8"
+wid = 0
+hig = 0
+val = 1
+minval = 1
+maxval = 100
+
+[[component]]
+name = "dot0"
 type = "text"
 sendkey = 3
-x = 228
-y = 405
+x = 6
+y = 422
+w = 46
+h = 40
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "dot1"
+type = "text"
+sendkey = 3
+x = 58
+y = 422
+w = 46
+h = 40
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "dot2"
+type = "text"
+sendkey = 3
+x = 110
+y = 422
+w = 46
+h = 40
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "dot3"
+type = "text"
+sendkey = 3
+x = 162
+y = 422
+w = 46
+h = 40
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "dot4"
+type = "text"
+sendkey = 3
+x = 214
+y = 422
+w = 46
+h = 40
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "dot5"
+type = "text"
+sendkey = 3
+x = 266
+y = 422
+w = 46
+h = 40
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0139"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "dot_w"
+type = "picture"
+sendkey = 3
+x = 137
+y = 422
+w = 46
+h = 40
+pic = "picture-0145"
+
+[[component]]
+name = "power_big"
+type = "text"
+sendkey = 3
+x = 130
+y = 200
 w = 60
 h = 60
 sta = 0
 font = "font-10"
-bco = "#000000"
+bco = "#0b1426"
 picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
+pco = "#7e8ba3"
+xcen = 1
+txt = "\ue424"
 txt_maxl = 3
+
+[[component]]
+name = "hsv2rgb"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "rgb888to565"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "sub_send"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "sub_dots"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "sub_kelvin"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "rgb565"
+type = "variable"
 
 [[component]]
 name = "r"
@@ -298,131 +506,46 @@ name = "f"
 type = "variable"
 
 [[component]]
-name = "effect_button"
-type = "text"
-sendkey = 3
-x = 25
-y = 405
-w = 60
-h = 60
-sta = 0
-font = "font-10"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
-txt_maxl = 3
+name = "kmin"
+type = "variable"
 
 [[component]]
-name = "light_button"
-type = "dual-state-button"
-sendkey = 2
-x = 25
-y = 71
-w = 50
-h = 50
-sta = 2
-pic = "picture-0022"
-pic2 = "picture-0023"
-val = 1
+name = "kmax"
+type = "variable"
+
+[[component]]
+name = "preset"
+type = "variable"
+
+[[component]]
+name = "kelvin"
+type = "variable"
+
+[[component]]
+name = "va1"
+type = "variable"
+sta = 1
+txt_maxl = 20
+
+[[component]]
+name = "va2"
+type = "variable"
+sta = 1
+
+[[component]]
+name = "va3"
+type = "variable"
+sta = 1
+
+[[component]]
+name = "lightsetting"
+type = "variable"
+sta = 1
 txt = ""
-txt_maxl = 0
-
-[[component]]
-name = "temp_button"
-type = "dual-state-button"
-sendkey = 2
-x = 134
-y = 71
-w = 50
-h = 50
-sta = 2
-pic = "picture-0024"
-pic2 = "picture-0025"
-txt = ""
-txt_maxl = 0
-
-[[component]]
-name = "color_button"
-type = "dual-state-button"
-sendkey = 2
-x = 243
-y = 71
-w = 50
-h = 50
-sta = 2
-pic = "picture-0026"
-pic2 = "picture-0027"
-txt = ""
-txt_maxl = 0
-
-[[component]]
-name = "sub_calc"
-type = "hotspot"
-x = 0
-y = 0
-w = 60
-h = 60
-
-[[component]]
-name = "va_active"
-type = "variable"
-
-[[component]]
-name = "va_lastF"
-type = "variable"
-
-[[component]]
-name = "va_lastR"
-type = "variable"
-
-[[component]]
-name = "va_idle"
-type = "variable"
-
-[[component]]
-name = "va_committed"
-type = "variable"
-
-[[component]]
-name = "tm_poll"
-type = "timer"
-tim = 100
-en = 0
-
-[[component]]
-name = "sub_hsv"
-type = "hotspot"
-x = 0
-y = 0
-w = 60
-h = 60
-
-[[component]]
-name = "sub_send"
-type = "hotspot"
-x = 0
-y = 0
-w = 60
-h = 60
+txt_maxl = 255
 
 [[component]]
 name = "features"
 type = "timer"
 tim = 50
 en = 0
-
-[[component]]
-name = "effect_label"
-type = "text"
-x = 90
-y = 432
-w = 133
-h = 20
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
-txt_maxl = 40

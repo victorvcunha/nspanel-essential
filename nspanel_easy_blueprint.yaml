@@ -386,20 +386,6 @@ blueprint:
       description: Select what to display in the climate page.
       collapsed: true
       input:
-        climate_page_button_font_size:
-          name: Icon's font size (buttons)
-          description: Please select the size of the icons shown on the buttons on climate page.
-          default: '8'
-          selector:
-            select:
-              multiple: false
-              options:
-                - label: 24px
-                  value: '7'
-                - label: 32px
-                  value: '8'
-                - label: 48px
-                  value: '10'
         climate_button08:
           name: Climate page - Custom button 01 - Entity
           description: &description_button_entity >-
@@ -741,46 +727,6 @@ blueprint:
           description: *description_text_color
           default: [200, 204, 200]
           selector: *color_selector
-    qrcode_settings:
-      name: QR code
-      icon: mdi:qrcode-scan
-      description: >
-        Select how to display the QR code.
-
-        **Important:** NSPanel supports a maximum of 77 chars in the QRcode.
-        Exceeding this limit will prevent the QRcode to be rendered properly.
-      collapsed: true
-      input:
-        qrcode_label:
-          name: QR Code page - Label
-          description: "Label which should be displayed."
-          default: ""
-          selector:
-            text:
-        qrcode_entity:
-          name: QR Code content entity
-          description: >-
-            Entity containing the value you want to display as QR code.
-
-            *Only one entity may be selected.*
-          default: *selector_entity_single_default_empty
-          selector:
-            entity:
-              multiple: *selector_entity_single_multiple
-              domain:
-                - input_text
-                - sensor
-        qrcode_value:
-          name: QR Code content - Fallback static value
-          description: |
-            Value you want to display as QR code when an entity is not selected or is unavailable.
-
-            If you want to use this for Wi-Fi credentials, please type it in the following format:
-
-            `WIFI:S:{yourssid};T:{encriptiontype};P:{yourwifipass};;`
-          default: ""
-          selector:
-            text:
     hardware_buttons:
       name: Hardware buttons
       icon: mdi:gesture-tap-button
@@ -804,8 +750,6 @@ blueprint:
                   value: 'buttonpage01,buttonpage02,buttonpage03,buttonpage04'
                 - label: "Summary page (Entities page 01)"
                   value: 'entitypage01'
-                - label: "QR code page"
-                  value: 'qrcode'
                 - label: "Screen saver (sleep) page"
                   value: 'screensaver'
                 - label: "Settings page"
@@ -844,8 +788,6 @@ blueprint:
                   value: 'buttonpage01,buttonpage02,buttonpage03,buttonpage04'
                 - label: "Summary page (Entities page 01)"
                   value: 'entitypage01'
-                - label: "QR code page"
-                  value: 'qrcode'
                 - label: "Screen saver (sleep) page"
                   value: 'screensaver'
                 - label: "Settings page"
@@ -1144,38 +1086,12 @@ blueprint:
           description: "Choose a color for the button's display text."
           default: [200, 204, 200]
           selector: *color_selector
-    button_pages:
-      name: Button pages - Overall
-      icon: mdi:gesture-tap-button
-      description: Select how to display the button pages.
-      collapsed: true
-      input:
-        button_pages_icon_size:
-          name: Icon size
-          description: Please select the size of the icons shown on the button pages.
-          default: '8'
-          selector:
-            select:
-              multiple: false
-              options:
-                - label: 24px
-                  value: '7'
-                - label: 32px
-                  value: '8'
-                - label: 48px
-                  value: '10'
     button_page_01:
       name: Button page 01
       icon: mdi:gesture-tap-button
       description: Select what to display in the button page.
       collapsed: true
       input:
-        button_page01_label:
-          name: Page title
-          description: Please select the label which should be displayed in the top of the page.
-          default: ""
-          selector:
-            text:
         entity01:
           name: Button page 1, Button 1 - Entity
           description: *description_button_entity
@@ -1210,15 +1126,24 @@ blueprint:
                   - vacuum
                   - water_heater
         entity01_name:
-          name: Button page 1, Button 1 - Label
+          name: Button page 1, Button 1 - Name (line 1)
           visible:
             field: entity01
             operator: exists
           description: &description_button_label >-
-            Labels up to 10 characters display reliably.
-            Longer labels may work but results depend on the script used.
-            Multi-byte encodings (e.g. Chinese, Japanese, Arabic) consume more of the 22-byte limit,
-            and automatic or manual line breaks (`\r`) also count toward that limit.
+            First line of the button, as on the Guition panel. Empty: the entity's name, without the
+            name of its area. Up to about 12 characters fit; at most 22 bytes are shown.
+          default: ""
+          selector:
+            text:
+        entity01_area:
+          name: Button page 1, Button 1 - Area (line 2)
+          visible:
+            field: entity01
+            operator: exists
+          description: &description_button_area >-
+            Second line of the button, below the name. Empty: the name of the entity's area
+            (or of its device's area). Up to about 14 characters fit; at most 22 bytes are shown.
           default: ""
           selector:
             text:
@@ -1285,11 +1210,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity02_name:
-          name: Button page 1, Button 2 - Label
+          name: Button page 1, Button 2 - Name (line 1)
           visible:
             field: entity02
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity02_area:
+          name: Button page 1, Button 2 - Area (line 2)
+          visible:
+            field: entity02
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1355,11 +1289,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity03_name:
-          name: Button page 1, Button 3 - Label
+          name: Button page 1, Button 3 - Name (line 1)
           visible:
             field: entity03
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity03_area:
+          name: Button page 1, Button 3 - Area (line 2)
+          visible:
+            field: entity03
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1425,11 +1368,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity04_name:
-          name: Button page 1, Button 4 - Label
+          name: Button page 1, Button 4 - Name (line 1)
           visible:
             field: entity04
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity04_area:
+          name: Button page 1, Button 4 - Area (line 2)
+          visible:
+            field: entity04
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1495,11 +1447,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity05_name:
-          name: Button page 1, Button 5 - Label
+          name: Button page 1, Button 5 - Name (line 1)
           visible:
             field: entity05
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity05_area:
+          name: Button page 1, Button 5 - Area (line 2)
+          visible:
+            field: entity05
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1565,11 +1526,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity06_name:
-          name: Button page 1, Button 6 - Label
+          name: Button page 1, Button 6 - Name (line 1)
           visible:
             field: entity06
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity06_area:
+          name: Button page 1, Button 6 - Area (line 2)
+          visible:
+            field: entity06
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1635,11 +1605,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity07_name:
-          name: Button page 1, Button 7 - Label
+          name: Button page 1, Button 7 - Name (line 1)
           visible:
             field: entity07
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity07_area:
+          name: Button page 1, Button 7 - Area (line 2)
+          visible:
+            field: entity07
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1705,11 +1684,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity08_name:
-          name: Button page 1, Button 8 - Label
+          name: Button page 1, Button 8 - Name (line 1)
           visible:
             field: entity08
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity08_area:
+          name: Button page 1, Button 8 - Area (line 2)
+          visible:
+            field: entity08
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1775,23 +1763,26 @@ blueprint:
       description: Select what to display in the button page.
       collapsed: true
       input:
-        button_page02_label:
-          name: Page title
-          description: Please select the label which should be displayed in the top of the page.
-          default: ""
-          selector:
-            text:
         entity09:
           name: Button page 2, Button 1 - Entity
           description: *description_button_entity
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity09_name:
-          name: Button page 2, Button 1 - Label
+          name: Button page 2, Button 1 - Name (line 1)
           visible:
             field: entity09
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity09_area:
+          name: Button page 2, Button 1 - Area (line 2)
+          visible:
+            field: entity09
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1857,11 +1848,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity10_name:
-          name: Button page 2, Button 2 - Label
+          name: Button page 2, Button 2 - Name (line 1)
           visible:
             field: entity10
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity10_area:
+          name: Button page 2, Button 2 - Area (line 2)
+          visible:
+            field: entity10
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1927,11 +1927,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity11_name:
-          name: Button page 2, Button 3 - Label
+          name: Button page 2, Button 3 - Name (line 1)
           visible:
             field: entity11
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity11_area:
+          name: Button page 2, Button 3 - Area (line 2)
+          visible:
+            field: entity11
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -1997,11 +2006,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity12_name:
-          name: Button page 2, Button 4 - Label
+          name: Button page 2, Button 4 - Name (line 1)
           visible:
             field: entity12
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity12_area:
+          name: Button page 2, Button 4 - Area (line 2)
+          visible:
+            field: entity12
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2067,11 +2085,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity13_name:
-          name: Button page 2, Button 5 - Label
+          name: Button page 2, Button 5 - Name (line 1)
           visible:
             field: entity13
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity13_area:
+          name: Button page 2, Button 5 - Area (line 2)
+          visible:
+            field: entity13
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2137,11 +2164,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity14_name:
-          name: Button page 2, Button 6 - Label
+          name: Button page 2, Button 6 - Name (line 1)
           visible:
             field: entity14
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity14_area:
+          name: Button page 2, Button 6 - Area (line 2)
+          visible:
+            field: entity14
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2207,11 +2243,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity15_name:
-          name: Button page 2, Button 7 - Label
+          name: Button page 2, Button 7 - Name (line 1)
           visible:
             field: entity15
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity15_area:
+          name: Button page 2, Button 7 - Area (line 2)
+          visible:
+            field: entity15
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2277,11 +2322,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity16_name:
-          name: Button page 2, Button 8 - Label
+          name: Button page 2, Button 8 - Name (line 1)
           visible:
             field: entity16
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity16_area:
+          name: Button page 2, Button 8 - Area (line 2)
+          visible:
+            field: entity16
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2347,23 +2401,26 @@ blueprint:
       description: Select what to display in the button page.
       collapsed: true
       input:
-        button_page03_label:
-          name: Page title
-          description: Please select the label which should be displayed in the top of the page.
-          default: ""
-          selector:
-            text:
         entity17:
           name: Button page 3, Button 1 - Entity
           description: *description_button_entity
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity17_name:
-          name: Button page 3, Button 1 - Label
+          name: Button page 3, Button 1 - Name (line 1)
           visible:
             field: entity17
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity17_area:
+          name: Button page 3, Button 1 - Area (line 2)
+          visible:
+            field: entity17
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2429,11 +2486,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity18_name:
-          name: Button page 3, Button 2 - Label
+          name: Button page 3, Button 2 - Name (line 1)
           visible:
             field: entity18
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity18_area:
+          name: Button page 3, Button 2 - Area (line 2)
+          visible:
+            field: entity18
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2499,11 +2565,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity19_name:
-          name: Button page 3, Button 3 - Label
+          name: Button page 3, Button 3 - Name (line 1)
           visible:
             field: entity19
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity19_area:
+          name: Button page 3, Button 3 - Area (line 2)
+          visible:
+            field: entity19
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2569,11 +2644,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity20_name:
-          name: Button page 3, Button 4 - Label
+          name: Button page 3, Button 4 - Name (line 1)
           visible:
             field: entity20
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity20_area:
+          name: Button page 3, Button 4 - Area (line 2)
+          visible:
+            field: entity20
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2639,11 +2723,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity21_name:
-          name: Button page 3, Button 5 - Label
+          name: Button page 3, Button 5 - Name (line 1)
           visible:
             field: entity21
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity21_area:
+          name: Button page 3, Button 5 - Area (line 2)
+          visible:
+            field: entity21
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2709,11 +2802,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity22_name:
-          name: Button page 3, Button 6 - Label
+          name: Button page 3, Button 6 - Name (line 1)
           visible:
             field: entity22
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity22_area:
+          name: Button page 3, Button 6 - Area (line 2)
+          visible:
+            field: entity22
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2779,11 +2881,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity23_name:
-          name: Button page 3, Button 7 - Label
+          name: Button page 3, Button 7 - Name (line 1)
           visible:
             field: entity23
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity23_area:
+          name: Button page 3, Button 7 - Area (line 2)
+          visible:
+            field: entity23
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2849,11 +2960,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity24_name:
-          name: Button page 3, Button 8 - Label
+          name: Button page 3, Button 8 - Name (line 1)
           visible:
             field: entity24
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity24_area:
+          name: Button page 3, Button 8 - Area (line 2)
+          visible:
+            field: entity24
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -2919,23 +3039,26 @@ blueprint:
       description: Select what to display in the button page.
       collapsed: true
       input:
-        button_page04_label:
-          name: Page title
-          description: Please select the label which should be displayed in the top of the page.
-          default: ""
-          selector:
-            text:
         entity25:
           name: Button page 4, Button 1 - Entity
           description: *description_button_entity
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity25_name:
-          name: Button page 4, Button 1 - Label
+          name: Button page 4, Button 1 - Name (line 1)
           visible:
             field: entity25
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity25_area:
+          name: Button page 4, Button 1 - Area (line 2)
+          visible:
+            field: entity25
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -3001,11 +3124,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity26_name:
-          name: Button page 4, Button 2 - Label
+          name: Button page 4, Button 2 - Name (line 1)
           visible:
             field: entity26
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity26_area:
+          name: Button page 4, Button 2 - Area (line 2)
+          visible:
+            field: entity26
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -3071,11 +3203,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity27_name:
-          name: Button page 4, Button 3 - Label
+          name: Button page 4, Button 3 - Name (line 1)
           visible:
             field: entity27
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity27_area:
+          name: Button page 4, Button 3 - Area (line 2)
+          visible:
+            field: entity27
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -3141,11 +3282,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity28_name:
-          name: Button page 4, Button 4 - Label
+          name: Button page 4, Button 4 - Name (line 1)
           visible:
             field: entity28
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity28_area:
+          name: Button page 4, Button 4 - Area (line 2)
+          visible:
+            field: entity28
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -3211,11 +3361,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity29_name:
-          name: Button page 4, Button 5 - Label
+          name: Button page 4, Button 5 - Name (line 1)
           visible:
             field: entity29
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity29_area:
+          name: Button page 4, Button 5 - Area (line 2)
+          visible:
+            field: entity29
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -3281,11 +3440,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity30_name:
-          name: Button page 4, Button 6 - Label
+          name: Button page 4, Button 6 - Name (line 1)
           visible:
             field: entity30
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity30_area:
+          name: Button page 4, Button 6 - Area (line 2)
+          visible:
+            field: entity30
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -3351,11 +3519,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity31_name:
-          name: Button page 4, Button 7 - Label
+          name: Button page 4, Button 7 - Name (line 1)
           visible:
             field: entity31
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity31_area:
+          name: Button page 4, Button 7 - Area (line 2)
+          visible:
+            field: entity31
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -3421,11 +3598,20 @@ blueprint:
           default: *selector_entity_single_default_none
           selector: *button_entity_selector
         entity32_name:
-          name: Button page 4, Button 8 - Label
+          name: Button page 4, Button 8 - Name (line 1)
           visible:
             field: entity32
             operator: exists
           description: *description_button_label
+          default: ""
+          selector:
+            text:
+        entity32_area:
+          name: Button page 4, Button 8 - Area (line 2)
+          visible:
+            field: entity32
+            operator: exists
+          description: *description_button_area
           default: ""
           selector:
             text:
@@ -3519,12 +3705,6 @@ blueprint:
       description: Select what to display in the entities page.
       collapsed: true
       input:
-        entity_page01_label:
-          name: Page title
-          description: Please select the label which should be displayed in the top of the page.
-          default: ""
-          selector:
-            text:
         entities_entity03:
           name: Entity page 1, Row 3 - Entity
           description: >-
@@ -3801,44 +3981,12 @@ blueprint:
       description: Select how your panel will behave while sleeping.
       collapsed: true
       input:
-        screensaver_display_time:
-          name: Screen saver - Display time
-          description: >
-            Enable the display of time while sleeping (screensaver).
-
-
-            **Important!**
-
-            1. *Keeping the display always "on" may increase the temperature on your panel,
-            requiring adjustments on the **Temperature correction** control to keep consistence with the environment temperature.*
-
-            2. *Please set **Display Brightness Sleep** accordingly under the device's page
-            (Settings > Devices & Services > ESPHome) to have the text visible.*
-          default: false
-          selector:
-            boolean:
-        screensaver_display_time_font_size:
-          name: Screen saver - Display time font size
-          description: >
-            Font size to be used when displaying the time while sleeping (screensaver).
-
-            ***ATTENTION!!** Some fonts may be limited by unavailable language chars or space in the screen.
-            Please fall back to the default size if you have issues.*
-          default: '6'
-          selector:
-            select:
-              multiple: false
-              options:
-                - label: 72px (default)
-                  value: '6'
-                - label: 112px
-                  value: '11'
-                - label: 188px
-                  value: '12'
         screensaver_display_time_font_color:
-          name: Screen saver - Display time font color
-          description: "Font color to be used when displaying the time while sleeping (screensaver)."
-          default: [64, 64, 64]
+          name: Screen saver - Clock color
+          description: >-
+            Color of the clock and date shown while sleeping (screensaver).
+            Set **Display Brightness Sleep** on the device's page above 0 to keep them visible.
+          default: [142, 155, 179]
           selector: *color_selector
         screensaver_background_color:
           name: Screen saver - Background color
@@ -4181,21 +4329,6 @@ blueprint:
             *Which default color should be used fo icons when the state is **OFF**?*
           default: [92, 92, 92]
           selector: *color_selector
-        button_back_font_size:
-          name: Back/Close Button Icon Size
-          description: >-
-            Select the size of the icon displayed on the Back/Close button in the top-right corner of each page.
-          default: '8'
-          selector:
-            select:
-              multiple: false
-              options:
-                - label: 24px
-                  value: '7'
-                - label: 32px
-                  value: '8'
-                - label: 48px
-                  value: '10'
         delay:
           name: Command Delay
           description: >
@@ -4357,13 +4490,13 @@ variables:
   # action or a new field in an existing one. The versioning workflow replaces 'next' by the version
   # being released. Releases that keep the contract leave it unchanged, so older firmware keeps working.
   # While it is 'next' (development builds), the minimum firmware check is skipped.
-  min_esphome_version: 2026.11.18
+  min_esphome_version: next
 
   # API version [MAJOR, MINOR] this Blueprint uses, matching api_version in
   # esphome/nspanel_esphome_version.yaml. Raise MINOR when the Blueprint starts calling a new API action,
   # and MAJOR when it follows a firmware change that removed an action or changed its parameters.
   # Kept as a list: Home Assistant would convert "1.10" to the number 1.1.
-  api_version: [4, 0]
+  api_version: [5, 0]
 
   # Firmware version as reported by the ESPHome integration in the device registry.
   # Format: "<project_version> (ESPHome <compiler_version>)", e.g. "2026.8.5 (ESPHome 2026.6.0)".
@@ -4491,7 +4624,6 @@ variables:
     light: "light"
     media_player: "media_player"
     popup_select: "popup_select"
-    qrcode: "qrcode"
     screensaver: "screensaver"
     select: "select"
     settings: "settings"
@@ -4728,12 +4860,6 @@ triggers:
         id: right_button_alt_state
         trigger: state
         entity_id: !input right_button_state_entity
-
-  - triggers:  # QRcode page
-      - alias: QRcode entity
-        id: qrcode_changed
-        trigger: state
-        entity_id: !input qrcode_entity
 
 
 conditions:
@@ -5049,14 +5175,10 @@ actions:
 
       ##### Button pages #####
       buttons_pages:
-        labels:
-          buttonpage01: !input button_page01_label
-          buttonpage02: !input button_page02_label
-          buttonpage03: !input button_page03_label
-          buttonpage04: !input button_page04_label
         buttons:  # Buttons 1 - 32
           - entity: !input 'entity01'
             name: !input 'entity01_name'
+            area: !input 'entity01_area'
             icon: !input 'entity01_icon'
             icon_color_rgb: !input 'entity01_icon_color'
             confirm: !input 'entity01_confirm'
@@ -5066,6 +5188,7 @@ actions:
             component: button01
           - entity: !input 'entity02'
             name: !input 'entity02_name'
+            area: !input 'entity02_area'
             icon: !input 'entity02_icon'
             icon_color_rgb: !input 'entity02_icon_color'
             confirm: !input 'entity02_confirm'
@@ -5075,6 +5198,7 @@ actions:
             component: button02
           - entity: !input 'entity03'
             name: !input 'entity03_name'
+            area: !input 'entity03_area'
             icon: !input 'entity03_icon'
             icon_color_rgb: !input 'entity03_icon_color'
             confirm: !input 'entity03_confirm'
@@ -5084,6 +5208,7 @@ actions:
             component: button03
           - entity: !input 'entity04'
             name: !input 'entity04_name'
+            area: !input 'entity04_area'
             icon: !input 'entity04_icon'
             icon_color_rgb: !input 'entity04_icon_color'
             confirm: !input 'entity04_confirm'
@@ -5093,6 +5218,7 @@ actions:
             component: button04
           - entity: !input 'entity05'
             name: !input 'entity05_name'
+            area: !input 'entity05_area'
             icon: !input 'entity05_icon'
             icon_color_rgb: !input 'entity05_icon_color'
             confirm: !input 'entity05_confirm'
@@ -5102,6 +5228,7 @@ actions:
             component: button05
           - entity: !input 'entity06'
             name: !input 'entity06_name'
+            area: !input 'entity06_area'
             icon: !input 'entity06_icon'
             icon_color_rgb: !input 'entity06_icon_color'
             confirm: !input 'entity06_confirm'
@@ -5111,6 +5238,7 @@ actions:
             component: button06
           - entity: !input 'entity07'
             name: !input 'entity07_name'
+            area: !input 'entity07_area'
             icon: !input 'entity07_icon'
             icon_color_rgb: !input 'entity07_icon_color'
             confirm: !input 'entity07_confirm'
@@ -5120,6 +5248,7 @@ actions:
             component: button07
           - entity: !input 'entity08'
             name: !input 'entity08_name'
+            area: !input 'entity08_area'
             icon: !input 'entity08_icon'
             icon_color_rgb: !input 'entity08_icon_color'
             confirm: !input 'entity08_confirm'
@@ -5129,6 +5258,7 @@ actions:
             component: button08
           - entity: !input 'entity09'
             name: !input 'entity09_name'
+            area: !input 'entity09_area'
             icon: !input 'entity09_icon'
             icon_color_rgb: !input 'entity09_icon_color'
             confirm: !input 'entity09_confirm'
@@ -5138,6 +5268,7 @@ actions:
             component: button01
           - entity: !input 'entity10'
             name: !input 'entity10_name'
+            area: !input 'entity10_area'
             icon: !input 'entity10_icon'
             icon_color_rgb: !input 'entity10_icon_color'
             confirm: !input 'entity10_confirm'
@@ -5147,6 +5278,7 @@ actions:
             component: button02
           - entity: !input 'entity11'
             name: !input 'entity11_name'
+            area: !input 'entity11_area'
             icon: !input 'entity11_icon'
             icon_color_rgb: !input 'entity11_icon_color'
             confirm: !input 'entity11_confirm'
@@ -5156,6 +5288,7 @@ actions:
             component: button03
           - entity: !input 'entity12'
             name: !input 'entity12_name'
+            area: !input 'entity12_area'
             icon: !input 'entity12_icon'
             icon_color_rgb: !input 'entity12_icon_color'
             confirm: !input 'entity12_confirm'
@@ -5165,6 +5298,7 @@ actions:
             component: button04
           - entity: !input 'entity13'
             name: !input 'entity13_name'
+            area: !input 'entity13_area'
             icon: !input 'entity13_icon'
             icon_color_rgb: !input 'entity13_icon_color'
             confirm: !input 'entity13_confirm'
@@ -5174,6 +5308,7 @@ actions:
             component: button05
           - entity: !input 'entity14'
             name: !input 'entity14_name'
+            area: !input 'entity14_area'
             icon: !input 'entity14_icon'
             icon_color_rgb: !input 'entity14_icon_color'
             confirm: !input 'entity14_confirm'
@@ -5183,6 +5318,7 @@ actions:
             component: button06
           - entity: !input 'entity15'
             name: !input 'entity15_name'
+            area: !input 'entity15_area'
             icon: !input 'entity15_icon'
             icon_color_rgb: !input 'entity15_icon_color'
             confirm: !input 'entity15_confirm'
@@ -5192,6 +5328,7 @@ actions:
             component: button07
           - entity: !input 'entity16'
             name: !input 'entity16_name'
+            area: !input 'entity16_area'
             icon: !input 'entity16_icon'
             icon_color_rgb: !input 'entity16_icon_color'
             confirm: !input 'entity16_confirm'
@@ -5201,6 +5338,7 @@ actions:
             component: button08
           - entity: !input 'entity17'
             name: !input 'entity17_name'
+            area: !input 'entity17_area'
             icon: !input 'entity17_icon'
             icon_color_rgb: !input 'entity17_icon_color'
             confirm: !input 'entity17_confirm'
@@ -5210,6 +5348,7 @@ actions:
             component: button01
           - entity: !input 'entity18'
             name: !input 'entity18_name'
+            area: !input 'entity18_area'
             icon: !input 'entity18_icon'
             icon_color_rgb: !input 'entity18_icon_color'
             confirm: !input 'entity18_confirm'
@@ -5219,6 +5358,7 @@ actions:
             component: button02
           - entity: !input 'entity19'
             name: !input 'entity19_name'
+            area: !input 'entity19_area'
             icon: !input 'entity19_icon'
             icon_color_rgb: !input 'entity19_icon_color'
             confirm: !input 'entity19_confirm'
@@ -5228,6 +5368,7 @@ actions:
             component: button03
           - entity: !input 'entity20'
             name: !input 'entity20_name'
+            area: !input 'entity20_area'
             icon: !input 'entity20_icon'
             icon_color_rgb: !input 'entity20_icon_color'
             confirm: !input 'entity20_confirm'
@@ -5237,6 +5378,7 @@ actions:
             component: button04
           - entity: !input 'entity21'
             name: !input 'entity21_name'
+            area: !input 'entity21_area'
             icon: !input 'entity21_icon'
             icon_color_rgb: !input 'entity21_icon_color'
             confirm: !input 'entity21_confirm'
@@ -5246,6 +5388,7 @@ actions:
             component: button05
           - entity: !input 'entity22'
             name: !input 'entity22_name'
+            area: !input 'entity22_area'
             icon: !input 'entity22_icon'
             icon_color_rgb: !input 'entity22_icon_color'
             confirm: !input 'entity22_confirm'
@@ -5255,6 +5398,7 @@ actions:
             component: button06
           - entity: !input 'entity23'
             name: !input 'entity23_name'
+            area: !input 'entity23_area'
             icon: !input 'entity23_icon'
             icon_color_rgb: !input 'entity23_icon_color'
             confirm: !input 'entity23_confirm'
@@ -5264,6 +5408,7 @@ actions:
             component: button07
           - entity: !input 'entity24'
             name: !input 'entity24_name'
+            area: !input 'entity24_area'
             icon: !input 'entity24_icon'
             icon_color_rgb: !input 'entity24_icon_color'
             confirm: !input 'entity24_confirm'
@@ -5273,6 +5418,7 @@ actions:
             component: button08
           - entity: !input 'entity25'
             name: !input 'entity25_name'
+            area: !input 'entity25_area'
             icon: !input 'entity25_icon'
             icon_color_rgb: !input 'entity25_icon_color'
             confirm: !input 'entity25_confirm'
@@ -5282,6 +5428,7 @@ actions:
             component: button01
           - entity: !input 'entity26'
             name: !input 'entity26_name'
+            area: !input 'entity26_area'
             icon: !input 'entity26_icon'
             icon_color_rgb: !input 'entity26_icon_color'
             confirm: !input 'entity26_confirm'
@@ -5291,6 +5438,7 @@ actions:
             component: button02
           - entity: !input 'entity27'
             name: !input 'entity27_name'
+            area: !input 'entity27_area'
             icon: !input 'entity27_icon'
             icon_color_rgb: !input 'entity27_icon_color'
             confirm: !input 'entity27_confirm'
@@ -5300,6 +5448,7 @@ actions:
             component: button03
           - entity: !input 'entity28'
             name: !input 'entity28_name'
+            area: !input 'entity28_area'
             icon: !input 'entity28_icon'
             icon_color_rgb: !input 'entity28_icon_color'
             confirm: !input 'entity28_confirm'
@@ -5309,6 +5458,7 @@ actions:
             component: button04
           - entity: !input 'entity29'
             name: !input 'entity29_name'
+            area: !input 'entity29_area'
             icon: !input 'entity29_icon'
             icon_color_rgb: !input 'entity29_icon_color'
             confirm: !input 'entity29_confirm'
@@ -5318,6 +5468,7 @@ actions:
             component: button05
           - entity: !input 'entity30'
             name: !input 'entity30_name'
+            area: !input 'entity30_area'
             icon: !input 'entity30_icon'
             icon_color_rgb: !input 'entity30_icon_color'
             confirm: !input 'entity30_confirm'
@@ -5327,6 +5478,7 @@ actions:
             component: button06
           - entity: !input 'entity31'
             name: !input 'entity31_name'
+            area: !input 'entity31_area'
             icon: !input 'entity31_icon'
             icon_color_rgb: !input 'entity31_icon_color'
             confirm: !input 'entity31_confirm'
@@ -5336,6 +5488,7 @@ actions:
             component: button07
           - entity: !input 'entity32'
             name: !input 'entity32_name'
+            area: !input 'entity32_area'
             icon: !input 'entity32_icon'
             icon_color_rgb: !input 'entity32_icon_color'
             confirm: !input 'entity32_confirm'
@@ -5346,8 +5499,6 @@ actions:
 
       ##### Entity pages #####
       entities_pages:
-        labels:
-          entitypage01: !input 'entity_page01_label'
         entities:
           # Cards 1 and 2 are fixed (indoor temperature and weather), drawn by the panel from its subscriptions
           - entity: !input 'entities_entity03'
@@ -6258,41 +6409,56 @@ actions:
                                   sequence:
                                     - variables:
                                         page_buttons_setup: >-
-                                          {%- set ns = namespace(labels=[], state_values=[], confirm=0) -%}
+                                          {%- set ns = namespace(labels=[], areas=[], state_values=[], confirm=0) -%}
                                           {%- for button in buttons_pages.buttons
                                                 | selectattr("page", "defined")
                                                 | selectattr("page", "eq", repeat.item)
                                                 | sort(attribute="component") -%}
                                             {%- set entity_valid = button.entity is string and states[button.entity] is not none -%}
+                                            {#- NSPanel Essential: two lines, the name and the area (of the entity or of its device) -#}
+                                            {%- set entity_area = (area_name(button.entity) if entity_valid else none) | default("", true) | string -%}
+                                            {%- set entity_name = (states[button.entity].name if entity_valid else "") | string -%}
+                                            {#- Without the area, which is on the second line, at the start or at the end:
+                                                "Luz Principal do Banheiro Principal" -> "Luz Principal", "Quarto Hugo Luz" -> "Luz" -#}
+                                            {%- if entity_area | length > 0 and entity_name | length > entity_area | length -%}
+                                              {%- if (entity_name | lower).endswith(" " ~ entity_area | lower) -%}
+                                                {%- set entity_name = entity_name[:entity_name | length - entity_area | length]
+                                                      | regex_replace("(?i)[\\s,:-]+((de|do|da|dos|das|no|na|em|of|in)\\s+)?$", "") -%}
+                                              {%- elif (entity_name | lower).startswith(entity_area | lower ~ " ") -%}
+                                                {%- set entity_name = entity_name[entity_area | length:] | regex_replace("^[\\s,:-]+", "") -%}
+                                              {%- endif -%}
+                                              {%- set entity_name = entity_name[:1] | upper ~ entity_name[1:] -%}
+                                            {%- endif -%}
                                             {%- set label =
                                                   button.name if button.name is string and button.name | length > 0
-                                                  else (states[button.entity].name if entity_valid else "") -%}
+                                                  else entity_name -%}
+                                            {%- set area =
+                                                  button.area if button.area is string and button.area | length > 0
+                                                  else entity_area -%}
                                             {%- set ns.labels = ns.labels + [label | string] -%}
+                                            {%- set ns.areas = ns.areas + [area | string] -%}
                                             {%- set ns.state_values = ns.state_values
                                                   + [button.state_value if button.state_value is string else ""] -%}
                                             {%- if button.confirm -%}
                                               {%- set ns.confirm = ns.confirm + 2 ** (loop.index0) -%}
                                             {%- endif -%}
                                           {%- endfor -%}
-                                          {%- set page_label = buttons_pages.labels[repeat.item] -%}
                                           {{
                                             {
-                                              "page_label": page_label | string if page_label not in [None, []] else "",
                                               "labels": ns.labels,
+                                              "areas": ns.areas,
                                               "state_values": ns.state_values,
                                               "confirm": ns.confirm
                                             }
                                           }}
-                                        button_pages_icon_size: !input button_pages_icon_size
                                         button_pages_temperature_unit: !input temperature_unit
                                     - action: 'esphome.{{ action_prefix }}_buttons_setup'
                                       data:
                                         page: '{{ repeat.item }}'
-                                        page_label: '{{ page_buttons_setup.page_label }}'
                                         labels: '{{ page_buttons_setup.labels }}'
+                                        areas: '{{ page_buttons_setup.areas }}'
                                         state_values: '{{ page_buttons_setup.state_values }}'
                                         confirm: '{{ page_buttons_setup.confirm }}'
-                                        icon_font: '{{ button_pages_icon_size if is_number(button_pages_icon_size) else 8 }}'
                                         temperature_unit: '{{ button_pages_temperature_unit }}'
                                       continue_on_error: true
                                     - *delay_default
@@ -6489,43 +6655,6 @@ actions:
                             continue_on_error: true
                           - *delay_boot
 
-                      - alias: QRcode
-                        sequence:
-                          - alias: qrcode_icon
-                            action: 'esphome.{{ action_prefix }}_component_text_list'
-                            data:
-                              page: mem
-                              id: qrcode_icon
-                              txt_list:
-                                - "\uE432"  # mdi:qrcode-scan
-                            continue_on_error: true
-                          - *delay_boot
-                          - &qrcode_update
-                            alias: qrcode_update
-                            sequence:
-                              - variables:
-                                  qrcode_entity: !input qrcode_entity
-                                  qrcode_fallback_value: !input qrcode_value
-                                  qrcode_value: >
-                                    {{
-                                      states(qrcode_entity, rounded=True, with_unit=True)
-                                      if
-                                        qrcode_entity is string and
-                                        has_value(qrcode_entity)
-                                      else
-                                        qrcode_fallback_value
-                                    }}
-                              - alias: Call QR code action
-                                if: '{{ qrcode_value is string and qrcode_value | length > 0 }}'
-                                then:
-                                  - action: 'esphome.{{ action_prefix }}_qrcode'
-                                    data:
-                                      title: !input qrcode_label
-                                      qrcode: '{{ qrcode_value }}'
-                                      show: false
-                                    continue_on_error: true
-                                  - *delay_boot
-
                       - alias: Relay settings
                         sequence:
                           - variables:
@@ -6583,19 +6712,6 @@ actions:
                                   val: '{{ 1 if embedded_climate else 0 }}'
                                 continue_on_error: true
                               - *delay_boot
-
-                      - alias: Climate page
-                        sequence:
-                          - variables:
-                              climate_page_button_font_size: !input climate_page_button_font_size
-                          - alias: climate_page_button_font_size
-                            action: 'esphome.{{ action_prefix }}_component_val'
-                            data:
-                              page: climate
-                              id: button_font
-                              val: '{{ climate_page_button_font_size | int(8) }}'
-                            continue_on_error: true
-                          - *delay_boot
 
                       - alias: HW Buttons settings
                         sequence:
@@ -6708,14 +6824,6 @@ actions:
                             continue_on_error: true
                           - *delay_boot
 
-                          - action: 'esphome.{{ action_prefix }}_component_val'
-                            data:
-                              page: mem
-                              id: button_back_font
-                              val: !input button_back_font_size
-                            continue_on_error: true
-                          - *delay_boot
-
                       - alias: Entity pages alignment
                         sequence:
                           - variables:
@@ -6730,25 +6838,6 @@ actions:
 
                       - alias: Screensaver settings
                         sequence:
-                          - variables:
-                              screensaver_display_time: !input screensaver_display_time
-                              screensaver_time_font: !input screensaver_display_time_font_size
-                          - action: 'esphome.{{ action_prefix }}_component_val'
-                            data:
-                              page: mem
-                              id: screensaver_display_time
-                              val: '{{ 1 if screensaver_display_time else 0 }}'
-                            continue_on_error: true
-                          - *delay_boot
-
-                          - action: 'esphome.{{ action_prefix }}_component_val'
-                            data:
-                              page: mem
-                              id: screensaver_time_font
-                              val: '{{ int(screensaver_time_font) }}'
-                            continue_on_error: true
-                          - *delay_boot
-
                           - action: 'esphome.{{ action_prefix }}_component_color'
                             data:
                               page: mem
@@ -7104,17 +7193,6 @@ actions:
                             variables:
                               event_page: '{{ nspanel_event.page if nspanel_event is defined and nspanel_event.page is defined else pages.current }}'
                               entitypages_show_entities_icons: !input entitypages_show_entities_icons
-                          ##### Entity page - Label #####
-                          - if: '{{ entities_pages.labels[event_page] | length > 0 }}'
-                            then:
-                              - action: 'esphome.{{ action_prefix }}_component_text_list'
-                                data:
-                                  page: '{{ event_page }}'
-                                  id: page_label
-                                  txt_list:
-                                    - '{{ entities_pages.labels[event_page] }}'
-                                continue_on_error: true
-                              - *delay_default
                           ##### Entities #####
                           - repeat:
                               for_each: >
@@ -9674,10 +9752,4 @@ actions:
                 }}
               sequence:
                 - *display_value
-      - alias: Update QR code
-        conditions:
-          - condition: trigger
-            id: qrcode_changed
-        sequence:
-          - *qrcode_update
 ...

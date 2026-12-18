@@ -21,7 +21,8 @@ fundo `#1B2D4D` com borda ciano `#3BC9F5` e ícone âmbar `#FFC94D`.
 São até 4 páginas (`buttonpage01` a `buttonpage04`), cada uma com uma grade 2×4 de cards (8 botões).
 Uma página sem nenhum botão configurado no blueprint é pulada.
 
-Cada card mostra o ícone no centro, o estado logo abaixo e o nome embaixo.
+Cada card mostra o ícone no alto, o estado logo abaixo e, embaixo, duas linhas: o nome da entidade e a área.
+As duas linhas podem ser trocadas no blueprint (veja [Button pages](blueprint.md#button-pages)).
 Ligado, o card ganha borda ciano e ícone âmbar. Os pontinhos no rodapé indicam a página atual.
 
 - **Tocar** num botão liga ou desliga a entidade. Entidades que não ligam e desligam (ar-condicionado, mídia...)
@@ -39,8 +40,8 @@ Para escolher outra, use a substitution `home_page` (veja [Substituições](subs
 
 ## Resumo
 
-O resumo (`entitypage01`) mostra no alto o relógio e a data e, abaixo, o nome do painel (`friendly_name`).
-Embaixo ficam 8 cards em grade 2×4.
+O resumo (`entitypage01`) mostra no alto o relógio e, no canto superior direito, o botão de engrenagem que abre as
+configurações da tela. Embaixo ficam 8 cards em grade 2×4.
 
 | Card | Mostra | Toque |
 | :-: | :- | :- |
@@ -90,9 +91,8 @@ A barra colorida acima de cada botão indica o estado, e o rótulo (texto ou íc
 
 ## Outras páginas
 
-- **Protetor de tela:** entra depois do tempo sem uso definido nas entidades de brilho do painel; um toque acorda.
-  Veja também [Wake-up sensors](blueprint.md#screensaver).
-- **QR code:** abre pela ação `qrcode` ou pelo comando `page qrcode`.
-- **Configurações** (brilho e tempos): não tem atalho na tela. Os mesmos ajustes estão nas entidades do painel no
-  Home Assistant; para abrir a página, use o comando `page settings` (veja [Abrir uma página](howto.md#abrir-uma-página)).
+- **Protetor de tela:** entra depois do tempo sem uso definido nas entidades de brilho do painel e mostra o relógio e a
+  data; um toque acorda. Veja também [Screensaver](blueprint.md#screensaver).
+- **Configurações** (brilho e tempos): abre pela engrenagem no canto superior direito do resumo; o botão de voltar
+  retorna ao resumo. Os mesmos ajustes estão nas entidades do painel no Home Assistant.
 - **Partida:** mostrada enquanto o firmware e o blueprint não se conectam. Veja [Problemas na partida](error_initializing.md).

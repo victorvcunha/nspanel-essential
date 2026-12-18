@@ -34,7 +34,8 @@ on dimslider.slide:
   dim_text.txt+="%"
 
 on button_back.down:
-  page home_page_id
+  // NSPanel Essential: aberta pelo botão do resumo, volta para ele
+  page entitypage01
 
 on tm_bright.timer:
   covx brightslider.val,bright_text.txt,0,0

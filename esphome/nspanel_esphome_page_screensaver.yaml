@@ -22,18 +22,10 @@ globals:
     type: uint16_t
     restore_value: true
     initial_value: 'Colors::RGB565_BLACK'
-  - id: screensaver_display_time
-    type: bool
-    restore_value: true
-    initial_value: 'false'
-  - id: screensaver_display_time_font
-    type: uint8_t
-    restore_value: true
-    initial_value: '6'
   - id: screensaver_display_time_color
     type: uint16_t
     restore_value: true
-    initial_value: 'Colors::RGB565_GRAY_DARK'
+    initial_value: '36054'  # NSPanel Essential: #8E9BB3, the secondary text color
 
 number:
   - id: display_sleep_brightness  # Screen brightness when in screensaver page
@@ -94,25 +86,6 @@ script:
             return;
           }
 
-  - id: !extend action_component_val
-    then:
-      - lambda: |-
-          if (page != "mem") return;
-          if (component == "screensaver_display_time") {
-            const bool temp_display_time = (val > 0);
-            if (id(screensaver_display_time) != temp_display_time) {
-              id(screensaver_display_time) = temp_display_time;
-              if (id(screensaver_display_time)) refresh_datetime->execute();
-            }
-            return;
-          }
-          if (component == "screensaver_time_font" and id(screensaver_display_time_font) != val) {
-            id(screensaver_display_time_font) = val;
-            disp1->send_command_printf("screensaver_font=%" PRIu16, id(screensaver_display_time_font));
-            page_screensaver_apply_settings->execute();
-            return;
-          }
-
   - id: go_sleep
     mode: single
     then:
@@ -147,7 +120,6 @@ script:
     then:
       - lambda: |-
           disp1->send_command_printf("screensaver_bco=%" PRIu16, id(screensaver_background_color));
-          disp1->send_command_printf("screensaver_font=%" PRIu16, id(screensaver_display_time_font));
           disp1->send_command_printf("screensaver_pco=%" PRIu16, id(screensaver_display_time_color));
           disp1->send_command_printf("brightness_sleep=%i", int(display_sleep_brightness->state));
           page_screensaver_apply_settings->execute();
@@ -168,7 +140,7 @@ script:
           // The start screen of the display is left as it is, until the boot opens a page
           if (system_flags.display_start_hold) return;
           page_screensaver_apply_settings->execute();
-          if (id(screensaver_display_time)) refresh_datetime->execute();
+          // NSPanel Essential: the clock and the date are copied by the TFT from the boot page
           brightness_current = int(display_sleep_brightness->state);
           brightness_dim_hold = false;  // The next wake-up decides on its own brightness
           brightness_auto_hold = false;

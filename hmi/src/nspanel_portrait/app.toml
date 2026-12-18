@@ -23,7 +23,6 @@ pages = [
     "light",
     "media_player",
     "popup_select",
-    "qrcode",
     "select",
     "settings",
     "switch",

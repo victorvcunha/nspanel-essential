@@ -315,7 +315,7 @@ script:
             if (system_flags.tft_upload_active) return;  // Skip refresh if TFT update is in progress
             if (was_shown and not is_shown) {
               // Repaint the page background over the bar areas, keeping anything else drawn on the page
-              const uint8_t display_mode_index = display_model->active_index().value_or(UINT8_MAX);
+              const uint8_t display_mode_index = (display_valid ? ${DISPLAY_MODES.US.IDX} : UINT8_MAX);
               if (display_mode_index >= HW_BUTTON_BAR_MODELS) return;
               if (!HW_BUTTON_BAR_AREAS[display_mode_index][0].is_shown()) return;  // A model without bars
               const char *page_name = page_names[current_page_id];
@@ -505,7 +505,7 @@ script:
             ESP_LOGV("${TAG_HW_BUTTONS}", "Buttons bars not visible");
             return;
           }
-          const uint8_t display_mode_index = display_model->active_index().value_or(UINT8_MAX);
+          const uint8_t display_mode_index = (display_valid ? ${DISPLAY_MODES.US.IDX} : UINT8_MAX);
           if (display_mode_index == UINT8_MAX) return;
           if (display_mode_index >= HW_BUTTON_BAR_MODELS) return;
           const HwButtonBarArea *bar_areas = HW_BUTTON_BAR_AREAS[display_mode_index];
@@ -551,7 +551,7 @@ script:
           const bool show = (id(buttons_labels_pages) & (1ULL << current_page_id)) != 0;
           if (not show and not clear) return;
 
-          const uint8_t display_mode_index = display_model->active_index().value_or(UINT8_MAX);
+          const uint8_t display_mode_index = (display_valid ? ${DISPLAY_MODES.US.IDX} : UINT8_MAX);
           if (display_mode_index == UINT8_MAX) return;
 
           // Page background: the label area is repainted with it before the text is drawn

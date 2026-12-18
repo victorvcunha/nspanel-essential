@@ -30,12 +30,8 @@ namespace hmi::screensaver {
  */
 
 // Display components
-constexpr HMIComponent TEXT = {"text", 4};  ///< Time/clock label (word-wrap enabled, 1000 chars max)
-// Stacked time (font 12 on the US model): one component per line, each centered on its own.
-// Present in both TFTs with the same IDs; hidden on page load and shown by ESPHome when used.
-constexpr HMIComponent TIME_HOUR = {"time_hour", 8};          ///< Stacked time: hour (screensaver font)
-constexpr HMIComponent TIME_MINUTE = {"time_minute", 9};      ///< Stacked time: minute (screensaver font)
-constexpr HMIComponent TIME_MERIDIEM = {"time_meridiem", 10};  ///< Stacked time: meridiem (smaller fixed font)
+constexpr HMIComponent TEXT = {"text", 4};  ///< Clock, copied by the TFT from boot.time (30 chars max)
+constexpr HMIComponent DATE = {"data", 8};  ///< Date, copied by the TFT from boot.date (25 chars max)
 
 // Touch capture components
 constexpr HMIComponent WAKEUP = {"wakeup", 1};  ///< Full-screen wake-up touch area
@@ -45,7 +41,7 @@ constexpr HMIComponent SWIPE = {"swipe", 2};    ///< Swipe gesture capture area
 constexpr HMIComponent TIMER_SWIPESTORE = {"swipestore", 3};  ///< Swipe coordinate sampling timer (50 ms)
 
 // All visual components for iteration (timers and touch caps excluded)
-constexpr HMIComponent ALL[] = {TEXT, TIME_HOUR, TIME_MINUTE, TIME_MERIDIEM};
+constexpr HMIComponent ALL[] = {TEXT, DATE};
 
 constexpr size_t COMPONENT_COUNT = sizeof(ALL) / sizeof(ALL[0]);
 

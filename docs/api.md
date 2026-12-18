@@ -28,7 +28,6 @@ usavam o `name`. Confira em **Ferramentas de desenvolvedor** > **Ações**, proc
 | [`entity_snapshot`](#estado-de-uma-página-de-detalhe-entity_snapshot) | Manda o estado das entidades de uma página de detalhe (uso do blueprint). |
 | [`icon`](#ícone-icon) | Muda o ícone, a cor e a visibilidade de um componente de ícone. |
 | [`page_alarm`](#página-do-alarme-page_alarm) | Atualiza a página do alarme. |
-| [`qrcode`](#qr-code-qrcode) | Define e mostra o QR code. |
 | [`rtttl_play`](#tocar-um-som-rtttl_play) | Toca uma melodia RTTTL. |
 | [`upload_tft`](#gravar-um-tft-upload_tft) | Grava um `.tft` de uma URL. Precisa ser ligada. |
 | [`wake_up`](#acordar-wake_up) | Acorda a tela. Precisa ser ligada. |
@@ -53,7 +52,7 @@ Depois disso, o Home Assistant manda as mudanças de estado direto ao painel, qu
 action: esphome.<painel>_component_color
 data:
   page: entitypage01
-  id: page_label
+  id: relogio
   color: [255, 0, 0]
 ```
 
@@ -108,7 +107,7 @@ Só funciona com a página aberta; com outra página na tela, o comando falha e 
 action: esphome.<painel>_components_visibility
 data:
   page: entitypage01
-  ids: ["relogio", "data"]
+  ids: ["value01", "value02"]
   visible: false
 ```
 
@@ -169,20 +168,6 @@ data:
   entity: alarm_control_panel.casa
 ```
 
-### QR code: `qrcode`
-
-- `title` (texto): título da página.
-- `qrcode` (texto): conteúdo do QR code.
-- `show` (verdadeiro ou falso): abre a página na hora. Com `false`, só guarda o conteúdo.
-
-```yaml
-action: esphome.<painel>_qrcode
-data:
-  title: "Wi-Fi das visitas"
-  qrcode: "WIFI:T:WPA;S:visitas;P:senha;;"
-  show: true
-```
-
 ### Tocar um som: `rtttl_play`
 
 - `tone` (texto): melodia RTTTL, começando pelo nome e dois-pontos. Exemplos: [RTTTL no ESPHome](https://esphome.io/components/rtttl/#common-beeps).
@@ -229,8 +214,8 @@ data:
 
 | Componente | O que é |
 | --- | --- |
-| `relogio`, `data` | Relógio e data (copiados de `boot.time` e `boot.date`). |
-| `page_label` | Nome do painel. |
+| `relogio` | Relógio (copiado de `boot.time`). |
+| `config` | Botão de engrenagem no canto superior direito: abre as configurações da tela (`settings`). |
 | `value01` a `value08` | Valor de cada card. Os cards 1 e 2 são escritos pelo firmware. |
 | `value01_icon` a `value08_icon` | Ícone de cada card. |
 | `value01_label` a `value08_label` | Nome de cada card. |
@@ -240,4 +225,6 @@ data:
 ### Páginas de botões (`buttonpage01` a `buttonpage04`)
 
 Os botões `button01` a `button08` de cada página são desenhados pelo firmware a partir de `buttons_setup` e das assinaturas.
+Cada card tem o ícone (`buttonNNicon`), o status (`buttonNNbri`), o nome (`buttonNNtext`, 1ª linha) e a área
+(`buttonNNarea`, 2ª linha).
 Veja [Assinaturas da API](api_subscribe.md#páginas-de-botões).

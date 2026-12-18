@@ -1,5 +1,5 @@
 """Recompõe as imagens do tema escuro (retrato) do NSPanel Easy a partir do mapping.yaml.
-Reimplementação em Pillow do generate_images.sh, com fundo e botões trocáveis."""
+Composição das imagens em Pillow (substitui o antigo generate_images.sh), com fundo e botões trocáveis."""
 import os, sys, yaml
 from PIL import Image
 

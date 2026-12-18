@@ -84,7 +84,7 @@ data:
 ```
 
 Páginas que abrem assim: `buttonpage01` a `buttonpage04`, `entitypage01` (resumo), `weather01` a `weather05`,
-`qrcode`, `settings` e `screensaver`.
+`settings` e `screensaver`.
 
 Para a página de detalhe de uma entidade, use `entity_details_show`:
 

@@ -27,7 +27,7 @@ substitutions:
         # Usage: Essential for applying custom TFT designs or updates, especially when direct repository access is unavailable.
         #
         # Parameters:
-        # - `url` (string): URL for the TFT file. If "default" or empty, uses the URL from "Update TFT - Display Model" in Home Assistant settings.
+        # - `url` (string): URL for the TFT file. If "default" or empty, uses the URL of the release (nextion_update_base_url).
         #
         # Example:
         # service: esphome.<your_panel_name>_upload_tft
@@ -233,7 +233,7 @@ script:
           if (system_flags.tft_upload_active)
             ESP_LOGW("${TAG_UPLOAD_TFT}", "TFT upload in progress");
           ESP_LOGCONFIG("${TAG_UPLOAD_TFT}", "Add-on Upload TFT:");
-          ESP_LOGCONFIG("${TAG_UPLOAD_TFT}", "  File model: %s", display_model->current_option().c_str());
+          ESP_LOGCONFIG("${TAG_UPLOAD_TFT}", "  File model: ${DISPLAY_MODES.US.TEXT}");
           ESP_LOGCONFIG("${TAG_UPLOAD_TFT}", "  Valid TFT:  %s", YESNO(display_valid));
 
   - id: nextion_status
@@ -362,22 +362,8 @@ script:
             // URL explicitly provided to this script
             resolved_url = url;
           } else {
-            // Build URL from selected model
-            static const char* const FILENAMES[] = {
-              "${DISPLAY_MODES.US.FILE}",  // 0: NSPanel US
-            };
-            static const size_t FILENAMES_COUNT = sizeof(FILENAMES) / sizeof(FILENAMES[0]);
-
-            const auto idx_opt = display_model->active_index();
-            const size_t idx = idx_opt.value_or(UINT8_MAX);
-
-            if (idx < FILENAMES_COUNT) {
-              resolved_url = std::string("${nextion_update_base_url}/nspanel_") + FILENAMES[idx] + ".tft";
-            } else {
-              ESP_LOGE("${TAG_UPLOAD_TFT}", "TFT upload aborted: No valid display model selected");
-              upload_tft->stop();
-              return;
-            }
+            // NSPanel Essential: a single display model, so a single file
+            resolved_url = "${nextion_update_base_url}/nspanel_${DISPLAY_MODES.US.FILE}.tft";
           }
 
           ESP_LOGV("${TAG_UPLOAD_TFT}", "  Upload URL: %s", resolved_url.c_str());

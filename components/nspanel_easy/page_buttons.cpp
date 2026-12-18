@@ -39,9 +39,31 @@ namespace esphome::nspanel_easy {
 
 static const char *const TAG = "nspanel.page.buttons";
 
+/// @brief Most bytes the text components of a button hold (txt_maxl of `buttonNNtext` and `buttonNNarea`).
+static constexpr size_t BUTTON_TEXT_MAX_BYTES = 22;
+
+/**
+ * @brief Cut a text to what a button line holds, on a UTF-8 character boundary.
+ *
+ * @param text Text to fit.
+ * @return The text, at most BUTTON_TEXT_MAX_BYTES bytes long.
+ */
+static std::string button_fit(const char *text) {
+  std::string out = (text != nullptr) ? text : "";
+  if (out.size() <= BUTTON_TEXT_MAX_BYTES) {
+    return out;
+  }
+  size_t length = BUTTON_TEXT_MAX_BYTES;
+  while (length > 0 && (static_cast<uint8_t>(out[length]) & 0xC0) == 0x80) {
+    --length;  // Do not split a multi-byte character
+  }
+  out.resize(length);
+  return out;
+}
+
 void button_draw(uint8_t page_id, const char *button_id, bool state, const char *icon, uint16_t icon_color,
-                 uint8_t icon_font, const char *bri, const char *label, bool is_page_render, bool icon_only,
-                 bool available, uint8_t bytes_per_char) {
+                 const char *bri, const char *label, const char *area, bool is_page_render, bool icon_only,
+                 bool available) {
   if (nextion_display == nullptr || current_page_id != page_id) {
     return;  // Boot has not handed the display over yet, or the page is not shown
   }
@@ -72,7 +94,7 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
   // Guition style: the same colors on and off, as the card background shows the state
 
   // Nextion object name limit: 14 chars + NUL = 15
-  // Longest case: "button07" (8) + "icon"/"text" (4) = 12 chars - within limit
+  // Longest case: "button07" (8) + "icon"/"text"/"area" (4) = 12 chars - within limit
   if (strlen(button_id) > 10) {
     ESP_LOGE(TAG, "button_id '%s' exceeds 10 chars, skipping render", button_id);
     return;
@@ -81,10 +103,12 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
   char comp_bri[15];
   char comp_text[15];
   char comp_icon[15];
+  char comp_area[15];
   snprintf(comp_pic, sizeof(comp_pic), "%spic", button_id);
   snprintf(comp_bri, sizeof(comp_bri), "%sbri", button_id);
   snprintf(comp_text, sizeof(comp_text), "%stext", button_id);
   snprintf(comp_icon, sizeof(comp_icon), "%sicon", button_id);
+  snprintf(comp_area, sizeof(comp_area), "%sarea", button_id);
 
   // Visibility is only ever written when hiding is enabled, or right after
   // leaving it, so users on the other two behaviours pay nothing for it.
@@ -96,6 +120,7 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
     nextion_display->set_component_visibility(comp_bri, !hide);
     nextion_display->set_component_visibility(comp_text, !hide);
     nextion_display->set_component_visibility(comp_icon, !hide);
+    nextion_display->set_component_visibility(comp_area, !hide);
   }  // if (HIDE || unhide pending)
   if (hide) {
     return;
@@ -108,6 +133,7 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
     nextion_display->set_component_picc(comp_bri, pic_id);
     nextion_display->set_component_picc(comp_text, pic_id);
     nextion_display->set_component_picc(comp_icon, pic_id);
+    nextion_display->set_component_picc(comp_area, pic_id);
   }  // if (!is_page_render || effective_state)
 
   // Foreground colors
@@ -117,7 +143,6 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
   nextion_display->set_component_foreground_color(comp_bri, BUTTON_COLOR_STATUS);
   nextion_display->set_component_foreground_color(comp_text, BUTTON_COLOR_LABEL);
   nextion_display->set_component_font_color(comp_icon, effective_icon_color);
-  nextion_display->set_component_font(comp_icon, icon_font);
 
   // Text content
   if (current_page_id != page_id) {
@@ -126,9 +151,12 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
   nextion_display->set_component_text(comp_icon, icon);
   nextion_display->set_component_text(comp_bri, (strcmp(bri, "0") == 0) ? " " : bri);
 
-  // Button text is set on page render only
+  // NSPanel Essential: two lines, as on the Guition panel: the name and, below it, the area.
+  // Set on page render only.
   if (is_page_render) {
-    nextion_display->set_component_text(comp_text, wrapText(label, 10, bytes_per_char).c_str());
+    nextion_display->set_component_text(comp_text, button_fit(label).c_str());
+    const std::string area_text = button_fit(area);
+    nextion_display->set_component_text(comp_area, area_text.empty() ? " " : area_text.c_str());
   }  // if (is_page_render)
 }
 
@@ -154,12 +182,12 @@ struct ButtonSlot {
 
 /// @brief Settings of one button page, pushed by the Blueprint once per session. Never persisted.
 struct ButtonPage {
-  std::string label;                           ///< Page title
-  std::string labels[BUTTONS_PER_PAGE];        ///< Button labels
+  std::string labels[BUTTONS_PER_PAGE];        ///< First line of each button (its name)
+  std::string areas[BUTTONS_PER_PAGE];         ///< Second line of each button (its area)
   std::string state_values[BUTTONS_PER_PAGE];  ///< State Values; empty for the default on/off logic
   int32_t confirm{0};                          ///< Confirmation flags, bit 0 = button01
   bool configured{false};                      ///< Settings received in this session
-  bool dirty{false};                           ///< Page title and confirmation flags need writing
+  bool dirty{false};                           ///< Confirmation flags need writing
 };
 
 /// @brief Button slots, BUTTON_PAGES x BUTTONS_PER_PAGE, allocated on first use (PSRAM when available).
@@ -168,9 +196,7 @@ static ButtonSlot *button_slots = nullptr;
 /// @brief Settings of the button pages, BUTTON_PAGES of them, allocated on first use (PSRAM when available)
 ///        so they take no DRAM, which is short when the Bluetooth proxy is used.
 static ButtonPage *button_pages = nullptr;
-static uint8_t button_icon_font = 8;
 static std::string button_temperature_unit;
-static uint8_t button_bytes_per_char = 1;
 
 /// @brief When the current page first had something to draw, for the queue drain timeout; 0 when nothing pending.
 static uint32_t button_pending_since = 0;
@@ -532,13 +558,13 @@ static void button_draw_slot(uint8_t page_idx, uint8_t button_idx, ButtonSlot &s
 
   ESP_LOGV(TAG, "%s.%s: state=%s icon_color=%" PRIu16 " bri='%s' available=%s", page_name, button_id, ONOFF(state),
            color, bri, YESNO(available));
-  button_draw(page_id, button_id, state, icon, color, button_icon_font, bri, page.labels[button_idx].c_str(),
-              page_render, false, available, button_bytes_per_char);
+  button_draw(page_id, button_id, state, icon, color, bri, page.labels[button_idx].c_str(),
+              page.areas[button_idx].c_str(), page_render, false, available);
 }
 
-void buttons_setup(const std::string &page, const std::string &page_label, const std::vector<std::string> &labels,
-                   const std::vector<std::string> &state_values, int32_t confirm, int32_t icon_font,
-                   const std::string &temperature_unit, uint8_t bytes_per_char) {
+void buttons_setup(const std::string &page, const std::vector<std::string> &labels,
+                   const std::vector<std::string> &areas, const std::vector<std::string> &state_values, int32_t confirm,
+                   const std::string &temperature_unit) {
   const uint8_t page_idx = button_page_index(page.c_str());
   if (page_idx == UINT8_MAX) {
     ESP_LOGW(TAG, "'%s' is not a button page", page.c_str());
@@ -549,16 +575,14 @@ void buttons_setup(const std::string &page, const std::string &page_label, const
     return;
   }
   ButtonPage &settings = pages[page_idx];
-  settings.label = page_label;
   for (uint8_t idx = 0; idx < BUTTONS_PER_PAGE; ++idx) {
     settings.labels[idx] = (idx < labels.size()) ? labels[idx] : "";
+    settings.areas[idx] = (idx < areas.size()) ? areas[idx] : "";
     settings.state_values[idx] = (idx < state_values.size()) ? state_values[idx] : "";
   }  // for each button
   settings.confirm = confirm;
   settings.configured = true;
-  button_icon_font = (icon_font > 0 && icon_font < 256) ? static_cast<uint8_t>(icon_font) : 8;
   button_temperature_unit = temperature_unit;
-  button_bytes_per_char = (bytes_per_char > 0) ? bytes_per_char : 1;
 
   // A page already showing is rendered again, so new labels show without leaving it
   if (button_page_index(current_page_id) == page_idx) {
@@ -631,10 +655,6 @@ void buttons_loop() {
   if (page.dirty) {
     page.dirty = false;
     if (page.configured) {
-      if (!page.label.empty()) {
-        // Otherwise the page's default stays
-        nextion_display->set_component_text("page_label", page.label.c_str());
-      }
       nextion_display->set_component_value("confirm", page.confirm);
     }  // if (page.configured)
   }  // if (page.dirty)

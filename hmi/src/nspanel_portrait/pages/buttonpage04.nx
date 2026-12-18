@@ -34,7 +34,9 @@ on buttonpage04.load:
       vis b[sys3],0
       sys3=sys0+35  // bri
       vis b[sys3],0
-      sys3=sys0+43  // hotspot
+      sys3=sys0+43  // area
+      vis b[sys3],0
+      sys3=sys0+51  // hotspot
       vis b[sys3],0
     }else
     {
@@ -46,6 +48,8 @@ on buttonpage04.load:
       sys3=sys0+27  // icon
       b[sys3].picc=pic_button_off
       sys3=sys0+35  // bri
+      b[sys3].picc=pic_button_off
+      sys3=sys0+43  // area
       b[sys3].picc=pic_button_off
     }
   }

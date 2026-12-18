@@ -21,17 +21,15 @@ api:
     - action: buttons_setup
       variables:
         page: string               # Button page, e.g. "buttonpage01"
-        page_label: string         # Page title
-        labels: string[]           # Button labels, in button order
+        labels: string[]           # First line of each button (its name), in button order
+        areas: string[]            # Second line of each button (its area), in button order
         state_values: string[]     # State Values, in button order; empty for the default on/off logic
         confirm: int               # Bit mask of the buttons asking for a confirmation (bit 0 = button01)
-        icon_font: int             # Nextion font of the button icons
         temperature_unit: string   # Unit shown after a climate's current temperature
       then:
         - lambda: |-
             #ifdef NSPANEL_EASY_SUBSCRIBE
-            buttons_setup(page, page_label, labels, state_values, confirm, icon_font, temperature_unit,
-                          ${LANG_BYTES_PER_CHAR});
+            buttons_setup(page, labels, areas, state_values, confirm, temperature_unit);
             #endif  // NSPANEL_EASY_SUBSCRIBE
 
 esphome:

@@ -22,11 +22,12 @@ O tema claro não existe mais.
 
 **Páginas.** Ficam:
 
-- As 4 **páginas de botões**, agora uma grade 2×4 de cards (8 por página), sem título e sem chips.
-- O **resumo** (a antiga Entities page 01): relógio, nome do painel e 8 cards.
+- As 4 **páginas de botões**, agora uma grade 2×4 de cards (8 por página), sem título e sem chips. Cada card tem duas
+  linhas: o nome da entidade e a área.
+- O **resumo** (a antiga Entities page 01): relógio, botão de engrenagem (abre as configurações) e 8 cards.
   Os cards 1 e 2 são fixos (temperatura interna e tempo); os cards 3 a 8 mostram as entidades 03 a 08 da Entities page 01.
-- As páginas de detalhe (luz, ar-condicionado, persiana, mídia, ventilador etc.), a previsão do tempo, o alarme, o QR code,
-  as configurações e o protetor de tela.
+- As páginas de detalhe (luz, ar-condicionado, persiana, mídia, ventilador etc.), a previsão do tempo, o alarme,
+  as configurações e o protetor de tela (agora com relógio e data).
 
 Veja [Interface](interface.md) para os gestos.
 
@@ -43,6 +44,9 @@ Veja [Interface](interface.md) para os gestos.
 | Página de notificação (`notification_show`, `notification_clear`) | Não existe. Use as notificações do Home Assistant. |
 | Addon `cover` | Não existe. Controle as persianas pelo Home Assistant, com um botão na página de botões. |
 | Addons `climate_heat`, `climate_cool`, `climate_dual` e `climate_backup` | Não existem. Use o [addon PID](addon_climate.md) ou um termostato do Home Assistant. |
+| Página de QR code (ação `qrcode`) | Não existe. |
+| Select **Display Model** do dispositivo | Não existe: o modelo é sempre o NSPanel US em pé. |
+| Tamanhos de fonte e de ícone no blueprint | Fixos no código. |
 | Modelos EU, US paisagem e Blank | Não são suportados. |
 
 ## 1. Firmware (ESPHome)
@@ -68,8 +72,9 @@ Confira também:
 - **Substitutions que saíram:** apague, se tiver, `home_page_simple`, `chips_page_alarm`, `chips_page_buttons`,
   `chips_page_screensaver`, `climate_chip_visibility_default`, `pid_boost_chip`, `wifi_icon_colors`, `cover_device_class`,
   `backup_heater_relay`, `backup_cooler_relay`, `climate_backup_delay`, `graph_draw_batch_delay`,
-  `graph_draw_queue_timeout`, `graph_refresh_interval`, `interlock_wait_time`, `qrcode_icon_color_initial_value` e
-  `tone_notification`. Elas não quebram a compilação, mas não fazem mais nada.
+  `graph_draw_queue_timeout`, `graph_refresh_interval`, `interlock_wait_time`, `qrcode_icon_color_initial_value`, `qrcode_background_color`,
+  `qrcode_foreground_color`, `qrcode_border_size`, `qrcode_restore_value`, `qrcode_initial_value`,
+  `qrcode_title_initial_value`, `button_back_font` e `tone_notification`. Elas não quebram a compilação, mas não fazem mais nada.
 - **Personalizações** que usavam a Home, os chips, a página de notificação ou as Entities pages 02 a 04 precisam sair
   (por exemplo `home_vis_set`, `home_value_redraw`, `is_home_page`): esses scripts não existem mais e a compilação falha.
 - **`.tft` personalizado:** se você usava `nextion_update_url` para servir um `.tft` próprio, apague a linha (o firmware
@@ -116,7 +121,7 @@ O blueprint do NSPanel Essential é um arquivo novo no Home Assistant, ao lado d
    **Configurações** > **Automações e cenas** > **Blueprints**.
 
 As configurações que continuam existindo mantêm o valor: páginas de botões, botões físicos, relés, tempo,
-clima, QR code, protetor de tela, versões e configurações avançadas.
+clima, protetor de tela, versões e configurações avançadas.
 
 ### Configurações que mudaram
 
@@ -126,7 +131,8 @@ clima, QR code, protetor de tela, versões e configurações avançadas.
 | Home page - Outdoor Temperature Sensor | **Resumo, card 2 - Temperatura externa** (mesmo valor). Sem ela, usa a temperatura da entidade de tempo. |
 | Entities page 01, entidades 01 e 02 | Saíram: os cards 1 e 2 do resumo são fixos. Mova o que estava nelas para as entidades 03 a 08. |
 | Entities page 01, entidades 03 a 08 | Continuam: são os cards 3 a 8 do resumo. Ganharam **Destaque** e **Tocar abre os detalhes**. |
-| Home page (valores, botões, relés, cores), Chips, Utilities, Notifications, Entities pages 02 a 04, `sun_zone` | Saíram. |
+| Button page, Button N - Label | **Name (line 1)**, 1ª linha do card. Vazio usa o nome da entidade sem a área. Ganhou a **Area (line 2)**. |
+| Home page (valores, botões, relés, cores), Chips, Utilities, Notifications, Entities pages 02 a 04, QR code, títulos das páginas, tamanhos de fonte e de ícone, `sun_zone` | Saíram. |
 
 As entradas que saíram ficam guardadas no YAML da automação, sem efeito.
 Para limpar, apague-as em **Editar em YAML**.
@@ -143,7 +149,7 @@ blueprint `personalizacoes/nspanel_resumo_cards.yaml` deste repositório. Veja [
 ## 3. Conferir
 
 - A tela mostra a página de botões no visual novo.
-- Puxar de cima para baixo abre o resumo, com o relógio, o nome do painel e os cards.
+- Puxar de cima para baixo abre o resumo, com o relógio, a engrenagem das configurações e os cards.
 - Na página do dispositivo no Home Assistant, **Version - Firmware**, **Version - TFT** e **Version - Blueprint**
   mostram a mesma versão.
 

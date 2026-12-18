@@ -182,7 +182,6 @@ script:
             };
 
             const uint8_t display_mode_from_tft = parse_uint8_strict(params[2]);
-            const bool valid_display_mode_from_tft = display_mode_index_of(display_mode_from_tft) != UINT8_MAX;
             ESP_LOGI("${TAG_PAGE_BOOT}", "Display params:");
             ESP_LOGI("${TAG_PAGE_BOOT}", "  Contract ver:  %" PRIu8, protocol_version);
             ESP_LOGI("${TAG_PAGE_BOOT}", "  Mode:          %" PRIu8, display_mode_from_tft);
@@ -190,25 +189,13 @@ script:
             switch (protocol_version) {
               case 0:  // Blackymas / pre-CJK removal: boot,params,<display_mode>,<charset>,<version>
                 ESP_LOGW("${TAG_PAGE_BOOT}", "  Old TFT contract v0 — initializing EEPROM");
-                if (valid_display_mode_from_tft) {
-                  display_mode_eeprom = display_mode_from_tft;
-                  auto call = display_model->make_call();
-                  call.set_index(display_mode_index_of(display_mode_from_tft));
-                  call.perform();
-                } else {
-                  ESP_LOGW("${TAG_PAGE_BOOT}", "  Invalid display_mode: %" PRIu8, display_mode_from_tft);
-                }
+                display_mode_eeprom = display_mode_from_tft;
+                display_model_apply->execute(display_mode_from_tft);
                 break;
               case 1:  // v2026.4.9 only: boot,params,<display_mode>,<version>
                 ESP_LOGW("${TAG_PAGE_BOOT}", "  Old TFT contract v1 — initializing EEPROM");
-                if (valid_display_mode_from_tft) {
-                  display_mode_eeprom = display_mode_from_tft;
-                  auto call = display_model->make_call();
-                  call.set_index(display_mode_index_of(display_mode_from_tft));
-                  call.perform();
-                } else {
-                  ESP_LOGW("${TAG_PAGE_BOOT}", "  Invalid display_mode: %" PRIu8, display_mode_from_tft);
-                }
+                display_mode_eeprom = display_mode_from_tft;
+                display_model_apply->execute(display_mode_from_tft);
                 break;
               case 2:  // v2026.4.10+: boot,params,<display_mode>,<hard_coded_mode>,<version>,<magic_flag_found_at_boot>
                 display_params_apply->execute(display_mode_from_tft, parse_uint8_strict(params[3]), params[4],
@@ -279,14 +266,7 @@ script:
           if (magic_flag == 0) {
             ESP_LOGW("${TAG_PAGE_BOOT}", "  EEPROM was uninitialized at boot — using hard-coded default");
           }  // if (magic_flag == 0)
-          const uint8_t index = display_mode_index_of(mode);  // Position of the mode's option in the selector
-          if (index != UINT8_MAX) {
-            auto call = display_model->make_call();
-            call.set_index(index);
-            call.perform();
-          } else {
-            ESP_LOGW("${TAG_PAGE_BOOT}", "  Invalid display mode: %" PRIu8, mode);
-          }  // if (valid mode)
+          display_model_apply->execute(mode);  // NSPanel Essential: a single model, any other is replaced
 
           // CalVer (YYYY.M.seq, the release version) or legacy (major.minor) from older TFT files
           const bool ver_valid = tft_ver_valid(tft_version);

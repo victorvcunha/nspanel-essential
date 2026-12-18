@@ -15,7 +15,6 @@ substitutions:
   THEME_DARK_COLOR_PCO_SECONDARY: ${COLOR_GRAY_LIGHT}      # Foreground font color for secondary information
   THEME_DARK_COLOR_PCO_NAVIGATION: ${COLOR_GRAY_MOSS}      # Foreground font color for navigation components, like back button or page index
   THEME_DARK_COLOR_PCO_UNSUPPORTED: ${COLOR_GRAY_DARKEST}  #  Foreground font color for unsupported or unavailable components
-  button_back_font: "8"
   COLOR_BLACK: '0'              # Colors::RGB565_BLACK
   COLOR_BLUE_INDIGO: '10597'    # Colors::RGB565_BLUE_INDIGO
   COLOR_CYAN_BRIGHT: '7519'     # Colors::RGB565_CYAN_BRIGHT
@@ -127,11 +126,6 @@ esphome:
     - -D NSPANEL_EASY_HW_DISPLAY
 
 globals:
-  - id: button_back_font
-    type: uint8_t
-    restore_value: true
-    initial_value: ${button_back_font}
-
   # Set by goto_page when it sends a page, cleared when the display reports a page.
   # Until then current_page_id still holds the page being left.
   - id: page_change_pending
@@ -207,11 +201,7 @@ script:
     then:
       - lambda: |-
           if (page != "mem") return;
-          if (component == "button_back_font") {
-            id(button_back_font) = static_cast<uint8_t>(val);
-            disp1->send_command_printf("button_back_font=%i", id(button_back_font));
-            return;
-          } else if (component == "wake_up") {
+          if (component == "wake_up") {
             wakeup->execute(val!=0);
           }
 
@@ -228,7 +218,6 @@ script:
   - id: !extend boot_nextion
     then:
       - lambda: |-
-          disp1->send_command_printf("button_back_font=%i", id(button_back_font));
           disp1->send_command_printf("home_page_id=%" PRIu8, home_page_id);
           wakeup_page_id = get_page_id(wakeup_page_name->current_option().c_str());
           if (wakeup_page_id >= PAGE_COUNT) {
@@ -762,40 +751,32 @@ script:
           if (target_page_id == get_page_id("boot") or target_page_id == get_page_id("screensaver")) return;
           disp1->send_command_printf("wakeup_page_id=%" PRIu8, target_page_id);
 
+  # NSPanel Essential: a single display model (NSPanel US in portrait), so there is no "Display model" selector.
+  # Called when the display reports the model it stores (EEPROM): any other value is replaced by this one.
+  - id: display_model_apply
+    mode: queued
+    max_runs: 2
+    parameters:
+      stored_mode: uint8_t  # Model stored on the display (EEPROM), or the default of its TFT file
+    then:
+      - lambda: |-
+          static_assert(display_mode_id_of(${DISPLAY_MODES.US.IDX}) == ${DISPLAY_MODES.US.ID},
+                        "DISPLAY_MODES does not match DISPLAY_MODE_IDS");
+          constexpr uint8_t MODE = ${DISPLAY_MODES.US.ID};
+          display_valid = true;
+          if (stored_mode != MODE) {
+            ESP_LOGW("${TAG_HW_DISPLAY}", "Display model %" PRIu8 " replaced by %" PRIu8 " (${DISPLAY_MODES.US.TEXT})",
+                     stored_mode, MODE);
+            disp1->send_command_printf("wepo %" PRIu8 ",4", MODE);
+            disp1->send_command_printf("display_mode=%" PRIu8, MODE);
+          }  // if (stored_mode != MODE)
+          display_mode_eeprom = MODE;
+
   - id: !extend watchdog_round
     then:
       - script.execute: wait_for_display
 
 select:
-  - id: display_model
-    name: Display model
-    platform: template
-    options:
-      - ${DISPLAY_MODES.US.TEXT}
-    initial_option: ${DISPLAY_MODES.US.TEXT}
-    optimistic: true
-    restore_value: false
-    entity_category: config
-    update_interval: never
-    on_value:
-      then:
-        - lambda: |-
-            display_valid = (i < UINT8_MAX);
-            if (!display_valid) return;
-
-            // The position and ID in DISPLAY_MODES must be the ones of the table in hw_display.h
-            static_assert(display_mode_id_of(${DISPLAY_MODES.US.IDX}) == ${DISPLAY_MODES.US.ID},
-                          "DISPLAY_MODES does not match DISPLAY_MODE_IDS");
-
-            // Persist to Nextion EEPROM
-            const uint8_t mode = display_mode_id_of(i);
-            if (mode == 0) return;  // Not a known display model
-            if (mode != display_mode_eeprom) {
-              disp1->send_command_printf("wepo %" PRIu8 ",4", mode);
-              disp1->send_command_printf("display_mode=%" PRIu8, mode);
-              display_mode_eeprom = mode;  // Update baseline
-            }
-
   - id: wakeup_page_name
     name: Wake-up page
     platform: template
@@ -806,7 +787,6 @@ select:
       - buttonpage04
       - climate
       - entitypage01
-      - qrcode
     initial_option: buttonpage01
     optimistic: true
     restore_value: true

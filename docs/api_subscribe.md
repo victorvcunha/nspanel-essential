@@ -152,11 +152,10 @@ O que não é vínculo chega uma vez por sessão com `buttons_setup`, uma chamad
 | Parâmetro | Tipo | O que é |
 | --- | --- | --- |
 | `page` | texto | Página, por exemplo `buttonpage01`. |
-| `page_label` | texto | Título (não aparece no NSPanel Essential). |
-| `labels` | lista de textos | Nomes dos botões, na ordem. |
+| `labels` | lista de textos | 1ª linha de cada botão (o nome), na ordem. |
+| `areas` | lista de textos | 2ª linha de cada botão (a área), na ordem. |
 | `state_values` | lista de textos | State Values, na ordem; vazio usa o liga/desliga padrão. |
 | `confirm` | inteiro | Botões que pedem confirmação (bit 0 = `button01`). |
-| `icon_font` | inteiro | Fonte dos ícones. |
 | `temperature_unit` | texto | Unidade depois da temperatura de um clima. |
 
 ## Resumo

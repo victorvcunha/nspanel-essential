@@ -44,8 +44,8 @@ namespace esphome::nspanel_easy {
 static constexpr uint8_t BUTTON_PAGES = 4;      ///< buttonpage01 to buttonpage04
 static constexpr uint8_t BUTTONS_PER_PAGE = 8;  ///< button01 to button08
 
-static constexpr uint8_t BUTTON_PIC = 46;          ///< Button background
-static constexpr uint8_t BUTTON_PIC_PRESSED = 47;  ///< Active button background
+static constexpr uint8_t BUTTON_PIC = 46;               ///< Button background
+static constexpr uint8_t BUTTON_PIC_PRESSED = 47;       ///< Active button background
 static constexpr uint16_t BUTTON_COLOR_LABEL = 65535;   ///< Button name, on and off (white)
 static constexpr uint16_t BUTTON_COLOR_STATUS = 48699;  ///< Button status, on and off (#B8C4D8)
 
@@ -66,17 +66,16 @@ static constexpr uint32_t BUTTON_RENDER_QUEUE_TIMEOUT_MS = 25;
  * @param state Active (pressed background) or not.
  * @param icon Icon codepoint.
  * @param icon_color RGB565 icon colour.
- * @param icon_font Nextion font of the icon.
- * @param bri Value shown next to the icon, or "0"/"" for none.
- * @param label Button label; only written on a page render.
+ * @param bri Value shown below the icon, or "0"/"" for none.
+ * @param label First line: the button name; only written on a page render.
+ * @param area Second line: the area; only written on a page render.
  * @param is_page_render Full page render (skips what the page's preinitialization already set).
  * @param icon_only Single-component button (climate custom buttons).
  * @param available False when the bound entity is unavailable.
- * @param bytes_per_char Bytes per character of the display language, for label wrapping.
  */
 void button_draw(uint8_t page_id, const char *button_id, bool state, const char *icon, uint16_t icon_color,
-                 uint8_t icon_font, const char *bri, const char *label, bool is_page_render, bool icon_only,
-                 bool available, uint8_t bytes_per_char);
+                 const char *bri, const char *label, const char *area, bool is_page_render, bool icon_only,
+                 bool available);
 
 #ifdef NSPANEL_EASY_SUBSCRIBE
 
@@ -84,17 +83,15 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
  * @brief Store the settings of one button page, pushed by the Blueprint once per session.
  *
  * @param page Page name, e.g. "buttonpage01".
- * @param page_label Page title.
- * @param labels Button labels, in button order.
+ * @param labels First line of each button (its name), in button order.
+ * @param areas Second line of each button (its area), in button order.
  * @param state_values State Values, in button order; empty for the default on/off logic.
  * @param confirm Bit mask of the buttons asking for a confirmation (bit 0 = button01).
- * @param icon_font Nextion font of the button icons.
  * @param temperature_unit Unit shown after a climate's current temperature.
- * @param bytes_per_char Bytes per character of the display language, for label wrapping.
  */
-void buttons_setup(const std::string &page, const std::string &page_label, const std::vector<std::string> &labels,
-                   const std::vector<std::string> &state_values, int32_t confirm, int32_t icon_font,
-                   const std::string &temperature_unit, uint8_t bytes_per_char);
+void buttons_setup(const std::string &page, const std::vector<std::string> &labels,
+                   const std::vector<std::string> &areas, const std::vector<std::string> &state_values, int32_t confirm,
+                   const std::string &temperature_unit);
 
 /**
  * @brief Render a button page completely, as it opens.

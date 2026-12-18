@@ -3,7 +3,7 @@
 ########################
 
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME PRE-BUILT                                                                         #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -11,9 +11,9 @@
 #####################################################################################################
 ---
 substitutions:
-  device_name: nspanel-easy
-  wifi_ssid: nspanel-easy
-  wifi_password: NSPanel_Easy
+  device_name: nspanel-essential
+  wifi_ssid: nspanel-essential
+  wifi_password: NSPanel_Essential
 
 packages:
   core_package: !include ../esphome/nspanel_esphome_core.yaml

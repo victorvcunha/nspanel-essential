@@ -244,22 +244,21 @@ isbr = 0
 ycen = 1
 
 [[component]]
-name = "page_label"
+name = "config"
 type = "text"
-sendkey = 3
-x = 140
+x = 266
 y = 6
-w = 174
-h = 28
+w = 44
+h = 44
 sta = 0
-font = "font-02"
+font = "font-08"
 bco = "#000000"
-picc = "picture-0000"
-pco = "#c6c3c6"
-xcen = 0
+picc = "picture-0136"
+pco = "#b8c4d8"
+xcen = 1
 ycen = 1
-txt = ""
-txt_maxl = 100
+txt = "\ue492"
+txt_maxl = 3
 
 [[component]]
 name = "value06_label"
@@ -672,23 +671,6 @@ xcen = 0
 ycen = 1
 txt = ""
 txt_maxl = 5
-
-[[component]]
-name = "data"
-type = "text"
-vscope = 0
-x = 140
-y = 34
-w = 174
-h = 22
-sta = 0
-font = "font-00"
-picc = "picture-0136"
-pco = "#8e9bb3"
-xcen = 0
-ycen = 1
-txt = ""
-txt_maxl = 25
 
 [[component]]
 name = "relogio_tm"

@@ -434,7 +434,6 @@ script:
     then:
       # Extended by:
       # - hw_buttons
-      # - page_qrcode
       # - page_screensaver
       # - version
       - lambda: |-

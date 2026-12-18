@@ -26,15 +26,15 @@ en = 0
 name = "text"
 type = "text"
 x = 0
-y = 45
+y = 150
 w = 320
-h = 390
+h = 110
 font = "font-06"
 bco = "#000000"
 pco = "#424142"
 txt = ""
-txt_maxl = 1000
-isbr = 1
+txt_maxl = 30
+isbr = 0
 
 [[component]]
 name = "apply_settings"
@@ -52,40 +52,20 @@ name = "boot_count"
 type = "variable"
 
 [[component]]
-name = "time_hour"
+name = "data"
 type = "text"
 x = 0
-y = 45
+y = 262
 w = 320
-h = 195
-font = "font-06"
+h = 34
+font = "font-02"
 bco = "#000000"
 pco = "#424142"
 txt = ""
-txt_maxl = 20
+txt_maxl = 25
 
 [[component]]
-name = "time_minute"
-type = "text"
-x = 0
-y = 240
-w = 320
-h = 195
-font = "font-06"
-bco = "#000000"
-pco = "#424142"
-txt = ""
-txt_maxl = 20
-
-[[component]]
-name = "time_meridiem"
-type = "text"
-x = 0
-y = 435
-w = 320
-h = 45
-font = "font-04"
-bco = "#000000"
-pco = "#424142"
-txt = ""
-txt_maxl = 30
+name = "relogio_tm"
+type = "timer"
+tim = 1000
+en = 0

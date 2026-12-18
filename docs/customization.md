@@ -156,7 +156,7 @@ Usa bastante memória.
 
 Sem o Home Assistant, o painel não abre páginas que dependem dele: volta para a página principal (e acorda nela, se a página de
 acordar depender do Home Assistant). Funcionam sem ele as páginas de botões (com os estados guardados), o resumo (o card 1 passa a
-mostrar o sensor do painel), as configurações, o QR code e a página do clima com o termostato embutido.
+mostrar o sensor do painel), as configurações e a página do clima com o termostato embutido.
 
 Depois de um reinício sem o Home Assistant, o painel espera cerca de um minuto e termina a partida com as configurações guardadas.
 Quando o Home Assistant volta, ele pede as configurações ao blueprint de novo.

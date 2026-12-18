@@ -52,6 +52,8 @@ BARRAS = [(16, 471, 120, 3), (183, 471, 120, 3)]
 TILE_W, TILE_H = 145, 90
 # cabeçalho de 62 px com relógio (como na Guition); termina em y 449, acima dos pontinhos e das barras
 TILES = [(10 + c * 155, 62 + r * 99) for r in range(4) for c in range(2)]
+# botão de configurações no canto superior direito do resumo (como na Guition), alinhado à direita dos cards
+CONFIG = (266, 6, 44, 44)
 
 
 def rgb(h):
@@ -68,7 +70,7 @@ def caixa(ctx, x, y, w, h, r):
     ctx.close_path()
 
 
-def tela(nome, cards=(), cor=CARD, borda=BORDA, larg_borda=1, tam=(100, 100), r=16):
+def tela(nome, cards=(), cor=CARD, borda=BORDA, larg_borda=1, tam=(100, 100), r=16, extras=()):
     sup = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     ctx = cairo.Context(sup)
     ctx.set_source_rgb(*rgb(FUNDO))
@@ -80,6 +82,13 @@ def tela(nome, cards=(), cor=CARD, borda=BORDA, larg_borda=1, tam=(100, 100), r=
         ctx.fill_preserve()
         ctx.set_line_width(larg_borda)
         ctx.set_source_rgb(*rgb(borda))
+        ctx.stroke()
+    for x, y, w, h in extras:  # botões avulsos, sempre com a borda normal
+        caixa(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 12)
+        ctx.set_source_rgb(*rgb(CARD))
+        ctx.fill_preserve()
+        ctx.set_line_width(1)
+        ctx.set_source_rgb(*rgb(BORDA))
         ctx.stroke()
     caminho = os.path.join(OUT, nome)
     sup.write_to_png(caminho)
@@ -120,11 +129,11 @@ feitos = compor(SLOTS, fundo, {
     "buttons_pages_background_inactive_dark": [f"{x},{y}" for x, y in BOTOES],
     "buttons_pages_background_active_dark": [f"{x},{y}" for x, y in BOTOES],
 })
-tela("imagens_hmi/136.png", TILES, tam=(TILE_W, TILE_H))
+tela("imagens_hmi/136.png", TILES, tam=(TILE_W, TILE_H), extras=[CONFIG])
 # resumo com todos os cards destacados (o .tft recorta só o card que precisa), como na Guition:
 # 137 = ativo (borda ciano), 138 = alerta (borda âmbar)
-tela("imagens_hmi/137.png", TILES, tam=(TILE_W, TILE_H), borda="#3BC9F5", larg_borda=2)
-tela("imagens_hmi/138.png", TILES, tam=(TILE_W, TILE_H), borda="#FFB020", larg_borda=2)
+tela("imagens_hmi/137.png", TILES, tam=(TILE_W, TILE_H), extras=[CONFIG], borda="#3BC9F5", larg_borda=2)
+tela("imagens_hmi/138.png", TILES, tam=(TILE_W, TILE_H), extras=[CONFIG], borda="#FFB020", larg_borda=2)
 with open(os.path.join(SLOTS, "LEIA-ME.txt"), "w") as f:
     f.write("Cada arquivo N.png substitui a imagem de ID N no Nextion Editor (Picture > Replace).\n")
     f.write("136.png e uma imagem NOVA (Add): fundo da pagina de resumo (entitypage01).\n\n")

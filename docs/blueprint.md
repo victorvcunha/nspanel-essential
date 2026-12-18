@@ -98,14 +98,6 @@ Com mais presets, a página tem um botão que abre a lista. Com modos de ventila
 > O painel acompanha as entidades dos botões personalizados por [assinaturas](api_subscribe.md); trocar essas entidades
 > reinicia o painel uma vez.
 
-## QR code
-
-- **QR Code page - Label:** título da página.
-- **QR Code content entity:** entidade cujo estado vira o QR code.
-- **QR Code content - Fallback static value:** texto fixo, usado sem a entidade.
-
-Para uma rede Wi-Fi, use `WIFI:S:<nome da rede>;T:WPA;P:<senha>;;`.
-
 ## Hardware buttons
 
 Os dois botões físicos abaixo da tela.
@@ -130,8 +122,6 @@ Os dois botões físicos abaixo da tela.
 
 ## Button pages
 
-**Button pages - Overall / Icon size:** tamanho dos ícones nos cards.
-
 **Button page 01 a 04:** 8 botões por página, numerados da esquerda para a direita e de cima para baixo:
 
 | | Página 1 | Página 2 | Página 3 | Página 4 |
@@ -144,14 +134,16 @@ Os dois botões físicos abaixo da tela.
 Para cada botão:
 
 - **Entity:** a entidade. Uma página sem nenhuma entidade é pulada na navegação.
-- **Label** e **Icon:** nome e ícone (vazio usa o `friendly_name` e o ícone da entidade).
+- **Name (line 1):** a 1ª linha do card. Vazio usa o nome da entidade sem o nome da área
+  ("Luz Principal do Banheiro Principal" vira "Luz Principal").
+- **Area (line 2):** a 2ª linha do card. Vazio usa a área da entidade (ou do dispositivo dela).
+- **Icon:** o ícone (vazio usa o da entidade).
 - **Icon color:** cor do ícone com a entidade ligada. O card ligado ganha borda ciano; o nome (branco) e o estado
   (`#B8C4D8`) têm cores fixas.
 - **Require confirmation:** pede confirmação antes de agir.
 - **Custom action:** uma ação sua no lugar do comportamento padrão.
 - **State Indicator Entity** e **State Value:** outra entidade (e o valor dela) que define se o card está ligado.
 
-O **Page title** não aparece na tela: as páginas de botões não têm título.
 O comportamento do toque e do toque longo está em [Interface](interface.md#páginas-de-botões).
 
 ## Resumo (Entities page 01)
@@ -172,8 +164,6 @@ Para cada linha 3 a 8:
   Desligado, o toque vai para o Home Assistant como evento `button_click` (página `entitypage01`, componente `cardNN`),
   para uma ação sua (veja abaixo).
 
-O **Page title** não aparece: o resumo mostra o nome do painel (`friendly_name`).
-
 > [!NOTE]
 > O destaque e o toque são feitos pelo próprio painel, que acompanha as entidades por [assinaturas](api_subscribe.md).
 > Mudar a entidade, o destaque ou o toque de um card reinicia o painel uma vez.
@@ -187,7 +177,8 @@ e crie uma automação por painel, escolhendo a ação de cada card. Ele vai ser
 
 ## Screensaver
 
-- **Display time**, tamanho e cor da fonte, e cor de fundo do protetor de tela.
+- **Clock color** e **Background color:** cores do relógio e da data e do fundo do protetor de tela.
+  O relógio aparece sempre; os tamanhos de fonte são fixos.
 - **Wake-up sensors:** sensores binários (presença, porta...) que acordam o painel quando ficam `On`.
   O painel fica aceso enquanto algum estiver `On`. Sem o Home Assistant, os sensores são ignorados.
 

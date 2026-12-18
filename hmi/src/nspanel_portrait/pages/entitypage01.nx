@@ -13,10 +13,10 @@ on entitypage01.load:
   {
     b[sys0].pco=36054
   }
-  page_label.pco=59262
-  // relógio e data copiados da Home (o firmware atualiza os componentes globais de lá)
+  // botão de configurações (canto superior direito), como na Guition
+  config.pco=48699
+  // relógio copiado da página boot (o firmware atualiza o componente global de lá)
   relogio.txt=boot.time.txt
-  data.txt=boot.date.txt
   // destaque dos cards (2 bits por card), como na Guition
   resumo_aplicado=destaque.val
   sys0=destaque.val
@@ -454,7 +454,6 @@ on card08.up:
 
 on relogio_tm.timer:
   relogio.txt=boot.time.txt
-  data.txt=boot.date.txt
 
 on destaque_tm.timer:
   if(destaque.val!=resumo_aplicado)
@@ -630,4 +629,26 @@ on destaque_tm.timer:
     value08_label.picc=sys2
     value08.picc=sys2
     value08.pco=sys3
+  }
+
+on config.down:
+  swipex2=tch0  // onde o dedo encostou
+  swipey2=tch1
+
+on config.up:
+  sys1=tch2-swipex2
+  if(sys1<0)
+  {
+    sys1=0-sys1
+  }
+  sys2=tch3-swipey2
+  if(sys2<0)
+  {
+    sys2=0-sys2
+  }
+  sys1+=sys2
+  if(sys1<=40)
+  {
+    // toque (não deslize): abre as configurações da tela
+    page settings
   }

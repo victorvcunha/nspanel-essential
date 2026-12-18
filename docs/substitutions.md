@@ -41,16 +41,11 @@ substitutions:
 | Substitution | Padrão | O que faz |
 | :- | :- | :- |
 | `home_page` | `buttonpage01` | Página principal: para onde o painel volta depois do tempo sem uso, ao acordar e em toda navegação para "home". Pode ser `buttonpage01` a `buttonpage04` ou `entitypage01` (resumo). |
-| `button_back_font` | `"8"` | Fonte do ícone de voltar/fechar. |
 | `require_disarm_before_rearm` | `false` | Com o alarme armado, esconde os outros modos: é preciso desarmar antes. Veja [Alarme](alarm.md). |
 | `page_entities_value_font_large_max_len` | `8` | Maior valor (em caracteres; estreitos como `i`, `l`, `.` contam meio) mostrado com a fonte grande nos cards do resumo; maiores usam uma fonte menor. |
 | `page_entities_value_font_medium_max_len` | `12` | Maior valor mostrado com a fonte média; maiores usam a menor. Não pode ser menor que o anterior. |
 | `page_button_color_idle`, `_pressed`, `_unavail`, `_ring` | `16904`, `15483`, `10565`, `21162` | Cores RGB565 do botão na página de detalhe de botões (`button`). |
 | `page_switch_color_off`, `_on`, `_pending`, `_thumb` | `16904`, `15483`, `33840`, `63390` | Cores RGB565 da chave na página de detalhe de interruptores (`switch`). |
-| `qrcode_background_color` / `qrcode_foreground_color` | `65535` / `0` | Cores RGB565 do QR code. |
-| `qrcode_border_size` | `8` | Borda do QR code. |
-| `qrcode_restore_value` | `false` | Guarda o último QR code e o título entre reinícios. |
-| `qrcode_initial_value` / `qrcode_title_initial_value` | `''` | QR code e título até o primeiro ser recebido. |
 | `wakeup_with_button_press` | `false` | Um toque num botão físico acorda a tela do protetor de tela. |
 | `wakeup_with_button_press_dimmed` | `false` | Acordada pelo botão físico, a tela fica no brilho reduzido. |
 <!-- markdownlint-enable MD013 -->

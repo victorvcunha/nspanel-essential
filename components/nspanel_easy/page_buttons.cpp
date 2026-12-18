@@ -69,7 +69,7 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
   }  // if (icon_only)
 
   const uint16_t pic_id = effective_state ? BUTTON_PIC_PRESSED : BUTTON_PIC;
-  const uint16_t fg_color = effective_state ? Colors::RGB565_BLUE_INDIGO : Colors::RGB565_WHITE;
+  // Guition style: the same colors on and off, as the card background shows the state
 
   // Nextion object name limit: 14 chars + NUL = 15
   // Longest case: "button07" (8) + "icon"/"text" (4) = 12 chars - within limit
@@ -114,8 +114,8 @@ void button_draw(uint8_t page_id, const char *button_id, bool state, const char 
   if (current_page_id != page_id) {
     return;
   }
-  nextion_display->set_component_foreground_color(comp_bri, fg_color);
-  nextion_display->set_component_foreground_color(comp_text, fg_color);
+  nextion_display->set_component_foreground_color(comp_bri, BUTTON_COLOR_STATUS);
+  nextion_display->set_component_foreground_color(comp_text, BUTTON_COLOR_LABEL);
   nextion_display->set_component_font_color(comp_icon, effective_icon_color);
   nextion_display->set_component_font(comp_icon, icon_font);
 

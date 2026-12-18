@@ -46,6 +46,8 @@ static constexpr uint8_t BUTTONS_PER_PAGE = 8;  ///< button01 to button08
 
 static constexpr uint8_t BUTTON_PIC = 46;          ///< Button background
 static constexpr uint8_t BUTTON_PIC_PRESSED = 47;  ///< Active button background
+static constexpr uint16_t BUTTON_COLOR_LABEL = 65535;   ///< Button name, on and off (white)
+static constexpr uint16_t BUTTON_COLOR_STATUS = 48699;  ///< Button status, on and off (#B8C4D8)
 
 /// @brief How long a button for an automation, button, input button, scene or script shows on after an activation.
 static constexpr uint32_t BUTTON_MOMENTARY_MS = 800;

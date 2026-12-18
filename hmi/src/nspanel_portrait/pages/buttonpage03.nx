@@ -502,21 +502,3 @@ on button08.up:
       printh FF FF FF
     }
   }
-
-on cor_guition.timer:
-  // nome (IDs 19 a 26) e status (IDs 35 a 42) no estilo da Guition:
-  // o firmware escreve o botão ligado em cinza-escuro (10597), feito para o card claro original
-  for(sys0=19;sys0<=26;sys0++)
-  {
-    if(b[sys0].pco==10597)
-    {
-      b[sys0].pco=65535
-    }
-  }
-  for(sys0=35;sys0<=42;sys0++)
-  {
-    if(b[sys0].pco!=48699)
-    {
-      b[sys0].pco=48699
-    }
-  }

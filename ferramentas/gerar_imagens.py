@@ -331,6 +331,72 @@ ctx.set_source_rgb(*rgb("#E6ECF5"))
 ctx.fill()
 sup.write_to_png(os.path.join(SLOTS, "146.png"))
 Image.open(os.path.join(SLOTS, "146.png")).convert("RGB").save(os.path.join(SLOTS, "146.png"))
+
+
+# ------------------------------------------------------------------ persiana e ar (como as páginas da Guition)
+def fundo_paginas(nome, cards, circulos=()):
+    """Tela com cards: cada card é (x, y, w, h, raio, cor, borda, largura da borda).
+    circulos: (x, y, d, sinal) = botões redondos de - e + (sinal -1 ou 1)."""
+    sup = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
+    ctx = cairo.Context(sup)
+    ctx.set_source_rgb(*rgb(FUNDO))
+    ctx.paint()
+    for x, y, w, h, r, cor, borda, larg in cards:
+        b = larg / 2
+        caixa(ctx, x + b, y + b, w - larg, h - larg, max(r - b, 1))
+        ctx.set_source_rgb(*rgb(cor))
+        ctx.fill_preserve()
+        ctx.set_line_width(larg)
+        ctx.set_source_rgb(*rgb(borda))
+        ctx.stroke()
+    for x, y, d, sinal in circulos:
+        ctx.arc(x + d / 2, y + d / 2, d / 2 - 0.5, 0, 2 * math.pi)
+        ctx.set_source_rgb(*rgb(LIGADO))
+        ctx.fill_preserve()
+        ctx.set_line_width(1)
+        ctx.set_source_rgb(*rgb(BORDA))
+        ctx.stroke()
+        cx, cy, m = x + d / 2, y + d / 2, d * 0.18
+        ctx.set_source_rgb(*rgb("#E6ECF5"))
+        ctx.set_line_width(4)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        ctx.move_to(cx - m, cy)
+        ctx.line_to(cx + m, cy)
+        if sinal > 0:
+            ctx.move_to(cx, cy - m)
+            ctx.line_to(cx, cy + m)
+        ctx.stroke()
+    caminho = os.path.join(SLOTS, nome)
+    sup.write_to_png(caminho)
+    Image.open(caminho).convert("RGB").save(caminho)
+
+
+def c(x, y, w, h, r=16, cor=CARD, borda=BORDA, larg=1):
+    return (x, y, w, h, r, cor, borda, larg)
+
+
+# Persiana: botões Abrir/Parar/Fechar à esquerda, card da abertura à direita (como a luz),
+# posições predefinidas (0 a 100%) no rodapé. Com inclinação: dois cards e os botões no rodapé.
+PE_BOTOES = [c(8, 56 + n * 120, 148, 108) for n in range(3)]
+PE_PAINEL = c(164, 56, 148, 348)
+PE_PRESETS = [(8 + n * 62, 422, 56, 40) for n in range(5)]
+PRESET_COR = "#24375C"
+fundo_paginas("147.png", PE_BOTOES + [PE_PAINEL] + [c(x, y, w, h, 20, PRESET_COR, BORDA, 2) for x, y, w, h in PE_PRESETS])
+fundo_paginas("148.png", PE_BOTOES + [PE_PAINEL] + [c(x, y, w, h, 20, PRESET_COR, CIANO, 4) for x, y, w, h in PE_PRESETS])
+fundo_paginas("149.png", [c(8, 56, 148, 348), PE_PAINEL] + [c(8 + n * 104, 422, 96, 40, 20) for n in range(3)])
+# Ar: card da temperatura (- alvo +), os modos (7 cards) e os botões extras (predefinição, ventilação e os 2 do
+# blueprint). 150 é o fundo da página; 151 e 152 só são recortados (cards normais e o modo escolhido).
+AR_PAINEL = c(8, 56, 304, 170)
+AR_CIRCULOS = [(18, 88, 64, -1), (238, 88, 64, 1)]
+AR_MODOS = [(8 + n * 44, 234, 40, 80) for n in range(7)]
+AR_EXTRAS = [c(8 + n * 78, 322, 70, 80) for n in range(4)]
+fundo_paginas("150.png", [AR_PAINEL], AR_CIRCULOS)
+fundo_paginas("151.png", [AR_PAINEL] + [c(x, y, w, h, 12) for x, y, w, h in AR_MODOS] + AR_EXTRAS, AR_CIRCULOS)
+fundo_paginas("152.png", [AR_PAINEL] + [c(x, y, w, h, 12, LIGADO, CIANO, 2) for x, y, w, h in AR_MODOS] + AR_EXTRAS,
+              AR_CIRCULOS)
+for slot, ident in {147: "cover_background", 148: "cover_presets_selected", 149: "cover_background_tilt",
+                    150: "climate_background", 151: "climate_cards", 152: "climate_cards_selected"}.items():
+    feitos[slot] = ident
 for slot, ident in {146: "light_hue_marker", 139: "light_background_color", 140: "light_background_centered", 141: "light_presets_selected",
                     142: "light_brightness_track", 143: "light_brightness_fill", 144: "light_hue", 145: "light_white"}.items():
     feitos[slot] = ident

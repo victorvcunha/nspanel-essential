@@ -109,6 +109,31 @@ Como o detalhe da luz do painel Guition, tudo fica numa tela só, conforme o que
   temperatura, o rodapé tem só o botão de branco.
 - **Só liga/desliga:** um botão grande de liga/desliga no centro.
 
+### Persiana
+
+Como a página da persiana do Guition:
+
+- **Cabeçalho:** ícone e nome; embaixo do nome, a bateria (quando a persiana tem).
+- **Abrir, Parar e Fechar:** três botões à esquerda.
+- **Abertura:** card à direita com o valor e o slider vertical (0% fechada, 100% aberta).
+- **Posições predefinidas:** no rodapé, 0%, 25%, 50%, 75% e 100%; a igual à abertura atual fica com a borda
+  ciano.
+- **Com inclinação:** os cards da abertura e da inclinação lado a lado, e Abrir, Parar e Fechar no rodapé
+  (sem as posições predefinidas).
+
+### Ar-condicionado e termostato
+
+Como a página do ar do Guition, adaptada à tela em pé:
+
+- **Cabeçalho:** ícone do modo, nome e, embaixo, a temperatura ambiente.
+- **Temperatura:** card com **−**, a temperatura alvo grande e **+**. Com faixa (aquecer e resfriar), as duas
+  temperaturas uma sobre a outra: toque na que quer ajustar (fica destacada) e use o − e o +. Embaixo, os valores
+  extras do blueprint (umidade, por exemplo).
+- **Modos:** uma fileira de cards só com o ícone; o modo atual fica com a borda ciano e o ícone na cor do modo.
+  Quando cabem, as predefinições (eco, conforto...) entram na mesma fileira, à direita.
+- **Extras:** predefinição e ventilação (abrem a lista para escolher) e os 2 botões configuráveis do blueprint,
+  quando configurados.
+
 ## Botões físicos
 
 Os dois botões abaixo da tela controlam os relés ou as entidades escolhidas no blueprint.

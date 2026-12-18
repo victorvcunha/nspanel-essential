@@ -261,8 +261,11 @@ void climate_mode_buttons_render(const SnapshotEntity &entity) {
     if (entry.kind == ClimateSlotKind::MODE) {
       const ClimateModeButton &mode = CLIMATE_MODE_BUTTONS[entry.index];
       nextion_display->set_component_text(button.name, mode.icon);
-      nextion_display->set_component_font_color(
-          button.font_color_path, (entity.state == mode.hvac_mode) ? mode.color_active : mode.color_inactive);
+      const bool active = entity.state == mode.hvac_mode;
+      nextion_display->set_component_font_color(button.font_color_path,
+                                                active ? mode.color_active : mode.color_inactive);
+      nextion_display->send_command_printf("%s.picc=%u", button.font_color_path,
+                                           active ? hmi::climate::PICTURE_CARD_SELECTED : hmi::climate::PICTURE_CARD);
       nextion_display->show_component(button.name);
     } else if (entry.kind == ClimateSlotKind::PRESET) {
       const std::string &preset = climate_preset_modes[entry.index];
@@ -277,6 +280,9 @@ void climate_mode_buttons_render(const SnapshotEntity &entity) {
             "%s.pco=%s", button.font_color_path,
             (preset == climate_preset_mode) ? "color_pco_main" : "color_pco_secondary");
       }  // if (active preset with a known mode)
+      nextion_display->send_command_printf(
+          "%s.picc=%u", button.font_color_path,
+          (preset == climate_preset_mode) ? hmi::climate::PICTURE_CARD_SELECTED : hmi::climate::PICTURE_CARD);
       nextion_display->show_component(button.name);
     } else {
       nextion_display->hide_component(button.name);

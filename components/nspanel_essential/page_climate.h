@@ -45,8 +45,11 @@ namespace hmi::climate {
  * Names have no page prefix: the page has local scope, and `vis` does not accept one.
  */
 
-constexpr HMIComponent PRESET_BUTTON = {"preset_button", 51};  ///< Preset mode button (3 chars max)
-constexpr HMIComponent FAN_BUTTON = {"fan_button", 52};        ///< Fan mode button (3 chars max)
+/// NSPanel Essential: the mode buttons crop their card from these pictures, as in the Guition panel
+constexpr uint8_t PICTURE_CARD = 151;                          ///< Card of a mode button
+constexpr uint8_t PICTURE_CARD_SELECTED = 152;                 ///< Card of the active mode (or preset): cyan border
+constexpr HMIComponent PRESET_BUTTON = {"preset_button", 26};  ///< Preset mode button (3 chars max)
+constexpr HMIComponent FAN_BUTTON = {"fan_button", 27};        ///< Fan mode button (3 chars max)
 
 }  // namespace hmi::climate
 

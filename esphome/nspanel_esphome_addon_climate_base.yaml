@@ -341,6 +341,9 @@ script:
               disp1->set_component_font_color(button.font_color_path, (thermostat_embedded->mode == mode)
                                                                           ? button.color_active
                                                                           : button.color_inactive);
+              disp1->send_command_printf("%s.picc=%u", button.font_color_path,
+                                         (thermostat_embedded->mode == mode) ? hmi::climate::PICTURE_CARD_SELECTED
+                                                                             : hmi::climate::PICTURE_CARD);
             } else {
               disp1->hide_component(button.name);
               disp1->set_component_font_color(button.font_color_path, Colors::RGB565_GRAY_DARK);

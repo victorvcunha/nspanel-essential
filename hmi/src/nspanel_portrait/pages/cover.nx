@@ -1,39 +1,129 @@
+// Página da persiana, como a da Guition: Abrir, Parar e Fechar à esquerda, o card da abertura à direita e
+// as posições predefinidas (0 a 100%) no rodapé. Com inclinação (tilt_mode=1, do firmware): os cards da
+// abertura e da inclinação lado a lado, e os botões no rodapé.
 on cover.load:
   if(api==0)
   {
     page home_page_id
   }
-  // set background image and fg color to all components
-  vis coverslider,0
+  battery_value.txt=""
+  vis battery_icon,0
+  vis sub_layout,0
+  vis sub_pre,0
+  vis sub_pos,0
+  tilt_mode.val=0
+  // Sem inclinação até o firmware dizer o contrário
   vis cover_value,0
-  vis coverslider2,0
-  vis cover_value_2,0
-  vis tiltslider,0
+  vis cap_pos_t,0
+  vis coverslider,0
   vis tilt_value,0
+  vis cap_tilt,0
+  vis tiltslider,0
+  vis open_s,0
+  vis stop_s,0
+  vis close_s,0
+  page_label.pco=color_pco_main
+  icon_state.pco=color_pco_main
+  button_back.pco=color_pco_navigation
   dim=brightness
   sendme
 
-on cover_open.down:
-  printh 92
-  prints "localevent",0
-  printh 00
-  prints "cover,open_cover",0
-  printh 00
-  printh FF FF FF
+on button_back.down:
+  page back_page_id
 
-on cover_close.down:
-  printh 92
-  prints "localevent",0
-  printh 00
-  prints "cover,close_cover",0
-  printh 00
-  printh FF FF FF
+// ------------------------------------------------------------------ layout
+on sub_layout.down:
+  if(tilt_mode.val==1)
+  {
+    cover.pic=@pic(picture-0149)
+    vis open_card,0
+    vis cover_open,0
+    vis open_label,0
+    vis stop_card,0
+    vis cover_stop,0
+    vis stop_label,0
+    vis close_card,0
+    vis cover_close,0
+    vis close_label,0
+    vis cover_value_2,0
+    vis cap_pos,0
+    vis coverslider2,0
+    vis pre0,0
+    vis pre1,0
+    vis pre2,0
+    vis pre3,0
+    vis pre4,0
+    vis cover_value,1
+    vis cap_pos_t,1
+    vis coverslider,1
+    vis tilt_value,1
+    vis cap_tilt,1
+    vis tiltslider,1
+    vis open_s,1
+    vis stop_s,1
+    vis close_s,1
+  }else
+  {
+    cover.pic=@pic(picture-0147)
+    vis cover_value,0
+    vis cap_pos_t,0
+    vis coverslider,0
+    vis tilt_value,0
+    vis cap_tilt,0
+    vis tiltslider,0
+    vis open_s,0
+    vis stop_s,0
+    vis close_s,0
+    vis open_card,1
+    vis cover_open,1
+    vis open_label,1
+    vis stop_card,1
+    vis cover_stop,1
+    vis stop_label,1
+    vis close_card,1
+    vis cover_close,1
+    vis close_label,1
+    vis cover_value_2,1
+    vis cap_pos,1
+    vis coverslider2,1
+    vis pre0,1
+    vis pre1,1
+    vis pre2,1
+    vis pre3,1
+    vis pre4,1
+  }
+  ref 0
 
-on coverslider2.up:
-  covx coverslider2.val,va1.txt,0,0
-  cover_value_2.txt=va1.txt
-  cover_value_2.txt+=boot.units_sep.txt
-  cover_value_2.txt+="%"
+on sub_pre.down:
+  // Borda ciano na posição predefinida igual à abertura mostrada
+  pre0.picc=@pic(picture-0147)
+  pre1.picc=@pic(picture-0147)
+  pre2.picc=@pic(picture-0147)
+  pre3.picc=@pic(picture-0147)
+  pre4.picc=@pic(picture-0147)
+  if(coverslider2.val==0)
+  {
+    pre0.picc=@pic(picture-0148)
+  }else if(coverslider2.val==25)
+  {
+    pre1.picc=@pic(picture-0148)
+  }else if(coverslider2.val==50)
+  {
+    pre2.picc=@pic(picture-0148)
+  }else if(coverslider2.val==75)
+  {
+    pre3.picc=@pic(picture-0148)
+  }else if(coverslider2.val==100)
+  {
+    pre4.picc=@pic(picture-0148)
+  }
+
+on sub_pos.down:
+  // Manda a abertura pos.val (botões das posições predefinidas)
+  coverslider2.val=pos.val
+  covx pos.val,va1.txt,0,0
+  cover_value_2.txt=va1.txt+boot.units_sep.txt+"%"
+  click sub_pre,1
   coversetting.txt="cover,position,"+va1.txt
   printh 92
   prints "localevent",0
@@ -42,13 +132,33 @@ on coverslider2.up:
   printh 00
   printh FF FF FF
 
-on coverslider2.slide:
-  covx coverslider2.val,va1.txt,0,0
-  cover_value_2.txt=va1.txt
-  cover_value_2.txt+=boot.units_sep.txt
-  cover_value_2.txt+="%"
+// ------------------------------------------------------------------ Abrir, Parar e Fechar
+on open_card.down:
+  cover_open.pco=15966
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "cover,open_cover",0
+  printh 00
+  printh FF FF FF
 
-on cover_stop.down:
+on open_card.up:
+  cover_open.pco=color_pco_main
+
+on cover_open.down:
+  click open_card,1
+
+on cover_open.up:
+  click open_card,0
+
+on open_label.down:
+  click open_card,1
+
+on open_label.up:
+  click open_card,0
+
+on stop_card.down:
+  cover_stop.pco=15966
   printh 92
   prints "localevent",0
   printh 00
@@ -56,14 +166,111 @@ on cover_stop.down:
   printh 00
   printh FF FF FF
 
-on button_back.down:
-  page back_page_id
+on stop_card.up:
+  cover_stop.pco=color_pco_main
 
-on coverslider.up:
-  covx coverslider.val,va1.txt,0,0
-  cover_value.txt=va1.txt
-  cover_value.txt+=boot.units_sep.txt
-  cover_value.txt+="%"
+on cover_stop.down:
+  click stop_card,1
+
+on cover_stop.up:
+  click stop_card,0
+
+on stop_label.down:
+  click stop_card,1
+
+on stop_label.up:
+  click stop_card,0
+
+on close_card.down:
+  cover_close.pco=15966
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "cover,close_cover",0
+  printh 00
+  printh FF FF FF
+
+on close_card.up:
+  cover_close.pco=color_pco_main
+
+on cover_close.down:
+  click close_card,1
+
+on cover_close.up:
+  click close_card,0
+
+on close_label.down:
+  click close_card,1
+
+on close_label.up:
+  click close_card,0
+
+on open_s.down:
+  open_s.pco=15966
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "cover,open_cover",0
+  printh 00
+  printh FF FF FF
+
+on open_s.up:
+  open_s.pco=color_pco_main
+
+on stop_s.down:
+  stop_s.pco=15966
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "cover,stop_cover",0
+  printh 00
+  printh FF FF FF
+
+on stop_s.up:
+  stop_s.pco=color_pco_main
+
+on close_s.down:
+  close_s.pco=15966
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "cover,close_cover",0
+  printh 00
+  printh FF FF FF
+
+on close_s.up:
+  close_s.pco=color_pco_main
+
+// ------------------------------------------------------------------ posições predefinidas
+on pre0.down:
+  pos.val=0
+  click sub_pos,1
+
+on pre1.down:
+  pos.val=25
+  click sub_pos,1
+
+on pre2.down:
+  pos.val=50
+  click sub_pos,1
+
+on pre3.down:
+  pos.val=75
+  click sub_pos,1
+
+on pre4.down:
+  pos.val=100
+  click sub_pos,1
+
+// ------------------------------------------------------------------ sliders
+on coverslider2.slide:
+  covx coverslider2.val,va1.txt,0,0
+  cover_value_2.txt=va1.txt+boot.units_sep.txt+"%"
+
+on coverslider2.up:
+  covx coverslider2.val,va1.txt,0,0
+  cover_value_2.txt=va1.txt+boot.units_sep.txt+"%"
+  click sub_pre,1
   coversetting.txt="cover,position,"+va1.txt
   printh 92
   prints "localevent",0
@@ -74,16 +281,12 @@ on coverslider.up:
 
 on coverslider.slide:
   covx coverslider.val,va1.txt,0,0
-  cover_value.txt=va1.txt
-  cover_value.txt+=boot.units_sep.txt
-  cover_value.txt+="%"
+  cover_value.txt=va1.txt+boot.units_sep.txt+"%"
 
-on tiltslider.up:
-  covx tiltslider.val,va1.txt,0,0
-  tilt_value.txt=va1.txt
-  tilt_value.txt+=boot.units_sep.txt
-  tilt_value.txt+="%"
-  coversetting.txt="cover,tilt_position,"+va1.txt
+on coverslider.up:
+  covx coverslider.val,va1.txt,0,0
+  cover_value.txt=va1.txt+boot.units_sep.txt+"%"
+  coversetting.txt="cover,position,"+va1.txt
   printh 92
   prints "localevent",0
   printh 00
@@ -93,6 +296,15 @@ on tiltslider.up:
 
 on tiltslider.slide:
   covx tiltslider.val,va1.txt,0,0
-  tilt_value.txt=va1.txt
-  tilt_value.txt+=boot.units_sep.txt
-  tilt_value.txt+="%"
+  tilt_value.txt=va1.txt+boot.units_sep.txt+"%"
+
+on tiltslider.up:
+  covx tiltslider.val,va1.txt,0,0
+  tilt_value.txt=va1.txt+boot.units_sep.txt+"%"
+  coversetting.txt="cover,tilt_position,"+va1.txt
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints coversetting.txt,0
+  printh 00
+  printh FF FF FF

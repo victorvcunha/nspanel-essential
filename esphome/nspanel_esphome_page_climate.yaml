@@ -317,20 +317,19 @@ script:
             snprintf(buffer, sizeof(buffer), (useDecimal) ? "%.1f%s${temp_units}" : "%.0f%s${temp_units}",
                                                                                     target_temp,
                                                                                     id(units_separator).c_str());
-            disp1->set_component_text("target_high", adjustDecimalSeparator(buffer, dec_sep).c_str());
+            // NSPanel Essential: a single target, big in the middle of the card (as in the Guition panel); the
+            // sliders only keep the value for the - and + buttons and stay hidden
+            disp1->set_component_text("target_temp", adjustDecimalSeparator(buffer, dec_sep).c_str());
 
             disp1->set_component_value("climateslider", round(((10*target_temp) - temp_offset) / temp_step));
 
-            disp1->hide_component("slider_high");
-            disp1->hide_component("slider_low");
             disp1->hide_component("target_low");
-
-            disp1->show_component("target_high");
-            disp1->show_component("climateslider");
+            disp1->hide_component("target_high");
+            disp1->show_component("target_temp");
 
           } else {
 
-            disp1->hide_component("slider_high");
+            disp1->hide_component("target_temp");
 
             if (target_temp_low > -999) {  // Target temp low enabled
               active_slider = 2;
@@ -343,11 +342,9 @@ script:
               disp1->set_component_value("slider_low", round(((10*target_temp_low) - temp_offset) / temp_step));
 
               disp1->show_component("target_low");
-              disp1->show_component("slider_low");
 
             } else {
               disp1->hide_component("target_low");
-              disp1->hide_component("slider_low");
             }
 
             if (current_page_id != get_page_id("climate")) return;
@@ -363,10 +360,8 @@ script:
               disp1->set_component_value("slider_high", round(((10*target_temp_high) - temp_offset) / temp_step));
 
               disp1->show_component("target_high");
-              disp1->show_component("slider_high");
             } else {
               disp1->hide_component("target_high");
-              disp1->hide_component("slider_high");
             }
           }
 

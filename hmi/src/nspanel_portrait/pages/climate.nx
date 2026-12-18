@@ -1,34 +1,46 @@
+// Página do ar, como a da Guition: o card da temperatura (- alvo +), os modos e os botões extras
+// (predefinição, ventilação e os 2 do blueprint). Os sliders só guardam o valor e ficam escondidos.
 on climate.load:
   if(api==0&&climate_embedded==0)
   {
     page home_page_id
   }
-  // Hide sliders and temperature display initially
-  vis current_temp,0
   vis target_icon,0
+  vis target_temp,0
   vis target_high,0
   vis target_low,0
   vis climateslider,0
   vis slider_high,0
   vis slider_low,0
-  // Hide HVAC mode buttons initially (ids 17-23) and set button fonts
-  for(sys0=17;sys0<=23;sys0++)
-  {
-    vis b[sys0],0
-    b[sys0].font=button_font.val
-  }
-  // Preset mode button: hidden until ESPHome or the Blueprint confirms presets
+  // Modos: escondidos até o firmware mostrar os da entidade
+  vis button01,0
+  button01.font=button_font.val
+  vis button02,0
+  button02.font=button_font.val
+  vis button03,0
+  button03.font=button_font.val
+  vis button04,0
+  button04.font=button_font.val
+  vis button05,0
+  button05.font=button_font.val
+  vis button06,0
+  button06.font=button_font.val
+  vis button07,0
+  button07.font=button_font.val
+  // Predefinição e ventilação: escondidas até o firmware ou o blueprint confirmar
   vis preset_button,0
   preset_button.font=button_font.val
   preset_button.pco=color_pco_secondary
-  // Fan mode button: hidden until ESPHome confirms fan modes
   vis fan_button,0
   fan_button.font=button_font.val
   fan_button.pco=color_pco_secondary
-  // button08 and button09: set fonts
+  // Botões do blueprint: o firmware mostra os configurados
+  vis button08,0
+  vis button09,0
   button08.font=button_font.val
   button09.font=button_font.val
-  button_back.font=button_back_font
+  page_label.pco=color_pco_main
+  button_back.pco=color_pco_navigation
   dim=brightness
   sendme
 
@@ -70,48 +82,6 @@ on climate.unload:
     printh FF FF FF
   }
 
-on swipe.down:
-  swipestore.en=1 // Start swipestore timer
-
-on swipe.up:
-  swipestore.en=0
-  // Touch has ended, x
-  if(tch0==0)
-  {
-    swipec=swipex-tch2
-    // From Left to Right
-    if(swipec>swipedx)
-    {
-      //page
-    }
-    // Right to Left
-    swipec2=0-swipedx
-    if(swipec<swipec2)
-    {
-      //page
-    }
-  }
-  // Touch has ended, y
-  if(tch1==0)
-  {
-    swipec=swipey-tch3
-    // From Up to Down
-    if(swipec>100)
-    {
-      //page
-    }
-    // Down to Up
-    swipec2=0-swipedy
-    if(swipec<-100)
-    {
-      //page
-    }
-  }
-
-on swipestore.timer:
-  swipex=tch0
-  swipey=tch1
-
 on decrease_temp.down:
   if(active_slider.val==0)
   {
@@ -123,7 +93,7 @@ on decrease_temp.down:
       sys0=temp_number0.val
       sys1=temp_step.val
       call format_tenths
-      target_high.txt=boot.tenths_txt.txt+temp_unit.txt
+      target_temp.txt=boot.tenths_txt.txt+temp_unit.txt
     }
   }else if(active_slider.val==1)
   {
@@ -174,7 +144,7 @@ on increase_temp.down:
       sys0=temp_number0.val
       sys1=temp_step.val
       call format_tenths
-      target_high.txt=boot.tenths_txt.txt+temp_unit.txt
+      target_temp.txt=boot.tenths_txt.txt+temp_unit.txt
     }
   }else if(active_slider.val==1)
   {
@@ -355,7 +325,10 @@ on button09.up:
   }
 
 on target_high.up:
-  active_slider.val=is_temp_range.val
+  // Faixa: o - e o + passam a mudar a máxima, destacada
+  active_slider.val=1
+  target_high.pco=color_pco_main
+  target_low.pco=color_pco_secondary
 
 on button_back.down:
   page back_page_id
@@ -403,7 +376,10 @@ on slider_low.slide:
   target_low.txt=boot.tenths_txt.txt+temp_unit.txt
 
 on target_low.up:
+  // Faixa: o - e o + passam a mudar a mínima, destacada
   active_slider.val=2
+  target_low.pco=color_pco_main
+  target_high.pco=color_pco_secondary
 
 on climateslider.up:
   temp_number0.val=climateslider.val*temp_step.val
@@ -411,7 +387,7 @@ on climateslider.up:
   sys0=temp_number0.val
   sys1=temp_step.val
   call format_tenths
-  target_high.txt=boot.tenths_txt.txt+temp_unit.txt
+  target_temp.txt=boot.tenths_txt.txt+temp_unit.txt
   active_slider.val=0
   timer0.en=1
 
@@ -421,7 +397,7 @@ on climateslider.slide:
   sys0=temp_number0.val
   sys1=temp_step.val
   call format_tenths
-  target_high.txt=boot.tenths_txt.txt+temp_unit.txt
+  target_temp.txt=boot.tenths_txt.txt+temp_unit.txt
 
 on timer1.timer:
   timer1.en=0

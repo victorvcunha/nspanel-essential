@@ -105,6 +105,7 @@ script:
             } else {
               disp1->send_command_printf("coverslider2.val=%d", position);
               disp1->send_command_printf("cover_value_2.txt=\"%d%s%%\"", position, unit_space);
+              disp1->send_command("click sub_pre,1");  // NSPanel Essential: highlights the matching preset
             }  // if (view.tilt_available)
           }  // if (position changed)
           if (view.tilt_available && tilt >= 0 && tilt != cover_shown_tilt) {
@@ -115,19 +116,20 @@ script:
           if (!entity_snapshot.constructor) return;
 
           details_render_title(*entity);
-          disp1->send_command_printf("cover_open.txt=\"%s\"", view.icon_open);
-          disp1->send_command_printf("cover_close.txt=\"%s\"", view.icon_close);
-          // `vis` is not sticky across page loads, so set it both ways every time
-          for (const char *component : {"coverslider", "cover_value", "tiltslider", "tilt_value"}) {
-            disp1->send_command_printf("vis %s,%d", component, view.tilt_available ? 1 : 0);
-          }  // for each position-and-tilt component
-          for (const char *component : {"coverslider2", "cover_value_2"}) {
-            disp1->send_command_printf("vis %s,%d", component, view.tilt_available ? 0 : 1);
-          }  // for each centered-slider component
+          // The open and close icons, on the big buttons and on the footer ones (with tilt)
+          for (const char *component : {"cover_open", "open_s"}) {
+            disp1->send_command_printf("%s.txt=\"%s\"", component, view.icon_open);
+          }  // for each open button
+          for (const char *component : {"cover_close", "close_s"}) {
+            disp1->send_command_printf("%s.txt=\"%s\"", component, view.icon_close);
+          }  // for each close button
+          // NSPanel Essential: the layout of the Guition panel's cover page; with tilt, two sliders and the
+          // buttons in the footer. The page shows the components of the layout (`vis` is not sticky).
+          disp1->send_command_printf("tilt_mode.val=%d", view.tilt_available ? 1 : 0);
+          disp1->send_command("click sub_layout,1");
+          if (!view.tilt_available) disp1->send_command("click sub_pre,1");
           if (view.battery >= 0) {
-            disp1->send_command_printf("battery_value.txt=\"%d%s%%\"", view.battery, unit_space);
-            disp1->send_command_printf("battery_icon.txt=\"%s\"", view.battery_icon);
-            disp1->send_command("battery_icon.pco=48699");  // NSPanel Essential: Guition secondary text (#B8C4D8)
+            disp1->send_command_printf("battery_value.txt=\"Bateria %d%s%%\"", view.battery, unit_space);
           }  // if (battery)
 
   - id: !extend reset_globals

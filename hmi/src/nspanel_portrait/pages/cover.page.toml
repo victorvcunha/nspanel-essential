@@ -7,177 +7,39 @@ y = 0
 w = 320
 h = 480
 sta = 2
-bco = "#000000"
-pic = "picture-0000"
-
-[[component]]
-name = "battery_value"
-type = "text"
-sendkey = 3
-x = 248
-y = 82
-w = 60
-h = 30
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-xcen = 0
-txt = ""
-
-[[component]]
-name = "cover_value_2"
-type = "text"
-sendkey = 3
-x = 119
-y = 120
-w = 83
-h = 20
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-txt = ""
+bco = "#0b1426"
+pic = "picture-0147"
 
 [[component]]
 name = "page_label"
 type = "text"
-sendkey = 3
 x = 46
-y = 8
-w = 204
+y = 6
+w = 212
 h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0147"
 pco = "#e6ecf5"
 xcen = 0
 txt = ""
 txt_maxl = 100
 
 [[component]]
-name = "cover_open"
-type = "button"
-sendkey = 3
-x = 128
-y = 395
-w = 65
-h = 65
-sta = 0
-style = 0
-font = "font-10"
-pic = "picture-0019"
-picc = "picture-0000"
-bco = "#000000"
-pic2 = "picture-0019"
-picc2 = "picture-0000"
-bco2 = "#000000"
-pco = "#b8c4d8"
-pco2 = "#3bc9f5"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "cover_close"
-type = "button"
-sendkey = 3
-x = 235
-y = 395
-w = 65
-h = 65
-sta = 0
-style = 0
-font = "font-10"
-pic = "picture-0019"
-picc = "picture-0000"
-bco = "#000000"
-pic2 = "picture-0019"
-picc2 = "picture-0000"
-bco2 = "#000000"
-pco = "#b8c4d8"
-pco2 = "#3bc9f5"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "coverslider2"
-type = "slider"
-vscope = 1
-sendkey = 3
-x = 119
-y = 143
-w = 83
-h = 233
-mode = 1
-sta = 2
-psta = 1
-pic = "picture-0020"
-pic1 = "picture-0019"
-pic2 = "picture-0018"
-val = 0
-
-[[component]]
-name = "va1"
-type = "variable"
-sta = 1
-
-[[component]]
-name = "cover_stop"
-type = "button"
-sendkey = 3
-x = 20
-y = 395
-w = 65
-h = 65
-sta = 0
-font = "font-10"
-pic = "picture-0022"
-picc = "picture-0000"
-pic2 = "picture-0022"
-picc2 = "picture-0000"
-pco = "#b8c4d8"
-pco2 = "#3bc9f5"
-txt = ""
-txt_maxl = 3
-
-[[component]]
 name = "icon_state"
 type = "text"
-sendkey = 3
 x = 10
 y = 8
 w = 35
 h = 35
 sta = 0
 font = "font-08"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0147"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
-
-[[component]]
-name = "battery_icon"
-type = "text"
-x = 213
-y = 82
-w = 35
-h = 35
-sta = 0
-font = "font-08"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
-
-[[component]]
-name = "coversetting"
-type = "variable"
-sta = 1
-txt = ""
-txt_maxl = 255
 
 [[component]]
 name = "button_back"
@@ -190,74 +52,532 @@ h = 48
 sta = 0
 style = 0
 font = "font-08"
-picc = "picture-0000"
-bco = "#000000"
-picc2 = "picture-0000"
-bco2 = "#000000"
+picc = "picture-0147"
+bco = "#0b1426"
+picc2 = "picture-0147"
+bco2 = "#0b1426"
 pco = "#8e9bb3"
-txt = ""
+txt = "\ue158"
 txt_maxl = 3
 
 [[component]]
-name = "coverslider"
-type = "slider"
-vscope = 1
+name = "battery_value"
+type = "text"
+x = 46
+y = 36
+w = 210
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#7e8ba3"
+xcen = 0
+txt = ""
+txt_maxl = 20
+
+[[component]]
+name = "battery_icon"
+type = "text"
+x = 0
+y = 0
+w = 2
+h = 2
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 3
+
+[[component]]
+name = "open_card"
+type = "text"
 sendkey = 3
-x = 65
-y = 140
-w = 83
-h = 233
+x = 8
+y = 56
+w = 148
+h = 108
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "cover_open"
+type = "text"
+sendkey = 3
+x = 14
+y = 80
+w = 60
+h = 60
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\uf11d"
+txt_maxl = 3
+
+[[component]]
+name = "open_label"
+type = "text"
+sendkey = 3
+x = 76
+y = 96
+w = 76
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 0
+txt = "Abrir"
+txt_maxl = 10
+
+[[component]]
+name = "stop_card"
+type = "text"
+sendkey = 3
+x = 8
+y = 176
+w = 148
+h = 108
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "cover_stop"
+type = "text"
+sendkey = 3
+x = 14
+y = 200
+w = 60
+h = 60
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\ue666"
+txt_maxl = 3
+
+[[component]]
+name = "stop_label"
+type = "text"
+sendkey = 3
+x = 76
+y = 216
+w = 76
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 0
+txt = "Parar"
+txt_maxl = 10
+
+[[component]]
+name = "close_card"
+type = "text"
+sendkey = 3
+x = 8
+y = 296
+w = 148
+h = 108
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+
+[[component]]
+name = "cover_close"
+type = "text"
+sendkey = 3
+x = 14
+y = 320
+w = 60
+h = 60
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\uf11b"
+txt_maxl = 3
+
+[[component]]
+name = "close_label"
+type = "text"
+sendkey = 3
+x = 76
+y = 336
+w = 76
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 0
+txt = "Fechar"
+txt_maxl = 10
+
+[[component]]
+name = "cover_value_2"
+type = "text"
+x = 170
+y = 64
+w = 136
+h = 30
+sta = 0
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 10
+
+[[component]]
+name = "cap_pos"
+type = "text"
+x = 170
+y = 94
+w = 136
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#7e8ba3"
+xcen = 1
+txt = "Abertura"
+txt_maxl = 12
+
+[[component]]
+name = "coverslider2"
+type = "slider"
+sendkey = 3
+x = 192
+y = 118
+w = 92
+h = 280
 mode = 1
 sta = 2
-psta = 1
-pic = "picture-0104"
-pic1 = "picture-0106"
-pic2 = "picture-0018"
+psta = 0
+pic = "picture-0142"
+pic1 = "picture-0143"
+pco = "#f5e6c8"
+wid = 0
+hig = 0
 val = 0
+minval = 0
+maxval = 100
+
+[[component]]
+name = "pre0"
+type = "text"
+sendkey = 3
+x = 8
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "0%"
+txt_maxl = 5
+
+[[component]]
+name = "pre1"
+type = "text"
+sendkey = 3
+x = 70
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "25%"
+txt_maxl = 5
+
+[[component]]
+name = "pre2"
+type = "text"
+sendkey = 3
+x = 132
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "50%"
+txt_maxl = 5
+
+[[component]]
+name = "pre3"
+type = "text"
+sendkey = 3
+x = 194
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "75%"
+txt_maxl = 5
+
+[[component]]
+name = "pre4"
+type = "text"
+sendkey = 3
+x = 256
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "100%"
+txt_maxl = 5
 
 [[component]]
 name = "cover_value"
 type = "text"
-sendkey = 3
-x = 65
-y = 117
-w = 83
-h = 20
+x = 14
+y = 64
+w = 136
+h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0149"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
+txt_maxl = 10
 
 [[component]]
-name = "tiltslider"
+name = "cap_pos_t"
+type = "text"
+x = 14
+y = 94
+w = 136
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0149"
+pco = "#7e8ba3"
+xcen = 1
+txt = "Abertura"
+txt_maxl = 12
+
+[[component]]
+name = "coverslider"
 type = "slider"
-vscope = 1
 sendkey = 3
-x = 172
-y = 142
-w = 83
-h = 233
+x = 36
+y = 118
+w = 92
+h = 280
 mode = 1
 sta = 2
-psta = 1
-pic = "picture-0108"
-pic1 = "picture-0110"
-pic2 = "picture-0018"
+psta = 0
+pic = "picture-0142"
+pic1 = "picture-0143"
+pco = "#f5e6c8"
+wid = 0
+hig = 0
 val = 0
+minval = 0
+maxval = 100
 
 [[component]]
 name = "tilt_value"
 type = "text"
-sendkey = 3
-x = 172
-y = 119
-w = 83
-h = 20
+x = 170
+y = 64
+w = 136
+h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0149"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
+txt_maxl = 10
+
+[[component]]
+name = "cap_tilt"
+type = "text"
+x = 170
+y = 94
+w = 136
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0149"
+pco = "#7e8ba3"
+xcen = 1
+txt = "Inclina\u00e7\u00e3o"
+txt_maxl = 12
+
+[[component]]
+name = "tiltslider"
+type = "slider"
+sendkey = 3
+x = 192
+y = 118
+w = 92
+h = 280
+mode = 1
+sta = 2
+psta = 0
+pic = "picture-0142"
+pic1 = "picture-0143"
+pco = "#f5e6c8"
+wid = 0
+hig = 0
+val = 0
+minval = 0
+maxval = 100
+
+[[component]]
+name = "open_s"
+type = "text"
+sendkey = 3
+x = 8
+y = 422
+w = 96
+h = 40
+sta = 0
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0149"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\uf11d"
+txt_maxl = 3
+
+[[component]]
+name = "stop_s"
+type = "text"
+sendkey = 3
+x = 112
+y = 422
+w = 96
+h = 40
+sta = 0
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0149"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\ue666"
+txt_maxl = 3
+
+[[component]]
+name = "close_s"
+type = "text"
+sendkey = 3
+x = 216
+y = 422
+w = 96
+h = 40
+sta = 0
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0149"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\uf11b"
+txt_maxl = 3
+
+[[component]]
+name = "sub_layout"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "sub_pre"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "sub_pos"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "va1"
+type = "variable"
+sta = 1
+txt_maxl = 20
+
+[[component]]
+name = "coversetting"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 60
+
+[[component]]
+name = "tilt_mode"
+type = "variable"
+
+[[component]]
+name = "pos"
+type = "variable"

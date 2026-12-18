@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHome Add-on for Climate control - PID Shared - This will be called by pid_single/dual  #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -8,7 +8,7 @@
 ##### Two internal PID controllers (heat and cool) with live tuning from Home Assistant.        #####
 ##### The including package defines their outputs `pid_heat_out` and `pid_cool_out`, keeps     #####
 ##### them in sync with thermostat_embedded, and drives its relays in `pid_pwm_apply`.          #####
-##### The PWM cycle (nspanel_easy::pid_pwm_cycle) is timed here: the level is latched once per  #####
+##### The PWM cycle (nspanel_essential::pid_pwm_cycle) is timed here: the level is latched once per  #####
 ##### cycle and limited by the minimum on and off times.                                        #####
 #####################################################################################################
 ##### ATTENTION: Do not include directly; use climate_pid_single or climate_pid_dual.           #####
@@ -48,7 +48,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_ADDON_CLIMATE_PID
+    - -D NSPANEL_ESSENTIAL_ADDON_CLIMATE_PID
 
 globals:
   # Integral term of each controller while it is off, and across reboots. The ESPHome PID keeps integrating
@@ -190,7 +190,7 @@ interval:
           if (std::isnan(period_s) || period_s < 60.0f) return;
           if (std::isnan(min_on_s) || min_on_s < 0.0f) return;
           if (std::isnan(min_off_s) || min_off_s < 0.0f) return;
-          const bool changed = nspanel_easy::pid_pwm_cycle.update(millis(), static_cast<uint32_t>(period_s * 1000.0f),
+          const bool changed = nspanel_essential::pid_pwm_cycle.update(millis(), static_cast<uint32_t>(period_s * 1000.0f),
                                                                   static_cast<uint32_t>(min_on_s * 1000.0f),
                                                                   static_cast<uint32_t>(min_off_s * 1000.0f));
           if (changed || !applied_since_boot) {

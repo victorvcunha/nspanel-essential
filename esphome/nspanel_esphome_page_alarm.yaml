@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME - Page alarm                                                                      #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -27,9 +27,9 @@ api:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_ALARM
+    - -D NSPANEL_ESSENTIAL_PAGE_ALARM
 
-nspanel_easy:
+nspanel_essential:
   require_disarm_before_rearm: ${require_disarm_before_rearm}
 
 script:
@@ -249,7 +249,7 @@ script:
     then:
       - lambda: |-
           // Check for requirements
-          #if !defined(NSPANEL_EASY_PAGE_KEYB_NUM)
+          #if !defined(NSPANEL_ESSENTIAL_PAGE_KEYB_NUM)
             #error "The package nspanel_esphome_standard_page_keyb_num.yaml is required."
           #endif
 

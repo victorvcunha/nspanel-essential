@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 ######################################################################################################
 #### ESPHOME CORE - HARDWARE - BUTTONS                                                         #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -196,7 +196,7 @@ binary_sensor:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_HW_BUTTONS
+    - -D NSPANEL_ESSENTIAL_HW_BUTTONS
 
 globals:
   - id: buttons_color_on
@@ -614,7 +614,7 @@ script:
             // A label made of a single icon (3-byte UTF-8 sequence) is drawn with the icons font
             uint8_t font_id = LABEL_FONT_ID;
             if (label.size() == 3) {
-              const uint32_t code_point = nspanel_easy::decode_nextion_icon_utf8(label.c_str(), label.size());
+              const uint32_t code_point = nspanel_essential::decode_nextion_icon_utf8(label.c_str(), label.size());
               if (code_point >= ICON_CODE_POINT_MIN and code_point <= ICON_CODE_POINT_MAX) {
                 font_id = LABEL_ICON_FONT_ID;
               }  // if (code_point in icons range)

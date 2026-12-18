@@ -73,14 +73,14 @@ Gestos no resumo:
 ## Previsão do tempo
 
 São 5 páginas (`weather01` a `weather05`), uma por dia, a partir da entidade de tempo do blueprint.
-O **X** e **empurrar para cima** voltam ao resumo. Essas páginas ainda têm o visual original do NSPanel Easy.
+O **X** e **empurrar para cima** voltam ao resumo. Essas páginas ainda têm o visual original.
 
 ## Páginas de detalhe
 
 Abrem pelo toque longo num botão, pelo toque num card do resumo ou pela ação `entity_details_show`.
 Há páginas para luz, ar-condicionado e termostato, persiana, ventilador, mídia, aspirador, aquecedor de água,
 alarme, temporizador, seleção (`select`/`input_select`), botão e interruptor.
-Ainda têm os controles e o visual do NSPanel Easy.
+Ainda têm os controles e o visual originais.
 
 ## Botões físicos
 

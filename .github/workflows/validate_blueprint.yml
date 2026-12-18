@@ -28,13 +28,13 @@ jobs:
         uses: step-security/changed-files@v47.0.5
         with:
           files: |
-            nspanel_easy_blueprint.yaml
+            nspanel_essential_blueprint.yaml
             .github/scripts/blueprint_metrics.py
             .github/scripts/test_*.py
             .github/workflows/validate_blueprint.yml
             .github/requirements.txt
-            components/nspanel_easy/icon_rules.h
-            components/nspanel_easy/all_icons.h
+            components/nspanel_essential/icon_rules.h
+            components/nspanel_essential/all_icons.h
 
       - name: Set up Python
         if: github.event_name != 'pull_request' || steps.changed.outputs.any_changed == 'true'
@@ -46,9 +46,9 @@ jobs:
         if: github.event_name != 'pull_request' || steps.changed.outputs.any_changed == 'true'
         run: pip install -r .github/requirements.txt
 
-      - name: Validate nspanel_easy_blueprint.yaml
+      - name: Validate nspanel_essential_blueprint.yaml
         if: github.event_name != 'pull_request' || steps.changed.outputs.any_changed == 'true'
-        run: yamllint -c "./.rules/yamllint.yml" nspanel_easy_blueprint.yaml
+        run: yamllint -c "./.rules/yamllint.yml" nspanel_essential_blueprint.yaml
 
       # The metrics go to the job summary, compared with the target branch on pull requests. They are informative,
       # except the number of distinct templates: above --max-distinct the step fails, keeping a margin below Spook's
@@ -61,11 +61,11 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           base_args=()
-          if [[ -n "$BASE_REF" ]] && git show "origin/$BASE_REF:nspanel_easy_blueprint.yaml" > "$RUNNER_TEMP/base_blueprint.yaml"; then
+          if [[ -n "$BASE_REF" ]] && git show "origin/$BASE_REF:nspanel_essential_blueprint.yaml" > "$RUNNER_TEMP/base_blueprint.yaml"; then
             base_args=(--base "$RUNNER_TEMP/base_blueprint.yaml")
           fi  # if a base Blueprint is available
           status=0
-          python3 .github/scripts/blueprint_metrics.py nspanel_easy_blueprint.yaml "${base_args[@]}" \
+          python3 .github/scripts/blueprint_metrics.py nspanel_essential_blueprint.yaml "${base_args[@]}" \
             --markdown --output "$RUNNER_TEMP/blueprint_metrics.md" --max-distinct 700 || status=$?
           # The report is also written when the limit fails the step, so it always reaches the summary
           if [[ -f "$RUNNER_TEMP/blueprint_metrics.md" ]]; then
@@ -89,7 +89,7 @@ jobs:
           mkdir -p "$comment_dir"
           echo "$PR_NUMBER" > "$comment_dir/pr_number"
           # The checkout is the merge commit, so this diff holds only the changes of this PR
-          if git diff --quiet "origin/$BASE_REF" HEAD -- nspanel_easy_blueprint.yaml; then
+          if git diff --quiet "origin/$BASE_REF" HEAD -- nspanel_essential_blueprint.yaml; then
             echo "false" > "$comment_dir/blueprint_changed"
           else
             echo "true" > "$comment_dir/blueprint_changed"
@@ -120,11 +120,11 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          git show "origin/$BASE_REF:nspanel_easy_blueprint.yaml" > "$RUNNER_TEMP/reference_blueprint.yaml"
+          git show "origin/$BASE_REF:nspanel_essential_blueprint.yaml" > "$RUNNER_TEMP/reference_blueprint.yaml"
           status=0
           for test_script in .github/scripts/test_*.py; do
             echo "::group::${test_script}"
-            if ! python3 "$test_script" "$RUNNER_TEMP/reference_blueprint.yaml" nspanel_easy_blueprint.yaml; then
+            if ! python3 "$test_script" "$RUNNER_TEMP/reference_blueprint.yaml" nspanel_essential_blueprint.yaml; then
               echo "::error file=${test_script}::Rendering differs from ${BASE_REF}. If intended, add the label 'Blueprint: behavior change'."
               status=1
             fi  # if the test failed

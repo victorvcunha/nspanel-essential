@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME - Page media_player                                                               #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -33,7 +33,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_MEDIA_PLAYER
+    - -D NSPANEL_ESSENTIAL_PAGE_MEDIA_PLAYER
 
 script:
   # Renders the media player page from the Blueprint's entity snapshot (#636): the title and icon, the track

@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME VERSION                                                                           #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -53,7 +53,7 @@ esphome:
   project:
     version: '"${version}"'
   build_flags:
-    - -D NSPANEL_EASY_VERSIONING
+    - -D NSPANEL_ESSENTIAL_VERSIONING
   min_version: ${min_esphome_compiler_version}
 
 script:
@@ -116,7 +116,7 @@ script:
               ESP_LOGE("${TAG_VERSIONING}", "How to Resolve This Issue:");
               ESP_LOGE("${TAG_VERSIONING}", "1. Navigate to your Blueprint Dashboard on Home Assistant" \
                                             "(Settings > Automations & scenes, tab 'Blueprints')");
-              ESP_LOGE("${TAG_VERSIONING}", "2. Locate the blueprint named 'NSPanel Easy Configuration'");
+              ESP_LOGE("${TAG_VERSIONING}", "2. Locate the blueprint named 'NSPanel Essential Configuration'");
               ESP_LOGE("${TAG_VERSIONING}", "3. Click on the corresponding 3-dot menu");
               ESP_LOGE("${TAG_VERSIONING}", "4. Choose 'Re-import blueprint'");
               ESP_LOGE("${TAG_VERSIONING}", "5. Click the 'Re-import' button");
@@ -138,13 +138,13 @@ script:
             {"esphome", "${version}"},
             {"tft", version_tft->state.c_str() },
             {"min_tft_version", "${min_tft_version}"},
-          #ifdef NSPANEL_EASY_ADDON_UPLOAD_TFT
+          #ifdef NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT
             {"upload_tft_installed", "true"},
             {"upload_tft_auto", "${upload_tft_automatically}"},
             {"upload_tft_wait_ms", "${upload_tft_wait_ms_after_boot}"}
           #else   // Upload TFT add-on is not installed
             {"upload_tft_installed", "false"}
-          #endif  // NSPANEL_EASY_ADDON_UPLOAD_TFT
+          #endif  // NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT
           });
           ESP_LOGD("${TAG_VERSIONING}", "Check version completed");
 
@@ -210,7 +210,7 @@ text_sensor:
     icon: mdi:tag-text-outline
     internal: false
     update_interval: never
-    # Holds the NSPanel Easy firmware version (${version}), not the version of
+    # Holds the NSPanel Essential firmware version (${version}), not the version of
     # the ESPHome framework used to compile it. See issue #386.
     # Published by boot_early_routines during boot sequence.
 

@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### TFT Upload engine                                                                         #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -60,7 +60,7 @@ substitutions:
         on_press:
           - script.execute: baud_scan_with_upload
 
-    # NSPanel Easy - Baud Rate Scanner (Diagnostic Add-on)
+    # NSPanel Essential - Baud Rate Scanner (Diagnostic Add-on)
     #
     # Usage: Set substitution include_button_scan_baud_rate: true on your
     # local panel YAML to compile this button.
@@ -94,8 +94,8 @@ packages:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_ADDON_UPLOAD_TFT
-    - -D NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY=${1 if upload_tft_automatically else 0}
+    - -D NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT
+    - -D NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY=${1 if upload_tft_automatically else 0}
 
 button:
   ##### UPDATE TFT DISPLAY #####
@@ -121,26 +121,26 @@ display:
         - lambda: |-
             if (tft_upload_first_time_synced_ms > 0) return;  // First time sync already registered
             tft_upload_first_time_synced_ms = millis();
-            #if NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY
+            #if NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY
             const uint32_t elapsed = (uint32_t)(millis() - tft_upload_first_time_synced_ms);
             const uint32_t target = ${upload_tft_wait_ms_after_setup};
             if (elapsed < target)
               ESP_LOGI("${TAG_UPLOAD_TFT}", "Starting auto-upload count down: %" PRIu32 " sec", (target - elapsed) / 1000u);
-            #endif  // NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY
+            #endif  // NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY
         - delay: !lambda |-
             // Wait only when auto-upload is enabled
-            #if NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY
+            #if NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY
             const uint32_t elapsed = (uint32_t)(millis() - tft_upload_first_time_synced_ms);
             const uint32_t target = ${upload_tft_wait_ms_after_setup};
             return (elapsed < target) ? (target - elapsed) : 0;
             #else
             return 0;
-            #endif  // NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY
+            #endif  // NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY
         - lambda: |-
             // Triggers the auto-upload engine
-            #if NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY
+            #if NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY
             check_versions->execute(!blueprint_status_flags.version || version_tft->state.empty());
-            #endif  // NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY
+            #endif  // NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY
 
 script:
   ##### Stops the Bluetooth scan and releases the proxy's connections before the TFT upload #####
@@ -182,7 +182,7 @@ script:
     then:
       - lambda: |-
           // Automatic upload is enabled
-          #if NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY
+          #if NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY
             // The TFT is updated whenever its version differs from the firmware version, as the firmware
             // downloads the TFT from its own release tag. Below the minimum version the update is required.
             const bool below_min_version = !tft_ver_gte(version_tft->state, "${min_tft_version}");
@@ -225,7 +225,7 @@ script:
           #else  // Automatic upload is disabled
             ESP_LOGV("${TAG_UPLOAD_TFT}", "Auto updating is disabled");
             return;
-          #endif  // NSPANEL_EASY_ADDON_UPLOAD_TFT_AUTOMATICALLY
+          #endif  // NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT_AUTOMATICALLY
 
   - id: !extend dump_config
     then:
@@ -341,7 +341,7 @@ script:
           }
           ESP_LOGD("${TAG_UPLOAD_TFT}", "Open upload dialog");
           disp1->set_component_text("confirm.page_name", "tft_upload");
-          disp1->set_component_text("confirm.title", "NSPanel Easy");
+          disp1->set_component_text("confirm.title", "NSPanel Essential");
           disp1->set_component_text("confirm.body", "TFT Upload");
           goto_page->execute(get_page_id("confirm"));
           disp1->hide_component("bclose");
@@ -423,7 +423,7 @@ script:
                 // component to leave the ACTIVE state — is_active() turns false as soon
                 // as disable() is requested, while the teardown happens in a later loop.
                 #ifdef USE_ESP32_BLE
-                return nspanel_easy::bt_controller_is_idle();
+                return nspanel_essential::bt_controller_is_idle();
                 #else
                 return true;
                 #endif  // USE_ESP32_BLE
@@ -433,7 +433,7 @@ script:
           // Required to reclaim RAM for the TFT upload.
           #ifdef USE_ESP32_BLE
           ESP_LOGD("${TAG_UPLOAD_TFT}", "Releasing Bluetooth memory (BTDM)");
-          const esp_err_t err = nspanel_easy::release_bt_memory();
+          const esp_err_t err = nspanel_essential::release_bt_memory();
           if (err == ESP_OK) {
             ESP_LOGI("${TAG_UPLOAD_TFT}", "Bluetooth memory released successfully");
           } else {

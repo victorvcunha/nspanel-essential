@@ -23,19 +23,19 @@ ycen = 0
 txt = ""
 txt_maxl = 300
 [[component]]
-name = "nspanel_easy"
+name = "nome_painel"
 type = "text"
 x = 15
 y = 36
 w = 160
 h = 30
 sta = 1
-font = "font-03"
+font = "font-02"
 bco = "#1a23b0"
 pco = "#ffffff"
 xcen = 0
 ycen = 0
-txt = "NSPanel Easy"
+txt = "NSPanel Essential"
 txt_maxl = 64
 
 [[component]]

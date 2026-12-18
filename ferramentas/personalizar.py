@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aplica o visual "Guition" à fonte do NSPanel Easy (retrato) e grava a fonte nova.
+"""Aplica o visual "Guition" à fonte do NSPanel Essential (retrato) e grava a fonte nova.
 
 Uso: personalizar.py <fonte original> <fonte nova> <pasta com N.png>
 """

@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHome Add-on for Climate control - PID Single (one setpoint, central heat/cool mode)    #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -55,7 +55,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_ADDON_CLIMATE_HEAT  # Single setpoint UI on the display
+    - -D NSPANEL_ESSENTIAL_ADDON_CLIMATE_HEAT  # Single setpoint UI on the display
 
 globals:
   - id: pid_cooling_mode  # Central operating mode: true = cool, false = heat
@@ -76,12 +76,12 @@ globals:
   - id: pid_comfort_value  # Comfort temperature (°C): from Home Assistant, pid_comfort_temp until it reports
     type: float
     restore_value: true
-    initial_value: '(NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_comfort_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_comfort_temp}))'
+    initial_value: '(NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_comfort_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_comfort_temp}))'
 
   - id: pid_eco_value  # Eco temperature (°C): from Home Assistant, pid_eco_temp until it reports
     type: float
     restore_value: true
-    initial_value: '(NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_eco_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_eco_temp}))'
+    initial_value: '(NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_eco_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_eco_temp}))'
 
 text_sensor:
   - platform: homeassistant  # Central operating mode from Home Assistant
@@ -115,7 +115,7 @@ text_sensor:
           pid_cool_embedded->reset_integral_term();
           id(pid_heat_integral_stored) = 0.0f;
           id(pid_cool_integral_stored) = 0.0f;
-          nspanel_easy::pid_pwm_cycle.force_level(0.0f, nspanel_easy::PID_PWM_CHANNEL_NONE);
+          nspanel_essential::pid_pwm_cycle.force_level(0.0f, nspanel_essential::PID_PWM_CHANNEL_NONE);
       - script.execute: pid_sync
       - component.update: pid_mode_active
       - script.execute: pid_refresh_display
@@ -183,7 +183,7 @@ output:
     write_action:
       - lambda: |-
           if (id(pid_boost_active)) return;  // The boost owns the valve
-          if (!id(pid_cooling_mode)) nspanel_easy::pid_pwm_cycle.set_level(state, nspanel_easy::PID_PWM_CHANNEL_HEAT);
+          if (!id(pid_cooling_mode)) nspanel_essential::pid_pwm_cycle.set_level(state, nspanel_essential::PID_PWM_CHANNEL_HEAT);
 
   - platform: template
     id: pid_cool_out
@@ -191,7 +191,7 @@ output:
     write_action:
       - lambda: |-
           if (id(pid_boost_active)) return;  // The boost owns the valve
-          if (id(pid_cooling_mode)) nspanel_easy::pid_pwm_cycle.set_level(state, nspanel_easy::PID_PWM_CHANNEL_COOL);
+          if (id(pid_cooling_mode)) nspanel_essential::pid_pwm_cycle.set_level(state, nspanel_essential::PID_PWM_CHANNEL_COOL);
 
 script:
   ###################################################################################################
@@ -210,10 +210,10 @@ script:
           const bool cooling = id(pid_cooling_mode);
           climate::Climate *pid = cooling ? static_cast<climate::Climate *>(pid_cool_embedded)
                                           : static_cast<climate::Climate *>(pid_heat_embedded);
-          const uint8_t mode = room_on ? (cooling ? nspanel_easy::CLIMATE_MODE_COOL : nspanel_easy::CLIMATE_MODE_HEAT) : nspanel_easy::CLIMATE_MODE_OFF;
-          uint8_t action = room_on ? static_cast<uint8_t>(pid->action) : static_cast<uint8_t>(nspanel_easy::CLIMATE_ACTION_OFF);
+          const uint8_t mode = room_on ? (cooling ? nspanel_essential::CLIMATE_MODE_COOL : nspanel_essential::CLIMATE_MODE_HEAT) : nspanel_essential::CLIMATE_MODE_OFF;
+          uint8_t action = room_on ? static_cast<uint8_t>(pid->action) : static_cast<uint8_t>(nspanel_essential::CLIMATE_ACTION_OFF);
           if (room_on && id(pid_boost_active)) {  // Boost: the valve is open regardless of the controller
-            action = cooling ? nspanel_easy::CLIMATE_ACTION_COOLING : nspanel_easy::CLIMATE_ACTION_HEATING;
+            action = cooling ? nspanel_essential::CLIMATE_ACTION_COOLING : nspanel_essential::CLIMATE_ACTION_HEATING;
           }
           render_climate_icon->execute(action, mode);  // Logs action and mode
 
@@ -371,8 +371,8 @@ script:
                 id(pid_boost_active) = true;
                 id(pid_boost_end_ms) = millis() + static_cast<uint32_t>(id(pid_boost_duration).state * 60000.0f);
                 id(pid_boost_switch).publish_state(true);
-                nspanel_easy::pid_pwm_cycle.force_level(
-                    1.0f, id(pid_cooling_mode) ? nspanel_easy::PID_PWM_CHANNEL_COOL : nspanel_easy::PID_PWM_CHANNEL_HEAT);
+                nspanel_essential::pid_pwm_cycle.force_level(
+                    1.0f, id(pid_cooling_mode) ? nspanel_essential::PID_PWM_CHANNEL_COOL : nspanel_essential::PID_PWM_CHANNEL_HEAT);
                 // End time for HA (shown as a live countdown); unknown if the clock is not synced yet
                 const auto now = id(time_provider).now();
                 if (now.is_valid()) {
@@ -405,8 +405,8 @@ script:
           const float output = id(pid_cooling_mode) ? -pid_cool_embedded->get_output_value()
                                                     : pid_heat_embedded->get_output_value();
           const float level = room_on ? std::min(1.0f, std::max(0.0f, output)) : 0.0f;
-          nspanel_easy::pid_pwm_cycle.force_level(
-              level, id(pid_cooling_mode) ? nspanel_easy::PID_PWM_CHANNEL_COOL : nspanel_easy::PID_PWM_CHANNEL_HEAT);
+          nspanel_essential::pid_pwm_cycle.force_level(
+              level, id(pid_cooling_mode) ? nspanel_essential::PID_PWM_CHANNEL_COOL : nspanel_essential::PID_PWM_CHANNEL_HEAT);
           ESP_LOGI("${TAG_ADDON_CLIMATE_PID}", "Boost ended, valve back to controller (%.0f %%)", level * 100.0f);
       - script.execute: pid_refresh_icon
       - script.execute: pid_refresh_boost_ui
@@ -416,7 +416,7 @@ script:
     mode: queued
     then:
       - lambda: |-
-          const bool on = nspanel_easy::pid_pwm_cycle.is_on();
+          const bool on = nspanel_essential::pid_pwm_cycle.is_on();
           if (on && !relay_${valve_relay}->state) {
             relay_${valve_relay}->turn_on();
           } else if (!on && relay_${valve_relay}->state) {
@@ -434,8 +434,8 @@ script:
     then:
       - lambda: |-
           // Values stored as NAN by an earlier version: start from the seeds until Home Assistant reports
-          if (std::isnan(id(pid_comfort_value))) id(pid_comfort_value) = (NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_comfort_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_comfort_temp}));
-          if (std::isnan(id(pid_eco_value))) id(pid_eco_value) = (NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_eco_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_eco_temp}));
+          if (std::isnan(id(pid_comfort_value))) id(pid_comfort_value) = (NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_comfort_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_comfort_temp}));
+          if (std::isnan(id(pid_eco_value))) id(pid_eco_value) = (NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_eco_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_eco_temp}));
 
   # Draw the boost UI once the display is up
   - id: !extend boot_nextion
@@ -535,7 +535,7 @@ script:
             apply(pid_heat_embedded, heat_on, climate::CLIMATE_MODE_HEAT);
           }
           if (!room_on && id(pid_boost_active)) pid_boost_stop->execute();  // Room off ends the boost
-          if (!room_on) nspanel_easy::pid_pwm_cycle.force_level(0.0f, nspanel_easy::PID_PWM_CHANNEL_NONE);
+          if (!room_on) nspanel_essential::pid_pwm_cycle.force_level(0.0f, nspanel_essential::PID_PWM_CHANNEL_NONE);
       - script.execute: pid_integral_track
 
 interval:
@@ -556,11 +556,11 @@ sensor:
     on_value:
       - lambda: |-
           if (std::isnan(x)) return;
-          #if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+          #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           const float value = fahrenheit_to_celsius(x);
           #else   // Celsius
           const float value = x;
-          #endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+          #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           if (!std::isnan(id(pid_comfort_value)) && fabsf(id(pid_comfort_value) - value) < 0.01f) {
             // Home Assistant sends the unchanged value again after every reconnect, which must keep a manual
             // setpoint (#820): only mark the preset the setpoint already matches
@@ -586,11 +586,11 @@ sensor:
     on_value:
       - lambda: |-
           if (std::isnan(x)) return;
-          #if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+          #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           const float value = fahrenheit_to_celsius(x);
           #else   // Celsius
           const float value = x;
-          #endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+          #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           if (!std::isnan(id(pid_eco_value)) && fabsf(id(pid_eco_value) - value) < 0.01f) {
             // Home Assistant sends the unchanged value again after every reconnect, which must keep a manual
             // setpoint (#820): only mark the preset the setpoint already matches

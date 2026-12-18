@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE - HARDWARE - Display                                                         #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -123,7 +123,7 @@ display:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_HW_DISPLAY
+    - -D NSPANEL_ESSENTIAL_HW_DISPLAY
 
 globals:
   # Set by goto_page when it sends a page, cleared when the display reports a page.
@@ -133,7 +133,7 @@ globals:
     restore_value: false
     initial_value: 'false'
 
-nspanel_easy:
+nspanel_essential:
   detailed_entity_id: detailed_entity
   nextion_id: disp1
 
@@ -297,7 +297,7 @@ script:
                 return;
               }
 
-              #if defined(NSPANEL_EASY_PAGE_ENTITIES) && defined(NSPANEL_EASY_SUBSCRIBE)
+              #if defined(NSPANEL_ESSENTIAL_PAGE_ENTITIES) && defined(NSPANEL_ESSENTIAL_SUBSCRIBE)
               // NSPanel Essential: a summary card bound to open its entity does it on the panel
               if (page == "entitypage01" and event == "short_click") {
                 const char *tap_entity = resumo_tap_entity(params[2].c_str());
@@ -307,7 +307,7 @@ script:
                   return;
                 }  // if (tap_entity)
               }  // if (summary card)
-              #endif  // NSPANEL_EASY_PAGE_ENTITIES && NSPANEL_EASY_SUBSCRIBE
+              #endif  // NSPANEL_ESSENTIAL_PAGE_ENTITIES && NSPANEL_ESSENTIAL_SUBSCRIBE
 
               // A page package may claim the click, e.g. to ask for confirmation
               if (click_interceptor and click_interceptor(page, event, params[2])) {
@@ -571,10 +571,10 @@ script:
                                   display_dim_brightness->state : display_brightness->state);
       - delay: !lambda return (int(timeout_dim->state) *1000);
       - lambda: |-
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           // Kept on while a wake-up sensor is active: the timers are reset once it is released
           if (wakeup_sensors_active()) return;
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
           if (
                 timeout_dim->state >= 1 and
                 current_page_id != get_page_id("screensaver") and
@@ -625,16 +625,16 @@ script:
     then:
       - script.execute: wakeup_page_update
       - lambda: |-
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           // Sensor states are stale while disconnected, so they are released and forgotten, and applied again as
           // Home Assistant sends them on reconnection
           wakeup_sensors_connection_update(api_server->is_connected_with_state_subscription());
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 
   - id: !extend boot_early_routines
     then:
       - lambda: |-
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           // Assigned before the API connects, as the wake-up sensors report their states right after it
           wakeup_sensors_changed = [](bool active) {
             // The boot sequence is left alone: the timers start once it completes
@@ -647,7 +647,7 @@ script:
             if (current_page_id == get_page_id("screensaver")) return;  // Already sleeping
             timer_reset_all->execute();
           };
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 
   - id: wait_for_display
     mode: single
@@ -727,12 +727,12 @@ script:
               (current_page_id == get_page_id("screensaver") or current_page_id == get_page_id("boot"))) {
             brightness_auto_hold_armed = automatic;  // Consumed by the page change
             ESP_LOGD("${TAG_HW_DISPLAY}", "Wake-up on page %s", page_names[target_page_id]);
-            #ifdef NSPANEL_EASY_PAGE_CLIMATE
+            #ifdef NSPANEL_ESSENTIAL_PAGE_CLIMATE
             if (target_page_id == get_page_id("climate")) {
               detailed_entity->publish_state((id(is_embedded_thermostat)) ? "embedded_climate" : "");
               disp1->send_command_printf("climate_embedded=%i", id(is_embedded_thermostat) ? 1 : 0);
             }
-            #endif  // NSPANEL_EASY_PAGE_CLIMATE
+            #endif  // NSPANEL_ESSENTIAL_PAGE_CLIMATE
             goto_page->execute(target_page_id);
           }
           if (reset_timer) {

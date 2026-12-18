@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE - Page Entities                                                              #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -20,7 +20,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_ENTITIES
+    - -D NSPANEL_ESSENTIAL_PAGE_ENTITIES
 
 script:
   - id: !extend action_component_text
@@ -73,14 +73,14 @@ script:
   - id: !extend page_change
     then:
       - lambda: |-
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           // NSPanel Essential: the summary highlight, lost when the display restarts, and the fixed
           // cards 1 and 2 (indoor temperature and weather), which the page does not keep
           if (new_page_id == get_page_id("entitypage01")) {
             resumo_send();
             resumo_cards_send();
           }
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
           if (new_page_id == get_page_id("entitypage01")) page_entitypage->execute(1);
 
   - id: page_entitypage

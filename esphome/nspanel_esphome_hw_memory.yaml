@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE - HARDWARE - Memory                                                          #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -37,13 +37,13 @@ esp32:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_HW_MEMORY
+    - -D NSPANEL_ESSENTIAL_HW_MEMORY
 
 factory_reset:
   resets_required: 10
   max_delay: 10s
 
-nspanel_easy:
+nspanel_essential:
   psram_clk_pin: ${GPIO_PSRAM_CLK_PIN}
   psram_cs_pin: ${GPIO_PSRAM_CS_PIN}
 

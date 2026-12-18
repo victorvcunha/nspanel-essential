@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME Page canvas                                                                       #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -12,5 +12,5 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_CANVAS
+    - -D NSPANEL_ESSENTIAL_PAGE_CANVAS
 ...

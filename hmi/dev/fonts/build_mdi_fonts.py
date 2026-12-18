@@ -3,7 +3,7 @@
 build_mdi_fonts.py
 ==================
 Builds a MaterialDesignIconsDesktop TTF from MDI SVG sources and generates
-derived artifacts for use with NSPanel Easy / Nextion ZI font generation.
+derived artifacts for use with NSPanel Essential / Nextion ZI font generation.
 
 Usage
 -----
@@ -26,7 +26,7 @@ Outputs (written to --output-dir, default: ./output)
 
   all_icons.json
       Single-line name-to-ZI-codepoint lookup table, same format as
-      HASwitchPlate_table___all_icons__ used by the NSPanel Easy Blueprint.
+      HASwitchPlate_table___all_icons__ used by the NSPanel Essential Blueprint.
       Includes special entries: blank, void, unknown, unavailable.
 
   blueprint_icons.yaml
@@ -45,8 +45,8 @@ Outputs (written to --output-dir, default: ./output)
 
   all_icons.h
       C++ header with all icon ZI codepoints as constexpr constants,
-      following ESPHome/NSPanel Easy coding conventions (clang-format
-      aligned, Doxygen ///<, esphome::nspanel_easy::Icons namespace).
+      following ESPHome/NSPanel Essential coding conventions (clang-format
+      aligned, Doxygen ///<, esphome::nspanel_essential::Icons namespace).
 
 Codepoint scheme
 ----------------
@@ -132,7 +132,7 @@ ALERT_CIRCLE_NAME = "alert-circle"
 
 def parse_args():
     parser = argparse.ArgumentParser(
-        description="Build MDI Desktop TTF and derived artifacts for NSPanel Easy."
+        description="Build MDI Desktop TTF and derived artifacts for NSPanel Essential."
     )
     parser.add_argument(
         "--svg-dir", default=".",
@@ -145,17 +145,17 @@ def parse_args():
     parser.add_argument(
         "--docs-dir", default=None,
         help="If set, also copy cheatsheet.html, TTF, and all_icons.json here "
-             "(e.g. path/to/NSPanel-Easy/docs/icons)"
+             "(e.g. path/to/nspanel-essential/docs/icons)"
     )
     parser.add_argument(
         "--header-dir", default=None,
         help="If set, also copy all_icons.h here "
-             "(e.g. path/to/NSPanel-Easy/components/nspanel_easy)"
+             "(e.g. path/to/nspanel-essential/components/nspanel_essential)"
     )
     parser.add_argument(
         "--blueprint", default=None,
         help="If set, replace the all_icon_names and special_icons lines in this "
-             "Blueprint file (e.g. path/to/NSPanel-Easy/nspanel_easy_blueprint.yaml)"
+             "Blueprint file (e.g. path/to/nspanel-essential/nspanel_essential_blueprint.yaml)"
     )
     parser.add_argument(
         "--dry-run", action="store_true",
@@ -409,7 +409,7 @@ def build_zi_map(name_to_ttf_cp):
 def build_all_icons_json(zi_map, output_path):
     """
     Write all_icons.json — single-line Blueprint icon lookup table.
-    Format matches HASwitchPlate_table___all_icons__ used by NSPanel Easy Blueprint:
+    Format matches HASwitchPlate_table___all_icons__ used by NSPanel Essential Blueprint:
         all_icons: { blank: "\\uFFFF", void: "\\uFFFF", unknown: "\\uXXXX", ... }
     Special entries (blank, void, unknown, unavailable) are prepended.
     All codepoints are ZI codepoints (post-ZiLib remapping).
@@ -547,7 +547,7 @@ def build_cheatsheet(name_to_ttf_cp, zi_map, ttf_filename, output_path, version_
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NSPanel Easy — MDI Icons</title>
+  <title>NSPanel Essential — MDI Icons</title>
   <style>
     @font-face {{
       font-family: 'MDI';
@@ -595,7 +595,7 @@ def build_cheatsheet(name_to_ttf_cp, zi_map, ttf_filename, output_path, version_
 </head>
 <body>
 <header>
-  <h1>NSPanel Easy — MDI Icons</h1>
+  <h1>NSPanel Essential — MDI Icons</h1>
   <span class="meta">MDI v{version_str} &middot; {icon_count} icons &middot; ZI codepoints</span>
   <input type="text" id="search" placeholder="Search icons..."
          oninput="filter(this.value)" autocomplete="off">
@@ -647,8 +647,8 @@ def build_cheatsheet(name_to_ttf_cp, zi_map, ttf_filename, output_path, version_
 def build_header(zi_map, version_str, output_path):
     """
     Write all_icons.h — constexpr ZI codepoint constants following ESPHome /
-    NSPanel Easy coding conventions: clang-format aligned, Doxygen ///<,
-    esphome::nspanel_easy::Icons namespace.
+    NSPanel Essential coding conventions: clang-format aligned, Doxygen ///<,
+    esphome::nspanel_essential::Icons namespace.
 
     The generator emits a readable first pass, then pipes the result through
     clang-format so the file on disk is byte-identical to what CI would produce.
@@ -677,7 +677,7 @@ def build_header(zi_map, version_str, output_path):
         "",
         "#include <cstdint>",
         "",
-        "namespace esphome::nspanel_easy {",
+        "namespace esphome::nspanel_essential {",
         "",
         "/**",
         " * @namespace Icons",
@@ -707,7 +707,7 @@ def build_header(zi_map, version_str, output_path):
         "",
         "}  // namespace Icons",
         "",
-        "}  // namespace esphome::nspanel_easy",
+        "}  // namespace esphome::nspanel_essential",
         "",
     ]
 
@@ -718,7 +718,7 @@ def build_header(zi_map, version_str, output_path):
     # so the repo root is four parents up (file → fonts → dev → hmi → repo),
     # and .clang-format lives there.
     repo_root       = Path(__file__).resolve().parents[3]
-    style_hint_path = repo_root / "components" / "nspanel_easy" / "all_icons.h"
+    style_hint_path = repo_root / "components" / "nspanel_essential" / "all_icons.h"
     try:
         result = subprocess.run(
             ["clang-format", "--style=file",

@@ -28,8 +28,8 @@ Usage:
   test_weather_variables.py REFERENCE_BLUEPRINT [BLUEPRINT]
 
   REFERENCE_BLUEPRINT  Blueprint before the change, e.g. from
-                       `git show origin/dev:nspanel_easy_blueprint.yaml > /tmp/reference.yaml`
-  BLUEPRINT            Blueprint to test (default: nspanel_easy_blueprint.yaml)
+                       `git show origin/dev:nspanel_essential_blueprint.yaml > /tmp/reference.yaml`
+  BLUEPRINT            Blueprint to test (default: nspanel_essential_blueprint.yaml)
 
 Requires PyYAML and Jinja2, pinned in .github/requirements.txt (`pip install -r .github/requirements.txt`).
 Exit code: 0 when both render the same, 1 on any difference.
@@ -362,7 +362,7 @@ def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     reference, reference_forecast = load_branch(sys.argv[1])
-    candidate, candidate_forecast = load_branch(sys.argv[2] if len(sys.argv) == 3 else "nspanel_easy_blueprint.yaml")
+    candidate, candidate_forecast = load_branch(sys.argv[2] if len(sys.argv) == 3 else "nspanel_essential_blueprint.yaml")
     total, differences = compare(reference, candidate)
     print(f"Units and fields: {total:,} cases, {differences:,} differences")
     forecast_total, fixed, forecast_differences = compare_forecast(reference_forecast, candidate_forecast)
@@ -370,7 +370,7 @@ def main():
           f"{fixed:,} fixed (reference fails, tested renders)")
     precision_total, precision_failures = check_precision(candidate_forecast)
     print(f"Forecast decimals per unit: {precision_total:,} cases, {precision_failures:,} failures")
-    night_total, night_failures = check_night_type(sys.argv[2] if len(sys.argv) == 3 else "nspanel_easy_blueprint.yaml")
+    night_total, night_failures = check_night_type(sys.argv[2] if len(sys.argv) == 3 else "nspanel_essential_blueprint.yaml")
     print(f"Night check of the next days: {night_total:,} cases, {night_failures:,} failures")
     return 1 if differences or forecast_differences or precision_failures or night_failures else 0
 

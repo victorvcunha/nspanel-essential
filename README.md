@@ -14,7 +14,7 @@ escuro de cards: fundo `#0B1426`, cards azul-marinho, destaque ciano e ícones �
 - [Trocar do NSPanel Easy para o NSPanel Essential](docs/migracao_nspanel_easy.md)
 - [Toda a documentação](docs/README.md)
 
-[![Importar o blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_easy_blueprint.yaml)
+[![Importar o blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
 
 ## Versões
 

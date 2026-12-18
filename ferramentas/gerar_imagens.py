@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Imagens do NSPanel Easy (retrato 320x480) no estilo do painel Guition.
+"""Imagens do NSPanel Essential (retrato 320x480) no estilo do painel Guition.
 
 Gera as imagens que substituem slots do .hmi (mesmo ID, via "Replace" no
 Nextion Editor) e prévias com textos de exemplo.

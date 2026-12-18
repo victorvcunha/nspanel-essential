@@ -66,8 +66,8 @@ Cada release tem a tag `v<versão>`; a tag `latest` sempre aponta para a última
   `ref: main` pega o código mais recente, ainda sem release (por sua conta e risco).
 - **TFT:** acompanha a versão do firmware sozinho: o firmware baixa o `.tft` da mesma tag.
   Se não gravar sozinho, aperte **Update TFT display**.
-- **Blueprint:** edite o arquivo `/config/blueprints/automation/victorvcunha/nspanel_easy_blueprint.yaml` e cole o
-  conteúdo do `nspanel_easy_blueprint.yaml` da tag desejada (no GitHub, abra o arquivo na tag e use **Copy raw file**).
+- **Blueprint:** edite o arquivo `/config/blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml` e cole o
+  conteúdo do `nspanel_essential_blueprint.yaml` da tag desejada (no GitHub, abra o arquivo na tag e use **Copy raw file**).
   Depois, em **Ferramentas de desenvolvedor** > **YAML**, recarregue as automações.
 
 ## Abrir uma página
@@ -163,7 +163,7 @@ Se o painel perder o Wi-Fi, só resta gravar pelo cabo (veja [Instalação](inst
 
 ## Tirar os eventos do painel do recorder
 
-O painel e o blueprint trocam muitos eventos (`esphome.nspanel_easy` e `nspanel_easy_page_refresh_request`),
+O painel e o blueprint trocam muitos eventos (`esphome.nspanel_essential` e `nspanel_essential_page_refresh_request`),
 e o recorder do Home Assistant guarda todos. Para deixá-los fora do banco de dados, ponha no `configuration.yaml`
 e reinicie o Home Assistant:
 
@@ -171,8 +171,8 @@ e reinicie o Home Assistant:
 recorder:
   exclude:
     event_types:
-      - esphome.nspanel_easy
-      - nspanel_easy_page_refresh_request
+      - esphome.nspanel_essential
+      - nspanel_essential_page_refresh_request
 ```
 
 Se já existir uma seção `recorder:`, acrescente só as linhas do `exclude`. Os painéis continuam funcionando igual;

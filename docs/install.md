@@ -121,11 +121,11 @@ Sem isso o blueprint não consegue conversar com o painel.
 1. Importe o blueprint:
 
    <!-- markdownlint-disable MD013 -->
-   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_easy_blueprint.yaml)
+   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
    <!-- markdownlint-enable MD013 -->
 
    Ou, em **Configurações** > **Automações e cenas** > **Blueprints** > **Importar blueprint**, use o endereço
-   `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_easy_blueprint.yaml`.
+   `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
 2. Abra o blueprint **NSPanel Essential Configuration** e crie uma automação.
 3. Escolha o painel em **NSPanel device**, preencha as páginas de botões e o resumo e salve.
 

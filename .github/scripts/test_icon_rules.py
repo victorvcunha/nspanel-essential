@@ -2,7 +2,7 @@
 """Keep the firmware icon rules in line with the Blueprint's icon tables.
 
 The panel resolves the icon of an entity from its domain, device class and state with
-ICON_RULES (components/nspanel_easy/icon_rules.h), a copy of two Blueprint tables:
+ICON_RULES (components/nspanel_essential/icon_rules.h), a copy of two Blueprint tables:
 `device_class_icons` (keyed "<domain>.<device_class>[-<state>]") and `nextion.icon.domain`
 (keyed "<domain>", or "<domain>-<state>" for the sun's day/night icon). The Blueprint keeps its own
 copy for the surfaces it still draws itself.
@@ -11,7 +11,7 @@ Usage:
   test_icon_rules.py BASE CANDIDATE   Check that icon_rules.h matches CANDIDATE (BASE is ignored;
                                       the argument keeps the calling convention of the other tests).
   test_icon_rules.py --write [BLUEPRINT]  Regenerate icon_rules.h from BLUEPRINT
-                                          (default: nspanel_easy_blueprint.yaml).
+                                          (default: nspanel_essential_blueprint.yaml).
 """
 
 import re
@@ -22,8 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import blueprint_metrics  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-HEADER = ROOT / "components" / "nspanel_easy" / "icon_rules.h"
-ALL_ICONS = ROOT / "components" / "nspanel_easy" / "all_icons.h"
+HEADER = ROOT / "components" / "nspanel_essential" / "icon_rules.h"
+ALL_ICONS = ROOT / "components" / "nspanel_essential" / "all_icons.h"
 ENTRY = re.compile(r'\{"([^"]+)",\s*Icons::(MDI_[A-Z0-9_]+)\}')
 SUN_TEMPLATE = re.compile(r'\{\{\s*"\\+u([0-9A-Fa-f]{4})"\s+if\s+sun_is_up\s+else\s+"\\+u([0-9A-Fa-f]{4})"\s*\}\}')
 
@@ -106,7 +106,7 @@ def write(rules):
         ' *   - "<domain>" for the domain default (e.g. "light").',
         " */",
         "",
-        "namespace esphome::nspanel_easy {",
+        "namespace esphome::nspanel_essential {",
         "",
         "/// @brief One icon rule: a key and the icon it resolves to.",
         "struct IconRule {",
@@ -122,7 +122,7 @@ def write(rules):
         "};",
         "// clang-format on",
         "",
-        "}  // namespace esphome::nspanel_easy",
+        "}  // namespace esphome::nspanel_essential",
         "",
     ]
     HEADER.write_text("\n".join(lines), encoding="utf-8")
@@ -131,7 +131,7 @@ def write(rules):
 def main():
     args = sys.argv[1:]
     if args and args[0] == "--write":
-        blueprint = args[1] if len(args) > 1 else str(ROOT / "nspanel_easy_blueprint.yaml")
+        blueprint = args[1] if len(args) > 1 else str(ROOT / "nspanel_essential_blueprint.yaml")
         write(expected_rules(blueprint))
         print(f"Wrote {HEADER.relative_to(ROOT)}")
         return 0

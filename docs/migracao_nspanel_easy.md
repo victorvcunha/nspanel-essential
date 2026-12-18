@@ -4,8 +4,10 @@ Este guia troca um painel que roda o [NSPanel Easy](https://github.com/edwardtfn
 sem abrir o painel: tudo é feito pela rede (OTA) e pelo Home Assistant.
 
 O NSPanel Essential nasceu do NSPanel Easy **v2026.12.0**. O firmware, o `.tft` e o blueprint seguem a mesma estrutura,
-então o dispositivo no Home Assistant, as entidades, as ações (`esphome.<painel>_...`) e o evento `esphome.nspanel_easy`
-continuam com os mesmos nomes.
+então o dispositivo no Home Assistant, as entidades e as ações (`esphome.<painel>_...`) continuam com os mesmos nomes.
+Mudam de nome o arquivo do blueprint (`nspanel_essential_blueprint.yaml`), o evento do painel (`esphome.nspanel_easy` virou
+`esphome.nspanel_essential`, e `nspanel_easy_page_refresh_request` virou `nspanel_essential_page_refresh_request`) e o
+componente do firmware (`nspanel_easy` virou `nspanel_essential`).
 
 ## Antes de começar
 
@@ -77,6 +79,10 @@ Confira também:
   `qrcode_title_initial_value`, `button_back_font` e `tone_notification`. Elas não quebram a compilação, mas não fazem mais nada.
 - **Personalizações** que usavam a Home, os chips, a página de notificação ou as Entities pages 02 a 04 precisam sair
   (por exemplo `home_vis_set`, `home_value_redraw`, `is_home_page`): esses scripts não existem mais e a compilação falha.
+- **Personalizações em C++** (lambdas) que usavam o namespace `nspanel_easy::` ou as flags `NSPANEL_EASY_...` passam a
+  usar `nspanel_essential::` e `NSPANEL_ESSENTIAL_...`.
+- **Automações suas** que escutavam o evento `esphome.nspanel_easy` (ou o excluíam do recorder) passam a usar
+  `esphome.nspanel_essential`.
 - **`.tft` personalizado:** se você usava `nextion_update_url` para servir um `.tft` próprio, apague a linha (o firmware
   passa a baixar o `nspanel_portrait.tft` da release deste repositório) ou aponte para o `.tft` do NSPanel Essential.
   Um `.tft` do NSPanel Easy não funciona com este firmware.
@@ -102,16 +108,16 @@ O blueprint do NSPanel Essential é um arquivo novo no Home Assistant, ao lado d
 1. Importe o blueprint deste repositório:
 
    <!-- markdownlint-disable MD013 -->
-   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_easy_blueprint.yaml)
+   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
    <!-- markdownlint-enable MD013 -->
 
-   Endereço: `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_easy_blueprint.yaml`.
-   Ele aparece como **NSPanel Essential Configuration** e fica em `blueprints/automation/victorvcunha/nspanel_easy_blueprint.yaml`.
+   Endereço: `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
+   Ele aparece como **NSPanel Essential Configuration** e fica em `blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml`.
 2. Abra a automação do painel, clique em **⋮** > **Editar em YAML** e troque o caminho do blueprint:
 
    ```yaml
    use_blueprint:
-     path: victorvcunha/nspanel_easy_blueprint.yaml  # Era edwardtfn/nspanel_easy_blueprint.yaml
+     path: victorvcunha/nspanel_essential_blueprint.yaml  # Era edwardtfn/nspanel_easy_blueprint.yaml
      input:
        # ... suas configurações continuam aqui
    ```

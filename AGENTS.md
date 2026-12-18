@@ -10,8 +10,8 @@ Nextion NX4832F035), com o visual escuro Guition. Documentação e textos da int
 
 | Camada | Onde | Linguagem |
 | --- | --- | --- |
-| Firmware ESPHome | `nspanel_esphome*.yaml`, `esphome/`, `components/nspanel_easy/` | YAML, C++, Python (codegen) |
-| Blueprint do Home Assistant | `nspanel_easy_blueprint.yaml` | YAML, Jinja2 |
+| Firmware ESPHome | `nspanel_esphome*.yaml`, `esphome/`, `components/nspanel_essential/` | YAML, C++, Python (codegen) |
+| Blueprint do Home Assistant | `nspanel_essential_blueprint.yaml` | YAML, Jinja2 |
 | Tela Nextion (HMI/TFT) | `hmi/src/nspanel_portrait/` | fonte do nxwright; `.hmi`/`.tft` gerados a partir dela |
 
 Não há outros modelos (EU, paisagem), tema claro, Home, chips, Entities pages 02–04, Utilities nem notificações.
@@ -20,10 +20,10 @@ Não há outros modelos (EU, paisagem), tema claro, Home, chips, Entities pages 
 
 - `nspanel_esphome.yaml`: ponto de entrada; puxa os pacotes de `esphome/`.
 - `esphome/`: pacotes ESPHome por assunto (`hw_*`, `page_*`, `addon_*`, `api*`, `core`, `standard`, `version`).
-- `components/nspanel_easy/`: componente externo. Código de página protegido pelas flags `NSPANEL_EASY_PAGE_*`.
+- `components/nspanel_essential/`: componente externo. Código de página protegido pelas flags `NSPANEL_ESSENTIAL_PAGE_*`.
   O resumo (cards 1 e 2, destaque e toque) fica em `page_resumo.cpp`.
-- `nspanel_easy_blueprint.yaml`: blueprint (muito grande; edite com cuidado). O nome do arquivo e o evento `esphome.nspanel_easy`
-  continuam os do projeto original, para a troca do NSPanel Easy ser simples.
+- `nspanel_essential_blueprint.yaml`: blueprint (muito grande; edite com cuidado). O evento do painel é `esphome.nspanel_essential`
+  (no projeto original, `esphome.nspanel_easy`).
 - `personalizacoes/`: blueprint das ações personalizadas dos cards (até ir para o principal).
 - `hmi/src/nspanel_portrait/`: fonte da tela, a referência. O `.hmi` e o `.tft` em `hmi/` são gerados pela CI.
 - `ferramentas/`: `gerar_imagens.py`/`compor.py` (imagens Guition), `simular.py` (simulador headless), `personalizar.py` (histórico;
@@ -40,9 +40,9 @@ pip install -r .github/requirements.txt
 pip install -r .github/requirements-clang-format.txt
 pip install esphome
 
-find ./components/nspanel_easy \( -name '*.h' -o -name '*.c' -o -name '*.cpp' \) -print0 | xargs -0 -r clang-format --style=file -i
+find ./components/nspanel_essential \( -name '*.h' -o -name '*.c' -o -name '*.cpp' \) -print0 | xargs -0 -r clang-format --style=file -i
 yamllint -c ./.rules/yamllint.yml .
-flake8 --max-line-length=200 components/nspanel_easy
+flake8 --max-line-length=200 components/nspanel_essential
 markdownlint-cli2 --config .rules/.markdownlint.jsonc "**/*.md"
 esphome compile .test/esphome_idf_basic.yaml
 ```
@@ -78,13 +78,13 @@ O TFT é compilado por `hmi/dev/scripts/hmi_build.sh` (nxwright `a392a62`); no W
 - No trailing whitespace, LF line endings, newline at end of file.
 - Deliver complete edits. Do not leave placeholders such as `// ... rest unchanged`.
 
-## C++ (components/nspanel_easy)
+## C++ (components/nspanel_essential)
 
 Follow ESPHome's C++ conventions and the repository `.clang-format`.
 
-- Namespace: `esphome::nspanel_easy`. Close namespaces with a comment (`}  // namespace esphome::nspanel_easy`).
-- Headers use `#pragma once`. Page-specific files are wrapped in `#ifdef NSPANEL_EASY_PAGE_<NAME>`.
-- Always comment what a preprocessor `#else` or `#endif` closes (e.g. `#endif  // NSPANEL_EASY_PAGE_BUTTONS`).
+- Namespace: `esphome::nspanel_essential`. Close namespaces with a comment (`}  // namespace esphome::nspanel_essential`).
+- Headers use `#pragma once`. Page-specific files are wrapped in `#ifdef NSPANEL_ESSENTIAL_PAGE_<NAME>`.
+- Always comment what a preprocessor `#else` or `#endif` closes (e.g. `#endif  // NSPANEL_ESSENTIAL_PAGE_BUTTONS`).
 - Document public declarations with Doxygen blocks (`@brief`, `@param`, `@return`) and use trailing `///<` comments for constants and struct members. Keep trailing comments aligned.
 - Comment non-obvious includes with what they provide (e.g. `#include "pages.h"  // For page_names and get_page_id`).
 - Numeric parsing: use `parse_number<T>()` (returns `optional<T>`); never `stof`, `stoi` or `atoi`.
@@ -103,7 +103,7 @@ Follow ESPHome's C++ conventions and the repository `.clang-format`.
 - Nextion `on_setup` fires once per ESPHome run and cannot detect a display restart mid-run.
 - Keep lines within 200 characters and use yamllint-clean syntax (`on:` keys need `# yamllint disable-line rule:truthy` where applicable).
 
-## Blueprint (nspanel_easy_blueprint.yaml)
+## Blueprint (nspanel_essential_blueprint.yaml)
 
 - Action calls to the panel use `nspanel_name`, not `device_name`.
 - Validate entity IDs with `"." in entity_id` combined with `states[entity_id] is not none` (see the canonical checks below).

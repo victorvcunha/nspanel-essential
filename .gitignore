@@ -13,7 +13,7 @@ SyncNextion2TXT.cmd
 # Ignore dev folder
 /dev
 .esphome
-/components/nspanel_easy/__pycache__
+/components/nspanel_essential/__pycache__
 __pycache__/
 *.pyc
 

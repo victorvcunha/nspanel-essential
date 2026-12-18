@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME - Page buttons                                                                    #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -28,29 +28,29 @@ api:
         temperature_unit: string   # Unit shown after a climate's current temperature
       then:
         - lambda: |-
-            #ifdef NSPANEL_EASY_SUBSCRIBE
+            #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
             buttons_setup(page, labels, areas, state_values, confirm, temperature_unit);
-            #endif  // NSPANEL_EASY_SUBSCRIBE
+            #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_BUTTONS
+    - -D NSPANEL_ESSENTIAL_PAGE_BUTTONS
 
 script:
   ##### Subscription-driven button pages: draws the pending updates #####
   - id: !extend page_change
     then:
       - lambda: |-
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           buttons_page_open(current_page_id);
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 
 interval:
   - id: buttons_render
     interval: 50ms
     then:
       - lambda: |-
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           buttons_loop();
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 ...

@@ -22,8 +22,8 @@ Usage:
   test_variable_entity.py REFERENCE_BLUEPRINT [BLUEPRINT]
 
   REFERENCE_BLUEPRINT  Blueprint before the change, e.g. from
-                       `git show origin/dev:nspanel_easy_blueprint.yaml > /tmp/reference.yaml`
-  BLUEPRINT            Blueprint to test (default: nspanel_easy_blueprint.yaml)
+                       `git show origin/dev:nspanel_essential_blueprint.yaml > /tmp/reference.yaml`
+  BLUEPRINT            Blueprint to test (default: nspanel_essential_blueprint.yaml)
 
 Requires PyYAML and Jinja2, pinned in .github/requirements.txt (`pip install -r .github/requirements.txt`).
 Exit code: 0 when both render the same, 1 on any difference.
@@ -282,7 +282,7 @@ def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     reference = load_anchor(sys.argv[1])
-    candidate = load_anchor(sys.argv[2] if len(sys.argv) == 3 else "nspanel_easy_blueprint.yaml")
+    candidate = load_anchor(sys.argv[2] if len(sys.argv) == 3 else "nspanel_essential_blueprint.yaml")
     total, differences = compare(reference, candidate)
     print(f"{total:,} cases, {len(candidate[0])} variables each, {differences:,} differences")
     return 1 if differences else 0

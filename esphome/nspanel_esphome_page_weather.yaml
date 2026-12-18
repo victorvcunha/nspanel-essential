@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 ######################################################################################################
 #### ESPHOME CORE - Page weather                                                               #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -18,7 +18,7 @@ globals:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_WEATHER
+    - -D NSPANEL_ESSENTIAL_PAGE_WEATHER
 
 script:
   - id: !extend action_component_val

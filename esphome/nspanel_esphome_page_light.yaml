@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME - Page light                                                                      #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -36,7 +36,7 @@ display:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_LIGHT
+    - -D NSPANEL_ESSENTIAL_PAGE_LIGHT
 
 script:
   - id: !extend event_from_display
@@ -178,12 +178,12 @@ script:
             if (entity_snapshot.constructor) {
               const std::vector<std::string> *effect_list = entity->list("effect_list");
               const std::vector<std::string> effects = effect_list != nullptr ? *effect_list : std::vector<std::string>{};
-              #ifdef NSPANEL_EASY_PAGE_SELECT
+              #ifdef NSPANEL_ESSENTIAL_PAGE_SELECT
               // The picker pages through up to 32 options, always including the current one
               const std::vector<std::string> shown = popup_select_visible_options(effects, current);
-              #else  // NSPANEL_EASY_PAGE_SELECT
+              #else  // NSPANEL_ESSENTIAL_PAGE_SELECT
               const std::vector<std::string> shown(effects.begin(), effects.begin() + std::min<size_t>(effects.size(), 32));
-              #endif  // NSPANEL_EASY_PAGE_SELECT
+              #endif  // NSPANEL_ESSENTIAL_PAGE_SELECT
               action_component_text_list->execute("mem", "popup_select_context", std::vector<std::string>{"light_effect"});
               action_component_val->execute("mem", "popup_select_mode", 0);
               action_component_text_list->execute("mem", "popup_select_options", shown);

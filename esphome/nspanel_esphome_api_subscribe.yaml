@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE - HOME ASSISTANT STATE SUBSCRIPTIONS (EXPERIMENTAL)                          #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -36,10 +36,10 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_SUBSCRIBE
-    - -D NSPANEL_EASY_SUB_MAX=${api_subscribe_max}
-    - -D NSPANEL_EASY_SUB_ENTITY_LEN=${api_subscribe_entity_len}
-    - -D NSPANEL_EASY_SUB_WIPE_NVS_ON_FAILURE=${api_subscribe_wipe_nvs_on_failure}
+    - -D NSPANEL_ESSENTIAL_SUBSCRIBE
+    - -D NSPANEL_ESSENTIAL_SUB_MAX=${api_subscribe_max}
+    - -D NSPANEL_ESSENTIAL_SUB_ENTITY_LEN=${api_subscribe_entity_len}
+    - -D NSPANEL_ESSENTIAL_SUB_WIPE_NVS_ON_FAILURE=${api_subscribe_wipe_nvs_on_failure}
 
 api:
   homeassistant_states: true  # Required: enables USE_API_HOMEASSISTANT_STATES

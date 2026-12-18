@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME Page fan                                                                          #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -58,7 +58,7 @@ display:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_FAN
+    - -D NSPANEL_ESSENTIAL_PAGE_FAN
 
 script:
   - id: !extend event_from_display
@@ -178,12 +178,12 @@ script:
 
           if (fan.preset_modes) {
             if (entity_snapshot.constructor) {
-              #ifdef NSPANEL_EASY_PAGE_SELECT
+              #ifdef NSPANEL_ESSENTIAL_PAGE_SELECT
               // The picker pages through up to 32 options, always including the current one
               const std::vector<std::string> shown = popup_select_visible_options(fan.modes, fan.preset_mode);
-              #else  // NSPANEL_EASY_PAGE_SELECT
+              #else  // NSPANEL_ESSENTIAL_PAGE_SELECT
               const std::vector<std::string> shown(fan.modes.begin(), fan.modes.begin() + std::min<size_t>(fan.modes.size(), 32));
-              #endif  // NSPANEL_EASY_PAGE_SELECT
+              #endif  // NSPANEL_ESSENTIAL_PAGE_SELECT
               action_component_text_list->execute("mem", "popup_select_context", std::vector<std::string>{"fan_preset_mode"});
               action_component_val->execute("mem", "popup_select_mode", 0);
               action_component_text_list->execute("mem", "popup_select_options", shown);

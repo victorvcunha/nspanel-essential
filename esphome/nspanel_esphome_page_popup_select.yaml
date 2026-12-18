@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME - Page Popup Select                                                               #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -11,7 +11,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_POPUP_SELECT
+    - -D NSPANEL_ESSENTIAL_PAGE_POPUP_SELECT
 
 display:
   - id: !extend disp1

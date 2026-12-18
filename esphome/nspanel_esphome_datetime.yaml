@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE - DATE & TIME                                                                #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -39,7 +39,7 @@ packages:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_DATETIME
+    - -D NSPANEL_ESSENTIAL_DATETIME
 
 script:
   - id: new_minute
@@ -69,18 +69,18 @@ script:
           std::string time_format_str = id(mui_time_format);
 
           // Resolve %-H (no-padding 24h hour)
-          nspanel_easy::replace_all(time_format_str, "%-H", to_string(static_cast<int>(now.hour)).c_str());
+          nspanel_essential::replace_all(time_format_str, "%-H", to_string(static_cast<int>(now.hour)).c_str());
 
           // Resolve %-I (no-padding 12h hour)
           const int hour12 = (now.hour == 0) ? 12 : (now.hour > 12) ? (now.hour - 12) : now.hour;
-          nspanel_easy::replace_all(time_format_str, "%-I", to_string(hour12).c_str());
+          nspanel_essential::replace_all(time_format_str, "%-I", to_string(hour12).c_str());
 
           const char* const meridiem_text = (now.hour < 12) ? "${LOCALIZATION[LANG].meridiem.am}"
                                                             : "${LOCALIZATION[LANG].meridiem.pm}";
 
           // The time on one line, meridiem included
           std::string time_format_str_sleep = time_format_str;
-          nspanel_easy::replace_all(time_format_str_sleep, "%p", meridiem_text);
+          nspanel_essential::replace_all(time_format_str_sleep, "%p", meridiem_text);
 
           // NSPanel Essential: global variables of the boot page, copied by the summary (entitypage01) and the screensaver
           disp1->set_component_text("boot.time", now.strftime(time_format_str_sleep).c_str());
@@ -149,12 +149,12 @@ script:
           const int mon = dt.month - 1;
 
           std::string date_str = id(mui_date_format);
-          nspanel_easy::replace_all(date_str, "%A", weekdays[dow]);
-          nspanel_easy::replace_all(date_str, "%a", weekdays_short[dow]);
-          nspanel_easy::replace_all(date_str, "%B", months[mon]);
-          nspanel_easy::replace_all(date_str, "%b", months_short[mon]);
-          nspanel_easy::replace_all(date_str, "%-d", to_string(dt.day_of_month).c_str());
-          nspanel_easy::replace_all(date_str, "%-m", to_string(dt.month).c_str());
+          nspanel_essential::replace_all(date_str, "%A", weekdays[dow]);
+          nspanel_essential::replace_all(date_str, "%a", weekdays_short[dow]);
+          nspanel_essential::replace_all(date_str, "%B", months[mon]);
+          nspanel_essential::replace_all(date_str, "%b", months_short[mon]);
+          nspanel_essential::replace_all(date_str, "%-d", to_string(dt.day_of_month).c_str());
+          nspanel_essential::replace_all(date_str, "%-m", to_string(dt.month).c_str());
 
           const std::string date_string = dt.strftime(date_str);
           if (date_string == "ERROR") {

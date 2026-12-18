@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 #### ESPHOME - Page Screensaver                                                                 #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -15,7 +15,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_SCREENSAVER
+    - -D NSPANEL_ESSENTIAL_PAGE_SCREENSAVER
 
 globals:
   - id: screensaver_background_color
@@ -182,9 +182,9 @@ script:
                 if (current_page_id == get_page_id("screensaver")) return;  // Already sleeping
                 // Never on the boot page: shown while booting, and as the status page until it is closed
                 if (current_page_id == get_page_id("boot")) return;
-                #ifdef NSPANEL_EASY_SUBSCRIBE
+                #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
                 if (wakeup_sensors_active()) return;  // Kept on while a wake-up sensor is active
-                #endif  // NSPANEL_EASY_SUBSCRIBE
+                #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
                 go_sleep->execute();
 
   - id: !extend timer_reset_all

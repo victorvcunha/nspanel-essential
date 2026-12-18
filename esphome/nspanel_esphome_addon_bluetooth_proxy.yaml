@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME ADD-ON - BLUETOOTH PROXY                                                          #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -19,7 +19,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_ADDON_BLUETOOTH_PROXY
+    - -D NSPANEL_ESSENTIAL_ADDON_BLUETOOTH_PROXY
 
 bluetooth_proxy:
 

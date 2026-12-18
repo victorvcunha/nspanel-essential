@@ -174,7 +174,7 @@ async def check_api(port: int, deadline: float) -> tuple[bool, str]:
     """Connect to the API until ``deadline`` and return whether it worked, with a description."""
     last_error = "no attempt"
     while time.monotonic() < deadline:
-        client = APIClient("127.0.0.1", port, None, client_info="NSPanel Easy QEMU smoke test")
+        client = APIClient("127.0.0.1", port, None, client_info="NSPanel Essential QEMU smoke test")
         try:
             await asyncio.wait_for(client.connect(login=True), timeout=20)
             info = await client.device_info()

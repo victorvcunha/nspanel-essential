@@ -61,7 +61,7 @@ jobs:
       - name: Apply clang-format
         if: github.event_name != 'pull_request' || steps.changed.outputs.any_changed == 'true'
         run: |
-          find ./components/nspanel_easy \
+          find ./components/nspanel_essential \
             \( -name "*.h" -o -name "*.c" -o -name "*.cpp" \) \
             -print0 | xargs -0 -r clang-format --style=file -i
 
@@ -91,8 +91,8 @@ jobs:
           # Every pattern must match a tracked file, as `git add` fails on a pattern matching none
           # (there are no `.c` files in the component).
           file_pattern: >-
-            :(glob)components/nspanel_easy/**/*.h
-            :(glob)components/nspanel_easy/**/*.cpp
+            :(glob)components/nspanel_essential/**/*.h
+            :(glob)components/nspanel_essential/**/*.cpp
 
   # ===========================================================================
   # Gate — required status check for branch protection

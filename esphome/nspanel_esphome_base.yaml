@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE - Base                                                                       #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -18,7 +18,7 @@ substitutions:
   GPIO_PSRAM_CLK_PIN: '5'
   GPIO_PSRAM_CS_PIN: '18'
   name: ${device_name}
-  project_tag: nspanel_easy
+  project_tag: nspanel_essential
   TAG_BASE: nspanel.base
   ref_url: https://github.com/victorvcunha/nspanel-essential
   ref_name: v${version}
@@ -43,7 +43,7 @@ esphome:
     name: victorvcunha.nspanel-essential
     version: ${version}
   build_flags:
-    - -D NSPANEL_EASY_BASE
+    - -D NSPANEL_ESSENTIAL_BASE
 
 external_components:
   - source:
@@ -52,7 +52,7 @@ external_components:
       ref: ${ref_name}
     refresh: 300s
     components:
-      - nspanel_easy
+      - nspanel_essential
 
 globals:
   - id: is_embedded_thermostat  # Is embedded thermostat set as main climate entity?
@@ -72,8 +72,8 @@ interval:
 
 logger:
 
-nspanel_easy:  # Adds custom library for NSPanel HA Blueprint project
-  id: nspanel_easy_component
+nspanel_essential:  # Adds custom library for NSPanel HA Blueprint project
+  id: nspanel_essential_component
   on_dump_config:
     then:
       - script.execute: dump_config

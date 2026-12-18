@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE - BOOT                                                                       #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -52,7 +52,7 @@ display:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_BOOT
+    - -D NSPANEL_ESSENTIAL_BOOT
   on_boot:
     then:
       - script.execute: boot

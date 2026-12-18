@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Blueprint metrics for NSPanel Easy.
+Blueprint metrics for NSPanel Essential.
 
 Measures the Blueprint as Home Assistant sees it once loaded: YAML anchors are
 expanded, so every anchored block counts once per place it is used. This is
@@ -20,7 +20,7 @@ Usage:
   blueprint_metrics.py [BLUEPRINT] [--base BASE_BLUEPRINT] [--markdown] [--output FILE]
                        [--top N] [--warn-distinct N] [--max-distinct N]
 
-  BLUEPRINT        Blueprint file (default: nspanel_easy_blueprint.yaml)
+  BLUEPRINT        Blueprint file (default: nspanel_essential_blueprint.yaml)
   --base           Another version of the Blueprint to compare against
                    (e.g. the target branch of a pull request)
   --markdown       Markdown output, e.g. for $GITHUB_STEP_SUMMARY
@@ -323,8 +323,8 @@ def report(current, base, markdown):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Blueprint metrics for NSPanel Easy.")
-    parser.add_argument("blueprint", nargs="?", default="nspanel_easy_blueprint.yaml")
+    parser = argparse.ArgumentParser(description="Blueprint metrics for NSPanel Essential.")
+    parser.add_argument("blueprint", nargs="?", default="nspanel_essential_blueprint.yaml")
     parser.add_argument("--base", help="another version of the Blueprint to compare against")
     parser.add_argument("--markdown", action="store_true", help="Markdown output")
     parser.add_argument("--output", help="append the report to this file instead of printing it")

@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE                                                                              #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -34,14 +34,14 @@ packages:
 ##### ESPHOME CONFIGURATION #####
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_CORE
+    - -D NSPANEL_ESSENTIAL_CORE
 
 ##### START - GLOBALS CONFIGURATION #####
 globals:
   - id: hardware_settings
-    type: nspanel_easy::HardwareSettings
+    type: nspanel_essential::HardwareSettings
     restore_value: true
-    initial_value: 'nspanel_easy::HardwareSettings{}'
+    initial_value: 'nspanel_essential::HardwareSettings{}'
 
   #### Localization (MUI) ####
   - id: mui_decimal_separator
@@ -85,7 +85,7 @@ number:
       then:
         - script.execute: timer_dim
 
-nspanel_easy:
+nspanel_essential:
   decimal_separator_id: mui_decimal_separator
 
 script:  # Scripts
@@ -109,22 +109,22 @@ script:  # Scripts
       - lambda: |-
           // Report Packages
           ESP_LOGCONFIG("${TAG_CORE}", "Packages:");
-          #ifdef NSPANEL_EASY_CORE
+          #ifdef NSPANEL_ESSENTIAL_CORE
           ESP_LOGCONFIG("${TAG_CORE}", "  - Core");
           #endif
-          #ifdef NSPANEL_EASY_ADVANCED
+          #ifdef NSPANEL_ESSENTIAL_ADVANCED
           ESP_LOGCONFIG("${TAG_CORE}", "  - Advanced");
           #endif
-          #ifdef NSPANEL_EASY_ADDON_BLUETOOTH_PROXY
+          #ifdef NSPANEL_ESSENTIAL_ADDON_BLUETOOTH_PROXY
           ESP_LOGCONFIG("${TAG_CORE}", "  - Bluetooth Proxy");
           #endif
-          #ifdef NSPANEL_EASY_ADDON_UPLOAD_TFT
+          #ifdef NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT
           ESP_LOGCONFIG("${TAG_CORE}", "  - Upload TFT");
           #endif
-          #ifdef NSPANEL_EASY_ADDON_CLIMATE_BASE
+          #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
           ESP_LOGCONFIG("${TAG_CORE}", "  - Climate - Base");
           #endif
-          #ifdef NSPANEL_EASY_PREBUILT
+          #ifdef NSPANEL_ESSENTIAL_PREBUILT
           ESP_LOGCONFIG("${TAG_CORE}", "  - Pre-built");
           #endif
           #if defined(USE_BLUETOOTH_PROXY) || defined(USE_WEBSERVER) || defined(USE_CAPTIVE_PORTAL)

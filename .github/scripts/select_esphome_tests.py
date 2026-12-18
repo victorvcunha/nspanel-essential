@@ -42,7 +42,7 @@ TESTS = [
 
 # Pre-built firmware tests.
 PREBUILT_TESTS = [
-    {"name": "NSPanel Easy", "yaml-file": "prebuilt/nspanel_esphome_prebuilt.yaml"},
+    {"name": "NSPanel Essential", "yaml-file": "prebuilt/nspanel_esphome_prebuilt.yaml"},
 ]
 
 # Tests built and run by other workflows, not by this matrix (not warned as untested).

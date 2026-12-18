@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME - Page boot                                                                       #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -106,7 +106,7 @@ display:
                 boot_request_blueprint_settings->execute("reload");
                 page_boot_status->execute(false);
                 break;
-              #ifdef NSPANEL_EASY_SUBSCRIBE
+              #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
               case ${PAGE_BOOT_COMPONENT_ID_HS_ICON_NAMES}:
                 // Retry the icon names that were given up (red), keeping the names received
                 if (!sub_icon_names_failed()) break;
@@ -114,12 +114,12 @@ display:
                 api_icon_names_fetch->execute(false);  // Asked by touch: no random wait
                 page_boot_status->execute(false);
                 break;
-              #endif  // NSPANEL_EASY_SUBSCRIBE
+              #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
             }  // switch (component_id)
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_BOOT
+    - -D NSPANEL_ESSENTIAL_PAGE_BOOT
 
 script:
   - id: !extend boot_preparation
@@ -382,7 +382,7 @@ script:
           }
 
           // The panel's name in the title, to tell the panels apart on photos (#841). Without ESPHome, the
-          // display keeps "NSPanel Easy".
+          // display keeps "NSPanel Essential".
           std::string name = App.get_friendly_name().str();
           if (name.empty()) name = App.get_name().str();
           std::replace(name.begin(), name.end(), '"', '\'');
@@ -393,7 +393,7 @@ script:
           }  // if (too long for the title)
           if (!name.empty() and name != shown_name) {
             shown_name = name;
-            disp1->send_command_printf("nspanel_easy.txt=\"%s\"", name.c_str());
+            disp1->send_command_printf("nome_painel.txt=\"%s\"", name.c_str());
           }  // if (name changed)
           auto show = [&](uint8_t row, StatusMark mark, const std::string &value) {
             const std::string key = std::to_string(mark) + value;
@@ -467,7 +467,7 @@ script:
               break;
           }  // switch (blueprint_settings_state)
 
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           // Bindings: how many are live, and whether they are stored and verified
           char bindings[32];
           if (sub_store_failed()) {
@@ -500,7 +500,7 @@ script:
           #else
           show(6, STATUS_NONE, "-");
           show(7, STATUS_NONE, "-");
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 
   - id: !extend page_change
     then:

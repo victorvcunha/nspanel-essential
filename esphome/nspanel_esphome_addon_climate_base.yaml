@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHome Add-on for Climate control - Shared - This will be called by heat/cool            #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -33,7 +33,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_ADDON_CLIMATE_BASE
+    - -D NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
 
 climate:
   - platform: thermostat
@@ -82,9 +82,9 @@ script:
   - id: !extend boot_early_routines
     then:
       - lambda: |-
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           temp_reference_changed = []() { thermostat_temperature->update(); };
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 
   - id: !extend action_component_text
     then:
@@ -123,25 +123,25 @@ script:
 
             if (key == "temperature") {
               ESP_LOGV("${TAG_ADDON_CLIMATE}", "Set target temperature to %f${temp_units}", temperature);
-              #if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+              #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
               call.set_target_temperature(roundf(fahrenheit_to_celsius(temperature) * 1000.0f) / 1000.0f);
               #else  // Celsius
               call.set_target_temperature(temperature);
-              #endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+              #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
             } else if (key == "target_temp_high") {
               ESP_LOGV("${TAG_ADDON_CLIMATE}", "Set target temperature high to %f${temp_units}", temperature);
-              #if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+              #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
               call.set_target_temperature_high(roundf(fahrenheit_to_celsius(temperature) * 1000.0f) / 1000.0f);
               #else  // Celsius
               call.set_target_temperature_high(temperature);
-              #endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+              #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
             } else {  // target_temp_low
               ESP_LOGV("${TAG_ADDON_CLIMATE}", "Set target temperature low to %f${temp_units}", temperature);
-              #if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+              #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
               call.set_target_temperature_low(roundf(fahrenheit_to_celsius(temperature) * 1000.0f) / 1000.0f);
               #else  // Celsius
               call.set_target_temperature_low(temperature);
-              #endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+              #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
             }
           } else {
             ESP_LOGW("${TAG_ADDON_CLIMATE}", "Unhandled climate key '%s' (value: '%s')", key.c_str(), value.c_str());
@@ -155,29 +155,29 @@ script:
     then:
       - lambda: |-
           // The PID add-ons select the display mode: single setpoint (heat) or dual
-          #if defined(NSPANEL_EASY_ADDON_CLIMATE_HEAT) && defined(NSPANEL_EASY_ADDON_CLIMATE_DUAL)
+          #if defined(NSPANEL_ESSENTIAL_ADDON_CLIMATE_HEAT) && defined(NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL)
             #error "Invalid settings for add-on Climate. More than one option selected: Heat + Dual."
-          #elif !defined(NSPANEL_EASY_ADDON_CLIMATE_HEAT) && !defined(NSPANEL_EASY_ADDON_CLIMATE_DUAL)
+          #elif !defined(NSPANEL_ESSENTIAL_ADDON_CLIMATE_HEAT) && !defined(NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL)
             #error "The climate base is included by the add-ons climate_pid_single or climate_pid_dual."
           #endif
-          #ifndef NSPANEL_EASY_PAGE_CLIMATE
+          #ifndef NSPANEL_ESSENTIAL_PAGE_CLIMATE
             #error "'nspanel_esphome_page_climate.yaml' is required."
           #endif
           const uint cooler_relay = ${cooler_relay};
           const uint heater_relay = ${heater_relay};
           ESP_LOGCONFIG("${TAG_ADDON_CLIMATE}", "Add-on climate:");
-          #ifdef NSPANEL_EASY_ADDON_CLIMATE_HEAT
+          #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_HEAT
           ESP_LOGCONFIG("${TAG_ADDON_CLIMATE}", "  Heat:  Enabled");
           ESP_LOGCONFIG("${TAG_ADDON_CLIMATE}", "  Relay: %u", heater_relay);
           ESP_LOGE_IF("${TAG_ADDON_CLIMATE}", (heater_relay != 1 and heater_relay != 2), "  Relay: %u", heater_relay);
-          #endif  // NSPANEL_EASY_ADDON_CLIMATE_HEAT
-          #ifdef NSPANEL_EASY_ADDON_CLIMATE_DUAL
+          #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_HEAT
+          #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL
           ESP_LOGCONFIG("${TAG_ADDON_CLIMATE}", "  Dual:  Enabled");
           ESP_LOGCONFIG("${TAG_ADDON_CLIMATE}", "  Relay (cooler): %u", cooler_relay);
           ESP_LOGE_IF("${TAG_ADDON_CLIMATE}", (cooler_relay != 1 and cooler_relay != 2), "  Relay (cooler): %u", cooler_relay);
           ESP_LOGCONFIG("${TAG_ADDON_CLIMATE}", "  Relay (heater): %u", heater_relay);
           ESP_LOGE_IF("${TAG_ADDON_CLIMATE}", (heater_relay != 1 and heater_relay != 2), "  Relay (heater): %u", heater_relay);
-          #endif  // NSPANEL_EASY_ADDON_CLIMATE_DUAL
+          #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL
 
   - id: !extend page_climate
     then:
@@ -202,13 +202,13 @@ script:
           // as is. The minimum and maximum are stored by ESPHome in °C, so they are converted on °F builds.
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "Extracted temperature values:");
           static const float temp_step =   traits.get_visual_target_temperature_step();
-          #if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+          #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           static const float temp_offset = celsius_to_fahrenheit(traits.get_visual_min_temperature());
           static const float temp_max =    celsius_to_fahrenheit(traits.get_visual_max_temperature());
           #else  // Celsius
           static const float temp_offset = traits.get_visual_min_temperature();
           static const float temp_max =    traits.get_visual_max_temperature();
-          #endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+          #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "  temp_step: %f${temp_units}", temp_step);
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "  temp_offset: %f${temp_units}", temp_offset);
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "  temp_max: %f${temp_units}", temp_max);
@@ -248,7 +248,7 @@ script:
           static float temp_target;
           static float temp_target_high;
           static float temp_target_low;
-          #if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+          #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           temp_target =              celsius_to_fahrenheit(thermostat_embedded->target_temperature);
           temp_target_high =         celsius_to_fahrenheit(thermostat_embedded->target_temperature_high);
           temp_target_low =          celsius_to_fahrenheit(thermostat_embedded->target_temperature_low);
@@ -258,7 +258,7 @@ script:
           temp_target_high = thermostat_embedded->target_temperature_high;
           temp_target_low = thermostat_embedded->target_temperature_low;
           const float temp_current = thermostat_embedded->current_temperature;
-          #endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+          #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "  temp_target: %f${temp_units}", temp_target);
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "  temp_target_high: %f${temp_units}", temp_target_high);
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "  temp_target_low: %f${temp_units}", temp_target_low);
@@ -266,16 +266,16 @@ script:
 
           if (current_page_id != get_page_id("climate")) return;
 
-          #ifdef NSPANEL_EASY_ADDON_CLIMATE_DUAL
+          #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "Is add-on Climate dual: YES");
           #else
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "Is add-on Climate dual: NO");
-          #endif  // NSPANEL_EASY_ADDON_CLIMATE_DUAL
+          #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL
 
           // Set vars for set_climate
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "Set vars for set_climate");
 
-          #ifdef NSPANEL_EASY_ADDON_CLIMATE_DUAL
+          #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL
           // Only the setpoints the current mode regulates on are shown, so the +/- buttons act on the right one:
           // heat uses the low setpoint and cool the high one. Other modes keep both setpoints.
           // -999 hides a setpoint on the page (see set_climate).
@@ -303,7 +303,7 @@ script:
           const float target_high_shown = show_target_high ? temp_target_high : -999.0f;
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "  show_target_low: %s", YESNO(show_target_low));
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "  show_target_high: %s", YESNO(show_target_high));
-          #endif  // NSPANEL_EASY_ADDON_CLIMATE_DUAL
+          #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL
 
           if (current_page_id != get_page_id("climate")) return;
 
@@ -312,7 +312,7 @@ script:
           set_climate->execute(
             temp_current,                 // current_temp
             0,                            // supported_features
-            #ifdef NSPANEL_EASY_ADDON_CLIMATE_DUAL
+            #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL
             -999.0f,                      // temp_target
             target_high_shown,            // temp_target_high
             target_low_shown,             // temp_target_low
@@ -320,7 +320,7 @@ script:
             temp_target,                  // temp_target
             -999.0f,                      // temp_target_high
             -999.0f,                      // temp_target_low
-            #endif  // NSPANEL_EASY_ADDON_CLIMATE_DUAL
+            #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_DUAL
             temp_step_tenths,             // temp_step
             total_steps,                  // total_steps
             temp_offset_tenths,           // temp_offset
@@ -365,7 +365,7 @@ script:
             ESP_LOGV("${TAG_ADDON_CLIMATE}", "  preset_active: %s", YESNO(preset_active));
             disp1->set_component_text(hmi::climate::PRESET_BUTTON.name, preset_icon);
             const optional<uint16_t> mode_color = climate_mode_active_color(
-                static_cast<nspanel_easy::ClimateMode>(thermostat_embedded->mode));
+                static_cast<nspanel_essential::ClimateMode>(thermostat_embedded->mode));
             if (preset_active and mode_color.has_value()) {
               // An active preset in the color of the active mode, as Home Assistant climates do (#876)
               disp1->send_command_printf("climate.%s.pco=%" PRIu16, hmi::climate::PRESET_BUTTON.name,
@@ -484,18 +484,18 @@ script:
   - id: render_climate_icon
     mode: single
     parameters:
-      action: int  # nspanel_easy::ClimateAction
-      mode: int    # nspanel_easy::ClimateMode
+      action: int  # nspanel_essential::ClimateAction
+      mode: int    # nspanel_essential::ClimateMode
     then:
       - lambda: |-
           ESP_LOGV("${TAG_ADDON_CLIMATE}", "Render climate icon: action=%d mode=%d", action, mode);
           if (current_page_id != get_page_id("climate")) return;
           if (!climate_embedded_visible) return;
 
-          const bool is_active = (action == nspanel_easy::CLIMATE_ACTION_COOLING ||
-                                  action == nspanel_easy::CLIMATE_ACTION_HEATING ||
-                                  action == nspanel_easy::CLIMATE_ACTION_DRYING ||
-                                  action == nspanel_easy::CLIMATE_ACTION_FAN);
+          const bool is_active = (action == nspanel_essential::CLIMATE_ACTION_COOLING ||
+                                  action == nspanel_essential::CLIMATE_ACTION_HEATING ||
+                                  action == nspanel_essential::CLIMATE_ACTION_DRYING ||
+                                  action == nspanel_essential::CLIMATE_ACTION_FAN);
 
           const char* icon = Icons::MDI_NONE;
           uint16_t color = Colors::RGB565_BLACK;
@@ -508,13 +508,13 @@ script:
             // Handle off and idle: the mode in gray, so it stays recognizable (no icon when off).
             // Only the modes in climate_off_mode_icons are looked up; an unknown mode shows no icon.
             switch (mode) {
-              case nspanel_easy::CLIMATE_MODE_OFF:
-              case nspanel_easy::CLIMATE_MODE_HEAT_COOL:
-              case nspanel_easy::CLIMATE_MODE_COOL:
-              case nspanel_easy::CLIMATE_MODE_HEAT:
-              case nspanel_easy::CLIMATE_MODE_FAN_ONLY:
-              case nspanel_easy::CLIMATE_MODE_DRY:
-              case nspanel_easy::CLIMATE_MODE_AUTO:
+              case nspanel_essential::CLIMATE_MODE_OFF:
+              case nspanel_essential::CLIMATE_MODE_HEAT_COOL:
+              case nspanel_essential::CLIMATE_MODE_COOL:
+              case nspanel_essential::CLIMATE_MODE_HEAT:
+              case nspanel_essential::CLIMATE_MODE_FAN_ONLY:
+              case nspanel_essential::CLIMATE_MODE_DRY:
+              case nspanel_essential::CLIMATE_MODE_AUTO:
                 icon =  climate_off_mode_icons[mode].icon;
                 color = climate_off_mode_icons[mode].color;
                 break;
@@ -540,22 +540,22 @@ sensor:
     device_class: temperature
     update_interval: never
     lambda: |-
-      #ifdef NSPANEL_EASY_SUBSCRIBE
+      #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
       return thermostat_temp_resolve(temp_nspanel->state, ${temp_reference_max_age} * 60000UL);
-      #else   // NSPANEL_EASY_SUBSCRIBE
+      #else   // NSPANEL_ESSENTIAL_SUBSCRIBE
       return temp_nspanel->state;
-      #endif  // NSPANEL_EASY_SUBSCRIBE
+      #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 
 interval:
   - interval: 1min  # A reference that stops changing triggers no event, so its age is checked here
     then:
       - lambda: |-
-          #ifdef NSPANEL_EASY_SUBSCRIBE
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           static_assert(${temp_reference_max_age} >= 1, "temp_reference_max_age must be at least 1 (minutes)");
           if (temp_reference_aged_out(${temp_reference_max_age} * 60000UL)) {
             thermostat_temperature->update();
           }
-          #endif  // NSPANEL_EASY_SUBSCRIBE
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 
 text_sensor:
   - id: !extend detailed_entity  # Defined by hw_display

@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME HARDWARE - UART                                                                   #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -36,7 +36,7 @@ packages:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_HW_UART
+    - -D NSPANEL_ESSENTIAL_HW_UART
 
 script:
   - id: !extend action_component_val
@@ -57,7 +57,7 @@ script:
   # Scan order: ${BAUD_RATE} is tried first (matches user's primary preference).
   # When ${BAUD_RATE} != 921600, 921600 is tried second since it is the most
   # common rate for new TFTs. The remaining rates follow Nextion-supported
-  # rates ordered by likelihood of use in NSPanel Easy installs.
+  # rates ordered by likelihood of use in NSPanel Essential installs.
   #
   # On success: baud_scan_success = true, UART set to detected rate,
   #             baud_fallback_active set if detected rate != ${BAUD_RATE}.

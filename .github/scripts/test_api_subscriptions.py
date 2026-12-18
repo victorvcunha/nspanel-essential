@@ -18,8 +18,8 @@ Usage:
   test_api_subscriptions.py REFERENCE_BLUEPRINT [BLUEPRINT]
 
   REFERENCE_BLUEPRINT  Blueprint before the change, e.g. from
-                       `git show origin/dev:nspanel_easy_blueprint.yaml > /tmp/reference.yaml`
-  BLUEPRINT            Blueprint to test (default: nspanel_easy_blueprint.yaml)
+                       `git show origin/dev:nspanel_essential_blueprint.yaml > /tmp/reference.yaml`
+  BLUEPRINT            Blueprint to test (default: nspanel_essential_blueprint.yaml)
 
 Requires PyYAML and Jinja2, pinned in .github/requirements.txt (`pip install -r .github/requirements.txt`).
 Exit code: 0 when both render the same, 1 on any difference.
@@ -239,7 +239,7 @@ def main():
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     reference = load(sys.argv[1])
-    candidate = load(sys.argv[2] if len(sys.argv) == 3 else "nspanel_easy_blueprint.yaml")
+    candidate = load(sys.argv[2] if len(sys.argv) == 3 else "nspanel_essential_blueprint.yaml")
     hass = MockHomeAssistant()
     hass.env.filters["combine"] = lambda *dicts: {key: value for d in dicts for key, value in d.items()}
 

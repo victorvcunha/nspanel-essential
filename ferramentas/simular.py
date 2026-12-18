@@ -12,7 +12,7 @@ SRC, OUT = sys.argv[1:3]
 os.makedirs(OUT, exist_ok=True)
 
 
-def mdi(cp):  # código MDI (F0xxx) -> fonte do NSPanel Easy (E000 + índice)
+def mdi(cp):  # código MDI (F0xxx) -> fonte do NSPanel Essential (E000 + índice)
     return chr(0xE000 + cp - 0xF0001)
 
 

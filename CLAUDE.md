@@ -58,6 +58,7 @@ Mudanças já feitas:
 
 - **Documentação:** `docs/` toda em português e só com o que existe (índice em `docs/README.md` e `docs/index.md`, navegação em `mkdocs.yml`; o site não é publicado). Guias próprios: `migracao_nspanel_easy.md` (troca do NSPanel Easy), `interface.md` (páginas e gestos) e `desenvolvimento.md`. Ao mudar algo visível, atualizar o documento correspondente.
 - **Blueprint e modelo:** o firmware se identifica como `victorvcunha.nspanel-essential`, então o modelo no HA é `nspanel-essential`; o filtro de dispositivo e a contagem de painéis do blueprint aceitam `nspanel-essential` e `NSPanel-Easy`.
+- **Nome:** tudo usa o nome novo: blueprint `nspanel_essential_blueprint.yaml`, componente `components/nspanel_essential` (namespace `esphome::nspanel_essential`, flags `NSPANEL_ESSENTIAL_*`), evento `esphome.nspanel_essential` e `nspanel_essential_page_refresh_request`. "NSPanel Easy" só fica onde fala do projeto original (licença, créditos, guia de migração, links de issues de lá, o modelo `NSPanel-Easy` aceito pelo filtro). O marcador "Easy" da EEPROM do TFT (`program.nx`) ficou, para não apagar o que os painéis guardam.
 
 ## Problemas conhecidos
 

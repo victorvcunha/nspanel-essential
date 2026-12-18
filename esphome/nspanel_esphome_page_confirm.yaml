@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME - Page Confirm                                                                    #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -12,7 +12,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_PAGE_CONFIRM
+    - -D NSPANEL_ESSENTIAL_PAGE_CONFIRM
 
 ota:
   # The main loop is blocked while the OTA data is received, so the panel cannot react to touches.
@@ -53,7 +53,7 @@ script:
           send_raw("bkcmd=0");  // No replies, as these commands are not tracked by the Nextion component queue
           // The page name "tft_upload" hides the dialog buttons and keeps the page when the API is offline
           send_raw("confirm.page_name.txt=\"tft_upload\"");
-          send_raw("confirm.title.txt=\"NSPanel Easy\"");
+          send_raw("confirm.title.txt=\"NSPanel Essential\"");
           send_raw("confirm.body.txt=\"Firmware update\\r0%\"");  // Progress updated by ota_dialog_progress
           // Sent even when confirm is the current page, so its Preinitialize event runs again and hides the buttons
           char page_cmd[12];

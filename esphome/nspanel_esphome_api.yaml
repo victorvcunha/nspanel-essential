@@ -1,5 +1,5 @@
 #####################################################################################################
-#####                 NSPanel Easy - https://github.com/edwardtfn/NSPanel-Easy                  #####
+#####          NSPanel Essential - https://github.com/victorvcunha/nspanel-essential            #####
 #####################################################################################################
 ##### ESPHOME CORE - API                                                                        #####
 ##### PLEASE only make changes if it is necessary and also the required knowledge is available. #####
@@ -12,7 +12,7 @@ substitutions:
   ## local yaml substitutions ##
   ##############################
   TAG_API: nspanel.api
-  EVENT_NAME: esphome.nspanel_easy
+  EVENT_NAME: esphome.nspanel_essential
   api_stale_grace_period: '30s'  # Time without Home Assistant before the values on display are indicated as stale
   api_encryption_key: ""  # Encrypts the communication with Home Assistant (see docs/customization.md#criptografia-da-api)
 
@@ -241,7 +241,7 @@ api:
             #if ESP_LOG_LEVEL >= ESP_LOG_VERBOSE
             const uint16_t icon_len = icon.length();
             if (icon_len == 3) {
-              const uint32_t code_point = nspanel_easy::decode_nextion_icon_utf8(icon.c_str(), icon_len);
+              const uint32_t code_point = nspanel_essential::decode_nextion_icon_utf8(icon.c_str(), icon_len);
               ESP_LOGV("${TAG_API}", "  icon: '%s' (\\u%04" PRIx32 ")", icon.c_str(), code_point);
             } else if (icon_len > 0) {
               ESP_LOGV("${TAG_API}", "  icon: '%s' (len=%" PRIu16 ")", icon.c_str(), icon_len);
@@ -274,7 +274,7 @@ display:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_API
+    - -D NSPANEL_ESSENTIAL_API
 
 script:
   # Opens the details page of an entity: the `entity_details_show` action, and the panel itself
@@ -298,13 +298,13 @@ script:
           // Humidifiers (and dehumidifiers) share the water heater page: one setpoint, a mode list
           // and on/off. The Blueprint renders humidity on it and translates the page's actions.
           else if (entity_id.domain == "humidifier")          entity_id.domain = "water_heater";
-          #ifdef NSPANEL_EASY_ADDON_CLIMATE_BASE
+          #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
           if (entity == "embedded_climate")                   entity_id.domain = "climate";
-          #endif  // NSPANEL_EASY_ADDON_CLIMATE_BASE
+          #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
           if (entity_id.domain != "invalid"
-              #ifdef NSPANEL_EASY_ADDON_CLIMATE_BASE
+              #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
               or entity == "embedded_climate"
-              #endif  // NSPANEL_EASY_ADDON_CLIMATE_BASE
+              #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
               ) {
             const uint8_t details_page_id = get_page_id(entity_id.domain.c_str());
             const bool entity_changed = (detailed_entity->state != entity);
@@ -449,28 +449,28 @@ script:
             // blueprint round trip to carry a per-call parameter.
             // Values: 0 = render as off (legacy), 1 = indicate, 2 = hide.
             if (component == "unavailable_behavior") {
-              nspanel_easy::UnavailableBehavior requested;
+              nspanel_essential::UnavailableBehavior requested;
               switch (val) {
                 case 0:
-                  requested = nspanel_easy::UnavailableBehavior::RENDER_AS_OFF;
+                  requested = nspanel_essential::UnavailableBehavior::RENDER_AS_OFF;
                   break;
                 case 1:
-                  requested = nspanel_easy::UnavailableBehavior::INDICATE;
+                  requested = nspanel_essential::UnavailableBehavior::INDICATE;
                   break;
                 case 2:
-                  requested = nspanel_easy::UnavailableBehavior::HIDE;
+                  requested = nspanel_essential::UnavailableBehavior::HIDE;
                   break;
                 default:
                   ESP_LOGW("${TAG_API}", "Unknown unavailable_behavior %" PRId32 ", keeping current", val);
                   return;
               }  // switch (val)
 
-              if (requested == nspanel_easy::unavailable_behavior) return;
+              if (requested == nspanel_essential::unavailable_behavior) return;
               // Leaving HIDE: buttons hidden on the current page must be shown again
               // by the refresh that follows, which is not a page entry.
-              nspanel_easy::unavailable_unhide_pending =
-                  (nspanel_easy::unavailable_behavior == nspanel_easy::UnavailableBehavior::HIDE);
-              nspanel_easy::unavailable_behavior = requested;
+              nspanel_essential::unavailable_unhide_pending =
+                  (nspanel_essential::unavailable_behavior == nspanel_essential::UnavailableBehavior::HIDE);
+              nspanel_essential::unavailable_behavior = requested;
 
               // Subscription renders happen on-device and only on state changes, so
               // a button already rendered under the previous behaviour (including a
@@ -480,9 +480,9 @@ script:
               // Blueprint-driven buttons are re-rendered by the blueprint's refresh
               // of the current page, which reads the current setting; leaving HIDE
               // is covered by unavailable_unhide_pending above.
-              #ifdef NSPANEL_EASY_SUBSCRIBE
-              nspanel_easy::sub_render_all();
-              #endif  // NSPANEL_EASY_SUBSCRIBE
+              #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
+              nspanel_essential::sub_render_all();
+              #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
             }  // if (component == "unavailable_behavior")
             return;
           }  // if (page == "mem")
@@ -512,7 +512,7 @@ script:
           if (page == "mem") return;
 
           // Extract component information using helper function
-          const esphome::nspanel_easy::NSPanelEasyNextionComponent nextion_component =
+          const esphome::nspanel_essential::NSPanelEssentialNextionComponent nextion_component =
                                                                               extractNextionComponent(component, page);
           const std::string component_page = nextion_component.page;
           const char* target_id = nextion_component.component_id;
@@ -543,7 +543,7 @@ script:
 
           // Determine target ID format based on page context
           // Extract component information using helper function
-          const NSPanelEasyNextionComponent component = extractNextionComponent(component_id, page);
+          const NSPanelEssentialNextionComponent component = extractNextionComponent(component_id, page);
 
           const char* target_id;
           char full_id[30];  // 14 + 1 (dot) + 14 + 1 (null) = 30

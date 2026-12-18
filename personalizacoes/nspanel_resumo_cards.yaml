@@ -95,7 +95,7 @@ max_exceeded: silent
 
 triggers:
   - trigger: event
-    event_type: esphome.nspanel_easy
+    event_type: esphome.nspanel_essential
     event_data:
       device_id: !input nspanel
       type: button_click

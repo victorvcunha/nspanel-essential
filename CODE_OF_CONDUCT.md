@@ -61,10 +61,10 @@ Tensions can occur between community members even when they are trying their bes
 represents a code of conduct violation, and this Code of Conduct reinforces encouraged behaviors and norms that can help
 avoid conflicts and minimize harm.
 
-When an incident does occur, it is important to report it promptly. To report a possible violation, email
-[panel-easy-conduct@costafirmo.com](mailto:panel-easy-conduct@costafirmo.com). On Discord, you can also send a direct
-message to the server moderator, `edwardtfn`. Reports are read by the project maintainer,
-[@edwardtfn](https://github.com/edwardtfn).
+When an incident does occur, it is important to report it promptly. To report a possible violation, use GitHub's
+[report content](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam) feature,
+or open a private security advisory in this repository if the report involves sensitive information. Reports are read by the
+project maintainer, [@victorvcunha](https://github.com/victorvcunha).
 
 Community Moderators take reports of violations seriously and will make every effort to respond in a timely manner. They
 will investigate all reports of code of conduct violations, reviewing messages, logs, and recordings, or interviewing
@@ -116,9 +116,7 @@ discretion and judgment, in keeping with the best interests of our community.
 
 This Code of Conduct applies within all community spaces, and also applies when an individual is officially representing
 the community in public or other spaces. Community spaces include this repository (issues, discussions, and pull
-requests), the project's [Discord server](https://discord.gg/KyVPd33znv), and the project's thread on the [Home
-Assistant Community
-forum](https://community.home-assistant.io/t/nspanel-easy-blueprint-configured-nspanel-customization/1005033). Examples
+requests). Examples
 of representing our community include using an official email address, posting via an official social media account, or
 acting as an appointed representative at an online or offline event.
 

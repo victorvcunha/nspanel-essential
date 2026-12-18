@@ -1,15 +1,15 @@
 ---
-# Documentation site for NSPanel Easy, built with Zensical (https://zensical.org/).
+# Documentation site for NSPanel Essential, built with Zensical (https://zensical.org/).
 # Zensical reads this MkDocs-compatible configuration; the pages stay as plain Markdown in `docs/`,
 # so they still read well on GitHub, where the firmware and the TFT link to them.
-site_name: NSPanel Easy
-site_url: https://edwardtfn.github.io/NSPanel-Easy/
+site_name: NSPanel Essential
+site_url: https://victorvcunha.github.io/nspanel-essential/
 site_description: >-
-  Code-free customization of the Sonoff NSPanel with ESPHome and Home Assistant.
-repo_url: https://github.com/edwardtfn/NSPanel-Easy
-repo_name: edwardtfn/NSPanel-Easy
+  Interface no estilo Guition para o Sonoff NSPanel US, com ESPHome e Home Assistant.
+repo_url: https://github.com/victorvcunha/nspanel-essential
+repo_name: victorvcunha/nspanel-essential
 edit_uri: edit/main/docs/
-copyright: NSPanel Easy is open source, licensed under the MIT license.
+copyright: NSPanel Essential é código aberto, sob a licença MIT. Fork do NSPanel Easy.
 
 docs_dir: docs
 
@@ -22,7 +22,7 @@ exclude_docs: |
 
 theme:
   name: material
-  language: en
+  language: pt
   logo: assets/logo.svg
   favicon: assets/favicon.svg
   icon:
@@ -32,21 +32,21 @@ theme:
     - media: "(prefers-color-scheme)"
       toggle:
         icon: material/brightness-auto
-        name: Switch to light mode
+        name: Mudar para o tema claro
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: custom
       accent: custom
       toggle:
         icon: material/brightness-7
-        name: Switch to dark mode
+        name: Mudar para o tema escuro
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: custom
       accent: custom
       toggle:
         icon: material/brightness-4
-        name: Switch to system preference
+        name: Seguir o sistema
   features:
     - content.action.edit
     - content.code.copy
@@ -66,11 +66,8 @@ extra_css:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/edwardtfn/NSPanel-Easy
-      name: NSPanel Easy on GitHub
-    - icon: fontawesome/brands/discord
-      link: https://discord.gg/KyVPd33znv
-      name: NSPanel Easy on Discord
+      link: https://github.com/victorvcunha/nspanel-essential
+      name: NSPanel Essential no GitHub
 
 markdown_extensions:
   # GitHub alerts (`> [!NOTE]`) rendered as admonitions, so the same pages work on GitHub and on the site
@@ -99,45 +96,42 @@ markdown_extensions:
       custom_checkbox: true
 
 nav:
-  - Home: index.md
-  - Getting started:
-      - Where to buy: where_to_buy.md
-      - Panel models: nspanel_models.md
-      - Installation: install.md
-      - Migrating from Blackymas: migration_from_blackymas.md
-      - Backing up the stock firmware: backup_stock_firmware.md
-  - Configuration:
+  - Início: index.md
+  - Começar:
+      - Instalação: install.md
+      - Trocar do NSPanel Easy: migracao_nspanel_easy.md
+      - Backup do firmware original: backup_stock_firmware.md
+  - Configurar:
       - Blueprint: blueprint.md
+      - Interface: interface.md
       - Substitutions: substitutions.md
-      - Localization: localization.md
-      - Network: network.md
-      - Customization: customization.md
-      - Pin customization: pins_customization.md
-      - Hardware UART: hw_uart.md
-  - Add-ons:
-      - Upload TFT: addon_upload_tft.md
-      - Bluetooth proxy: addon_bluetooth_proxy.md
-      - Climate: addon_climate.md
-      - Display light: addon_display_light.md
+      - Idioma: localization.md
+      - Rede: network.md
+      - Personalização: customization.md
+      - Pinos: pins_customization.md
+      - UART da tela: hw_uart.md
+  - Addons:
+      - Gravação do TFT: addon_upload_tft.md
+      - Clima PID: addon_climate.md
+      - Proxy Bluetooth: addon_bluetooth_proxy.md
+      - Luz da tela: addon_display_light.md
       - ESPectre: addon_espectre.md
-  - Guides:
-      - How-to: howto.md
-      - Alarm control panel: alarm.md
-      - NSPanel Blank: nspanel_blank.md
-      - Using a different version: different_version.md
-  - Reference:
+  - Guias:
+      - Como fazer: howto.md
+      - Alarme: alarm.md
+  - Referência:
       - API: api.md
-      - API subscriptions: api_subscribe.md
-      - Page canvas: page_canvas.md
-      - MDI icons cheatsheet: icons/cheatsheet.html
-  - Troubleshooting:
-      - Panel startup issues: error_initializing.md
-      - Compiling errors: error_compiling.md
-      - TFT upload issues: tft_upload.md
-      - Version compatibility: version_compatibility.md
-  - Project:
-      - How AI is used: ai_usage.md
-      - Contributing: https://github.com/edwardtfn/NSPanel-Easy/blob/main/CONTRIBUTING.md
-      - Code of conduct: https://github.com/edwardtfn/NSPanel-Easy/blob/main/CODE_OF_CONDUCT.md
-      - Security policy: https://github.com/edwardtfn/NSPanel-Easy/blob/main/SECURITY.md
+      - Assinaturas da API: api_subscribe.md
+      - Área das páginas: page_canvas.md
+      - Ícones MDI: icons/cheatsheet.html
+  - Problemas:
+      - Partida: error_initializing.md
+      - Compilação: error_compiling.md
+      - Gravação do TFT: tft_upload.md
+      - Compatibilidade de versões: version_compatibility.md
+  - Projeto:
+      - Desenvolvimento: desenvolvimento.md
+      - Como contribuir: https://github.com/victorvcunha/nspanel-essential/blob/main/CONTRIBUTING.md
+      - Código de conduta: https://github.com/victorvcunha/nspanel-essential/blob/main/CODE_OF_CONDUCT.md
+      - Segurança: https://github.com/victorvcunha/nspanel-essential/blob/main/SECURITY.md
 ...

@@ -1,35 +1,37 @@
 # NSPanel Essential
 
-Firmware ESPHome, interface Nextion e blueprint do Home Assistant para o
-**Sonoff NSPanel US em pé** (`nspanel_portrait`, Nextion NX4832F035), com o
-visual escuro do painel Guition ESP32-4848S040C_I.
+Firmware ESPHome, interface Nextion e blueprint do Home Assistant para o **Sonoff NSPanel US em pé** (Nextion NX4832F035), com um visual
+escuro de cards: fundo `#0B1426`, cards azul-marinho, destaque ciano e ícones âmbar.
 
-Fork independente do [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy)
-de Edward Firmo (licença MIT), a partir da versão **v2026.12.0**. Não acompanha
-mais o projeto original. O README original foi mantido em
-[README.upstream.md](README.upstream.md) e a documentação original em `docs/`.
+- **4 páginas de botões** em grade 2×4, trocadas com um deslize.
+- **Resumo** (puxe de cima para baixo): relógio, temperatura interna, tempo e 6 cards que acendem conforme as entidades.
+- **Tudo local:** o painel acompanha as entidades sozinho, sem rodar automação a cada mudança. Relés e termostato PID funcionam sem Wi-Fi.
+- Configurado por um blueprint do Home Assistant, sem programar.
 
-## Estrutura
+## Começar
 
-- `hmi/src/nspanel_portrait`: fonte da interface Nextion, já com o visual Guition.
-  O GitHub Actions compila o `.tft` a cada push na `main` e faz o commit em `hmi/`.
-- `ferramentas/`: geração das imagens no estilo Guition e simulador do `.tft`.
-- `personalizacoes/`: blueprint dos cards do resumo, até ser incorporado ao blueprint
-  principal.
-- Releases: workflow manual `Release` no GitHub Actions; o firmware baixa o componente
-  e o `.tft` da tag `v<versão>` deste repositório.
+- [Instalação](docs/install.md)
+- [Trocar do NSPanel Easy para o NSPanel Essential](docs/migracao_nspanel_easy.md)
+- [Toda a documentação](docs/README.md)
+
+[![Importar o blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_easy_blueprint.yaml)
+
+## Versões
+
+As versões saem em [Releases](https://github.com/victorvcunha/nspanel-essential/releases), cada uma com o `.tft` e o blueprint.
+Firmware, `.tft` e blueprint precisam estar na mesma versão: veja
+[Atualizar o NSPanel Essential](docs/howto.md#atualizar-o-nspanel-essential).
 
 ## Roteiro
 
-1. Aplicar as mudanças direto na fonte; GitHub Actions gerando o `.tft` e o firmware.
-2. ~~Remover os outros modelos (EU, paisagem) e o tema claro; tirar Chips, Home,
-   Entities pages 02–04, Utilities, Notification e os addons cover e climate
-   heat/cool/dual.~~ Feito.
-3. Firmware: cor do botão ligado, rótulos dos botões físicos, página principal
-   configurável, resumo nativo, versão e URL do `.tft` apontando para este repositório.
-4. Blueprint simplificado, com os cards do resumo incorporados.
-5. Visual Guition nas páginas de detalhe.
+1. ~~Fork e base: mudanças direto na fonte, GitHub Actions gerando o `.tft` e o firmware.~~
+2. ~~Enxugar: só o NSPanel US em pé e o tema escuro; sem Home, chips, Entities pages 02–04, Utilities, notificações e os addons cover e
+   climate heat/cool/dual.~~
+3. ~~Firmware: cor do botão ligado, rótulos dos botões físicos, página principal configurável, resumo nativo, releases próprias.~~
+4. Blueprint simplificado, com as ações dos cards incorporadas.
+5. Visual Guition nas páginas de detalhe e de previsão do tempo.
 
-## Licença
+## Origem e licença
 
-MIT. Veja [LICENSE](LICENSE); o aviso de copyright do projeto original foi mantido.
+Fork independente do [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy) de Edward Firmo, a partir da versão v2026.12.0; não
+acompanha mais o projeto original. Licença MIT: veja [LICENSE](LICENSE), com o aviso de copyright original mantido.

@@ -2,15 +2,15 @@
 blank_issues_enabled: false
 
 contact_links:
-  - name: Troubleshooting TFT Transfer Issues
-    url: https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/tft_upload.md
-    about: Having trouble transferring a TFT file? Our guide might have the solution.
+  - name: Problemas na gravação do TFT
+    url: https://github.com/victorvcunha/nspanel-essential/blob/main/docs/tft_upload.md
+    about: Problemas para gravar o .tft? Este guia pode ter a solução.
 
-  - name: Resolve Compiling Errors
-    url: https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/error_compiling.md
-    about: Check this guide if you're experiencing compile errors.
+  - name: Erros de compilação
+    url: https://github.com/victorvcunha/nspanel-essential/blob/main/docs/error_compiling.md
+    about: Veja este guia se o firmware não compila.
 
-  - name: Getting Started Guide
-    url: https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/install.md
-    about: New to NSPanel Easy? Start here for installation and setup instructions.
+  - name: Instalação
+    url: https://github.com/victorvcunha/nspanel-essential/blob/main/docs/install.md
+    about: Primeira vez com o NSPanel Essential? Comece por aqui.
 ...

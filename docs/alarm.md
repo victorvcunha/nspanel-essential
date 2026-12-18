@@ -1,84 +1,41 @@
-# Alarm Control Panel
+# Alarme
 
-You can control an Alarm Control Panel from your NSPanel, which allows you to set the alarm mode to standard
-modes supported by Home Assistant (Home, Away, Night, Vacation, or Custom bypass) or disarm the alarm.
+O painel controla uma entidade `alarm_control_panel` do Home Assistant: arma nos modos padrão (Em casa, Ausente, Noite,
+Férias ou Desvio personalizado) e desarma.
 
-Currently, the NSPanel supports alarms without a code or with a numeric code. For alarms using a text code,
-the NSPanel will display it, but interactions (like button clicks) will send action calls to Home Assistant
-without the code, leading to failed operations that require a code.
+Funciona com alarmes sem código ou com código numérico. Com código de texto, o painel mostra a página, mas os comandos vão
+sem o código e o alarme recusa.
 
 > [!IMPORTANT]
-> **Security advisory**
-> The default communication between your NSPanel (ESPHome) and Home Assistant (HA) is not encrypted. This
-> could allow someone with network access to monitor and replicate the action calls. This risk is
-> particularly relevant when controlling your alarm system.
->
-> To enhance security, we strongly recommend enabling API encryption for NSPanel users managing an Alarm
-> system. Follow the instructions in the ["API encryption" example here](customization.md#api-encryption)
-> to implement this security measure.
+> Quem controla um alarme deve ligar a [criptografia da API](customization.md#criptografia-da-api), para ninguém na rede
+> poder ler e repetir os comandos.
 
-## Configuration
+## Configuração
 
-### Allow the device to perform Home Assistant actions
+1. Na integração ESPHome do Home Assistant, clique em **Configurar** no painel e ative
+   **Permitir que o dispositivo execute ações do Home Assistant**. Os comandos do alarme saem direto do painel,
+   sem passar pelo blueprint.
+   ![Permitir ações do Home Assistant](pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
+2. No blueprint, escolha a entidade do alarme num botão de uma página de botões (ou num card do resumo).
 
-First, you need to configure your Home Assistant to permit your NSPanel to perform actions. While
-most actions are handled via the Blueprint, ESPHome needs to send events with all necessary data in
-plain text for these action calls. To mitigate any security risks, alarm-related calls are managed
-directly by the panel.
-
-To enable this:
-
-1. Go to your ESPHome integrations panel (Settings > Devices and services > ESPHome).
-2. Click "Configure" next to your panel's entry.
-
-   ![Configure option in ESPHome integrations panel](pics/ha_settings_devices_and_services_esphome_configure.png)
-
-3. Select the "**Allow the device to perform Home Assistant actions**" option.
-
-   ![Allow the device to perform Home Assistant actions](pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
-
-### Blueprint settings
-
-To assign Alarm Control Panel entities to buttons:
-
-1. Open the NSPanel Blueprint automation.
-2. Find the button configuration section.
-3. Choose a button and select your alarm control panel entity.
-4. Click "Save" to complete setup.
-
-   ![Assigning Alarm Control Panel entities in Blueprint](pics/ha_blueprint_home_custom_buttons_alarm.png)
-
-Follow these steps to ensure your NSPanel is correctly configured for controlling your alarm system.
-
-## Controlling your alarm from your panel
-
-When an alarm control panel is configured in your Blueprint automation, the alarm icon appears on your
-NSPanel's Home page or the respective button page. This icon changes based on the alarm state, detailed
-in the following table.
-
-Clicking this button opens the Alarm Control Panel page. Here, you can adjust alarm settings with a
-single click or return to the Home page.
-
-![View of the Alarm Control Panel page on NSPanel](pics/alarm_home.png)
-
-### Description of states shown with the alarm icon
+O toque no botão abre a página do alarme, onde cada modo é um toque. O ícone do botão muda com o estado:
 
 <!-- markdownlint-disable MD013 -->
-State | Color | Icon | Icon Name | Description
--- | -- | -- | -- | --
-disarmed | White | ![shield-off-outline](pics/alarm-shield-off-outline.svg) | mdi:shield-off-outline | Disarmed and not actively monitoring for intrusions.
-armed_home | Green | ![shield-home-outline](pics/alarm-shield-home-outline.svg) | mdi:shield-home-outline | Armed in home mode, protecting selected areas while occupants are present.
-armed_away | Green | ![shield-lock-outline](pics/alarm-shield-lock-outline.svg) | mdi:shield-lock-outline | Armed in away mode, protecting all configured zones while the home is unoccupied.
-armed_night | Green | ![shield-moon-outline](pics/alarm-shield-moon-outline.svg) | mdi:shield-moon-outline | Armed in night mode, typically protecting perimeter and selected zones during sleep.
-armed_vacation | Green | ![shield-airplane-outline](pics/alarm-shield-airplane-outline.svg) | mdi:shield-airplane-outline | Armed in vacation mode for extended absences, often with enhanced or modified protection rules.
-armed_custom_bypass | Green | ![shield-half-full](pics/alarm-shield-half-full.svg) | mdi:shield-half-full | Armed with custom bypass rules, allowing specific sensors or zones to be excluded.
-pending | Amber | ![shield-outline](pics/alarm-shield-outline.svg) | mdi:shield-outline | Countdown in progress after activity is detected, before triggering.
-arming | Amber | ![shield-outline](pics/alarm-shield-outline.svg) | mdi:shield-outline | Exit delay in progress while the system is arming.
-disarming | Amber | ![shield-off-outline](pics/alarm-shield-off-outline-amber.svg) | mdi:shield-off-outline | Entry delay in progress while the system is disarming.
-triggered | Red | ![shield-alert-outline](pics/alarm-shield-alert-outline.svg) | mdi:shield-alert-outline | Actively triggered and in an alert state.
-unknown/unavailable | White | ![shield-alert-outline](pics/alarm-shield-alert-outline-white.svg) | mdi:shield-alert-outline | State unknown or unavailable, typically due to a communication or system issue.
+| Estado | Cor | Ícone | Significado |
+| -- | -- | -- | -- |
+| `disarmed` | Branco | ![shield-off-outline](pics/alarm-shield-off-outline.svg) `mdi:shield-off-outline` | Desarmado. |
+| `armed_home` | Verde | ![shield-home-outline](pics/alarm-shield-home-outline.svg) `mdi:shield-home-outline` | Armado em casa. |
+| `armed_away` | Verde | ![shield-lock-outline](pics/alarm-shield-lock-outline.svg) `mdi:shield-lock-outline` | Armado ausente. |
+| `armed_night` | Verde | ![shield-moon-outline](pics/alarm-shield-moon-outline.svg) `mdi:shield-moon-outline` | Armado noite. |
+| `armed_vacation` | Verde | ![shield-airplane-outline](pics/alarm-shield-airplane-outline.svg) `mdi:shield-airplane-outline` | Armado férias. |
+| `armed_custom_bypass` | Verde | ![shield-half-full](pics/alarm-shield-half-full.svg) `mdi:shield-half-full` | Armado com desvio personalizado. |
+| `pending`, `arming` | Âmbar | ![shield-outline](pics/alarm-shield-outline.svg) `mdi:shield-outline` | Contagem antes de disparar ou de armar. |
+| `disarming` | Âmbar | ![shield-off-outline](pics/alarm-shield-off-outline-amber.svg) `mdi:shield-off-outline` | Contagem para desarmar. |
+| `triggered` | Vermelho | ![shield-alert-outline](pics/alarm-shield-alert-outline.svg) `mdi:shield-alert-outline` | Disparado. |
+| `unknown`/`unavailable` | Branco | ![shield-alert-outline](pics/alarm-shield-alert-outline-white.svg) `mdi:shield-alert-outline` | Estado desconhecido. |
 <!-- markdownlint-enable MD013 -->
 
-> [!NOTE]
-> The availability, behavior, and exact semantics of these states depend on the alarm system integration used in Home Assistant.
-> Not all systems support all states, and the meaning of each mode may vary according to the integration’s configuration.
+Os estados disponíveis dependem da integração do alarme no Home Assistant.
+
+A substitution `require_disarm_before_rearm: true` obriga a desarmar antes de armar em outro modo.
+A página também pode ser aberta pela ação [`page_alarm`](api.md#página-do-alarme-page_alarm).

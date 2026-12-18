@@ -1,47 +1,34 @@
-# Compiling Errors Guide
+# Erros de compilação
 
-The most common cases for compiling errors are related to build files needing to be cleaned up and the lack of resources on your ESPHome compiler host.
-These are our suggestions for both cases:
+As causas mais comuns são arquivos de compilação antigos e falta de recursos na máquina que compila.
 
-## Clean-up build files
+## Limpar os arquivos de compilação
 
-Go to your ESPHome Dashboard, click the 3-dot menu related to your device and then "**Clean Build Files**":
+No ESPHome Device Builder, abra o menu de três pontos do painel e escolha **Clean Build Files**:
 
-![image](pics/esphome_dashboard_clean_build_files.png)
+![Clean Build Files](pics/esphome_dashboard_clean_build_files.png)
 
-## Limited resources on ESPHome compiler host
+## Pouca memória na máquina que compila
 
-### Free Up Server Resources
+O add-on do ESPHome precisa de uns 4 GB de memória (num Raspberry Pi, o mínimo é um Pi 4 com 4 GB). Uma instalação manual precisa de pelo
+menos 2 GB de memória e 500 MB de swap, ou 3 GB de memória. Com menos, o compilador trava.
 
-1. First, please check the available memory of the ESPHome compiler host. 4GB of memory are recommended if you are installing ESPHome as a Home Assistant add-on.
-Therefore, a RasPi 4 with 4GB RAM is the minimum if you are using a Raspberry Pi.
-A manual installation requires at least 2GB of memory and 500MB of swap space or 3GB of memory.
-With less memory the compiler will crash!
+1. Limite os recursos da compilação (fica mais lenta) na área de personalização:
 
-2. Add the following to your device's YAML to reduce resource usage (this may slow down the compilation process):
+   ```yaml
+   esphome:
+     compile_process_limit: 1
+   ```
 
-    ```yaml
-    # Limit the amount of resources used for compiling
-    esphome:
-      compile_process_limit: 1
-    ```
+2. Reinicie a máquina inteira (em **Configurações** > **Sistema**, **Reiniciar o sistema**), não só o Home Assistant.
+3. Pare temporariamente add-ons pesados, como o Studio Code Server.
+4. [Limpe os arquivos de compilação](#limpar-os-arquivos-de-compilação) e compile de novo.
 
-    > [!TIP]
-    > Place this in a dedicated customization section in your YAML for easier maintenance,
-    similar to [this example](customization.md#instructions).
+## Compilar no computador
 
-3. Restart your host system, not just Home Assistant. Use the advanced options to **Reboot system**, which also restarts add-ons and can free up memory.
+Instale o ESPHome no computador ([instruções](https://esphome.io/guides/installing_esphome.html)) e compile pelo painel do ESPHome ou
+pela [linha de comando](https://esphome.io/guides/cli.html).
 
-4. Temporarily stop non-essential add-ons in Home Assistant, especially resource-intensive ones like Studio Code Server.
-
-5. [Clean up build files](#clean-up-build-files)
-
-6. Try compiling again.
-
-7. After completion, restart your host system to reactivate the stopped add-ons.
-
-### Compile Using Your Computer
-
-1. Install ESPHome on your computer (Windows, Mac, or Linux) following this guide: [Installing ESPHome Manually](https://esphome.io/guides/installing_esphome.html).
-
-2. With ESPHome installed locally, you can use the ESPHome Dashboard or the [ESPHome Command Line Interface](https://esphome.io/guides/cli.html#command-line-interface) for compilation.
+> [!NOTE]
+> No Windows, a compilação deste projeto pode falhar pelo limite de 260 caracteres nos caminhos. Use uma pasta curta (como `C:\esp`),
+> ative caminhos longos no Windows ou compile no Linux (WSL).

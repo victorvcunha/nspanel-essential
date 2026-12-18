@@ -1,343 +1,184 @@
-# Canvas Page
+# Página canvas
 
 > [!WARNING]
-> This page is intended for **advanced users only**. Using it requires knowledge of Home Assistant
-> automations, YAML, Jinja2 templating, and the Nextion drawing instruction set. If you are new
-> to any of these, a good starting point is to experiment with the built-in pages first. A capable
-> AI assistant can also help you adapt the examples below to your specific use case.
+> Para usuários avançados: exige automações do Home Assistant, YAML, Jinja2 e os comandos de desenho da Nextion.
 
-The **canvas** page is a blank display page with a standard header (icon, title, and close button).
-Everything below the header is empty and fully under your control — you draw content on it by
-sending commands to the Nextion display from a Home Assistant automation.
+A página **canvas** é uma página vazia com o cabeçalho padrão (ícone, título e botão de fechar).
+Tudo abaixo do cabeçalho fica por sua conta: você desenha mandando comandos para a tela a partir de uma automação.
+Serve para mostrar informações que não cabem nas páginas prontas.
 
-This page is for users who want to display custom information that does not fit any of the
-built-in pages.
+## Como funciona
 
-## How it works
+1. Um **script** do Home Assistant abre a página. Escolha esse script num botão do painel.
+2. Uma **automação**, disparada quando o painel informa que a canvas está aberta, desenha o conteúdo com a ação
+   `esphome.<painel>_component_text_list`.
 
-The pattern has two parts:
-
-1. **A Home Assistant script** that navigates to the canvas page. You assign this script to a
-   button in the project so that pressing the button opens the page.
-2. **A Home Assistant automation** triggered when the panel reports that the canvas page is active.
-   The automation draws whatever content you want by sending Nextion commands through the
-   `esphome.<panel_name>_component_text_list` action.
-
-### Sending raw Nextion commands
-
-Raw display commands are sent with the `component_text_list` action, targeting the special
-memory namespace `page: mem`, `id: command`. Every non-empty element of `txt_list` is forwarded to
-the display as an individual Nextion command, in the order given:
+Comandos brutos da Nextion vão com `page: mem` e `id: command`; cada item não vazio de `txt_list` é mandado como um comando, na ordem:
 
 ```yaml
-- action: esphome.<panel_name>_component_text_list
+- action: esphome.<painel>_component_text_list
   data:
     page: mem
     id: command
     txt_list:
-      - "fill 4,52,442,248,6339"
-      - "xstr 12,60,200,32,3,65535,6339,0,1,1,\"Hello\""
+      - "fill 4,52,312,380,4359"
+      - "xstr 12,60,200,32,3,59262,4359,0,1,1,\"Olá\""
 ```
 
-> [!NOTE]
-> The former `command` action (with a single `cmd` parameter) is deprecated and must not be used
-> in new automations.
-
-## Step 1 — Create a Home Assistant script to open the page
-
-Create a script in Home Assistant that sends the `page canvas` command to the panel:
+## 1. Script para abrir a página
 
 ```yaml
 script:
-  open_canvas:
-    alias: Open canvas page
+  abrir_canvas:
+    alias: Abrir a canvas
     sequence:
-      - action: esphome.<panel_name>_component_text_list
+      - action: esphome.<painel>_component_text_list
         data:
           page: mem
           id: command
           txt_list:
-            - "page canvas"
-```
-
-You can now assign this script to any button in the project via the Blueprint's button
-configuration. Pressing that button will open the canvas page.
-
-### Setting the return page (optional)
-
-By default, pressing the close button on the canvas page returns to the home page.
-You can change the return destination by setting `back_page_id` to the numeric ID of the target
-page before navigating. Both commands can go in the same `txt_list`, since list elements are
-executed in order:
-
-```yaml
-script:
-  open_canvas_from_buttonpage:
-    alias: Open canvas page (return to calling page)
-    sequence:
-      - action: esphome.<panel_name>_component_text_list
-        data:
-          page: mem
-          id: command
-          txt_list:
-            # dp = current page ID; use a numeric ID instead to return to a specific page
+            # Opcional: voltar para a página atual ao fechar (dp = página atual).
+            # Sem isso, o X volta para a página principal.
             - "back_page_id=dp"
             - "page canvas"
 ```
 
 > [!NOTE]
-> A page's numeric ID is its position in the TFT's page list, so it can change with a TFT update.
-> Since the TFT of the release after v2026.11.16, `graph` is page 19,
-> and the pages from `keyb_num` to `weather05` moved up by one.
-> If you use numeric IDs in your customizations, check them after updating the TFT.
+> O ID numérico de uma página é a posição dela na lista do `.tft` e pode mudar numa atualização.
+> Prefira `dp` ou o nome da página.
 
-## Step 2 — Draw content from a Home Assistant automation
+## 2. Automação para desenhar
 
-Create an automation triggered by the `sensor.<panel_name>_current_page` sensor changing to
-`canvas`. Inside the automation, call `esphome.<panel_name>_component_text_list` with
-`page: mem` / `id: command` to issue the drawing instructions, and the same action targeting
-the page components to set the header icon and title.
+Dispare a automação quando `sensor.<painel>_current_page` mudar para `canvas`.
 
-The Nextion display uses a simple drawing instruction set. The key commands are:
+| Comando | Para quê |
+| ------- | -------- |
+| `fill x,y,w,h,cor` | Retângulo cheio |
+| `xstr x,y,w,h,fonte,cor,fundo,alinh,xcen,ycen,"texto"` | Texto dentro de uma caixa (alinhamento: 0 esquerda, 1 centro, 2 direita) |
+| `cirs x,y,r,cor` | Círculo cheio (cantos arredondados) |
+| `line x1,y1,x2,y2,cor` | Linha |
 
-| Command | Purpose |
-| ------- | ------- |
-| `fill x,y,w,h,color` | Fill a rectangle with a solid color |
-| `xstr x,y,w,h,font,fg,bg,align,xcen,ycen,"text"` | Draw text inside a bounding box |
-| `cirs x,y,r,color` | Draw a filled circle (used for rounded-rectangle corners) |
-| `line x1,y1,x2,y2,color` | Draw a straight line |
+As cores são **RGB565** (inteiro de 16 bits). Referência completa:
+[Nextion Instruction Set](https://nextion.tech/instruction-set/#s4).
 
-Colors are in **RGB565** format (16-bit integer). A full reference for the drawing commands is
-available in the [Nextion Instruction Set — GUI Designing Commands](https://nextion.tech/instruction-set/#s4).
-
-<!-- markdownlint-disable MD028 -->
 > [!IMPORTANT]
-> Each command string sent to the display must be **under 255 bytes** after all variables are
-> substituted. This limit applies to each element of `txt_list` individually, not to the list as
-> a whole. Keep text strings short and avoid complex expressions inside a single element.
+> Cada comando precisa ter **menos de 255 bytes** depois de montado. Comandos de uma mesma `txt_list` são mandados em ordem;
+> entre chamadas separadas a ordem não é garantida, então deixe juntos o que precisa sair em sequência (um `fill` e o texto
+> por cima) e ponha um `delay` de **50 ms entre as chamadas**. Listas muito longas travam o toque enquanto são mandadas.
 
-> [!NOTE]
-> **Group related commands, and add small delays between calls.** Commands within a single
-> `txt_list` are dispatched to the display in order, so no delay is needed between them. Ordering
-> is not guaranteed between separate action calls, so keep commands that must be painted in
-> sequence (a fill and the text drawn on top of it) inside the same list, and add a `delay` of
-> **50 ms between action calls**.
->
-> There is no hard limit on the number of elements in a `txt_list`, but each one is sent to the
-> display as an individual command, so a very long list produces one long burst of UART traffic
-> during which the panel cannot react to touch. Split large drawings across several calls.
-<!-- markdownlint-enable MD028 -->
-
-### Header components
-
-The canvas page header exposes two components you can set via `component_text_list`:
-
-- `icon_state` — MDI icon, uses the icon font. Set to the icon's Unicode codepoint.
-- `page_label` — title text, displayed next to the icon.
-
-For component targets (as opposed to `page: mem`), only the **last** element of `txt_list` is
-applied, so pass a one-element list:
+O cabeçalho tem dois componentes, `icon_state` (ícone MDI pelo código Unicode) e `page_label` (título).
+Para componentes, só o **último** item de `txt_list` vale:
 
 ```yaml
-- action: esphome.<panel_name>_component_text_list
-  data:
-    page: canvas
-    id: icon_state
-    txt_list:
-      - "\uE0E6"  # mdi:bus
-
-- action: esphome.<panel_name>_component_text_list
+- action: esphome.<painel>_component_text_list
   data:
     page: canvas
     id: page_label
     txt_list:
-      - "My title"
+      - "Meu título"
 ```
 
-### `xstr` text background
+O `xstr` sempre pinta um fundo sólido atrás do texto: use como `fundo` a cor da superfície embaixo.
 
-Nextion's `xstr` command always paints a solid background behind the text — there is no
-transparency. Set the `bg` parameter to match the background color of whatever surface the text
-sits on. If you draw a card rectangle first, use the card color as `bg` for all text inside it.
-
-## Example: bus departure board
-
-This automation draws a departure board with a card background, a populated header, and up to
-5 rows of departures. All geometry and appearance values are in top-level variables for easy
-adjustment. Each row is drawn with a single action call, so the badge fill and the text on top of
-it are guaranteed to be painted in the right order.
-
-> [!TIP]
-> The departure data below is hard-coded for demonstration purposes. In a real application,
-> replace the `departures` variable with data from a Home Assistant sensor — for example, a
-> RESTful sensor or a custom integration that fetches live departure times from a public
-> transit API. The rest of the automation does not need to change.
-
-### Script to open the page
-
-```yaml
-script:
-  canvas_bus_departures:
-    alias: "Open bus departures"
-    sequence:
-      - action: esphome.<panel_name>_component_text_list
-        data:
-          page: mem
-          id: command
-          txt_list:
-            - "page canvas"
-```
-
-### Automation to draw the board
+## Exemplo: próximos ônibus
 
 ```yaml
 automation:
-  - alias: Canvas - Bus departures
+  - alias: Canvas - Próximos ônibus
     triggers:
       - trigger: state
-        entity_id: sensor.<panel_name>_current_page
+        entity_id: sensor.<painel>_current_page
         to: canvas
     variables:
-      # Appearance
       font: 3
-      card_bg: 6339        # RGB565_GRAY_DARKEST — adjust to taste
-      card_margin: 8
-      badge_color: 1694    # transit blue
-      # Card geometry
+      card_bg: 4359        # #16233D, cor dos cards
+      text: 59262          # #E6ECF5
+      badge_color: 15966   # #3BC9F5, ciano
       card_x: 4
-      card_y: 52           # just below the 48px header
-      card_w: 442          # fits within 450px visible width
-      card_h: 248          # fits within 300px visible height limit
-      # Table geometry (derived from card)
+      card_y: 52           # logo abaixo do cabeçalho
+      card_w: 312
+      card_h: 380          # acima dos rótulos dos botões físicos
+      margin: 8
       row_h: 44
-      col_badge_x: "{{ card_x + card_margin }}"
-      col_dest_x: "{{ card_x + card_margin + 54 }}"
-      col_time_x: "{{ card_x + card_w - card_margin - 72 }}"
-      col_time_w: 72
-      table_y: "{{ card_y + card_margin }}"
-      max_rows: "{{ ((card_h - card_margin * 2) / row_h) | int }}"
-      # Departure data — replace with a sensor later
-      departures:
-        - route: "2"
-          destination: "Jelitkowo"
-          minutes: "now"
-        - route: "8"
-          destination: "Jelitkowo"
-          minutes: "4 min"
-        - route: "2"
-          destination: "Lawendowe Wzgorze"
-          minutes: "7 min"
-        - route: "5"
-          destination: "Nowy Port"
-          minutes: "10 min"
-        - route: "5"
-          destination: "Oliwa"
-          minutes: "12 min"
+      col_badge_x: "{{ card_x + margin }}"
+      col_dest_x: "{{ card_x + margin + 54 }}"
+      col_time_x: "{{ card_x + card_w - margin - 72 }}"
+      max_rows: "{{ ((card_h - margin * 2) / row_h) | int }}"
+      # Troque por dados de um sensor
+      partidas:
+        - linha: "2"
+          destino: "Centro"
+          minutos: "agora"
+        - linha: "8"
+          destino: "Rodoviária"
+          minutos: "4 min"
     actions:
-      # Header icon (mdi:bus) and stop name
-      - action: esphome.<panel_name>_component_text_list
+      - action: esphome.<painel>_component_text_list
         data:
           page: canvas
           id: icon_state
           txt_list:
-            - "\uE0E6"
-
-      - action: esphome.<panel_name>_component_text_list
+            - "\uE0E6"  # mdi:bus
+      - action: esphome.<painel>_component_text_list
         data:
           page: canvas
           id: page_label
           txt_list:
-            - "Wyspianski"
-
-      # Card background — drawn once before the loop
-      - action: esphome.<panel_name>_component_text_list
+            - "Ponto da esquina"
+      - action: esphome.<painel>_component_text_list
         data:
           page: mem
           id: command
           txt_list:
-            - 'fill {{ card_x }},{{ card_y }},{{ card_w }},{{ card_h }},{{ card_bg }}'
-
-      # Allow the card fill to complete before drawing text on top
+            - "fill {{ card_x }},{{ card_y }},{{ card_w }},{{ card_h }},{{ card_bg }}"
       - delay:
           milliseconds: 50
-
-      # Rows — one call per row keeps the badge fill and its text in order
       - repeat:
-          count: "{{ [departures | count, max_rows] | min }}"
+          count: "{{ [partidas | count, max_rows] | min }}"
           sequence:
             - variables:
-                dep: "{{ departures[repeat.index - 1] }}"
-                ry: "{{ table_y + (repeat.index - 1) * row_h }}"
-                badge_y: "{{ ry + (row_h - 36) // 2 }}"
-
-            - action: esphome.<panel_name>_component_text_list
+                p: "{{ partidas[repeat.index - 1] }}"
+                ry: "{{ card_y + margin + (repeat.index - 1) * row_h }}"
+                by: "{{ ry + (row_h - 36) // 2 }}"
+            - action: esphome.<painel>_component_text_list
               data:
                 page: mem
                 id: command
                 txt_list:
-                  # Route badge background
-                  - 'fill {{ col_badge_x }},{{ badge_y }},44,36,{{ badge_color }}'
-                  # Route number centred in badge
-                  - 'xstr {{ col_badge_x }},{{ badge_y }},44,36,{{ font }},65535,{{ badge_color }},1,1,1,"{{ dep.route }}"'
-                  # Destination label
-                  - 'xstr {{ col_dest_x }},{{ ry }},{{ col_time_x - col_dest_x - 4 }},{{ row_h }},{{ font }},65535,{{ card_bg }},0,1,1,"{{ dep.destination }}"'
-                  # Arrival time, right-aligned
-                  - 'xstr {{ col_time_x }},{{ ry }},{{ col_time_w }},{{ row_h }},{{ font }},65535,{{ card_bg }},2,1,1,"{{ dep.minutes }}"'
-
-            # Allow the full row to render before starting the next one
+                  - "fill {{ col_badge_x }},{{ by }},44,36,{{ badge_color }}"
+                  - 'xstr {{ col_badge_x }},{{ by }},44,36,{{ font }},0,{{ badge_color }},1,1,1,"{{ p.linha }}"'
+                  - 'xstr {{ col_dest_x }},{{ ry }},{{ col_time_x - col_dest_x - 4 }},{{ row_h }},{{ font }},{{ text }},{{ card_bg }},0,1,1,"{{ p.destino }}"'
+                  - 'xstr {{ col_time_x }},{{ ry }},72,{{ row_h }},{{ font }},{{ text }},{{ card_bg }},2,1,1,"{{ p.minutos }}"'
             - delay:
                 milliseconds: 50
 ```
 
-## Nextion coordinate reference
+## Coordenadas
 
-### Landscape (EU and US Landscape)
-
-Display resolution: 480×320 px. The right 30 px (x=450 to x=479) are not visible on EU model,
-so the effective drawing area is 450×320 px.
+Tela de 320×480 px, toda visível. O cabeçalho ocupa os primeiros 48 px; os rótulos dos botões físicos ficam a partir de y 446.
 
 ```txt
-(0,0) ────────────────────── (449,0)  ← 450px visible width
-  │  header (icon/title/close) │   ← 48 px tall
-  │────────────────────────────│
-  │                            │
-  │     your content area      │   ← y=50 to y=319
-  │                            │
-(0,319) ──────────────────(449,319)
-```
-
-### Portrait (US Portrait)
-
-Display resolution: 320×480 px. The full width is visible.
-
-```txt
-(0,0) ──────────── (319,0)   ← 320px visible width
-  │  header         │   ← 48 px tall
+(0,0) ──────────── (319,0)
+  │  cabeçalho      │   48 px
   │─────────────────│
   │                 │
-  │  content area   │   ← y=50 to y=479
+  │  área livre     │   y=50 a ~y=440
   │                 │
 (0,479) ────────(319,479)
 ```
 
-The `xstr` alignment parameter (7th positional): `0` = left, `1` = centre, `2` = right.
+## Cores RGB565
 
-## RGB565 color reference
+Converta cores com o [Nextion HMI Color Converter](https://nodtem66.github.io/nextion-hmi-color-convert/index.html).
+As cores do visual do NSPanel Essential:
 
-Use the [Nextion HMI Color Converter](https://nodtem66.github.io/nextion-hmi-color-convert/index.html)
-to convert any RGB color to the RGB565 integer value used in drawing commands.
-
-Some common values for quick reference:
-
-| Color | Value |
-| ----- | ----- |
-| Black | `0` |
-| White | `65535` |
-| Light gray | `52857` |
-| Dark gray | `16904` |
-| Darkest gray | `6339` |
-| Blue (transit) | `1694` |
-| Green | `19818` |
-| Red | `63488` |
-| Orange | `64704` |
-| Indigo | `10597` |
+| Cor | Uso | Valor |
+| ----- | ----- | ----- |
+| `#0B1426` | Fundo | `2212` |
+| `#16233D` | Card | `4359` |
+| `#E6ECF5` | Texto | `59262` |
+| `#3BC9F5` | Ciano (ligado) | `15966` |
+| `#FFC94D` | Âmbar (ícone ligado) | `65097` |
+| `#FFB020` | Alerta | `64900` |
+| Branco | | `65535` |
+| Preto | | `0` |

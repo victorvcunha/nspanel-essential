@@ -1,124 +1,77 @@
-# Add-on: ESPectre motion detection
+# Addon: detecção de movimento ESPectre
 
-## Description
+Usa o tráfego Wi-Fi do painel como sensor de movimento, com o componente ESPectre do ESPHome.
+Veja [ESPectre.dev](https://espectre.dev) para entender como funciona e para a licença dele.
 
-This add-on enables the use of your panel's Wi-Fi traffic to act as a motion sensor using the
-ESPectre component built into ESPHome. See [ESPectre.dev](https://espectre.dev) for details on how the module works and for its license conditions.
-
-If the display is blank, and motion is detected, the display wakes up.
-To use ESPectre only as a motion sensor in Home Assistant, without waking the display, set `espectre_wake_on_motion` to `"false"`.
-
-For best results you will need to make adjustments in _Home Assistant > Settings > Devices > ESPHome_ for each panel and calibrate with no-one in the room.
-
-### Attention
-
-1. The NSPanel is capable of running this add-on in addition to everything else it is doing.
-   Be kind to it and keep an eye on the image size when building. If you have too many add-ons, you might need to choose.
-   It is particularly demanding to use Bluetooth at the same time as Wi-Fi motion detection, as they share the same radio and airtime.
-   The tweaks documented below make some necessary compromises to allow both to work together, but the combination is not recommended.
-
-## Requirements
-
-ESPHome 2026.11.0 or later, which includes the ESPectre component.
+Com a tela apagada, um movimento acorda o painel. Para usar o ESPectre só como sensor no Home Assistant, sem acordar a tela,
+use `espectre_wake_on_motion: "false"`. Para bons resultados, calibre cada painel com o cômodo vazio
+(em **Configurações** > **Dispositivos** > **ESPHome**).
 
 > [!NOTE]
-> Earlier versions of this add-on used ESPectre as an external component. After updating, Home Assistant may show
-> a repair for the ESPectre diagnostic sensors, as their unit changed from `pkt/s` to `pps`. It only asks what to do with
-> the old statistics of these sensors.
+> O painel aguenta este addon junto com o resto, mas fique de olho no tamanho do firmware.
+> Bluetooth e ESPectre ao mesmo tempo é especialmente pesado, porque dividem o mesmo rádio; a combinação não é recomendada.
 
-## Installation
+## Requisitos
 
-Add the reference to `addon_espectre` in your ESPHome settings in the `packages` section after the `remote_package` (base code), as shown below:
+ESPHome 2026.11.0 ou mais novo, que já traz o componente ESPectre.
+
+## Instalação
 
 ```yaml
-substitutions:
-  # Settings - Editable values
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  language: en      # Language code - see docs/localization.md for all supported codes
-
-##### My customization - Start #####
-##### My customization - End #####
-
-# Basic and optional configurations
 packages:
   remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
+    url: https://github.com/victorvcunha/nspanel-essential
     ref: latest
     refresh: 300s
     files:
-      - nspanel_esphome.yaml # Basic package
-      # Optional add-on configurations
+      - nspanel_esphome.yaml
       - esphome/nspanel_esphome_addon_espectre.yaml
 ```
 
-## Configuration
+## Opções
 
-The following keys are available to be used in your `substitutions`. All values must be delimited with `""`:
+Todos os valores entre aspas:
 
-<!-- markdownlint-disable MD013 MD033 -->
-| Key | Required | Supported values | Default | Description |
-| :- | :-: | :-: | :-: | :- |
-| espectre_detection_algorithm | no | "high_accuracy" or "lightweight" | "high_accuracy" | see ESPectre docs |
-| espectre_traffic_generator_mode | no | "ping", "dns", "dns_tcp", "wifi_raw" or "external" | "wifi_raw" | "external" if using ESPectre App as traffic generator |
-| espectre_quiet_boot_log | no | "false" or "true" | "false" | "true" holds back the status line of ESPectre in the log until the boot completes. Sensing itself is not delayed |
-| espectre_wake_on_motion | no | "true" or "false" | "true" | "false" keeps the display asleep on motion. The ESPectre Motion sensor and the relay 2 chip keep working |
-<!-- markdownlint-enable MD013 MD033 -->
+<!-- markdownlint-disable MD013 -->
+| Substitution | Valores | Padrão | O que faz |
+| :- | :-: | :-: | :- |
+| `espectre_detection_algorithm` | `"high_accuracy"` ou `"lightweight"` | `"high_accuracy"` | Algoritmo de detecção (veja a documentação do ESPectre). |
+| `espectre_traffic_generator_mode` | `"ping"`, `"dns"`, `"dns_tcp"`, `"wifi_raw"` ou `"external"` | `"wifi_raw"` | De onde vem o tráfego medido. `"external"` com o app gerador de tráfego. |
+| `espectre_quiet_boot_log` | `"false"` ou `"true"` | `"false"` | Segura a linha de estado do ESPectre no log até o fim da partida. |
+| `espectre_wake_on_motion` | `"true"` ou `"false"` | `"true"` | `"false"` não acorda a tela com movimento; o sensor continua funcionando. |
+<!-- markdownlint-enable MD013 -->
 
-`espectre_ref` and `espectre_direct_api` are no longer used, and can be removed from your settings.
+## Entidades
 
-## Entities
-
-| Entity | Type | Description |
+| Entidade | Tipo | O que é |
 | :- | :- | :- |
-| ESPectre Motion | Binary sensor | Motion detected. Wakes up the display (unless `espectre_wake_on_motion` is `"false"`) and shows the relay 2 chip. |
-| Calibration Active | Binary sensor | On while ESPectre calibrates. |
-| Movement Score | Sensor | The current movement level. |
-| Motion Threshold, Motion On Hits, Motion Off Hits | Number | Detection tuning. |
-| CSI Traffic Source, Detection Profile, CSI Packet Spacing | Select | Traffic and detection settings. |
-| Sensing Enabled | Switch | Turns the detection on or off. Kept over restarts. |
-| Recalibrate | Button | `lightweight`: calibrates to the room again (leave it empty). `high_accuracy` (default): restores the default threshold, losing a tuned one. |
-| Generator Rate, Traffic TX/RX Rate, CSI Accepted Rate, CSI Temporal Occupancy, WiFi RSSI | Sensor (diagnostic) | Traffic diagnostics. |
-| Refresh Diagnostics | Button (diagnostic) | Updates the diagnostic sensors. |
+| ESPectre Motion | Sensor binário | Movimento detectado. Acorda a tela (a menos que `espectre_wake_on_motion` seja `"false"`). |
+| Calibration Active | Sensor binário | Ligado durante a calibração. |
+| Movement Score | Sensor | Nível de movimento atual. |
+| Motion Threshold, Motion On Hits, Motion Off Hits | Número | Ajuste da detecção. |
+| CSI Traffic Source, Detection Profile, CSI Packet Spacing | Seleção | Tráfego e detecção. |
+| Sensing Enabled | Interruptor | Liga ou desliga a detecção; mantido entre reinícios. |
+| Recalibrate | Botão | `lightweight`: calibra de novo (cômodo vazio). `high_accuracy`: volta o limiar padrão. |
+| Generator Rate, Traffic TX/RX Rate, CSI Accepted Rate, CSI Temporal Occupancy, WiFi RSSI | Sensor (diagnóstico) | Diagnóstico do tráfego. |
+| Refresh Diagnostics | Botão (diagnóstico) | Atualiza os sensores de diagnóstico. |
 
-Sensing stops during OTA and TFT uploads. Both end with a restart, after which sensing resumes when "Sensing Enabled" is on.
-A failed or aborted OTA does not restart the panel by itself, so the panel restarts to bring ESPectre back.
+A detecção para durante o OTA e a gravação do TFT e volta depois do reinício.
 
-## Blueprint settings
-
-In General Settings make sure that `relay 2` has a visible colour and icon - `cyan` and `mdi:motion-sensor` for example.
-
-## Traffic sources and several devices
-
-> [!IMPORTANT]
-> How ESPectre gets the traffic it measures, and how to set it up with several panels or other ESPectre devices, is covered by the
-> [ESPHome ESPectre component documentation](https://esphome.io/components/espectre/#traffic-sources) and by [ESPectre.dev](https://espectre.dev).
-> Read them before changing `espectre_traffic_generator_mode`, for example to `"external"`, to share one traffic stream between several devices.
-
-### Network load
+## Carga na rede
 
 > [!WARNING]
-> ESPectre puts a constant load on your Wi-Fi and network devices: by default, each panel sends its own stream of about 100 packets per second
-> to your router or access point, all the time, and every added ESPectre device adds another stream.
-> Users running ESPectre on NSPanels have seen performance issues from about 3 panels, and a router that could not handle 7 panels
-> ([discussion](https://github.com/edwardtfn/NSPanel-Easy/pull/840#issuecomment-7304595317)).
-> The limit depends mostly on your router and access points, so it can be lower or higher in your network.
+> Por padrão, cada painel manda um fluxo de cerca de 100 pacotes por segundo para o roteador, o tempo todo.
+> Usuários viram problemas a partir de uns 3 painéis, e um roteador que não aguentou 7. Com mais de dois aparelhos ESPectre, considere:
 >
-> With more than a couple of ESPectre devices, consider one of these:
->
-> - The [ESPectre Traffic Generator app](https://espectre.dev/guides/home-assistant/#ha-traffic-generator) for Home Assistant, with the panels in external mode:
->   one multicast stream is shared by all devices, instead of one per device. On Home Assistant OS, its diagnostics are useful anyway.
-> - Sending each panel's traffic to another host that can take the load, instead of the router: add `traffic_generator_target_ip`
->   under `espectre:` in your panel's YAML, and set `espectre_traffic_generator_mode` to `"ping"`, `"dns"` or `"dns_tcp"`, with a host that answers it.
->   It cannot be used with the default `"wifi_raw"` mode (see [traffic sources](https://esphome.io/components/espectre/#traffic-sources)).
+> - O [app gerador de tráfego do ESPectre](https://espectre.dev/guides/home-assistant/#ha-traffic-generator) no Home Assistant,
+>   com os painéis em modo `"external"`: um único fluxo multicast para todos.
+> - Mandar o tráfego de cada painel para outro host: `traffic_generator_target_ip` em `espectre:` e o modo `"ping"`, `"dns"` ou `"dns_tcp"`.
 
-## Bluetooth coexistence
+Mais detalhes em [fontes de tráfego](https://esphome.io/components/espectre/#traffic-sources).
 
-This combination has been tested successfully, but for reliable long-term use a dedicated Bluetooth proxy device is recommended.
+## Junto com o Bluetooth
 
-This tweak shares airtime without Bluetooth taking too long for its scans and disrupting ESPectre.
+Funciona, mas para uso prolongado é melhor um proxy Bluetooth separado. Este ajuste divide o rádio sem o Bluetooth atrapalhar o ESPectre:
 
 ```yaml
 esp32:
@@ -126,8 +79,6 @@ esp32:
     type: esp-idf
     sdkconfig_options:
       CONFIG_ESP_COEX_SW_COEXIST_ENABLE: n
-      # With Wi-Fi enabled, software_coexistence: false only stops ESPHome from requesting software coexistence,
-      # ESP-IDF still enables it by default when Wi-Fi and Bluetooth are both in use, so this sdkconfig option is needed.
 
 esp32_ble_tracker:
   software_coexistence: false
@@ -135,65 +86,3 @@ esp32_ble_tracker:
     interval: 100ms
     window: 5ms
 ```
-
-## Image size
-
-Tested with `ESPHome 2026.9.1`, `ESPectre 3.0.0` and `NSPanel-Easy 2026.10.0`, with ESPectre as an external component.
-The component built into ESPHome 2026.11.0 is smaller: in the CI build of this add-on, it uses about 137 kB less flash
-and 4.5 kB less RAM.
-
-### Summary
-
-<!-- markdownlint-disable MD013 MD033 -->
-| Addon(s) | Image | RAM | Flash | Impact |
-| :- | :-: | :-: | :-: | :- |
-| base package | | | | |
-| + ESPectre | 1391455 | 39.9% | 75.8% | easily within capacity on both RAM and Flash |
-<!-- markdownlint-enable MD013 MD033 -->
-
-> [!NOTE]
-> As both the ESPectre code and the base package gain new features over time, the image size is likely to grow and eventually make ESPectre/Bluetooth Proxy coexistence impossible.
-
-### ESPectre
-
-```yaml
-substitutions:
-  wakeup_with_button_press: true
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    files:
-      - nspanel_esphome.yaml # Base package
-      - esphome/nspanel_esphome_addon_display_light.yaml
-      - esphome/nspanel_esphome_addon_espectre.yaml
-```
-
-Image size: 1391455 bytes, RAM: 39.9%, Flash: 75.8%
-
-### ESPectre with Bluetooth Proxy
-
-```yaml
-substitutions:
-  wakeup_with_button_press: true
-esp32:
-  framework:
-    type: esp-idf
-    sdkconfig_options:
-      CONFIG_ESP_COEX_SW_COEXIST_ENABLE: n
-      # With Wi-Fi enabled, software_coexistence: false only stops ESPHome from requesting software coexistence, and
-      # ESP-IDF still enables it by default when Wi-Fi and Bluetooth are both in use, so this sdkconfig option is needed.
-esp32_ble_tracker:
-  software_coexistence: false
-  scan_parameters:
-    interval: 100ms
-    window: 5ms
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    files:
-      - nspanel_esphome.yaml # Base package
-      - esphome/nspanel_esphome_addon_display_light.yaml
-      - esphome/nspanel_esphome_addon_espectre.yaml
-      - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml
-```
-

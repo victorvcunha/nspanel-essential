@@ -1,39 +1,24 @@
-# Security Policy
+# Política de segurança
 
-## Supported Versions
+## Versões com correção
 
-Only the latest release receives security fixes. Fixes are not backported to older releases.
+Só a versão mais recente recebe correções de segurança. Mantenha firmware, `.tft` e blueprint atualizados juntos.
 
-To stay protected, keep all components (ESPHome firmware, TFT file, and Blueprint) updated to the latest release.
+## Relatar uma vulnerabilidade
 
-## Reporting a Vulnerability
+Não relate vulnerabilidades em issues públicas. Use o
+[relato privado de vulnerabilidades](https://github.com/victorvcunha/nspanel-essential/security/advisories/new) do GitHub, com:
 
-Do not report security vulnerabilities through public issues, discussions, or Discord.
+- a descrição da vulnerabilidade e o impacto;
+- o componente afetado (firmware, `.tft` ou blueprint) e a versão;
+- os passos para reproduzir.
 
-Report them privately using GitHub's
-[private vulnerability reporting](https://github.com/edwardtfn/NSPanel-Easy/security/advisories/new).
-Please include:
+É um projeto pessoal, mantido no tempo livre: as respostas não têm prazo garantido.
 
-- A description of the vulnerability and its impact
-- The affected component (ESPHome firmware, TFT file, or Blueprint) and version
-- Steps to reproduce, or a proof of concept
+## Escopo
 
-This is a volunteer-maintained project, so responses are handled on a best-effort basis.
-Once a fix is released, a security advisory is published, crediting the reporter if they wish.
+Dentro: a configuração ESPHome e os componentes deste repositório, o `.tft` e o blueprint.
 
-Vulnerability reports are handled without AI assistance and are never shared with AI tools.
-
-## Scope
-
-In scope:
-
-- The ESPHome configuration and custom components in this repository
-- The Nextion TFT files
-- The Home Assistant Blueprint
-
-Out of scope:
-
-- Vulnerabilities in ESPHome, Home Assistant, or the Nextion display firmware itself.
-  Report those to the respective project, such as [ESPHome](https://github.com/esphome/esphome/security)
-  or [Home Assistant](https://github.com/home-assistant/core/security).
-- Issues caused by a user's own configuration, such as disabling API encryption or using a weak OTA password.
+Fora: vulnerabilidades do próprio ESPHome, Home Assistant ou firmware da Nextion (relate ao projeto correspondente, como o
+[ESPHome](https://github.com/esphome/esphome/security) ou o [Home Assistant](https://github.com/home-assistant/core/security)), e problemas
+causados pela configuração do usuário, como desligar a criptografia da API ou usar uma senha fraca no OTA.

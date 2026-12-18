@@ -1,544 +1,249 @@
-# Add-on: Climate
+# Addon: termostato PID
 
-## Description
+Este addon transforma o painel num termostato que controla os relés com um controlador PI e PWM lento,
+usando o sensor de temperatura do próprio painel. Serve para sistemas lentos, de muita massa térmica,
+como piso aquecido a água: em vez de abrir a válvula até atingir a temperatura (e passar do ponto enquanto o
+contrapiso continua soltando calor), o controlador abre a válvula por uma fração de cada ciclo, na medida da demanda.
 
-This add-on enables the use of your panel's relays to act as a thermostat with PI/PWM control,
-for slow systems such as water underfloor heating, using the internal temperature sensor and independent of the network availability.
-See [PID mode](#pid-mode-pipwm-control-for-slow-systems).
-
-### Attention
-
-1. The NSPanel is limited to 2A per relay.
-Don't use it to directly power your cooler/heater if it exceeds the panel specifications:
-    - 150W/110V/Gang, 300W/110V/Total
-    - 300W/220V/Gang, 600W/220V/Total
-2. A target temperature must be set on the climate entity in Home Assistant or the page Climate in your panel.
+A regulação roda inteira no painel e continua funcionando sem Wi-Fi e sem o Home Assistant.
 
 > [!NOTE]
-> More details on the [Sonoff NSPanel's page](https://sonoff.tech/product/central-control-panel/nspanel/),
-> which has the product specifications in its "Specs & User Manual" section.
+> Os addons de termostato liga/desliga do NSPanel Easy (`climate_heat`, `climate_cool`, `climate_dual` e `climate_backup`)
+> não existem no NSPanel Essential. Para um termostato liga/desliga, use o
+> [Generic Thermostat](howto.md#termostato-do-home-assistant-com-os-relés) do Home Assistant.
 
-## Installation
+## Atenção
 
-You will need to add the reference to one of the [PID packages](#pid-mode-pipwm-control-for-slow-systems)
-(`addon_climate_pid_single` or `addon_climate_pid_dual`) on your ESPHome settings in the `package` section
-and after the `remote_package` (base code), as shown below (for `pid_single` in this example):
+1. Cada relé do NSPanel aguenta 2 A: 150 W por canal e 300 W no total em 110 V; 300 W por canal e 600 W no total em 220 V.
+   Não ligue cargas maiores direto no relé.
+2. É preciso definir a temperatura desejada na entidade `climate` (no Home Assistant ou na página do clima no painel).
 
-> [!NOTE]
-> Occasionally, ESPHome updates may result in the `entity_id` of embedded thermostats being appended with `_2`.
-> If you experience this change, refer to this [forum post](https://community.home-assistant.io/t/esphome-devices-all-renamed-with-2-added/388146) on the Home Assistant Forum for guidance.
->
-> The Blueprint recognizes the embedded thermostat by its `entity_id` ending in `_thermostat`.
-> If its `entity_id` no longer ends in `_thermostat` (for example after renaming or localizing it, or with the `_2` suffix above),
-> select it in the Blueprint's **Embedded thermostat - Entity override** input, next to the main climate entity.
-> Otherwise the Blueprint handles it as an external climate entity, which is slower and does not work while the panel is offline.
+## Variantes
+
+<!-- markdownlint-disable MD013 -->
+| Pacote | Temperaturas | Aquecer/resfriar | Relés |
+| :- | :-: | :- | :- |
+| `nspanel_esphome_addon_climate_pid_single.yaml` | Uma | Escolha central, por uma entidade do Home Assistant (por exemplo junto com a bomba de calor) | Um relé (`valve_relay`) para aquecer e resfriar |
+| `nspanel_esphome_addon_climate_pid_dual.yaml` | Duas (mínima/máxima) | No painel, pelo modo do termostato (`heat`, `cool`, `heat_cool`) | Um relé para cada (`heater_relay`, `cooler_relay`) |
+<!-- markdownlint-enable MD013 -->
+
+> [!IMPORTANT]
+> Use **só um** dos dois pacotes (isso é conferido na compilação). Eles já incluem a base do clima.
+
+## Instalação
+
+Acrescente o pacote à lista `files:` do YAML do painel:
 
 ```yaml
 substitutions:
-  # Settings - Editable values
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
+  # ...
+  valve_relay: "1"  # Relé das válvulas: "1" ou "2"
 
-  # Add-on configuration (if needed)
-  ## Upload TFT
-  upload_tft_automatically: true
-
-  ## Add-on climate
-  valve_relay: "1"  # Possible values: "1" or "2"
-
-# Customization area
-##### My customization - Start #####
-##### My customization - End #####
-
-# Basic and optional configurations
 packages:
   remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
+    url: https://github.com/victorvcunha/nspanel-essential
     ref: latest
     refresh: 300s
     files:
-      - nspanel_esphome.yaml # Basic package
-      # Optional advanced and add-on configurations
-      - esphome/nspanel_esphome_addon_climate_pid_single.yaml  # PI/PWM control, see PID mode below
-      # - esphome/nspanel_esphome_addon_climate_pid_dual.yaml    # PI/PWM control, see PID mode below
-      # - esphome/nspanel_esphome_addon_display_light.yaml  # Show the display as a light in Home Assistant
-
+      - nspanel_esphome.yaml
+      - nspanel_esphome_addon_climate_pid_single.yaml
+      # - nspanel_esphome_addon_climate_pid_dual.yaml
 ```
 
-## Configuration
+O addon cria a entidade do termostato (`climate.<painel>_thermostat`) na página do dispositivo.
+Escolha essa entidade em **Main climate Entity** no [blueprint](blueprint.md#climate-entity): assim o toque no card 1 do
+resumo abre a página do termostato. Se o ID da entidade não terminar em `_thermostat` (por exemplo depois de renomear),
+escolha-a também em **Embedded thermostat - Entity override**.
 
-The following keys are available to be used in your `substitutions`:
+## Como funciona
 
-<!-- markdownlint-disable MD013 MD033 -->
-| Key | Required | Supported values | Default | Description |
-| :- | :-: | :-: | :-: | :- |
-| temp_units | Optional | `°C` or `°F` | `°C` | Temperature unit used by everything the panel renders locally, not just this add-on. It is defined in the core package, so setting it here also changes the embedded temperature sensor and the Blueprint must be set to the same unit. See [Localization](localization.md#temperature-unit). |
-| min_off_time | Optional | Positive integer representing the number of seconds | `300` | Minimum duration (in seconds) the cooling/heating action must be disengaged before it may be engaged. |
-| min_run_time | Optional | Positive integer representing the number of seconds | `300` | Minimum duration (in seconds) the cooling/heating action must be engaged before it may be disengaged. |
-| min_idle_time | Optional | Positive integer representing the number of seconds | `30` | Minimum duration (in seconds) the idle action must be active before calling another climate action. |
-| target_low | Optional | Number representing a temperature in the selected unit | `18` (°C) or `64` (°F) | The initial lower threshold for the target temperature. |
-| target_high | Optional | Number representing a temperature in the selected unit | `24` (°C) or `75` (°F) | The initial higher threshold for the target temperature. |
-| temp_min | Optional | Number representing a temperature in the selected unit | `7` (°C) or `45` (°F) | The minimum temperature the climate device can reach. Used to set the range of the frontend gauge. |
-| temp_max | Optional | Number representing a temperature in the selected unit | `45` (°C) or `113` (°F) | The maximum temperature the climate device can reach. Used to set the range of the frontend gauge. |
-| cool_deadband | Optional | Number representing a temperature hysteresis in the selected unit | `0.5` (°C) or `1` (°F) | The minimum temperature differential (temperature above the set point) before engaging cooling. |
-| cool_overrun | Optional | Number representing a temperature hysteresis in the selected unit | `0.5` (°C) or `1` (°F) | The minimum temperature differential (cooling beyond the set point) before disengaging cooling. |
-| heat_deadband | Optional | Number representing a temperature hysteresis in the selected unit | `0.5` (°C) or `1` (°F) | The minimum temperature differential (temperature below the set point) before engaging heat. |
-| heat_overrun | Optional | Number representing a temperature hysteresis in the selected unit | `0.5` (°C) or `1` (°F) | The minimum temperature differential (heating beyond the set point) before disengaging heat. |
-
-<!-- markdownlint-enable MD013 MD033 -->
-
-- All values must be delimited with `""`
-- For more details on the keys, see [ESPHome Base Climate Configurations](https://esphome.io/components/climate/index.html#base-climate-configuration)
-  and [ESPHome Climate Thermostat - Additional actions behavior](https://esphome.io/components/climate/thermostat.html#additional-actions-behavior).
-
-### Target temperature step
-
-The target temperature is set in steps of `0.5` with `temp_units: °C`, or `1` with `temp_units: °F`.
-For a different step, e.g. `0.1` °C, extend the thermostat in your ESPHome settings, at the same level as `substitutions:`:
-
-```yaml
-climate:
-  - id: !extend thermostat_embedded
-    visual:
-      temperature_step:
-        target_temperature: 0.1
-        current_temperature: 0.1  # Same precision, so Home Assistant shows the target with decimals
-```
-
-Write the step in the unit of `temp_units`, without a unit after the number (e.g. `0.5` for half a degree on a °F panel), and as a multiple of `0.1`.
-The climate page and Home Assistant then use the same step, as long as Home Assistant uses the same unit as `temp_units` (see the note below).
-Both round the step to one decimal, but not the same way, so a step such as `0.25` becomes 0.3 on the climate page and 0.2 in Home Assistant.
-Home Assistant shows temperatures with the precision of `current_temperature` (whole degrees from `1`, half degrees from `0.5`, tenths below).
-Keep `current_temperature: 0.1` when the target step is not a multiple of `0.5`, so a target such as 20.2 is not shown rounded.
-The step only sets the decimals of the target temperature: the climate page shows the room temperature as the home page does, with one decimal in °C and none in °F.
-With a unit, newer ESPHome versions convert a step written in °F into °C, so on a °F panel `1 °F` becomes about 0.6, on the climate page and in Home Assistant.
-
-> [!NOTE]
-> Home Assistant applies the step in its own temperature unit, without converting it.
-> If Home Assistant uses a different unit than `temp_units`, it moves the target temperature in steps of the same
-> number in its own unit (e.g. steps of 1 °C for a °F panel), while the climate page keeps the configured step.
-> This is a Home Assistant limitation, reported in [home-assistant/core#190241](https://github.com/home-assistant/core/issues/190241).
-
-## Temperature source
-
-By default, the thermostat uses the panel's own temperature sensor, including the temperature correction set under the panel's device page in Home Assistant.
-That sensor reads high because the panel heats itself up.
-Select a [calibration reference](blueprint.md#nspanel-temperature-sensor---calibration-reference-optional) in the Blueprint to correct it automatically.
-The thermostat keeps regulating on the panel's own sensor, so it keeps working fully on its own while Home Assistant is unavailable.
-
-If the reference is placed elsewhere in the room and you want the thermostat to follow it,
-enable **Climate entity** > **Embedded Thermostat - Regulate on the Calibration Reference** in the Blueprint.
-The thermostat then regulates on the reference directly, and the panel's sensor is still calibrated against it, so it can take over with little difference.
-The thermostat falls back to the calibrated panel sensor when:
-
-- the reference is `unavailable`, `unknown` or has no number,
-- Home Assistant has been unavailable for longer than `api_stale_grace_period` (30 seconds by default),
-  or has not connected yet since the panel started,
-- the reference has not changed for 2 hours (`temp_reference_max_age`), as some sensors keep reporting their last value long after they stopped working, or
-- the reference differs from the panel's sensor by more than 10 °C (18 °F), which usually means it reports in a different unit. A warning is logged.
-
-It switches back to the reference as soon as it can be trusted again.
-
-> [!NOTE]
-> The reference must report in the same unit as `temp_units`. The panel's own sensor and thermostat cannot be selected.
-> Changing these settings restarts the panel once, as with any other [API subscription](api_subscribe.md).
-
-## Modes
-
-The climate page shows only the HVAC modes supported by the thermostat, based on its configuration.
-See [PID mode](#pid-mode-pipwm-control-for-slow-systems) for the modes each PID package offers.
-If you customize `thermostat_embedded` to support more modes (e.g. `auto_mode`, `dry_action` or `fan_only_action`), the matching buttons are shown automatically.
-
-With two setpoints (`pid_dual`), the climate page shows only the setpoints the current mode uses:
-the low (heating) setpoint in `Heat`, the high (cooling) setpoint in `Cool`, and both in the other modes.
-The `+` and `-` buttons change the setpoint shown; with both shown, they change the high setpoint.
-
-The icon on the climate page shows what the thermostat is doing: colored while it is heating, cooling, drying or running the fan,
-otherwise the mode in gray (e.g. a gray fire while idle in `Heat`), and no icon while off.
-
-## Presets
-
-The thermostat presets are available on the climate page through the preset button, which opens a list with the available presets.
-ESPHome's standard presets (`Home`, `Away`, `Boost`, `Comfort`, `Eco`, `Sleep`, `Activity`) come first, followed by your custom presets.
-This list is built by the panel itself, so presets can be changed even while Home Assistant is unavailable.
-The preset button shows the icon of the active standard preset and, while a preset is active, takes the color of the active HVAC mode (e.g. orange in `heat`). Custom presets use the generic preset icon.
-
-By default, the add-on defines the presets `Off` and `Home`. See [Climate custom presets](customization.md#climate-custom-presets) to define your own.
-
-## PID mode (PI/PWM control for slow systems)
-
-The optional PID packages replace the two-point (on/off with hysteresis) control of the climate add-ons
-with a PI controller and slow PWM output.
-This suits slow systems with a high thermal mass, such as water underfloor heating:
-instead of opening the valve fully until the target is reached (and overshooting while the screed keeps releasing heat),
-the controller opens it for a share of each PWM cycle that matches the actual heat demand.
-
-Two variants are available:
-
-<!-- markdownlint-disable MD013 -->
-| Package | Setpoints | Heat/cool selection | Relays | Display UI |
-| :- | :-: | :- | :- | :-: |
-| `nspanel_esphome_addon_climate_pid_single.yaml` | One | Central, from a Home Assistant entity (e.g. switched together with the heat pump) | One shared relay (`valve_relay`) for heating and cooling | Heat |
-| `nspanel_esphome_addon_climate_pid_dual.yaml` | Two (low/high) | On the panel, through the thermostat mode (`heat`, `cool`, `heat_cool`) | Separate relays (`heater_relay`, `cooler_relay`) | Dual |
-
-<!-- markdownlint-enable MD013 -->
-
-How it works:
-
-- The embedded thermostat (`thermostat_embedded`) stays in place as the user interface and setpoint holder,
-  so the climate page, the climate chip and the Blueprint work as usual. It only switches the dummy relay `relay_0`.
-- Two internal PID controllers (heat and cool) do the actual control and are synced with the thermostat every `pid_sync_interval` seconds.
-- The controller output (0-100 %) is turned into on/off cycles of the panel relay.
-  The output is taken once at the start of each PWM cycle, so a change during the cycle never cuts a pulse short or switches the relay on twice.
-  Each pulse lasts at least `pid_min_on_time` and each pause at least `pid_min_off_time`: a shorter pulse is skipped, a shorter pause keeps the relay on.
-  If the current cycle has no on-time (output 0 % or pulse skipped), a new demand starts a new cycle right away, once the relay has been off for the minimum off-time.
-  If the current cycle already had a pulse, a changed output waits for the start of the next cycle.
-  A new cycle that switches a relay on also waits until that relay has been off for the minimum off-time, which matters when it is longer than the PWM period.
-  With `dual`, each relay is checked on its own, also when the cycle changes from heating to cooling.
-  Switching the room off, changing the operating mode and the boost apply immediately.
-- The controllers regulate on the same temperature as the thermostat, so they follow the calibration reference as described in [Temperature source](#temperature-source).
-- The regulation runs entirely on the panel and keeps working without Home Assistant.
-- While a controller is off, its integral term is kept, so it continues from the learned value when switched on again.
-  It is also saved to flash every 30 minutes, so the controllers continue from it after a reboot.
-- *Dual only:* heating and cooling never run at the same time. If both controllers demand at once, e.g. in `heat_cool` mode with a retained integral term,
-  the one whose setpoint is exceeded more wins. `heater_relay` and `cooler_relay` must be different relays (checked at build time).
-  The climate page shows the relay that actually runs.
-- *Single only:* the thermostat offers the modes `off` and `heat`, which act as "room off/on".
-  The operating mode (heat or cool) is read from `pid_mode_entity` and stored in flash,
-  so the panel keeps the last mode while Home Assistant is unavailable.
-  When the operating mode changes, the integral terms are reset and the valve is closed before the other controller takes over.
-  The display follows the operating mode: the icon on the climate page shows a fire (heat) or a snowflake (cool),
-  colored while the valve is driven and gray while idle. On the climate page, the mode button shows heat or cool accordingly;
-  both buttons only switch the room on, the operating mode itself is changed in Home Assistant.
-- Presets: the dual add-on keeps `Off` and `Home`, as described in [Presets](#presets).
-  The single add-on offers `Comfort`, `Eco` and `Off` instead, see [PID presets](#pid-presets-single-only).
+- O termostato embutido (`thermostat_embedded`) continua sendo a interface e guarda a temperatura desejada, então a página
+  do clima e o blueprint funcionam como sempre. Ele só aciona o relé fictício `relay_0`.
+- Dois controladores PID internos (aquecer e resfriar) fazem o controle de verdade e são sincronizados com o termostato a
+  cada `pid_sync_interval` segundos.
+- A saída do controlador (0–100 %) vira ciclos liga/desliga do relé. Cada pulso dura no mínimo `pid_min_on_time` e cada pausa
+  no mínimo `pid_min_off_time`: um pulso mais curto é pulado e uma pausa mais curta mantém o relé ligado.
+  A saída é lida no começo de cada ciclo, então uma mudança no meio do ciclo nunca corta um pulso nem liga o relé duas vezes.
+  Desligar o cômodo, mudar o modo e o boost valem na hora.
+- Os controladores usam a mesma temperatura do termostato (veja [Fonte da temperatura](#fonte-da-temperatura)).
+- Com um controlador parado, o termo integral é mantido; ele também é gravado na memória a cada 30 minutos e volta depois de um reinício.
+- *Dual:* aquecer e resfriar nunca rodam juntos. Se os dois pedirem, ganha o que tem a temperatura mais longe do alvo.
+  `heater_relay` e `cooler_relay` precisam ser relés diferentes.
+- *Single:* o termostato oferece `off` e `heat`, que significam "cômodo desligado/ligado". Se o sistema aquece ou resfria vem de
+  `pid_mode_entity` e fica gravado na memória, para valer sem o Home Assistant. Ao mudar o modo, os termos integrais são zerados
+  e a válvula fecha antes do outro controlador assumir. O ícone da página do clima mostra fogo (aquecer) ou floco de neve (resfriar).
 
 > [!IMPORTANT]
-> Include **only one** climate package: either `pid_single` or `pid_dual`; this is checked at build time.
-> The PID packages include the climate base themselves.
-> After a reboot, the controllers continue from the integral term saved up to 30 minutes earlier; only the first boot starts from `pid_starting_integral`.
-> Without Home Assistant the panel reboots after `api: reboot_timeout` (`60min` in this project),
-> and without Wi-Fi after `wifi: reboot_timeout` (`15min` by default in ESPHome). Each reboot briefly interrupts the regulation and ends a running boost;
-> the controllers then continue from their saved integral term. Setting both to `0s` in your local yaml avoids these reboots during long outages,
-> but a panel whose connection hangs then stays offline until it is power-cycled.
-> Thermostatic radiator heads, if present, must be set well above the target temperature, otherwise two controllers fight each other.
-> The relays driven by the PID packages must be dedicated to them: a hardware button set to control the same relay
-> fights the PWM output until its next switch.
-
-<!-- Separates the two alerts -->
+> Sem o Home Assistant o painel reinicia depois de `api: reboot_timeout` (60 min neste projeto); sem Wi-Fi, depois de
+> `wifi: reboot_timeout` (15 min no ESPHome). Cada reinício interrompe a regulação por pouco tempo e encerra o boost.
+> Cabeças termostáticas de radiador, se houver, precisam ficar bem acima da temperatura desejada, senão dois controladores brigam.
+> Os relés usados pelo PID precisam ser só dele: um botão físico ligado ao mesmo relé briga com o PWM.
 
 > [!WARNING]
-> The PID packages are meant to drive zone valve actuators, not the heat source.
-> Do not connect the relay to the demand input of a boiler or heat pump: the PWM cycles switch it on and off several times per hour,
-> and short cycling wears out compressors and burners.
-> The valves also close more often than with two-point control. The heating system must handle all zones being closed at once,
-> e.g. with a bypass, an overflow valve or a buffer tank, so the heat source keeps its minimum flow. Check the requirements of your heat source before using these packages.
-> Each PWM cycle with an output between 0 and 100 % switches the relay twice: up to 144 times a day with the default 20-minute period,
-> and up to 576 times a day with the shortest period (5 minutes).
-
-<!-- Separates the two alerts -->
+> O PID foi feito para acionar **atuadores de válvula de zona**, não a fonte de calor. Não ligue o relé na entrada de demanda
+> de uma caldeira ou bomba de calor: os ciclos de PWM ligam e desligam várias vezes por hora e desgastam compressores e queimadores.
+> O sistema precisa aguentar todas as zonas fechadas ao mesmo tempo (bypass, válvula de alívio ou tanque de reserva).
+> Cada ciclo entre 0 e 100 % aciona o relé duas vezes: até 144 vezes por dia com o período padrão de 20 minutos.
 
 > [!CAUTION]
-> When cooling through the floor, surfaces below the dew point collect condensation, which can damage the floor and building.
-> The PID packages do not monitor the dew point: the controllers, and the boost of the single package, open the valve regardless of humidity.
-> Cooling requires dew-point protection on the heating system side, e.g. in the heat pump or at the manifold.
-> Do not cool through the floor in humid rooms, e.g. bathrooms or kitchens: that protection measures humidity at one point only,
-> and rooms more humid than that point can still collect condensation.
-> In humid climates, the risk of condensation is higher and the protection limits the cooling capacity, so floor cooling is not recommended there.
+> Resfriar pelo piso faz superfícies abaixo do ponto de orvalho acumularem condensação, o que estraga o piso e a construção.
+> O PID não monitora o ponto de orvalho. Resfriamento exige proteção de ponto de orvalho no próprio sistema (bomba de calor ou coletor).
+> Não resfrie pelo piso em cômodos úmidos, como banheiros e cozinhas.
 
-### PID configuration
+## Fonte da temperatura
 
-The following keys are available in your `substitutions`, in addition to the common climate keys above
-(`temp_units`, `temp_min`, `temp_max`, `target_low`, `target_high`, `heat_deadband`, `heat_overrun`, `cool_deadband`, `cool_overrun`).
-In PID mode, the deadband and overrun keys of the thermostat only affect the activity shown on the display, not the relays.
+Por padrão, o termostato usa o sensor do próprio painel, com a correção de temperatura da página do dispositivo.
+Esse sensor marca mais que o real, porque o painel esquenta. Escolha uma
+[referência de calibração](blueprint.md#nspanel-temperature-sensor---calibration-reference) no blueprint para corrigir sozinho.
 
-<!-- markdownlint-disable MD013 MD033 -->
-| Key | Package | Required | Supported values | Default | Description |
-| :- | :-: | :-: | :-: | :-: | :- |
-| valve_relay | single | Optional | `1` or `2` | `1` | Relay switching the valve actuators, used for heating and cooling. |
-| pid_mode_entity | single | Optional | Entity ID in Home Assistant | `input_select.climate_mode` | Entity holding the central operating mode. |
-| pid_mode_heat_state | single | Optional | String | `Heat` | State of `pid_mode_entity` that selects heating. |
-| pid_mode_cool_state | single | Optional | String | `Cool` | State of `pid_mode_entity` that selects cooling. Any other state is ignored. |
-| pid_kp | both | Optional | Number | `0.3` | Proportional gain: output share per Kelvin of error (`0.3` = 30 %/K). Seed for the first boot only. |
-| pid_tn | both | Optional | Minutes | `180` | Integral time Tn. Seed for the first boot only; `ki` is calculated as `kp / (Tn × 60)`. |
-| pid_kd | both | Optional | Number | `0.0` | Derivative term, usually not useful for slow systems. |
-| pid_deadband | both | Optional | Number in Kelvin | `0.25` | Deadband around the setpoint. Inside it, the proportional term is disabled and the integral term is slowed down. Also in Kelvin when `temp_units` is `°F`. Seed for the first boot only. |
-| pwm_period | both | Optional | Seconds | `1200` | PWM cycle time. Seed for the first boot only. |
-| pid_min_on_time | both | Optional | Seconds, `pid_min_time_limit` to `900` | `180` | Shortest relay on-time: a shorter pulse is skipped. Not exposed to Home Assistant, see [Exposing the minimum times](#exposing-the-minimum-times). |
-| pid_min_off_time | both | Optional | Seconds, `pid_min_time_limit` to `900` | `180` | Shortest relay off-time: a shorter pause keeps the relay on. Not exposed to Home Assistant. |
-| pid_min_time_limit | both | Optional | Seconds, `1` to `900` | `60` | Lower limit of both minimum times, checked at build time. |
-| pid_starting_integral | both | Optional | `0.0` to `1.0` | `0.0` | Integral term on the first boot, e.g. the typical average output in winter, to shorten the first settling. Afterwards the integral term is restored from flash. |
-| pid_sync_interval | both | Optional | Seconds | `10` | Interval for syncing the thermostat to the controllers. |
-| pid_sample_interval | both | Optional | Seconds | `30` | Interval between controller computations. The controllers average their output over 5 computations, or 15 inside the deadband, so this sets how long that smoothing lasts. |
-| pid_boost_duration | single | Optional | Minutes | `30` | Boost duration. Seed for the first boot only. |
-| pid_boost_chip | single | Optional | `chip01` to `chip07` or `""` | `""` (none) | User chip on the home page taken over for the boost. That chip can no longer be configured in the Blueprint. |
-| pid_boost_value | single | Optional | `value01` to `value04` or `""` | `""` (none) | Value slot on the climate page showing the remaining boost time. Leave the matching **Climate page - Entity State** empty in the Blueprint, as both would write to it. |
-| pid_comfort_entity | single | Optional | Entity ID in Home Assistant | `input_number.climate_comfort` | Entity with the temperature of the `Comfort` preset, in `temp_units`. |
-| pid_eco_entity | single | Optional | Entity ID in Home Assistant | `input_number.climate_eco` | Entity with the temperature of the `Eco` preset, in `temp_units`. |
-| pid_comfort_temp | single | Optional | Number in `temp_units` | `21` (°C) or `70` (°F) | Temperature of the `Comfort` preset until `pid_comfort_entity` has reported a value. |
-| pid_eco_temp | single | Optional | Number in `temp_units` | `18` (°C) or `64` (°F) | Temperature of the `Eco` preset until `pid_eco_entity` has reported a value. |
-| pid_preset_buttons | single | Optional | `true` or `false` | `true` | Show `Comfort` and `Eco` as buttons on the climate page instead of the preset picker. |
-| pid_number_mode | both | Optional | `box` or `slider` | `box` | Input mode of the number entities in Home Assistant: type a value or use a slider. |
-| pid_name_* | both | Optional | String | English names, see below | Entity names, e.g. to localize them or to keep existing entity IDs. |
+Se a referência fica em outro ponto do cômodo e você quer que o termostato siga ela, ligue
+**Embedded Thermostat - Regulate on the Calibration Reference** no blueprint. O termostato volta para o sensor calibrado do painel quando
+a referência fica sem valor, quando o Home Assistant cai por mais de `api_stale_grace_period` (30 s), quando a referência não muda há
+2 horas (`temp_reference_max_age`) ou quando ela difere mais de 10 °C (18 °F) do sensor do painel.
 
-<!-- markdownlint-enable MD013 MD033 -->
+## Opções
 
-### PID entities
-
-After the first boot, the tuning entities are the source of the parameters (`restore_value`).
-Changes are applied immediately, without reflashing.
+Além de `temp_units`, `temp_min`, `temp_max`, `target_low`, `target_high` e das histereses (`heat_deadband`, `heat_overrun`,
+`cool_deadband`, `cool_overrun`, que no modo PID só afetam a atividade mostrada na tela):
 
 <!-- markdownlint-disable MD013 -->
-| Entity (default name) | Name key | Category | Description |
-| :- | :- | :-: | :- |
-| PID kp | `pid_name_kp` | Config | Proportional gain (`0.05` to `1.0`). Applies to both controllers. |
-| PID Tn | `pid_name_tn` | Config | Integral time in minutes (`10` to `600`). Applies to both controllers. |
-| PID PWM period | `pid_name_pwm_period` | Config | PWM cycle time in seconds (`300` to `3600`). |
-| PID Deadband | `pid_name_deadband` | Config | Deadband in Kelvin (`0.0` to `1.0`). |
-| PID Reset integral | `pid_name_reset_integral` | Config | Button resetting the integral terms of both controllers. |
-| PID Heat output | `pid_name_heat_output` | Diagnostic | Output of the heat controller (0-100 %). |
-| PID Cool output | `pid_name_cool_output` | Diagnostic | Output of the cool controller (0-100 %). |
-| PID Heat integral | `pid_name_heat_integral` | Diagnostic | Integral term of the heat controller. |
-| PID Cool integral | `pid_name_cool_integral` | Diagnostic | Integral term of the cool controller. |
-| PID Operating mode | `pid_name_mode` | Diagnostic | *Single only:* operating mode currently used by the panel. |
-| PID Boost | `pid_name_boost` | - | *Single only:* switch opening the valve fully for the boost duration, see below. |
-| PID Boost duration | `pid_name_boost_duration` | Config | *Single only:* boost duration in minutes (`5` to `240`). |
-| PID Boost end | `pid_name_boost_end` | - | *Single only:* end of the running boost as timestamp, shown as a countdown in Home Assistant; unknown while no boost is running. |
-
+| Substitution | Pacote | Padrão | O que faz |
+| :- | :-: | :-: | :- |
+| `valve_relay` | single | `1` | Relé das válvulas, para aquecer e resfriar. |
+| `heater_relay` / `cooler_relay` | dual | — | Relés de aquecer e de resfriar. |
+| `pid_mode_entity` | single | `input_select.climate_mode` | Entidade com o modo central. |
+| `pid_mode_heat_state` / `pid_mode_cool_state` | single | `Heat` / `Cool` | Estados dessa entidade que escolhem aquecer e resfriar. |
+| `pid_kp` | ambos | `0.3` | Ganho proporcional (`0.3` = 30 % por kelvin). Só vale na primeira partida. |
+| `pid_tn` | ambos | `180` | Tempo integral, em minutos. Só vale na primeira partida. |
+| `pid_kd` | ambos | `0.0` | Termo derivativo; deixe em 0 em sistemas lentos. |
+| `pid_deadband` | ambos | `0.25` | Faixa morta em kelvin em volta do alvo. Só vale na primeira partida. |
+| `pwm_period` | ambos | `1200` | Ciclo do PWM em segundos. Só vale na primeira partida. |
+| `pid_min_on_time` / `pid_min_off_time` | ambos | `180` | Tempo mínimo ligado/desligado do relé, em segundos (de `pid_min_time_limit` a 900). |
+| `pid_min_time_limit` | ambos | `60` | Limite inferior dos dois tempos mínimos. |
+| `pid_starting_integral` | ambos | `0.0` | Termo integral na primeira partida (0 a 1), para acomodar mais rápido. |
+| `pid_sync_interval` | ambos | `10` | Segundos entre as sincronizações termostato → controladores. |
+| `pid_sample_interval` | ambos | `30` | Segundos entre os cálculos dos controladores. |
+| `pid_boost_duration` | single | `30` | Duração do boost, em minutos. Só vale na primeira partida. |
+| `pid_boost_value` | single | `""` | Valor da página do clima (`value01` a `value04`) que mostra o tempo restante do boost. Deixe o mesmo valor vazio no blueprint. |
+| `pid_comfort_entity` / `pid_eco_entity` | single | `input_number.climate_comfort` / `..._eco` | Entidades com as temperaturas dos presets Conforto e Eco. |
+| `pid_comfort_temp` / `pid_eco_temp` | single | `21`/`18` °C | Temperaturas dos presets até as entidades informarem um valor. |
+| `pid_preset_buttons` | single | `true` | Conforto e Eco como botões na página do clima, em vez da lista de presets. |
+| `pid_number_mode` | ambos | `box` | Como os números aparecem no Home Assistant: `box` ou `slider`. |
+| `pid_name_*` | ambos | nomes em inglês | Nomes das entidades (por exemplo para traduzir ou manter IDs). |
 <!-- markdownlint-enable MD013 -->
 
-#### Exposing the minimum times
+## Entidades
 
-The minimum on and off times are not exposed to Home Assistant on purpose: values that are too short can damage valve actuators or the heating system.
-They are set with `pid_min_on_time` and `pid_min_off_time`, and a changed value applies after the next installation.
-If you understand the impact and want to change them from Home Assistant, expose them in your local yaml:
+Depois da primeira partida, os parâmetros vêm destas entidades (com `restore_value`), e mudanças valem na hora, sem regravar:
+
+| Entidade | O que é |
+| :- | :- |
+| PID kp, PID Tn, PID PWM period, PID Deadband | Parâmetros de ajuste. |
+| PID Reset integral | Botão que zera os termos integrais. |
+| PID Heat output / PID Cool output | Saída dos controladores (0–100 %), diagnóstico. |
+| PID Heat integral / PID Cool integral | Termos integrais, diagnóstico. |
+| PID Operating mode | *Single:* modo em uso no painel. |
+| PID Boost, PID Boost duration, PID Boost end | *Single:* boost, duração e fim do boost em andamento. |
+
+Os tempos mínimos não aparecem no Home Assistant de propósito: valores curtos demais estragam atuadores.
+Quem entende o risco pode expô-los na área de personalização:
 
 ```yaml
 number:
   - id: !extend pid_tuning_min_on_time
     internal: false
-    restore_value: true  # Keep the value set in Home Assistant across reboots
+    restore_value: true
   - id: !extend pid_tuning_min_off_time
     internal: false
     restore_value: true
 ```
 
-They then appear as `PID Min on time` and `PID Min off time` (names set by `pid_name_min_on_time` and `pid_name_min_off_time`), in seconds from `pid_min_time_limit` to `900`.
-With `restore_value: true`, the substitutions only seed the first boot, like the other tuning entities.
+## Boost (single)
 
-### PID boost (single only)
+O interruptor **PID Boost** abre a válvula toda por **PID Boost duration** minutos, ignorando o controlador
+(no modo resfriar, resfria no máximo). Na página do clima, um botão de foguete liga e desliga o boost.
+Desligar o interruptor encerra antes; ligar de novo reinicia a contagem. O boost é ignorado com o cômodo desligado e
+termina quando o cômodo desliga ou o modo muda. O sensor **PID Boost end** mostra o fim como contagem regressiva.
 
-The `PID Boost` switch opens the valve fully for `PID Boost duration` minutes, bypassing the controller.
-It differs from AHC's party mode, which raises the setpoint: the boost opens the valve fully, regardless of the setpoint.
-In cooling mode, this means full cooling.
-The controllers keep running in the background; when the boost ends, the valve is handed back to the controller of the active operating mode.
-Turning the switch off ends the boost early, turning it on again restarts the duration.
-The boost is ignored while the room is off, and it ends when the room is switched off or the operating mode changes.
-On the climate page, a rocket button starts and stops the boost.
-Optionally, the boost can also have its own chip on the home page (rocket, orange when heating, blue when cooling), in the user chip slot set by `pid_boost_chip`,
-and its remaining time can be shown in minutes next to an hourglass in the climate page value slot set by `pid_boost_value`.
-Both are driven by the panel itself and also work without Home Assistant; the slots they use are no longer available in the Blueprint.
-The climate chip keeps showing the active fire or snowflake, as the valve is open.
-The `PID Boost end` sensor holds the end time; Home Assistant shows it as a live countdown (e.g. "in 25 minutes").
-It needs a synchronized clock and stays unknown if the panel has no time from Home Assistant yet.
+## Presets (single)
 
-> [!NOTE]
-> The integral term keeps working during the boost. As the room approaches the setpoint faster,
-> it usually builds up less than without the boost, but a slight overshoot after the boost is possible.
+O pacote single oferece os presets **Comfort**, **Eco** e **Off**. Na página do clima, Conforto (sofá) e Eco (folha) são
+botões; cada um fica destacado enquanto a temperatura desejada é igual à dele. Conforto e Eco ligam o cômodo e ajustam a
+temperatura para o valor de `pid_comfort_entity` ou `pid_eco_entity`, que fica gravado para valer sem o Home Assistant.
 
-### PID presets (single only)
+O pacote dual tem os presets `Off` e `Home`. Para criar outros, veja [Presets do clima](customization.md#presets-do-clima).
 
-The single add-on offers the presets `Comfort`, `Eco` and `Off` on the climate page and in Home Assistant.
-On the climate page, `Comfort` (sofa) and `Eco` (leaf) are two buttons in the mode button row instead of the preset picker.
-A button is highlighted while the setpoint equals its temperature, so a manual change to another temperature clears the highlight.
-`Off` is the off button. Set `pid_preset_buttons: "false"` to use the preset picker instead.
-`Comfort` and `Eco` switch the room on and set the setpoint to the value of `pid_comfort_entity` or `pid_eco_entity`.
-These values are stored in flash, so the presets also work while Home Assistant is unavailable.
-When the value changes while its preset is active, the setpoint follows.
-A manual setpoint is kept when Home Assistant sends the same value again, for example after the panel reconnects.
-Until an entity has reported a value, the preset uses `pid_comfort_temp` or `pid_eco_temp`.
+## Ajuste fino
 
-When the setpoint is set to the comfort or eco value from elsewhere, e.g. by a schedule in Home Assistant, the panel marks the matching preset within `pid_sync_interval` seconds.
+A cada `pid_sample_interval`, o controlador calcula a saída somando duas partes:
 
-> [!NOTE]
-> A setpoint that matches neither value keeps the last preset marked, as ESPHome cannot unselect a preset.
+- **Proporcional (`kp`):** reage à diferença atual. Com `kp` 0,3, um cômodo 1 K abaixo do alvo soma 30 %.
+- **Integral (`Tn`):** acumula a diferença ao longo do tempo e, acomodado, representa a carga básica do cômodo.
 
-### Use with Advanced Heating Control (AHC)
+A saída vira o tempo ligado de cada ciclo: 25 % de um ciclo de 20 minutos deixa o relé 5 minutos ligado e 15 desligado.
 
-The `pid_single` add-on was designed for and tested with the [Advanced Heating Control](https://github.com/panhans/HomeAssistant) Blueprint (AHC V5) by panhans:
-AHC decides which setpoint applies when (schedules, presence, windows), and the panel turns it into a valve position on its own, also while Home Assistant is unavailable.
-The `pid_dual` add-on is not suited for AHC: AHC only sets a single target temperature, which a thermostat with two setpoints rejects.
-
-Recommended setup:
-
-- Select the panel's climate entity under **Thermostats / Climates** and set **Operation / HVAC Mode** to `heat` for comfort and eco.
-  With this add-on, `heat` means "room on"; whether the panel heats or cools follows `pid_mode_entity`, not AHC.
-  Don't use AHC's `cool` or `heat_cool` modes: the panel does not offer them, so AHC would skip it.
-- Leave **Enable Calibration** off. The panel regulates on its own temperature source, see [Temperature source](#temperature-source).
-- Use `input_number` helpers for **Comfort Temperature** and **Eco Temperature**.
-  To use different values for heating and cooling, let an automation copy the matching values into these helpers when `pid_mode_entity` changes; AHC applies them right away.
-- Set `pid_comfort_entity` and `pid_eco_entity` to the same helpers. The panel's `Comfort` and `Eco` presets then use AHC's temperatures,
-  and the preset matching the setpoint written by AHC is marked on the panel.
-- AHC does not react when the room is switched on at the panel. To apply the current setpoint right away,
-  let an automation fire AHC's `ahc_delay_event` when the panel's climate entity changes to `heat`.
-
-AHC features with this add-on:
-
-<!-- markdownlint-disable MD013 -->
-| AHC feature | Status | Note |
+| Entidade | Aumente quando | Diminua quando |
 | :- | :- | :- |
-| Thermostats / Climates, Comfort and Eco Temperature (`input_number`), HVAC mode `heat` | Tested | Basis of the setup above. |
-| Schedules | Tested | |
-| Persons, Guest Mode, Proximity, Presence Sensor, Off If Nobody Home | Expected to work | Only decide between comfort, eco and off. |
-| Party mode (timers or booleans), Force Eco Temperature | Expected to work | A number at the end of a party timer's name sets its temperature. |
-| Windows & Doors | Expected to work | Set **Window Open Temperature** to `0` (off). A temperature above 0 is a setpoint, so in cooling mode the panel would cool with the window open. |
-| Away Temperature Offset | Heating only | AHC always subtracts the offset, so in cooling mode the room is cooled more while away. |
-| Frost Protection | Heating only | Sets a low fixed temperature (e.g. 5 °C) after a long absence, which means full cooling in cooling mode. |
-| Off If Above/Below Room Temperature, Outside and Room Temperature Threshold, Aggressive mode | Heating only | AHC applies heating logic, as its HVAC mode is `heat`. |
-| Liming Protection | Heating only | Sets the maximum temperature, so the controller opens the valve; in cooling mode it stays closed. |
-| Force Max Temperature | Heating only | Same as above, without a duration. |
-| Calibration, Valve Positioning | Not applicable | Meant for TRVs; the panel regulates and drives the valve itself. |
-| `cool` / `heat_cool` HVAC modes | Not applicable | Heating and cooling are switched centrally with `pid_mode_entity`. |
+| PID kp | O cômodo demora muito para chegar ao alvo. | A temperatura oscila em volta do alvo ou a saída salta. |
+| PID Tn | O cômodo passa do ponto e oscila devagar, em horas. | Uma diferença persistente demora muito para sumir. |
+| PID PWM period | O relé deve ligar menos vezes, ou os atuadores são lentos. | O sistema reage rápido, como radiadores. |
+| PID Deadband | A saída reage nervosa a pequenas variações. | A temperatura deve ficar mais justa. |
 
-<!-- markdownlint-enable MD013 -->
+Os padrões servem para piso aquecido em contrapiso (`kp` 0,3, `Tn` 180 min, ciclo de 20 min). Radiadores costumam ir melhor
+com `kp` 0,6, `Tn` 50 min e ciclo de 10 min. Mude um valor por vez, de 30 % a 50 %, e espere um dia.
+Use **PID Reset integral** só depois de uma mudança grande (curva de aquecimento nova, por exemplo).
 
-### PID tuning
+## Exemplos
 
-#### How the output is formed
+### Uma temperatura, modo central
 
-Every `pid_sample_interval` seconds, each active controller computes an output between 0 and 100 % from two parts (with the default `pid_kd: 0`, see [Adjusting the parameters](#adjusting-the-parameters)):
-
-- **Proportional part (`kp`):** reacts to the current difference from the setpoint. With `kp` at `0.3`, a room 1 K below the setpoint adds 30 %.
-- **Integral part (`Tn`):** collects the difference over time. While the room stays too cold, it keeps rising until the output is enough.
-  Once settled, it holds the room's base load, for example "this room needs 25 % heating in winter", and the proportional part only corrects deviations.
-
-The output becomes the on-time of each PWM cycle: 25 % of a 20-minute `PID PWM period` keeps the valve relay on for 5 minutes and off for 15.
-With the default minimum times of 3 minutes, an output below 15 % of a 20-minute period skips the pulse, and an output above 85 % keeps the relay on for the whole cycle.
-The integral part makes up for skipped pulses over the following cycles, so the room still settles; the diagnostic outputs show the controller output, not the relay.
-
-#### Reading the diagnostic entities
-
-- **PID Heat output** / **PID Cool output** move around the base load once the room has settled.
-- **PID Heat integral** / **PID Cool integral** change slowly, over hours. For underfloor heating in winter, 20 % to 40 % is typical; in mild weather it drops close to 0.
-  The cool integral is negative (`-100 %` to `0 %`), so read it by its magnitude: about `-20 %` to `-40 %` is a typical cooling base load.
-  **PID Cool output** is shown as a positive duty, like the heat output.
-- An output close to 100 % for hours, or an integral stuck at 100 % (`-100 %` when cooling), means the system cannot keep up:
-  the flow temperature is too low (too high when cooling), or the setpoint too high for the heating system (too low for cooling).
-- When heating, a very low output and an integral close to 0 while the room is warm enough means the flow temperature is too high.
-  When cooling, a very low output and an integral close to 0 while the room is cool enough means the flow temperature is too low.
-  With a weather-compensated flow temperature, adjust the heating (or cooling) curve rather than the controller.
-
-#### Adjusting the parameters
-
-<!-- markdownlint-disable MD013 -->
-| Entity | Raise it when | Lower it when |
-| :- | :- | :- |
-| PID kp | The room reaches the setpoint very slowly. | The temperature swings up and down around the setpoint, or the output jumps. |
-| PID Tn | The room overshoots and swings slowly, over hours. | A lasting difference from the setpoint takes very long to disappear. |
-| PID PWM period | The relay should switch less often, or the valve actuators are slow (thermal actuators take a few minutes to open). | The system reacts fast, as radiators do. |
-| PID Deadband | The output reacts nervously to small temperature changes. | The temperature should be held more tightly. |
-| `pid_min_on_time` / `pid_min_off_time` | The valve actuators need longer to open or close, or the relay should switch less often. | The actuators react fast, or a short `PID PWM period` skips too many pulses. Keep their sum well below the period. |
-
-<!-- markdownlint-enable MD013 -->
-
-Use **PID Reset integral** only after a major change, such as a new heating curve or a different room setup: the learned base load is lost and takes hours to build up again.
-
-As a starting point, the defaults suit underfloor heating in screed (`kp` `0.3`, `Tn` 180 minutes, 20-minute PWM period).
-Radiators react faster and usually work better with about `kp` `0.6`, `Tn` 50 minutes and a 10-minute PWM period, as in the [dual setpoints example](#example-dual-setpoints).
-With a 10-minute period, the default 3-minute minimum times skip outputs below 30 % and keep the relay on above 70 %; lower them if the valve actuators allow it.
-Leave `pid_kd` at `0`: the derivative part reacts to how fast the temperature changes, which does not help slow systems and amplifies sensor noise.
-
-#### Tuning procedure
-
-1. Start with the defaults and leave them for one or two days. A slow system reacts over hours, so every change needs time to show its effect.
-2. Watch the room temperature and the controller output together, for example in a Home Assistant history graph.
-3. Change only one value at a time, by about 30 % to 50 %, and wait another day.
-4. Aim for a temperature within about ±0.3 K of the setpoint and an output that moves calmly around the base load, without jumping between 0 % and 100 %.
-
-Typical patterns:
-
-- **Slow waves over several hours around the setpoint:** `kp` too high or `Tn` too short. Lower `kp` first.
-- **The room stays below the setpoint for a long time, then creeps up:** `Tn` too long.
-- **The output jumps every few minutes:** the deadband is too small or `kp` too high.
-- **Slightly too warm after each morning heat-up:** usually the heat stored in the screed. A somewhat longer `Tn` or lower `kp` helps, but some overshoot is normal with screed.
-
-Avoid smoothing filters on the temperature sensor with time windows longer than one minute; they delay the reaction of an already slow system.
-
-### Example: single setpoint with central operating mode
-
-Home Assistant (e.g. in a package):
+No Home Assistant:
 
 ```yaml
 input_select:
   climate_mode:
-    name: Climate operating mode
+    name: Modo do clima
     options:
       - Heat
       - Cool
 ```
 
-Panel:
+No painel:
 
 ```yaml
 substitutions:
-  # Settings - Editable values
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-
-  ## Add-on climate PID
   valve_relay: "1"
   pid_mode_entity: input_select.climate_mode
 
-# Customization area
-##### My customization - Start #####
-##### My customization - End #####
-
-# Basic and optional configurations
 packages:
   remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
+    url: https://github.com/victorvcunha/nspanel-essential
     ref: latest
     refresh: 300s
     files:
-      - nspanel_esphome.yaml # Basic package
-      - esphome/nspanel_esphome_addon_climate_pid_single.yaml
+      - nspanel_esphome.yaml
+      - nspanel_esphome_addon_climate_pid_single.yaml
 ```
 
-### Example: dual setpoints
+### Duas temperaturas (radiadores)
 
 ```yaml
 substitutions:
-  # Settings - Editable values
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-
-  ## Add-on climate PID
   heater_relay: "1"
   cooler_relay: "2"
-  pid_kp: "0.6"   # Radiators react faster than underfloor heating
+  pid_kp: "0.6"
   pid_tn: "50"
   pwm_period: "600"
 
-# Customization area
-##### My customization - Start #####
-##### My customization - End #####
-
-# Basic and optional configurations
 packages:
   remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
+    url: https://github.com/victorvcunha/nspanel-essential
     ref: latest
     refresh: 300s
     files:
-      - nspanel_esphome.yaml # Basic package
-      - esphome/nspanel_esphome_addon_climate_pid_dual.yaml
+      - nspanel_esphome.yaml
+      - nspanel_esphome_addon_climate_pid_dual.yaml
 ```
 
+O pacote single também funciona com o blueprint [Advanced Heating Control](https://github.com/panhans/HomeAssistant):
+use o modo `heat` no AHC e aponte `pid_comfort_entity`/`pid_eco_entity` para os mesmos `input_number` de conforto e eco do AHC.

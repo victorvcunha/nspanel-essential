@@ -1,382 +1,110 @@
-# Add-on: Upload TFT
+# Addon: gravação do TFT
 
-## Description
-
-This add-on enables your panel to upload TFT firmware files to the Nextion display,
-either automatically after boot or manually via a button in Home Assistant.
-
-The Nextion display has its own controller, memory, and firmware.
-The UI elements and firmware are compiled into a TFT file which must be loaded
-onto the display for proper functionality.
-This add-on handles downloading the TFT file from a remote server (or a local URL)
-and transferring it to the display over serial.
+A tela Nextion tem controlador, memória e firmware próprios. A interface (páginas, imagens, fontes) é compilada num
+arquivo `.tft` que precisa ser gravado na tela. Este addon baixa o `.tft` de um servidor HTTP/HTTPS e grava na tela pela serial,
+sozinho depois da partida ou pelo botão **Update TFT display** no Home Assistant.
 
 > [!NOTE]
-> This add-on is **included by default** when using the standard `nspanel_esphome.yaml` package.
-> You only need to reference it explicitly if you are using
-> [granular package selection](install.md#granular-package-selection)
-> or if you previously removed it.
+> O addon já vem no pacote padrão `nspanel_esphome.yaml`. Só é preciso listá-lo à mão quem escolhe os pacotes um a um
+> (`esphome/nspanel_esphome_addon_upload_tft.yaml`, depois do core e do standard).
 
-### How it works
+## Como funciona
 
-When the device boots and connects to Home Assistant, a version check compares
-the current TFT version on the display with the firmware version.
-The TFT files of each release carry the same version as the firmware and the Blueprint,
-so any difference means the TFT does not belong to the firmware running on the panel.
-Depending on your configuration, the add-on will either:
+Na partida, o firmware compara a versão do `.tft` gravado na tela com a sua própria. O `.tft` de cada release tem a mesma
+versão do firmware e do blueprint, então qualquer diferença quer dizer que o `.tft` não é o deste firmware.
 
-1. **Automatically upload** the matching TFT file after a configurable wait period, or
-2. **Wait for a manual trigger** via the "Update TFT display" button in Home Assistant.
+O endereço do arquivo é decidido assim:
 
-The TFT file URL is resolved in this order:
+1. Se `nextion_update_url` estiver preenchido, ele é usado como está.
+2. Senão, o endereço é `nextion_update_base_url` + `/nspanel_portrait.tft`. O padrão de `nextion_update_base_url` é
+   `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/v<versão do firmware>/hmi`, ou seja,
+   o `.tft` da mesma release do firmware.
 
-1. If `nextion_update_url` is set in your substitutions → use it as-is, bypassing all other logic
-2. Otherwise → build the URL automatically from the **Display model** selector and the current
-   firmware version
-
-> [!IMPORTANT]
-> The **Display model** selector (under **Configuration** on your device's page in Home Assistant)
-> serves two purposes: it determines which TFT file is downloaded during an upload, and it
-> configures the panel's runtime behavior (touch calibration, button layout, display orientation).
-> Always keep it set to the option matching your physical hardware.
-
-## Installation
-
-This add-on is already part of the default `nspanel_esphome.yaml` package,
-so most users do not need to change anything.
-
-If you are using granular package selection, add the reference to the
-`addon_upload_tft` file in your ESPHome settings in the `packages` section,
-after the core and standard packages:
-
-```yaml
-substitutions:
-  # Settings - Editable values
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
-
-  # Add-on configuration (if needed)
-  ## Upload TFT
-  upload_tft_automatically: true
-
-# Customization area
-##### My customization - Start #####
-##### My customization - End #####
-
-# Basic and optional configurations
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml # Basic package (already includes this add-on)
-      # Optional advanced and add-on configurations
-      # - esphome/nspanel_esphome_addon_display_light.yaml
-```
-
-If you use granular package selection (individual files instead of `nspanel_esphome.yaml`),
-add the Upload TFT package explicitly:
-
-```yaml
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - esphome/nspanel_esphome_core.yaml
-      - esphome/nspanel_esphome_standard.yaml
-      - esphome/nspanel_esphome_addon_upload_tft.yaml  # Upload TFT add-on
-```
-
-## Configuration
-
-The following keys are available to be used in your `substitutions`:
+## Opções
 
 <!-- markdownlint-disable MD013 -->
-| Key | Required | Supported values | Default | Description |
-| :- | :-: | :-: | :-: | :- |
-| `upload_tft_automatically` | Optional | `true` or `false` | `true` | When enabled, the device will automatically upload the TFT file when a version mismatch is detected after boot. When disabled, you must manually press the "Update TFT display" button in Home Assistant. |
-| `upload_tft_wait_ms_after_setup` | Optional | Positive integer (milliseconds) | `65432` (~65 s) | Time to wait after display setup completes before starting an automatic TFT upload. This delay allows the system to stabilize after boot. Reduce for faster updates; increase if you experience boot instability. |
-| `tft_upload_http_timeout` | Optional | Duration (e.g. `10s`, `30s`) | `10s` | How long to wait for the HTTP server to respond while downloading the TFT file. Raise this when the file is served over a slow or congested network, or by a busy Home Assistant instance. |
-| `tft_upload_watchdog_timeout` | Optional | Duration (e.g. `15s`, `45s`) | `15s` | How long the upload may stall before the watchdog aborts the transfer. Keep it above `tft_upload_http_timeout`, otherwise the watchdog aborts before a slow request has a chance to complete. |
-| `nextion_update_base_url` | Optional | Valid HTTP/HTTPS base URL | `https://raw.githubusercontent.com/edwardtfn/NSPanel-Easy/v${version}/hmi` | Base URL used when building the TFT download URL automatically. Override this to host TFT files on a local server while still benefiting from automatic model and version selection. |
-| `nextion_update_url` | Optional | Valid HTTP/HTTPS URL | _(empty)_ | Full URL override for the TFT file. When set, this takes absolute priority. The model selector and version logic are completely bypassed and this URL is used as-is. Use only when you need full control over the TFT source, such as for custom TFT files. See [important note below](#nextion_update_url-behaviour). |
-| `include_action_upload_tft` | Optional | `true` or `false` | `false` | When set to `true`, registers the `upload_tft` API action, allowing the TFT upload to be triggered from Home Assistant scripts or automations via `esphome.<panel>_upload_tft`. Disabled by default to reduce memory usage at boot. See [important note below](#include_action_upload_tft-behaviour). |
-| `include_button_scan_baud_rate` | Optional | `true` or `false` | `false` | When set to `true`, registers a "Scan baud rate" diagnostic button that probes all Nextion-supported baud rates to find a working rate, then triggers a TFT upload at the discovered rate. Useful for recovering panels that cannot communicate at the configured rate. See [important note below](#include_button_scan_baud_rate-behaviour). |
+| Substitution | Padrão | O que faz |
+| :- | :-: | :- |
+| `upload_tft_automatically` | `true` | Grava o `.tft` sozinho quando a versão não bate. Com `false`, só pelo botão **Update TFT display**. |
+| `upload_tft_wait_ms_after_setup` | `65432` (~65 s) | Espera depois da partida da tela antes da gravação automática. |
+| `tft_upload_http_timeout` | `10s` | Tempo de espera pela resposta do servidor. Aumente em redes lentas. |
+| `tft_upload_watchdog_timeout` | `15s` | Tempo que a gravação pode ficar parada antes de ser abortada. Deixe acima do `tft_upload_http_timeout`. |
+| `nextion_update_base_url` | release deste repositório | Pasta de onde o `.tft` é baixado (sem `/` no fim). |
+| `nextion_update_url` | vazio | Endereço completo de um `.tft`. Tem prioridade sobre tudo. |
+| `include_action_upload_tft` | `false` | Registra a ação `upload_tft` na API, para gravar a partir de scripts. |
+| `include_button_scan_baud_rate` | `false` | Cria o botão de diagnóstico **Scan baud rate**, que procura a velocidade da tela e grava o `.tft`. |
 <!-- markdownlint-enable MD013 -->
 
-### `nextion_update_url` behaviour
-
 > [!WARNING]
-> Setting `nextion_update_url` disables all automatic URL management. The **Display model**
-> selector is still used for runtime behavior (touch calibration, button layout), but the
-> TFT file downloaded will always be the one at the URL you specified, regardless of which
-> model is selected or which version is current. You are responsible for keeping this URL
-> pointing to a compatible and up-to-date TFT file.
+> Com `nextion_update_url`, o firmware sempre grava o arquivo desse endereço, seja qual for a versão.
+> Manter esse arquivo compatível com o firmware fica por sua conta. Um `.tft` do NSPanel Easy não funciona com o NSPanel Essential.
 
-When `nextion_update_url` is left empty (the default), the add-on builds the download URL
-automatically from the selected **Display model** and the current firmware version. This is
-the recommended configuration for most users.
+## Exemplos
 
-### `include_action_upload_tft` behaviour
-
-> [!NOTE]
-> This substitution was introduced to address boot-time memory exhaustion on devices running
-> memory-intensive configurations (e.g. Bluetooth Proxy). Registering API actions consumes
-> heap memory at boot; disabling unused actions recovers that memory.
-
-When set to `false` (the default), the `upload_tft` API action is not registered.
-All other functionality of this add-on remains fully operational: automatic TFT upload on
-version mismatch, the "Update TFT display" button in Home Assistant, and the boot baud
-rate scan are all unaffected.
-
-Set this to `true` only if you need to trigger TFT uploads programmatically from Home
-Assistant scripts or automations using the `esphome.<panel>_upload_tft` service call.
-
-> [!IMPORTANT]
-> If you were previously calling `esphome.<panel>_upload_tft` from an automation or script,
-> add `include_action_upload_tft: true` to your substitutions to restore that behaviour.
-> This is a breaking change introduced to improve boot stability on memory-constrained devices.
-
-### `include_button_scan_baud_rate` behaviour
-
-> [!NOTE]
-> The boot process automatically scans baud rates when the display does not respond at
-> the configured rate within a couple of minutes (see [Boot baud rate scan](#boot-baud-rate-scan)
-> below). The diagnostic button described here is a manual fallback for cases where the
-> automatic scan did not run, did not succeed, or where you want to force a rescan
-> without rebooting the panel.
-
-When set to `true`, this add-on exposes a "Scan baud rate" button. Pressing it:
-
-1. Power-cycles the Nextion display
-2. Probes each Nextion-supported baud rate for a response
-3. On success, switches the ESP UART to the discovered rate and starts a TFT upload
-
-### Display model options
-
-This add-on extends the **Display model** selector with additional options beyond the hardware
-models defined in the base firmware:
-
-| Option | TFT file | Notes |
-| --- | --- | --- |
-| NSPanel EU | `nspanel_landscape.tft` | Standard EU hardware |
-| NSPanel US | `nspanel_portrait.tft` | Standard US hardware (portrait) |
-| NSPanel US Landscape | `nspanel_landscape.tft` | US hardware mounted in landscape |
-| NSPanel US Landscape (buttons on the left) | `nspanel_landscape_left.tft` | US hardware mounted in landscape, rotated to have the buttons on the left |
-| NSPanel Blank | `nspanel_blank.tft` | First-time installation only. See [NSPanel Blank](nspanel_blank.md) |
-
-> [!NOTE]
-> The file names describe the orientation of the screen, not of the panel.
-> The EU panel is taller than it is wide, but its screen is landscape, so it uses `nspanel_landscape.tft`.
-> The portrait file is for the US panel only; on an EU panel it shows a rotated display.
-
-### Example: Automatic updates with a longer wait time
+### Só gravação manual
 
 ```yaml
 substitutions:
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
-
-  # Upload TFT configuration
-  upload_tft_automatically: true
-  upload_tft_wait_ms_after_setup: 120000  # Wait 2 minutes after setup instead of ~65s
-
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml
-```
-
-### Example: Manual updates only
-
-```yaml
-substitutions:
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
-
-  # Disable automatic TFT upload
   upload_tft_automatically: false
-
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml
 ```
 
-### Example: Using a locally hosted TFT file
+### Servir o `.tft` pelo Home Assistant
 
-Use `nextion_update_url` only when you need to serve a custom or locally hosted TFT file.
-For standard setups, the automatic URL resolution based on the **Display model** selector
-is recommended instead.
+Útil quando o painel não alcança o GitHub, ou para testar um `.tft` próprio.
 
-```yaml
-substitutions:
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
+1. Baixe o `nspanel_portrait.tft` da [release](https://github.com/victorvcunha/nspanel-essential/releases) da mesma versão
+   do firmware (ou use o seu `.tft`).
+2. Copie para `/config/www/nspanel/` no Home Assistant. Essa pasta é servida em `/local/`.
+   Se acabou de criar a pasta `www`, reinicie o Home Assistant uma vez.
+3. No YAML do painel, aponte para a pasta ou para o arquivo:
 
-  # Use a locally hosted TFT file - bypasses automatic model and version selection
-  nextion_update_url: "http://homeassistant.local:8123/local/nspanel_landscape.tft"
+   ```yaml
+   substitutions:
+     # A pasta: o firmware acrescenta /nspanel_portrait.tft
+     nextion_update_base_url: "http://192.168.1.10:8123/local/nspanel"
+     # ou o arquivo exato (tem prioridade):
+     # nextion_update_url: "http://192.168.1.10:8123/local/nspanel/nspanel_portrait_custom.tft"
+   ```
 
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml
-```
+4. Instale o firmware.
 
-### Example: Using a local base URL with automatic model selection
+Prefira HTTP e o IP do Home Assistant: HTTPS e DNS às vezes atrapalham a gravação.
+A cada atualização do firmware, troque antes o arquivo da pasta pelo da versão nova: a versão não faz parte do endereço local.
 
-If your panels cannot reach GitHub (for example, `raw.githubusercontent.com` times out), host the TFT files on your Home Assistant
-and override `nextion_update_base_url` instead of `nextion_update_url`. This keeps the automatic selection of the TFT file based on the **Display model**:
+## Gravação automática
 
-1. Download the TFT files of the firmware version you install on your panel from the `hmi` folder of the matching
-   [release](https://github.com/edwardtfn/NSPanel-Easy/releases). See [Display model options](#display-model-options) for the file used by each model:
-   for example, `nspanel_landscape.tft` for the EU panel and `nspanel_portrait.tft` for the US panel.
-2. Copy them to `/config/www/nspanel-easy/` on your Home Assistant, without changing them: the panel gets exactly the files of the release.
-   Home Assistant serves this folder at `/local/` without any extra configuration.
-   If you created the `www` folder now, restart Home Assistant once: it only serves `/local/` when that folder exists at its start.
-3. Set `nextion_update_base_url` in your panel's YAML, as in the example below, without a trailing slash (`/`).
-   Replace `homeassistant.local:8123` with the address and port of your Home Assistant.
-   Prefer HTTP and your Home Assistant's IP address if HTTPS or DNS cause problems.
-   If your YAML also sets `nextion_update_url`, remove it: it takes priority over `nextion_update_base_url`.
-4. Install the firmware. With `upload_tft_automatically` (on by default), the panel then updates its TFT on its own.
-   Press **Update TFT display** on the device's page in Home Assistant only if the automatic upload is disabled or did not happen.
-5. Every time you update the firmware, first download the TFT files of the new version to the same folder, replacing the old ones, and only then install the firmware.
-   The firmware version is not part of the local URL, so the files must match the version being installed.
-   For a TFT of another version, the automatic upload runs at most 3 times per firmware version: if it uploads old files, replace them and press **Update TFT display**.
-   A TFT older than the minimum version the firmware requires is uploaded again at every start, until the files are replaced.
+Com `upload_tft_automatically: true`, o painel:
 
-```yaml
-substitutions:
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
+1. Parte e se conecta ao Home Assistant.
+2. Lê a versão do `.tft` da tela e compara com a do firmware.
+3. Se forem diferentes, espera `upload_tft_wait_ms_after_setup` e começa a gravação.
 
-  # Mirror the TFT files locally and point to your server (no trailing slash)
-  nextion_update_base_url: "http://homeassistant.local:8123/local/nspanel-easy"
+Um `.tft` mais antigo que o mínimo exigido pelo firmware é sempre regravado. Um `.tft` que só tem versão diferente
+(mas atende ao mínimo) é regravado no máximo 3 vezes por versão do firmware, e não mais depois de uma gravação bem-sucedida.
+Assim um `.tft` próprio, que nunca bate com a versão, não é regravado a cada partida.
+O botão **Update TFT display** sempre grava.
 
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml
-```
+## Gravação manual
 
-## Updating the TFT
+1. Em **Configurações** > **Dispositivos e serviços** > **ESPHome**, abra o painel.
+2. Em **Configurar**, aperte **Update TFT display**.
 
-### Automatic updates
+A tela mostra a barra de progresso e o painel reinicia no fim. Não desligue durante a gravação.
 
-When `upload_tft_automatically` is set to `true` (the default), the device will:
+## Memória
 
-1. Boot and connect to Home Assistant.
-2. Receive the current TFT version from the display.
-3. Compare it with the firmware version.
-4. If the versions differ, wait for the configured delay
-   (`upload_tft_wait_ms_after_setup`) after display setup completes.
-5. Automatically start the TFT upload.
+A gravação precisa de bastante memória livre. Com o [proxy Bluetooth](addon_bluetooth_proxy.md), o addon para o Bluetooth
+e libera a memória dele antes de gravar (cerca de 3 segundos a mais); o painel reinicia no fim e o Bluetooth volta.
+Se não conseguir liberar, o log mostra `Bluetooth memory release failed` e a gravação é tentada mesmo assim.
 
-A TFT older than the minimum version required by the firmware is always updated.
-A TFT that only differs from the firmware version, but still meets that minimum,
-is updated at most 3 times for each firmware version, and not again after a successful
-upload for that firmware version. This keeps a TFT that never matches the firmware
-(e.g. a custom TFT set with `nextion_update_url`, or one uploaded manually) from
-being uploaded on every boot. Updating the firmware starts the count again, and the
-"Update TFT display" button always uploads, whatever the count.
+## Procura da velocidade da serial
 
-A TFT built from the `dev` branch carries the development version `9999.99.9` and is never
-replaced automatically.
+Se a tela não responde na velocidade configurada (921600 bps) em alguns minutos depois da partida, o painel testa todas as
+velocidades da Nextion até achar a que responde. Isso recupera painéis com gravação interrompida, com o firmware da Sonoff
+(9600 ou 115200 bps) ou com a velocidade mudada à mão. Achando, o painel grava o `.tft`, que volta a impor a velocidade padrão.
+Não achando, desliga e liga a tela e tenta de novo.
+Veja também [UART da tela](hw_uart.md).
 
-> [!NOTE]
-> The wait period exists to prevent the TFT upload from starting before the boot process
-> has fully completed, as early uploads have been reported to cause issues on some devices.
-> During this time the panel may not behave as expected, since the display is running
-> an incompatible TFT version.
->
-> If you prefer not to wait, you can press the "Update TFT display" button in Home Assistant
-> at any time to trigger an immediate upload, bypassing the remaining wait.
+## Problemas
 
-### Manual updates
-
-To manually trigger a TFT upload:
-
-1. Go to **Settings** > **Devices & services** > **ESPHome** and select your panel.
-2. Under **Configuration**, verify that **Display model** is set to the option matching
-   your physical hardware.
-3. Press the "Update TFT display" button.
-4. The display will start the update process and the device will restart when complete.
-
-## Memory considerations
-
-The TFT upload process requires a significant amount of free memory on the ESP32.
-If Bluetooth is enabled (e.g. with the [Bluetooth Proxy add-on](addon_bluetooth_proxy.md)),
-this add-on stops the Bluetooth stack and releases its memory before the upload starts,
-so both can be enabled at the same time.
-Before that, it stops the Bluetooth scan and closes the connections the Bluetooth proxy holds for Home Assistant,
-which adds about 3 seconds to the preparation. The panel restarts after the upload, restoring Bluetooth.
-If the memory cannot be released, the log shows `Bluetooth memory release failed` and the upload is still attempted.
-
-Other memory-intensive customizations may still cause the upload to fail due to insufficient memory.
-In such cases, see the [Memory Optimization](install.md#memory-optimization-strategies)
-section in the installation guide.
-
-## Boot baud rate scan
-
-If the display does not respond at the configured baud rate (default 921600 bps) within
-a couple of minutes of boot, the panel automatically scans all Nextion-supported baud rates to
-find one where the display answers. This recovers panels in the following situations:
-
-- A previous TFT upload was interrupted, leaving the display at an unexpected rate
-- The display is running stock or legacy firmware (typically 9600 or 115200 bps)
-- A user manually changed the rate via Nextion commands
-
-When the scan finds a working rate, the panel continues operating at that rate for
-the current session and triggers a TFT upload. The new TFT enforces the configured
-rate on its next boot, so subsequent boots return to the configured rate automatically.
-
-If the scan finds no responsive rate, the panel power-cycles the display and repeats
-the wait-and-scan cycle indefinitely.
-
-The same scan runs when a TFT upload starts while the display is not responding, so
-the upload is sent at the rate the display is actually using. If no rate answers, the
-upload is aborted and the panel restarts.
-
-The scan typically completes within seconds for known-good displays. Probe timing can
-be tuned via the `BAUD_RATE_PROBE_MS` substitution (default 1500 ms per rate).
-See the [Hardware UART configuration](hw_uart.md) for details.
-
-## Troubleshooting
-
-For common TFT transfer issues and solutions, see the
-[TFT Transfer Troubleshooting Guide](tft_upload.md).
+Veja [Problemas na gravação do TFT](tft_upload.md).

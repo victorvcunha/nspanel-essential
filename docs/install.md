@@ -1,789 +1,177 @@
-# Getting Started with NSPanel HA Blueprint
+# Instalação
 
-Welcome to this setup guide, a community-driven approach to integrating NSPanel into your smart home.
-This guide is designed to be user-friendly, aiming to assist users who have a basic understanding of Home Assistant and ESPHome.
-While it's crafted to be accessible at all levels, a foundational knowledge in smart home automation will help you make the most of it.
+Este guia instala o NSPanel Essential num **Sonoff NSPanel US** montado em pé (botões abaixo da tela),
+partindo do zero ou do firmware original da Sonoff.
+Se o painel já roda o NSPanel Easy, siga o guia [Migrar do NSPanel Easy](migracao_nspanel_easy.md), que é mais curto.
 
-Whether you're taking your first steps in customizing your smart home or you're an enthusiast looking to further personalize your setup, this guide provides essential tools and instructions.
-Let’s embark on this journey together to create a smart home that’s uniquely yours.
+> [!IMPORTANT]
+> O NSPanel Essential só funciona no NSPanel US em pé (tela Nextion NX4832F035).
+> O modelo EU, o US deitado (paisagem) e o NSPanel Blank não são suportados.
 
-<!-- markdownlint-disable MD028 -->
-> [!TIP]
-> For troubleshooting TFT transfer issues, the most popular topic for new users, please consult our [TFT Transfer Troubleshooting Guide](tft_upload.md).
+A instalação tem três partes, que precisam estar sempre na mesma versão:
 
-> [!NOTE]
-> We encourage users with absolute beginner-level knowledge in Home Assistant, ESPHome, or YAML editing to familiarize themselves with the basics of these platforms.
-> Our community is here to support, but please note that this guide may not cover the fundamental aspects of Home Assistant and ESPHome extensively.
+1. **Firmware** (ESPHome), instalado pelo ESPHome Device Builder.
+2. **Interface** (arquivo `.tft` da tela Nextion), que o próprio firmware baixa e grava na tela.
+3. **Blueprint** do Home Assistant, que envia as configurações ao painel.
 
-> [!NOTE]
-> Some images or instructions on this guide might be slightly different due to different configurations depending on your ESPHome and Home Assistant implementation or versions.
->
-> If you find something that is not understandable or needs to be updated, please let us know.
-> You can create an issue reporting this, or fix it yourself and submit a [Pull Request](https://github.com/edwardtfn/NSPanel-Easy/pulls) to this repository.
-<!-- markdownlint-enable MD028 -->
+## O que é preciso
 
-## Summary
+- Home Assistant com o **ESPHome Device Builder** (o add-on ESPHome) na versão mínima indicada em
+  [Compatibilidade de versões](version_compatibility.md).
+- Para a primeira gravação: um adaptador USB-serial TTL de **3,3 V**, fios jumper e uma chave de fenda.
+  Depois disso, todas as atualizações são feitas pela rede (OTA).
 
-- [Preparation](#preparation)
-- [ESPHome Firmware](#esphome-firmware)
-  - [Preparing the ESPHome Environment](#preparing-the-esphome-environment)
-  - [Setting Up a Device on ESPHome Dashboard](#setting-up-a-device-on-esphome-dashboard)
-  - [Flashing the Device for the First Time](#flashing-the-device-for-the-first-time)
-  - [Integrating Your Panel to Home Assistant](#integrating-your-panel-to-home-assistant)
-  - [Making Changes Over The Air (OTA)](#making-changes-over-the-air-ota)
-  - [Updating Your NSPanel Firmware](#updating-your-nspanel-firmware)
-- [Upload TFT](#upload-tft)
-  - [Select the Right File](#select-the-right-file)
-  - [Uploading to Nextion](#uploading-to-nextion)
-  - [Troubleshooting TFT Transfer Issues](#troubleshooting-tft-transfer-issues)
-- [Blueprint](#blueprint)
-  - [Importing the Blueprint](#importing-the-blueprint)
-  - [Creating an Automation](#creating-an-automation)
-  - [Editing Automation Settings](#editing-automation-settings)
-  - [Keeping the Panel Events Out of the Recorder (Optional)](#keeping-the-panel-events-out-of-the-recorder-optional)
-- [How to Handle Multiple Panels](#how-to-handle-multiple-panels)
-- [Advanced Configuration for ESPHome and Home Assistant Experts](#advanced-configuration-for-esphome-and-home-assistant-experts)
-- [Additional Tips and Resources](#additional-tips-and-resources)
+## 1. Criar o dispositivo no ESPHome
 
-------
-
-## Preparation
-
-Start by ensuring you have all the necessary tools and files.
-This includes your NSPanel device, a stable internet connection, and access to your Home Assistant instance.
-
-If flashing it for the first time, please look for additional preparation and tools on the
-[Flashing the device for the first time](#flashing-the-device-for-the-first-time) section later in this guide.
-
-## ESPHome Firmware
-
-### Preparing the ESPHome Environment
-
-To flash your NSPanel, ESPHome firmware is required.
-ESPHome can be integrated into your setup in various ways, including as a Home Assistant add-on or through a local installation on your computer.
-This guide is based on using the ESPHome dashboard, which is available in all standard implementations.
-
-> [!NOTE]
-> 4GB of memory are recommended if you are installing ESPHome as a Home Assistant add-on.
-Therefore, a RasPi 4 with 4GB RAM is the minimum if you are using a Raspberry Pi.
-A manual installation requires at least 2GB of memory and 500MB of swap space or 3GB of memory.
-With less memory the compiler will crash!
-
-- **Installing ESPHome as a Home Assistant Add-On**: For seamless integration with Home Assistant, ESPHome can be installed as an add-on.
-This method provides an easy-to-navigate interface and direct integration with your Home Assistant setup.
-For detailed instructions on this installation method, refer to [Getting Started with ESPHome and Home Assistant](https://esphome.io/guides/getting_started_hassio/).
-
-- **Manual Installation of ESPHome**: A manual installation on your computer might be preferred
-if your Home Assistant's host is resource-limited and struggles with compiling ESPHome projects.
-Standalone installations on a normal computer typically offer faster and more efficient compiling.
-This method is ideal if you're working with a system that doesn't support Home Assistant add-ons or if you prefer a separate management environment for your ESPHome devices.
-Detailed steps for a manual installation can be found in the guide [Installing ESPHome Manually](https://esphome.io/guides/installing_esphome.html).
-
-### Setting Up a Device on ESPHome Dashboard
-
-Follow these steps to add a new device in the ESPHome Dashboard:
-
-1. Click the **+ New Device** button.
-
-2. Enter a unique name for your new ESPHome device.  
-   ![New Device Name](pics/ha_esphome_dashboard_new_device_01.png)
-
-3. Select **ESP32** as the device type.  
-   ![Select ESP32](pics/ha_esphome_dashboard_new_device_02.png)
-
-4. Click **Skip** as we're not starting the installation yet.  
-   ![Skip Installation](pics/ha_esphome_dashboard_new_device_03.png)
-
-5. Locate your newly created device in the ESPHome Dashboard and click **Edit**.  
-   ![Edit Device](pics/ha_esphome_dashboard_new_device_04.png)
-
-6. Copy the API encryption `key:` value and add it to your secrets file (e.g. as `api_encryption_key_panel_1`).
-   If the value is already a `!secret` reference, the key is already in your secrets file: use that secret name in step 8 instead.
-   It encrypts the communication with Home Assistant and the OTA updates.
-   Only the key is needed: the `api:` block itself is provided by this project.
-   ![API Section](pics/ha_esphome_dashboard_new_device_05.png)
-
-   which can be edited clicking `secrets` at the top right of your ESPHome menu.
-
-   ![API Section](pics/ha_esphome_dashboard_new_device_05c.png)
-
-7. Note the device name at the beginning of the file under `esphome`.  
-   ![Device Name](pics/ha_esphome_dashboard_new_device_05b.png)
-
-8. Clear all existing content and paste the following YAML configuration:
+1. No ESPHome Device Builder, clique em **+ New Device**, dê um nome ao painel, escolha **ESP32** e clique em **Skip**.
+   ![Novo dispositivo](pics/ha_esphome_dashboard_new_device_01.png)
+2. Clique em **Edit** no dispositivo criado e copie o valor de `key:` da seção `api:`.
+   Guarde essa chave no arquivo de segredos (botão **Secrets**, no alto à direita), por exemplo como
+   `api_encryption_key_painel_1`. Cada painel deve ter a sua.
+   ![Chave da API](pics/ha_esphome_dashboard_new_device_05.png)
+3. Apague todo o conteúdo do arquivo e cole a configuração abaixo, trocando o nome do painel:
 
    ```yaml
    substitutions:
-     # Settings - Editable values
-     device_name: "YOUR_NSPANEL_NAME"
-     friendly_name: "Your panel's friendly name"
+     device_name: "nspanel_sala"           # Nome do dispositivo (o mesmo do passo 1)
+     friendly_name: "Interruptor da Sala"  # Nome que aparece no Home Assistant e no resumo
      wifi_ssid: !secret wifi_ssid
      wifi_password: !secret wifi_password
-     api_encryption_key: !secret api_encryption_key_panel_1  # The key from step 6
-     ota_encryption: true                                    # Encrypt the OTA updates with the API encryption key
-     language: en                                            # Language code - see docs/localization.md for all supported codes
-     boot_sound: false
-     # Add-on configuration (if needed)
-     ## Upload TFT
-     upload_tft_automatically: true
-     ## Climate add-on
-     # heater_relay: "1"  # Possible values: "1" or "2"
+     api_encryption_key: !secret api_encryption_key_painel_1
+     ota_encryption: true                  # Criptografa o OTA com a chave da API
+     language: pt                          # Idioma dos textos do painel
+     temp_units: "°C"
+     upload_tft_automatically: true        # Grava o .tft sozinho quando a versão muda
 
-   # Customization area
+   # Personalizações
    ##### My customization - Start #####
    ##### My customization - End #####
 
-   # Core and optional configurations
    packages:
      remote_package:
-       url: https://github.com/edwardtfn/NSPanel-Easy
+       url: https://github.com/victorvcunha/nspanel-essential
        ref: latest
        refresh: 300s
        files:
-         - nspanel_esphome.yaml # Basic package
-         # Optional advanced and add-on configurations
-         # - esphome/nspanel_esphome_addon_display_light.yaml  # Show the display as a light in Home Assistant
+         - nspanel_esphome.yaml  # Pacote básico
+         # Addons opcionais:
+         # - esphome/nspanel_esphome_addon_display_light.yaml    # Tela como luz no HA
+         # - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml  # Proxy Bluetooth
+         # - nspanel_esphome_addon_climate_pid_single.yaml       # Termostato PID
    ```
 
-   ![YAML Code](pics/ha_esphome_dashboard_new_device_06.png)
+4. Clique em **Save**.
 
-9. Modify the **Settings** section with your device name (as noted in step 7) and Wi-Fi details.  
-   ![Edit Settings](pics/ha_esphome_dashboard_new_device_06b.png)
+Outras opções estão em [Substituições](substitutions.md) e [Personalização](customization.md).
+Para fixar uma versão em vez de seguir sempre a última, troque `ref: latest` por `ref: v2026.12.1`
+(veja [Usar outra versão](howto.md#usar-outra-versão)).
 
-10. For Wi-Fi credentials, use `!secret` for added security or input them directly.
-Learn about secrets in ESPHome: [Home Assistant Secrets in ESPHome](https://www.youtube.com/watch?v=eW4vKDeHh7Y).
+## 2. Primeira gravação (pelo cabo)
 
-11. (Optional) If you need to serve TFT files from a local server instead of GitHub,
-    set `nextion_update_base_url` to your local server's base URL.
-    For full control over the TFT source (e.g. a custom TFT file), set `nextion_update_url` to the exact URL of the file.
-    For more information, see the [Upload TFT Add-on documentation](addon_upload_tft.md).
-    > [!CAUTION]
-    > **Prefer HTTP over HTTPS for file transfer**
-    > HTTPS support for TFT transfers can be unstable, particularly with the `arduino` framework.
-    > Use HTTP whenever possible for local servers.
-
-12. Make sure `api_encryption_key_panel_1` in your secrets file has the key copied in step 6.
-    Each panel should have its own key, so use a different secret name for each panel.
-    Keep the key safe: with `ota_encryption: true`, the panel refuses OTA updates without it.
-    For more details, see [OTA encryption](customization.md#ota-encryption).
-    > [!TIP]
-    > You can get a new randomly generated valid key from [ESPHome Native API Component](https://esphome.io/components/api/#configuration-variables) page.
-
-13. After finalizing settings, click **Save** and close the YAML window.
-
-Your NSPanel is now configured in your ESPHome Dashboard.
-
-### Flashing the Device for the First Time
-
-#### Drive Safe
-<!-- markdownlint-disable MD028 -->
 > [!CAUTION]
-> **Disconnect your panel's controller module from main power during all work.**  
-> Operating on an open device that's plugged into the wall puts you at risk of electrocution.
-
-> [!WARNING]
-> **You are solely responsible for your own safety.**  
-> If you're uncomfortable or if something feels wrong, stop immediately.
-<!-- markdownlint-enable MD028 -->
-
-- Use only electronic components rated for 3.3VDC. Ensure your TTL adapter is set to 3.3VDC. Exceeding this voltage can cause permanent damage to your panel.
-- Maintain a clean work area to prevent damage to your device, especially the screen.
-- Keep all small parts, like screws and cables, safely stored.
-
-#### Required Tools
-
-For first-time flashing of your NSPanel with ESPHome, you may need:
-
-1. [USB-to-Serial TTL adapter](https://esphome.io/guides/physical_device_connection/#usb-serial-adapter)
-2. [Jumper wires](https://esphome.io/guides/physical_device_connection/#jumper-wires)
-3. [Breakable headers (optional)](https://esphome.io/guides/physical_device_connection/#pcb-headers)
-4. Appropriate screwdriver to disassemble your panel's controller module (touch plate)
-
-#### Connecting Your Device via USB-to-Serial TTL Interface
-
-Before you begin disassembling your panel, it is recommended to review the following resources for guidance:
-
-- [YouTube - Mark Watt Tech - HOW TO - Setup the SIMPLEST Smart Home Scene Controller](https://www.youtube.com/watch?v=jpSTA_ILB8g&t=323s)
-- @blakadder's [Sonoff NSPanel EU Switch in Detail](https://blakadder.com/nspanel-teardown/)
-- [ESPHome - Physically Connecting to Your Device](https://esphome.io/guides/physical_device_connection)
-
-While this guide does not cover the firmware transfer process in detail,
-here are some important points to consider during the setup:
-
-![US model - Board to TTL wiring](pics/us_board_ttl_wiring.jpg)
-![US model - Board to TTL wiring (zoom)](pics/us_board_ttl_wiring_zoom.jpg)
-![TTL wiring (zoom)](pics/us_ttl_wiring_zoom.jpg)
-
-1. Handle with care the pins connecting the front panel (which includes the main board and screen) to the back part (the section mounted to the wall).
-These pins are fragile and can break or bend, potentially rendering your panel nonfunctional.
-2. Ensure that the pin `IO0` on the panel's board is connected to the `GND` pin on the back part connectors.
-This connection is necessary to put the ESP32 into firmware transfer mode.
-3. Before connecting the TTL adapter to your panel's board, verify that the adapter is set to output 3.3VDC.
-Using a voltage higher than 3.3VDC, such as 5VDC, can damage your panel.
-4. To avoid short circuits, consider moving the panel's board away from the metal backing of the display.
-The use of a non-conductive tool, like the blue plastic one shown in the picture, can be helpful.
-![moving_the_panels_board_away_from_the_metal_backing.jpg](pics/moving_the_panels_board_away_from_the_metal_backing.jpg)
-5. Note the cross-connection of `RX` and `TX` pins.
-    The following pin-out should be used:
-    <!-- markdownlint-disable MD033 -->
-      | Panel's Board | TTL USB-to-Serial |
-      | :--: | :--: |
-      | `3V3` | `VCC`, `3V3`, or `3.3V` |
-      | `TX` | `RX` |
-      | `RX` | `TX` |
-      | `GND` | `GND` |
-      | `IO0` | `GND`<br>This can be connected to a `GND` pin on the panel's board. |
-    <!-- markdownlint-enable MD033 -->
+> **Tire o painel da energia antes de abrir.** Trabalhar com o aparelho aberto e ligado na parede pode causar choque elétrico.
+> Use só componentes de 3,3 V: 5 V danifica a placa.
 
-By following these guidelines and referring to the provided resources, you can safely prepare your NSPanel for firmware updates.
+Se quiser guardar uma cópia do firmware original da Sonoff (o único jeito de voltar a ele), faça isso antes:
+[Backup do firmware original](backup_stock_firmware.md).
 
-#### Backing Up the Original Firmware (Optional)
+1. Separe a parte da frente (tela e placa) da parte de trás (a que fica na parede). Cuidado com os pinos que ligam as duas.
+2. Ligue o adaptador TTL à placa, com `RX` e `TX` cruzados, e o pino `IO0` ao `GND` para entrar no modo de gravação:
 
-Before flashing NSPanel Easy for the first time, you can save a copy of the original Sonoff firmware.
-This is the only way to return your panel to its original state later, as each panel's firmware contains unique device credentials that are erased by the first flash.
-See [Backing Up the Original Sonoff Firmware](backup_stock_firmware.md) for the steps.
+   | Placa do painel | Adaptador USB-serial |
+   | :--: | :--: |
+   | `3V3` | `VCC`/`3V3` |
+   | `TX` | `RX` |
+   | `RX` | `TX` |
+   | `GND` | `GND` |
+   | `IO0` | `GND` |
 
-#### Transferring the Firmware to Your Device
+   ![Ligação do adaptador no modelo US](pics/us_board_ttl_wiring.jpg)
+3. No ESPHome Device Builder, abra o menu de três pontos do painel, escolha **Install** e depois **Manual download**.
+   O firmware é compilado e baixado no computador.
+4. Abra o [ESPHome Web](https://web.esphome.io/), clique em **Connect**, escolha a porta do adaptador e instale o arquivo baixado.
+5. Monte o painel de volta e ligue na energia.
 
-After ensuring your device is properly connected, proceed to update or install the firmware using the ESPHome Dashboard.
+## 3. Primeira partida e gravação da interface
 
-1. **Access the ESPHome Dashboard** and locate your NSPanel device.
-2. **Open the Installation Options:** Click on the three-dot menu next to your device and select **Install**.
+Nos primeiros minutos, o log mostra várias vezes `[W][nextion]: Not connected`. É normal:
+o firmware procura a velocidade da serial da tela (o firmware da Sonoff usa outra).
 
-   ![ESPHome Dashboard Install Option](pics/ha_esphome_dashboard_install_01.png)
+Depois disso, o firmware confere a versão do `.tft`. Como a tela ainda tem a interface antiga,
+ele baixa o `nspanel_portrait.tft` da release deste repositório e grava na tela (de 10 a 20 minutos, com barra de progresso).
+Não desligue o painel durante a gravação.
 
-3. **Choose the Installation Method:**
-   - If you're **updating** your panel, the **Wirelessly** option is typically the right choice.
-   This method will compile and transfer the firmware directly to your panel over Wi-Fi.
-   - For **initial installations** or updates via a USB-to-Serial TTL adapter, select either **Plug into this computer** or **Manual download**.
-   Both these options will compile the firmware and allow you to download it to your computer.
-   ![esphome_dashboard_install_download_project.jpg](pics/esphome_dashboard_install_download_project.jpg)
+Se a gravação não começar sozinha, vá à página do dispositivo no Home Assistant
+(**Configurações** > **Dispositivos e serviços** > **ESPHome**) e aperte **Update TFT display**.
+Problemas aqui: [Problemas na gravação do TFT](tft_upload.md).
 
-4. **Transfer Firmware via USB-to-Serial TTL:**
-   - Navigate to [ESPHome Web](https://web.esphome.io/) on your computer.
-   - Click **Connect** and choose the serial interface connected to your USB-to-Serial TTL adapter.
-     ![esphome_web_connect.jpg](pics/esphome_web_connect.jpg)
+## 4. Integrar ao Home Assistant
 
-   - Once connected, opt to install an existing firmware to your panel.
-   Select the compiled firmware file and initiate the installation.
-   ![esphome_web_install.jpg](pics/esphome_web_install.jpg)
+O Home Assistant normalmente descobre o painel sozinho e mostra uma notificação. Se não descobrir,
+adicione pela [integração ESPHome](https://my.home-assistant.io/redirect/config_flow_start/?domain=esphome)
+com o nome ou IP do painel.
 
-The firmware installation process will take a few minutes.
-After completion, reassemble your panel and mount it back on the wall.
-Power it up, and it should appear online in the ESPHome Dashboard within a couple of minutes, running the latest firmware.
+Na página do dispositivo, em **Configurar**, ative **Permitir que o dispositivo execute ações do Home Assistant**.
+Sem isso o blueprint não consegue conversar com o painel.
 
-#### What to Expect on First Boot
+![Permitir ações do Home Assistant](pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
 
-After the firmware is flashed and the panel powers up for the first time, the system
-goes through several startup steps before the display becomes responsive. During this
-period — usually a couple of minutes — the ESPHome logs will show repeated warnings
-such as:
+## 5. Importar o blueprint e criar a automação
 
-```text
-[W][nextion:xxx]: Not connected
-```
+1. Importe o blueprint:
 
-This is expected. The firmware first probes the configured UART baud rate and, if needed,
-runs a scan across Nextion-supported rates (including a display power-cycle),
-which can take some time on first boot, especially if the panel still has
-the original Sonoff firmware (which uses a different baud rate than NSPanel Easy).
+   <!-- markdownlint-disable MD013 -->
+   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_easy_blueprint.yaml)
+   <!-- markdownlint-enable MD013 -->
 
-Once the baud rate is detected, the firmware checks the TFT version. If the version
-does not match what the firmware expects, auto-upload can start automatically when
-`upload_tft_automatically: true` and a valid non-blank **Display Model** is selected.
-The TFT transfer typically takes 10–20 minutes, and you can follow progress in ESPHome logs.
+   Ou, em **Configurações** > **Automações e cenas** > **Blueprints** > **Importar blueprint**, use o endereço
+   `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_easy_blueprint.yaml`.
+2. Abra o blueprint **NSPanel Essential Configuration** e crie uma automação.
+3. Escolha o painel em **NSPanel device**, preencha as páginas de botões e o resumo e salve.
 
-> [!TIP]
-> Auto-upload of the TFT is enabled by default. To disable it, add the substitution
-> `upload_tft_automatically: false` to your ESPHome YAML and re-flash.
-
-If `upload_tft_automatically` is enabled and, after a few minutes, the panel is still
-showing only `Not connected` warnings with no upload start, see the
-[TFT Transfer Troubleshooting Guide](tft_upload.md).
-
-### Integrating your panel to Home Assistant
-
-Once your panel loaded the new ESPHome firmware,
-it should be automatically detected by Home Assistant and you should get a notification about that.
-If that isn't happening, you can manually add it as a new integration with the following steps:
-> [!TIP]
-> You can use [this link](https://my.home-assistant.io/redirect/config_flow_start/?domain=esphome)
-> to go directly to the dialog to add a new ESPHome device,
-> then you can go directly to step 3.
-
-1. Go to your [ESPHome integration's page](https://my.home-assistant.io/redirect/integration/?domain=esphome) under **Settings** > **Devices & services** > **ESPHome**.
-2. If your panel is automatically discovered, just click **Configure**, otherwise, click on **Add device**.
-3. Enter your new panel's hostname or IP address and click **Next**.
-4. Follow the instructions from your Home Assistant to add your new panel.
-
-After that, you will have access to the **Device's page** related to your NSPanel.
-On that page you will find all the entities published by the ESPHome firmware installed in your panel,
-which can be used to see its status and control some of its settings.
-
-It might take a minute or two until the device's page gets fully populated, but when that is completed, take a look around and get familiar with that page.
-
-You can always get back to the device's page under your [ESPHome integration's page](https://my.home-assistant.io/redirect/integration/?domain=esphome).
-
-### Making Changes Over The Air (OTA)
-
-Once your NSPanel is flashed with ESPHome, updating the firmware wirelessly via Over The Air (OTA) updates is a straightforward process.
-This method eliminates the need for a USB-to-serial TTL adapter for most firmware updates.
-
-#### Steps for OTA Updates
-
-1. After making your changes in the yaml editor, click the **Install** button located at the top of the editor.
-Alternatively, you can click the three-dot menu next to your device on the ESPHome Dashboard and select **Install**.
-
-   ![ESPHome Dashboard 3-dot Menu](pics/ha_esphome_dashboard_3dot_menu.png)
-
-2. A dialog box will appear with different installation options:
-
-   ![ESPHome Dashboard Installation Options](pics/ha_esphome_dashboard_install_01.png)
-
-3. Choose the first option to transfer the firmware **Wirelessly**.
-ESPHome will compile the firmware with the new settings and automatically transfer it to your device via Wi-Fi.
-
-   - The compilation and transfer process may take a few minutes.
-   - Once complete, your panel will restart automatically with the new firmware.
-
-Using OTA for firmware updates is a time-efficient way to keep your NSPanel updated with the latest changes and enhancements,
-ensuring a smooth and hassle-free user experience.
-
-### Updating Your NSPanel Firmware
-
-To update a running panel to the latest version, follow [Update NSPanel Easy](howto.md#update-nspanel-easy).
-
-#### Other
-
-Please try the standard process and if you find any issue,
-please [create a new issue](https://github.com/edwardtfn/NSPanel-Easy/issues) and inform
-which custom firmware you have installed before migrating to NSPanel HA Blueprint.
-
-## Upload TFT
-
-The NSPanel utilizes a Nextion display, which is equipped with its own controller, memory, and firmware.
-This setup enables the display to render UI components and respond to commands sent from ESPHome.
-The firmware and UI elements for the Nextion display are compiled into a TFT file, which needs to be loaded onto the display for proper functionality.
-
-ESPHome manages the transfer of the TFT file to the Nextion display.
-It does this by connecting to an HTTP/HTTPS server, downloading the required TFT file, and then transferring it to the display.
-This process is crucial for updating or changing the UI and functionality of the display.
-
-In our GitHub repository, you can find all the necessary TFT files for this project, catering to different models of the NSPanel.
-These files are specifically designed to work with the various functionalities and features provided in each update of the NSPanel HA Blueprint.
-
-Make sure to select and upload the correct TFT file corresponding to your specific model of NSPanel to ensure smooth operation and access to all the latest features.
-
-> [!TIP]
-> For troubleshooting TFT transfer issues, consult our [TFT Transfer Troubleshooting Guide](tft_upload.md).
-
-### Select the right file
-
-Open the device's page under [ESPHome integration's page](https://my.home-assistant.io/redirect/integration/?domain=esphome)
-and look for **Update TFT display** and **Display Model** under the **Configuration** area.
-
-![image](pics/ha_device_configuration_tft_upload_controls.png)
-
-Expand the **Display Model** control and find the model that better fits your panel:
-
-![image](pics/ha_device_configuration_tft_upload_model.png)
-
-The options are:
-
-- **NSPanel EU:** Select this when using a Sonoff NSPanel EU model.
-- **NSPanel US:** Select this when using a Sonoff NSPanel US model installed in the normal
-  (portrait) position, with buttons below the screen.
-- **NSPanel US Landscape:** Select this when using a Sonoff NSPanel US model installed in
-  landscape position, with buttons at the right side of the screen.
-- **NSPanel US Landscape (buttons on the left):** Select this when using a Sonoff NSPanel US model
-  installed in landscape position the other way around, with buttons at the left side of the screen.
-- **NSPanel Blank:** A minimal TFT file that displays a QR code linking to the setup
-  instructions. Useful for first-time installations to clear the Nextion Active Reparse Mode
-  left by Sonoff's original firmware or other custom implementations before uploading the
-  full TFT file.
-
-### Uploading to Nextion
-
-Once the right model is selected, please press the button **Update TFT display**.
-
-In a few seconds your display should start transferring the file correspondent to the selected model.
-The transfer screen shows a progress bar with a percentage counter with a black background.
-
-If the transfer don't starts in a few seconds, ESPHome will retry automatically a few times,
-with different transfer parameters, so the transfer can take up to a minute to start.
-
-Once started, the transfer shouldn't take more than 10 to 20 minutes.
-If after this time it isn't close to finnish, please cancel the process by restarting your device, then try it again.
-
-> [!TIP]
-> For troubleshooting TFT transfer issues, consult our [TFT Transfer Troubleshooting Guide](tft_upload.md).
-
-### Troubleshooting TFT transfer issues
-
-We have an useful guide for [troubleshooting TFT transfer issues](tft_upload.md). Please take a look there.
-
-## Blueprint
-
-This section provides guidance on importing the NSPanel HA Blueprint from our GitHub repository into your Home Assistant,
-creating a new automation for your panel setup, and updating the blueprint when new versions are available.
-These processes are straightforward with the latest versions of Home Assistant.
-If you have any questions or need clarification, please reach out to us.
-
-### Importing the Blueprint
-
-Importing the blueprint into Home Assistant is a simple process. Just click the button below and follow the steps:
-<!-- markdownlint-disable MD013 -->
-[![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fedwardtfn%2FNSPanel-Easy%2Frefs%2Ftags%2Flatest%2Fnspanel_easy_blueprint.yaml)
-<!-- markdownlint-enable MD013 -->
-
-### Creating an Automation
-
-After importing the Blueprint into Home Assistant, create a new automation using these steps:
-
-1. Go to [**Settings** → **Automations & Scenes** → **Blueprints**](https://my.home-assistant.io/redirect/blueprints/) in Home Assistant.
-2. Find the **NSPanel Configuration** Blueprint and click on it.
-3. In the Blueprint settings, select your panel in the **NSPanel device** field.
-4. Complete the relevant settings and click the **Save** button.
-5. Name your automation for easy identification and click **Rename**.
-   ![image](pics/ha_create_automation_rename.png)
-
-> [!TIP]
-> For a comprehensive list of panel settings, refer to the [Blueprint Guide](blueprint.md).
-
-### Editing Automation Settings
-
-You can modify your automation anytime to change configurations:
-
-1. In Home Assistant, go to **Settings** → **Automations & Scenes**. Or use the link below.
-   [![Open your Home Assistant instance and show your automations.](https://my.home-assistant.io/badges/automations.svg)](https://my.home-assistant.io/redirect/automations/)
-
-2. Find your automation in the list and click on it to edit.
-
-3. After making changes, click **Save**. The new settings will be sent to your panel, usually within seconds. Some changes may require a page reload on the panel to appear.
-
-> [!TIP]
-> For a comprehensive list of panel settings, refer to the [Blueprint Guide](blueprint.md).
-
-### Keeping the Panel Events Out of the Recorder (Optional)
-
-The panels and the Blueprint exchange many events, and Home Assistant's recorder stores all of them by default.
-To keep them out of your database, add this to your `configuration.yaml` and restart Home Assistant:
-
-```yaml
-recorder:
-  exclude:
-    event_types:
-      - esphome.nspanel_easy
-      - nspanel_easy_page_refresh_request
-```
-
-If you already have a `recorder:` section, add the `exclude` lines to it instead of a second `recorder:` key.
-The panels keep working as before, as the exclusion changes only what is stored.
-See [Keep the panel events out of the recorder](howto.md#keep-the-panel-events-out-of-the-recorder) for more details.
-
-## How to Handle Multiple Panels
-
-For homes with multiple panels:
-
-1. Repeat the steps in the "Blueprint" section for each panel.
-
-2. Ensure each panel has a unique entry in the ESPHome Dashboard and in Home Assistant under **Settings** → **Devices & services** → **ESPHome**.
-
-3. Create a separate automation for each panel in Home Assistant.
+Todas as opções estão em [Blueprint](blueprint.md). As páginas e gestos da tela estão em [Interface](interface.md).
 
 > [!IMPORTANT]
-> Avoid assigning the same panel to multiple automations.
-> This can cause unexpected behavior and put extra load on Home Assistant and your Wi-Fi network.
-> Currently, Home Assistant does not have a mechanism to prevent this.
+> Crie **uma automação por painel** e nunca use o mesmo painel em duas automações.
 
-## Advanced Configuration for ESPHome and Home Assistant Experts
+Para não lotar o banco de dados com os eventos do painel, veja
+[Tirar os eventos do painel do recorder](howto.md#tirar-os-eventos-do-painel-do-recorder).
 
-> [!WARNING]
-> Customizations and advanced mode are not supported by this project's team. Use them with caution and only if you have the necessary expertise.
+## Atualizações
 
-Before customizing your system, we encourage you to share any enhancements you make.
-Consider creating a [Pull Request](https://github.com/edwardtfn/NSPanel-Easy/pulls) to the `dev` branch to share your discoveries with the community.
+Para atualizar um painel que já funciona, siga [Atualizar o NSPanel Essential](howto.md#atualizar-o-nspanel-essential).
 
-### Understanding Package Organization and Memory Management
+## Configuração avançada
 
-The NSPanel HA Blueprint utilizes a modular package structure designed for flexibility and optimal memory usage.
-Understanding this architecture enables advanced users to customize their installation based on specific needs and memory constraints.
+### Pacotes
 
-#### Package Structure Overview
-
-The main `nspanel_esphome.yaml` file includes several sub-packages:
+O `nspanel_esphome.yaml` só junta três pacotes:
 
 ```yaml
 packages:
-  core_package: !include esphome/nspanel_esphome_core.yaml      # Core NSPanel functionality (display, PSRAM, etc.)
-  standard_package: !include esphome/nspanel_esphome_standard.yaml  # Standard UI and features  
-  upload_tft_package: !include esphome/nspanel_esphome_addon_upload_tft.yaml  # TFT upload capabilities
+  core_package: !include esphome/nspanel_esphome_core.yaml                    # Tela, PSRAM, sensores básicos
+  standard_package: !include esphome/nspanel_esphome_standard.yaml            # Páginas e recursos padrão
+  upload_tft_package: !include esphome/nspanel_esphome_addon_upload_tft.yaml  # Gravação do .tft
 ```
 
-Each package serves a specific purpose:
+Quem precisa economizar memória pode listar os pacotes um a um em `files:` no lugar do `nspanel_esphome.yaml`.
+O log mostra a memória livre na partida (`Free heap`).
 
-- **`core_package`**: Contains essential ESPHome configuration and NSPanel hardware support including display communication,
-   PSRAM configuration, base sensors, and fundamental device functionality
-- **`standard_package`**: Implements the standard user interface elements and basic automation features documented in our guides
-- **`upload_tft_package`**: Includes components necessary for TFT file transfer to the Nextion display
+### Ações da API que não vêm registradas
 
-#### Memory Optimization Strategies
+Cada ação da API ocupa memória na partida. Duas ficam fora por padrão:
 
-The ESP32 in the NSPanel has limited flash memory, and advanced users may need to optimize memory usage
-when adding custom components like Bluetooth Proxy, additional sensors, or custom automations.
+| Ação | Para ligar |
+| :- | :- |
+| `upload_tft` | `include_action_upload_tft: true` |
+| `wake_up` | `include_action_wake_up: true` |
 
-##### Granular Package Selection
+### Cópia local dos pacotes
 
-Instead of using the main `nspanel_esphome.yaml`, advanced users can reference individual packages directly:
+Também é possível copiar os arquivos para uma subpasta do ESPHome (por exemplo `packages/`) e usar `!include`
+no lugar do pacote remoto. Assim o painel não recebe atualizações sozinho.
 
-```yaml
-substitutions:
-  device_name: "your_nspanel_name"
-  friendly_name: "Your Panel Name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_encryption: false  # Recommended: set to true with the API encryption (see docs/customization.md#ota-encryption)
-  language: en           # Language code - see docs/localization.md for all supported codes
-  boot_sound: false
-  # Add-on configuration (if needed)
-  ## Upload TFT
-  upload_tft_automatically: true
-  ## Climate add-on
-  # heater_relay: "1"  # Possible values: "1" or "2"
+### Mudar a interface
 
-##### My customization - Start #####
-# Add your custom components here
-##### My customization - End #####
-
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - esphome/nspanel_esphome_core.yaml                  # Core NSPanel functionality
-      - esphome/nspanel_esphome_standard.yaml              # Standard features
-      - esphome/nspanel_esphome_addon_upload_tft.yaml      # TFT upload
-      - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml # Optional: Bluetooth Proxy
-```
-
-This approach allows you to:
-
-- Enable only required functionality
-- Add optional add-ons, such as the [Bluetooth Proxy add-on](addon_bluetooth_proxy.md)
-- Add custom components while maintaining core functionality
-
-> [!NOTE]
-> Bluetooth Proxy and the TFT upload add-on can be enabled at the same time.
-> Before a TFT upload starts, the TFT upload add-on stops the Bluetooth stack and releases its memory.
-
-##### Reducing Registered API Actions
-
-Each API action registered by ESPHome consumes heap memory at boot. On memory-constrained
-configurations — such as those running Bluetooth Proxy — this can cause boot instability or crashes.
-
-The following actions are excluded by default because most users never call them directly from
-Home Assistant scripts or automations, and excluding them recovers memory without affecting
-standard panel functionality:
-
-| Action | Default | Re-enable with |
-| :- | :-: | :- |
-| `upload_tft` | excluded | `include_action_upload_tft: true` |
-| `wake_up` | excluded | `include_action_wake_up: true` |
-
-To re-enable one or both, add the corresponding substitution:
-
-```yaml
-substitutions:
-  include_action_upload_tft: true  # Register the upload_tft API action
-  include_action_wake_up: true     # Register the wake_up API action
-```
-
-**`upload_tft`** — triggers a TFT file upload from a specified URL. Not needed if you rely
-on the "Update TFT display" button in Home Assistant or automatic upload on boot, which cover
-all standard workflows.
-
-**`wake_up`** — wakes the display from sleep and optionally resets the sleep and dimming
-timers. Not needed if your panel wakes on touch or via other automations that do not call
-this service directly.
-
-> [!IMPORTANT]
-> If either of these actions has stopped appearing in Home Assistant after a firmware update
-> and you were calling them from automations or scripts, add the corresponding
-> `include_action_*: true` substitution to restore them. This is a deliberate breaking
-> change introduced to improve boot stability on memory-constrained devices.
-
-##### Memory Usage Monitoring
-
-The core package includes memory reporting functionality. Monitor your device's memory usage through ESPHome logs:
-
-```log
-[NSPanel Easy] ESPHome:
-[NSPanel Easy]   Version:     2024.12.0
-[NSPanel Easy]   Free heap:
-[NSPanel Easy]     Internal:   45000 bytes (65.2%)
-[NSPanel Easy]     PSRAM:    3900000 bytes (95.1%)
-```
-
-Use this information to determine if additional components can be safely added or if memory optimization is required.
-
-### Advanced ESPHome Configuration
-
-#### Local Package Management
-
-For advanced customization with ESPHome, you can use local copies of the package files.
-This approach provides greater control and faster compilation times:
-
-```yaml
-substitutions:
-  device_name: "your_nspanel_name"
-  friendly_name: "Your Panel Name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_encryption: false  # Recommended: set to true with the API encryption (see docs/customization.md#ota-encryption)
-  language: en           # Language code - see docs/localization.md for all supported codes
-  boot_sound: false
-  # Add-on configuration (if needed)
-  ## Upload TFT
-  upload_tft_automatically: true
-  ## Climate add-on
-  # heater_relay: "1"  # Possible values: "1" or "2"
-
-##### My customization - Start #####
-# Your custom components and modifications
-##### My customization - End #####
-
-packages:
-  local_core: !include packages/nspanel_esphome_core.yaml
-  local_standard: !include packages/nspanel_esphome_standard.yaml
-  # Optional packages based on your needs
-  # local_upload_tft: !include packages/nspanel_esphome_addon_upload_tft.yaml
-```
-
-> [!NOTE]
-> A sub-folder is recommended to prevent package files from appearing as additional devices in the ESPHome dashboard.
-> Alternatively, you can prefix filenames with `.` to exclude them from the device list.
-
-#### Framework Considerations
-
-The choice of ESP32 framework significantly impacts memory usage and component compatibility:
-
-- **ESP-IDF Framework** (Recommended): Lower memory footprint, better Bluetooth support, optimal for advanced features
-- **Arduino Framework**: Higher memory usage, may cause compilation failures with memory-intensive components
-
-For Bluetooth-enabled configurations, always use ESP-IDF:
-
-```yaml
-esp32:
-  board: esp32dev
-  framework:
-    type: esp-idf
-```
-
-#### Custom Component Integration
-
-When adding custom components, consider their memory impact and interaction with existing packages:
-
-```yaml
-##### My customization - Start #####
-# Example: Adding a custom sensor while monitoring memory
-sensor:
-  - platform: custom_sensor
-    name: "My Custom Sensor"
-    # Ensure this doesn't conflict with core functionality
-
-# Custom automations
-script:
-  - id: my_custom_script
-    then:
-      - lambda: |-
-          // Custom logic here
-          ESP_LOGI("custom", "Memory available: %d", ESP.getFreeHeap());
-##### My customization - End #####
-```
-
-> [!TIP]
-> For Bluetooth Proxy, use the [Bluetooth Proxy add-on](addon_bluetooth_proxy.md) instead of adding the components manually.
-
-### Advanced Blueprint Configuration
-
-The Blueprint file `nspanel_easy_blueprint.yaml` can be customized for specific use cases.
-While the standard Blueprint handles most scenarios, advanced users may need specialized automations.
-
-For local Blueprint modifications:
-
-1. Download `nspanel_easy_blueprint.yaml` from the repository
-2. Modify according to your requirements
-3. Import the local file instead of the remote URL
-
-> [!WARNING]
-> Local Blueprint modifications will not receive automatic updates. You'll need to manually merge changes from new releases.
-
-### Advanced TFT File Customization
-
-All `.HMI` source files are available in the repository for custom TFT development:
-
-1. **Download Nextion Editor**: [Nextion Editor](https://nextion.tech/nextion-editor/) v1.68.2 or later is required, as the project uses macros
-2. **Modify `.HMI` files**: Customize the user interface according to your needs
-3. **Compile to `.TFT`**: Generate custom TFT files for your specific requirements
-4. **Host the file**: Make it accessible via HTTP for your panel
-
-For guidance on Nextion development:
-
-- [Nextion Instruction Set](https://nextion.tech/instruction-set)
-- [Nextion Editor Guide](https://nextion.tech/editor_guide/)
-
-> [!TIP]
-> To replace the background images without installing Nextion Editor, the community project
-> [Nextion Editor Docker](https://github.com/sztupy/nextion-editor-docker) provides a Home Assistant add-on
-> that builds an NSPanel Easy TFT with your own dark, light and splash backgrounds.
-> It also allows compiling TFT files from the command line.
-> The add-on requires an amd64 host (not Raspberry Pi or Home Assistant Green) with at least 4 GB of RAM.
-
-### Memory Optimization Best Practices
-
-1. **Monitor Memory Usage**: Regularly check memory reports in ESPHome logs
-2. **Use Granular Packages**: Include only necessary functionality
-3. **Framework Selection**: Prefer ESP-IDF for advanced features
-4. **PSRAM Utilization**: Leverage the 8MB PSRAM for larger components while keeping core functionality in internal memory
-
-### Advanced Troubleshooting
-
-When working with custom configurations:
-
-1. **Compilation Errors**: Often related to memory constraints or conflicting dependencies
-2. **Runtime Issues**: Monitor memory usage and check for component conflicts
-3. **Package Conflicts**: Ensure custom packages don't override essential functionality
-4. **Framework Issues**: Verify framework compatibility with custom components
-
-For debugging, enable verbose logging for the specific components:
-
-```yaml
-logger:
-  level: VERBOSE
-  logs:
-    nextion: VERBOSE
-    esp32_ble_tracker: DEBUG
-    bluetooth_proxy: DEBUG
-```
-
-This enhanced documentation provides advanced users with the knowledge needed to optimize their NSPanel configurations
-while maintaining system stability and functionality.
-
-## Additional Tips and Resources
->
-> [!TIP]
-> For troubleshooting TFT transfer issues, consult our [TFT Transfer Troubleshooting Guide](tft_upload.md) first.
-
-If problems persist after troubleshooting, visit the [Issues](https://github.com/edwardtfn/NSPanel-Easy/issues) page.
-Feel free to create a new issue for personalized assistance, providing details such as:
-
-1. A description or picture of what is displayed on your screen.
-2. Information on whether you are updating from a previous version of this project,
-   migrating from another NSPanel customization, or customizing a panel with the original Sonoff settings.
-3. ESPHome logs from the start of your panel to the point where the upload fails.
-4. A description of what you have already tried.
-
-## Important Note
-
-Remember, these instructions serve as a guideline and may vary based on your specific setup and any systems previously installed.
+A fonte da interface está em `hmi/src/nspanel_portrait`, no formato do nxwright.
+Como compilar e testar está em [Desenvolvimento](desenvolvimento.md).

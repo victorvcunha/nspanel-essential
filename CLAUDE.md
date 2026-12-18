@@ -53,9 +53,13 @@ Mudanças já feitas:
 - **Rótulos dos botões físicos:** o firmware desenha em qualquer página escolhida em "Hardware Buttons - Labels Pages" do blueprint (xstr y 446, recorte do fundo da página). Para a cor seguir a barra: `buttons_bar_text_follow_color: "true"`.
 - **Blueprint `personalizacoes/nspanel_resumo_cards.yaml`:** só as ações personalizadas dos cards (evento `button_click`), para os cards com "Tocar abre os detalhes" desligado. O destaque saiu dele: o painel faz sozinho.
 
+- **Documentação:** `docs/` toda em português e só com o que existe (índice em `docs/README.md` e `docs/index.md`, navegação em `mkdocs.yml`; o site não é publicado). Guias próprios: `migracao_nspanel_easy.md` (troca do NSPanel Easy), `interface.md` (páginas e gestos) e `desenvolvimento.md`. Ao mudar algo visível, atualizar o documento correspondente.
+- **Blueprint e modelo:** o firmware se identifica como `victorvcunha.nspanel-essential`, então o modelo no HA é `nspanel-essential`; o filtro de dispositivo e a contagem de painéis do blueprint aceitam `nspanel-essential` e `NSPanel-Easy`.
+
 ## Problemas conhecidos
 
 - **Timeout Page:** resolvido com `home_page` (a `buttonpage01` é a página principal de verdade); falta testar no aparelho.
+- A página de configurações não tem atalho na tela (só `page settings` pela API).
 - Páginas de previsão (`weather01..05`) ainda com o visual original.
 - Faixa roxa na página de mídia (do `.tft` original).
 - Páginas de detalhe (luz, ar, persiana, mídia) ainda com os controles originais.
@@ -64,7 +68,7 @@ Mudanças já feitas:
 ## Roteiro
 
 1. ~~Fork e base: aplicar as mudanças direto na fonte; GitHub Actions gerando o `.tft` (`hmi_build.yml`) e compilando o firmware.~~ Feito.
-2. ~~Enxugar: remover os outros modelos e o tema claro.~~ Feito: só a fonte `nspanel_portrait`; o firmware tem um único modelo (`NSPanel US`, ID 2 na EEPROM) e não tem mais o select `Background type`. As imagens do tema claro continuam nos slots do `.tft` (o ID é a posição na lista e o firmware usa os números); `hmi/dev/pics` e `docs/` ainda citam os outros modelos.
+2. ~~Enxugar: remover os outros modelos e o tema claro.~~ Feito: só a fonte `nspanel_portrait`; o firmware tem um único modelo (`NSPanel US`, ID 2 na EEPROM) e não tem mais o select `Background type`. As imagens do tema claro continuam nos slots do `.tft` (o ID é a posição na lista e o firmware usa os números); `hmi/dev/pics` e `hmi/dev/*.md` ainda citam os outros modelos.
    - ~~Segunda limpeza~~ Feita: sem Chips, sem Home (e `home_simple`), sem Graph (só servia os valores da Home), sem Entities pages 02–04, Utilities e Notification, e sem os addons cover, climate heat/cool/dual e climate backup (dependia deles). Ficam as 4 páginas de botões, a Entities page 01 (resumo) e os addons PID. No `.tft`, os globais que a Home guardava (`time`, `date`, `units_sep`, `dec_sep`...) foram para a página `boot`.
 3. Firmware: ~~cor do botão ligado; rótulos dos botões físicos em qualquer página; página principal configurável; versão e URL do `.tft` apontando para as releases do próprio repositório~~ (feito); ~~resumo nativo (destaque e toque)~~ (feito: o firmware acompanha as entidades).
 4. Blueprint: simplificar e incorporar o dos cards.

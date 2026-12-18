@@ -1,0 +1,98 @@
+# Interface
+
+Como a tela do NSPanel Essential se organiza e como navegar nela.
+O visual segue o painel Guition: fundo `#0B1426`, cards `#16233D` com borda `#2A3A5C` e, quando ligados,
+fundo `#1B2D4D` com borda ciano `#3BC9F5` e ícone âmbar `#FFC94D`.
+
+## Mapa das páginas
+
+```text
+                    puxar para baixo
+  Páginas de botões ───────────────────▶ Resumo ──toque no card 2──▶ Previsão do tempo
+  (1 ◀─▶ 2 ◀─▶ 3 ◀─▶ 4)  ◀─────────────          ◀── X ou empurrar para cima ──
+                       empurrar para cima
+        │ toque longo (ou toque, conforme a entidade)
+        ▼
+  Páginas de detalhe (luz, ar, persiana, mídia, ventilador...)
+```
+
+## Páginas de botões
+
+São até 4 páginas (`buttonpage01` a `buttonpage04`), cada uma com uma grade 2×4 de cards (8 botões).
+Uma página sem nenhum botão configurado no blueprint é pulada.
+
+Cada card mostra o ícone no centro, o estado logo abaixo e o nome embaixo.
+Ligado, o card ganha borda ciano e ícone âmbar. Os pontinhos no rodapé indicam a página atual.
+
+- **Tocar** num botão liga ou desliga a entidade. Entidades que não ligam e desligam (ar-condicionado, mídia...)
+  abrem a página de detalhe. Com **Buttons - Tap behavior** em *Open details when adjustable*, luzes com brilho,
+  persianas com posição e ventiladores com velocidade também abrem o detalhe no toque.
+- **Toque longo** abre a página de detalhe da entidade.
+- **Deslizar para a esquerda** vai para a próxima página de botões; **para a direita**, para a anterior.
+  Na primeira página, deslizar para a direita leva à última página ativa.
+- **Puxar de cima para baixo** abre o resumo.
+
+Um deslize nunca aciona o botão em que o dedo começou.
+
+A `buttonpage01` é a página principal: é para ela que o painel volta depois do tempo sem uso e ao acordar.
+Para escolher outra, use a substitution `home_page` (veja [Substituições](substitutions.md)).
+
+## Resumo
+
+O resumo (`entitypage01`) mostra no alto o relógio e a data e, abaixo, o nome do painel (`friendly_name`).
+Embaixo ficam 8 cards em grade 2×4.
+
+| Card | Mostra | Toque |
+| :-: | :- | :- |
+| 1 | Temperatura interna ("Interna") | Abre a entidade climática principal, se houver |
+| 2 | Tempo agora: ícone, condição em português e temperatura externa | Abre a previsão do tempo |
+| 3 a 8 | Entidades 03 a 08 da Entities page 01 do blueprint | Abre os detalhes da entidade ou roda uma ação sua |
+
+**Card 1.** Usa a entidade de "Resumo, card 1 - Temperatura interna" (um sensor ou um `climate`). Sem ela,
+sem valor ou sem conexão com o Home Assistant, mostra o sensor de temperatura do próprio painel.
+
+**Card 2.** A condição vem da entidade de tempo ("Weather entity from HA") e aparece em português
+(Ensolarado, Nublado, Chuva...). A temperatura vem de "Resumo, card 2 - Temperatura externa" ou,
+sem ela, da própria entidade de tempo.
+
+**Cards 3 a 8.** Mostram ícone, valor e nome de cada entidade. Cada card pode ter **destaque**:
+
+- **Ativo** (borda ciano): a entidade está ligada, aberta, tocando, em uso ou com valor maior que zero.
+- **Alerta** (borda e valor âmbar `#FFB020`): nas mesmas condições, para cards marcados como alerta
+  (por exemplo uma janela aberta ou um sensor de vazamento).
+
+O painel acompanha essas entidades sozinho, sem depender da automação.
+Veja [Blueprint](blueprint.md#resumo-entities-page-01) para configurar.
+
+Gestos no resumo:
+
+- **Empurrar para cima** volta para a página de onde você veio.
+- **Deslizar para os lados** volta para a página principal.
+
+## Previsão do tempo
+
+São 5 páginas (`weather01` a `weather05`), uma por dia, a partir da entidade de tempo do blueprint.
+O **X** e **empurrar para cima** voltam ao resumo. Essas páginas ainda têm o visual original do NSPanel Easy.
+
+## Páginas de detalhe
+
+Abrem pelo toque longo num botão, pelo toque num card do resumo ou pela ação `entity_details_show`.
+Há páginas para luz, ar-condicionado e termostato, persiana, ventilador, mídia, aspirador, aquecedor de água,
+alarme, temporizador, seleção (`select`/`input_select`), botão e interruptor.
+Ainda têm os controles e o visual do NSPanel Easy.
+
+## Botões físicos
+
+Os dois botões abaixo da tela controlam os relés ou as entidades escolhidas no blueprint.
+A barra colorida acima de cada botão indica o estado, e o rótulo (texto ou ícone) aparece nas páginas marcadas em
+"Hardware Buttons - Labels Pages". Para o texto acompanhar a cor da barra, use
+`buttons_bar_text_follow_color: "true"` (veja [Substituições](substitutions.md#botões-físicos)).
+
+## Outras páginas
+
+- **Protetor de tela:** entra depois do tempo sem uso definido nas entidades de brilho do painel; um toque acorda.
+  Veja também [Wake-up sensors](blueprint.md#screensaver).
+- **QR code:** abre pela ação `qrcode` ou pelo comando `page qrcode`.
+- **Configurações** (brilho e tempos): não tem atalho na tela. Os mesmos ajustes estão nas entidades do painel no
+  Home Assistant; para abrir a página, use o comando `page settings` (veja [Abrir uma página](howto.md#abrir-uma-página)).
+- **Partida:** mostrada enquanto o firmware e o blueprint não se conectam. Veja [Problemas na partida](error_initializing.md).

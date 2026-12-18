@@ -7,12 +7,13 @@
 ---
 blueprint:
   name: NSPanel Essential Configuration (v2026.12.1)
-  author: Edward Firmo (https://github.com/edwardtfn)
+  author: Victor (https://github.com/victorvcunha), a partir do NSPanel Easy de Edward Firmo
   description: >
-    # NSPanel Easy Configuration via Blueprint
+    # NSPanel Essential Configuration via Blueprint
 
 
-    This project enables comprehensive configuration of your NSPanel through a Blueprint featuring a user interface.
+    Configuração do NSPanel Essential (Sonoff NSPanel US em pé) por blueprint.
+    Documentação: https://github.com/victorvcunha/nspanel-essential/blob/main/docs/blueprint.md
 
   source_url: https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_easy_blueprint.yaml
   domain: automation
@@ -28,6 +29,8 @@ blueprint:
         device:
           multiple: false
           filter:
+            - integration: esphome
+              model: nspanel-essential
             - integration: esphome
               model: NSPanel-Easy
             - integration: esphome
@@ -5524,7 +5527,7 @@ actions:
             2. Confirm the panel is online and connected to Home Assistant.
 
             3. If the panel is online and the correct device is selected, please
-            [report this issue](https://github.com/edwardtfn/NSPanel-Easy/issues/new/choose),
+            [report this issue](https://github.com/victorvcunha/nspanel-essential/issues/new/choose),
             including the reported firmware version shown above.
             {% else %}
             {% if esphome_api_outdated %}
@@ -5564,7 +5567,7 @@ actions:
             This notification clears itself once everything is up to date.
 
             *For more detailed instructions, please refer to the online documentation:
-            [How to Update the Firmware](https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/howto.md#update-esphome).*
+            [How to Update the Firmware](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-firmware).*
             {% endif %}
         continue_on_error: true
       - alias: Custom action - ESPHome firmware outdated
@@ -5614,7 +5617,7 @@ actions:
 
 
             *For more detailed instructions, please refer to the online documentation:
-            [How to Update Blueprint](https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/howto.md#update-blueprint).*
+            [How to Update Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-blueprint).*
         continue_on_error: true
       - alias: Custom action - Blueprint outdated
         # Runs once per panel boot, on the version event, as in the version mismatch handler.
@@ -6819,7 +6822,7 @@ actions:
                       # the panel requests them again (#664).
                       # The value also carries the number of NSPanel Easy panels and this panel's position among
                       # them (count << 8 | index), so each panel can make its requests in its own slot instead of
-                      # all panels at once (#636). The panels are the ESPHome devices whose model is NSPanel-Easy
+                      # all panels at once (#636). The panels are the ESPHome devices whose model is nspanel-essential or NSPanel-Easy
                       # (from the firmware's project name), sorted by device id so every panel finds the same order.
                       # A panel not found is counted as one more. An older firmware ignores the value.
                       - alias: End of settings
@@ -6831,7 +6834,7 @@ actions:
                             {%- set ns = namespace(ids=[]) -%}
                             {%- for device in integration_entities('esphome') | map('device_id')
                                   | reject('none') | unique -%}
-                              {%- if device_attr(device, 'model') == 'NSPanel-Easy' -%}
+                              {%- if device_attr(device, 'model') in ['nspanel-essential', 'NSPanel-Easy'] -%}
                                 {%- set ns.ids = ns.ids + [device] -%}
                               {%- endif -%}
                             {%- endfor -%}
@@ -9276,7 +9279,7 @@ actions:
                                   - Expected Blueprint version: {{ versions.blueprint_min if versions.blueprint_min | length > 0 else "Unknown" }}
 
 
-                                Troubleshooting steps and more information are available in the online documentation: [Panel startup issues - Blueprint is not detected](https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/error_initializing.md#blueprint-is-not-detected).
+                                Troubleshooting steps and more information are available in the online documentation: [Panel startup issues - Blueprint is not detected](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/error_initializing.md#o-blueprint-não-é-detectado).
                             continue_on_error: true
 
                       - alias: Blueprint version mismatch
@@ -9322,7 +9325,7 @@ actions:
                                 5. Select the "**Re-import**" button.
 
 
-                                *For more detailed instructions, please refer to the online documentation: [How to Update Blueprint](https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/howto.md#update-blueprint).*
+                                *For more detailed instructions, please refer to the online documentation: [How to Update Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-blueprint).*
                             continue_on_error: true
                           - alias: Custom action - Blueprint outdated
                             sequence: !input versioning_blueprint_outdated_action
@@ -9355,7 +9358,7 @@ actions:
                                         ---
 
                                         To resolve this issue, please flash your device including the add-on Upload TFT.
-                                        For instructions, please [click here](https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/addon_upload_tft.md).
+                                        For instructions, please [click here](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/addon_upload_tft.md).
                                     continue_on_error: true
                               - alias: TFT Upload auto-upload enabled
                                 conditions:
@@ -9389,7 +9392,7 @@ actions:
                                         to start the update immediately.
 
                                         If this message persists after the update completes,
-                                        please report an [issue on GitHub](https://github.com/edwardtfn/NSPanel-Easy/issues).
+                                        please report an [issue on GitHub](https://github.com/victorvcunha/nspanel-essential/issues).
                                     continue_on_error: true
                             default:
                               - action: persistent_notification.create
@@ -9417,7 +9420,7 @@ actions:
 
 
                                     *For more detailed instructions, please refer to the online documentation:
-                                    [How to Update TFT](https://github.com/edwardtfn/NSPanel-Easy/blob/main/docs/howto.md#update-tft).*
+                                    [How to Update TFT](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-tft).*
                                 continue_on_error: true
                           - alias: Custom action - TFT outdated
                             sequence: !input versioning_tft_outdated_action

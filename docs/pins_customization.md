@@ -1,72 +1,32 @@
-# 🔌 GPIO Pin Configuration Guide
+# Pinos
 
 > [!WARNING]
-> This configuration is tailored for a specific hardware layout.
-> If you override GPIO pins without understanding your hardware, you may encounter issues or conflicts.
->
-> **Only customize these pins if you are confident in your hardware compatibility and understand the risks.**
+> Os pinos já vêm certos para o NSPanel US. Só mude se entender o hardware: pinos errados causam conflitos e reinícios.
 
-This document explains how to customize GPIO pin assignments for this project using **ESPHome `substitutions`**.
-Substitutions allow you to reuse the same YAML configuration across different hardware variants or setups by
-overriding key parameters like GPIO pins or logic inversion flags.
-
----
-
-## 🧩 How to Customize Pins
-
-To change any pin, simply override the substitution in your ESPHome YAML configuration:
+Cada pino é uma substitution. Valores simples são o número do GPIO; opções extras (como `inverted`) vão indentadas
+(veja o [Pin Schema do ESPHome](https://esphome.io/guides/configuration-types/#pin-schema)):
 
 ```yaml
 substitutions:
-  GPIO_RELAY_1_PIN: 22             # Simple GPIO number
-  GPIO_BUZZER_OUTPUT_PIN: 21       # Custom GPIO for Buzzer output
-  GPIO_BUTTON_LEFT_PIN:            # Complex GPIO with options
+  GPIO_RELAY_1_PIN: 22
+  GPIO_BUTTON_LEFT_PIN:
     number: 26
-    inverted: true
-  GPIO_DISPLAY_POWER_PIN:          # Another complex GPIO example
-    number: 4
     inverted: true
 ```
 
-**Key Notes:**
+| Substitution | Padrão | Função |
+|---|---|---|
+| `GPIO_BUTTON_LEFT_PIN` | `number: 14`, `inverted: true` | Botão esquerdo |
+| `GPIO_BUTTON_RIGHT_PIN` | `number: 27`, `inverted: true` | Botão direito |
+| `GPIO_BUZZER_OUTPUT_PIN` | `21` | Buzzer (PWM) |
+| `GPIO_DISPLAY_NEXTION_TX_PIN` | `16` | TX da tela (ESP32 → tela) |
+| `GPIO_DISPLAY_NEXTION_RX_PIN` | `17` | RX da tela (tela → ESP32) |
+| `GPIO_DISPLAY_POWER_PIN` | `number: 4`, `inverted: true` | Alimentação da tela |
+| `GPIO_PSRAM_CLK_PIN` | `5` | Clock da PSRAM |
+| `GPIO_PSRAM_CS_PIN` | `18` | Chip select da PSRAM |
+| `GPIO_RELAY_1_PIN` | `22` | Relé 1 |
+| `GPIO_RELAY_2_PIN` | `19` | Relé 2 |
+| `GPIO_TEMPERATURE_ADC_PIN` | `38` | Entrada analógica do sensor de temperatura (NTC) |
 
-- Use simple numeric values (e.g., `22`) for basic GPIO assignments
-- Use indented YAML syntax for complex configurations with multiple properties
-- `inverted: true` is used when your hardware behaves in active-low mode (e.g., relay turns ON when pin is LOW)
-- For advanced GPIO configuration options, see [ESPHome Pin Schema documentation](https://esphome.io/guides/configuration-types/#pin-schema)
-
----
-
-## 🔧 Available GPIO Keys
-
-| Substitution Key              | Default Value                  | Function                                |
-|-------------------------------|--------------------------------|-----------------------------------------|
-| `GPIO_BUTTON_LEFT_PIN`        | `number: 14<br>inverted: true` | Left button input                       |
-| `GPIO_BUTTON_RIGHT_PIN`       | `number: 27<br>inverted: true` | Right button input                      |
-| `GPIO_BUZZER_OUTPUT_PIN`      | `21`                           | Buzzer output (PWM-compatible)          |
-| `GPIO_DISPLAY_NEXTION_TX_PIN` | `16`                           | Nextion display TX (MCU → Display)      |
-| `GPIO_DISPLAY_NEXTION_RX_PIN` | `17`                           | Nextion display RX (Display → MCU)      |
-| `GPIO_DISPLAY_POWER_PIN`      | `number: 4<br>inverted: true`  | Backlight / display power control       |
-| `GPIO_PSRAM_CLK_PIN`          | `5`                            | PSRAM clock                             |
-| `GPIO_PSRAM_CS_PIN`           | `18`                           | PSRAM chip select                       |
-| `GPIO_RELAY_1_PIN`            | `22`                           | Relay 1 output                          |
-| `GPIO_RELAY_2_PIN`            | `19`                           | Relay 2 output                          |
-| `GPIO_TEMPERATURE_ADC_PIN`    | `38`                           | Analog input for NTC/temperature sensor |
-
----
-
-## ⚠️ Troubleshooting
-
-### Common Issues
-
-- **Boot loops**: Check if you're using conflicting pins with your hardware design
-- **Non-functional outputs**: Verify your hardware supports the selected pins
-- **Inverted behavior**: Toggle the `inverted` flag or use `*_INVERTED` substitutions
-
-### Validation Steps
-
-1. Test each function individually after pin changes
-2. Monitor serial logs for GPIO-related errors during boot
-3. Refer to your hardware's documentation for pin compatibility
-
----
+Depois de mudar, teste cada função e acompanhe o log da partida.
+Reinícios em sequência costumam indicar um pino em conflito; saídas ao contrário, o `inverted` trocado.

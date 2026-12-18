@@ -1,120 +1,66 @@
-# Troubleshooting TFT transfer
+# Problemas na gravação do TFT
 
-> [!IMPORTANT]  
-> If you have already installed the version "nspanel-lovelace-ui" from joBr99 on your NSPanel, an intermediate step is necessary - otherwise,
-> it is not possible to install this or any other version.
->
-> See [Common Issues | TFT Upload when NSPanel Lovelace UI has been installed](howto.md)
+Problemas comuns na gravação do `.tft` e o que fazer. A maioria não é deste projeto, e sim das telas Nextion e do ESPHome.
 
-## Common Issues and Troubleshooting
+> [!IMPORTANT]
+> Se o painel já teve o "nspanel-lovelace-ui" (joBr99) ou outro firmware que usa o *Active Reparse Mode* da Nextion, a primeira
+> gravação pode precisar de várias tentativas. Depois da primeira gravação bem-sucedida, o modo fica desligado.
 
-The following is a list of common issues affecting the TFT upload, along with suggested solutions.
-These issues are not specific to the NSPanel HA Blueprint project but are common to Nextion displays and ESPHome.
+## "System data ERROR!" na tela
 
-### Resolving "System data ERROR!" on Display
+![System data ERROR](pics/us_system_data_error_upside_down.jpg)
 
-![System Data ERROR](pics/us_system_data_error_upside_down.jpg)
+Calma: aparece (às vezes de cabeça para baixo) quando uma gravação ficou incompleta. A tela está sem um `.tft` válido;
+uma gravação bem-sucedida resolve.
 
-#### Don't Panic
+## "Model does not match" na tela
 
-The "System data ERROR!" message, sometimes displayed upside-down, appears when a TFT upload is incomplete.
-While it may seem alarming, this message simply indicates that the TFT file on the display is invalid.
-A successful TFT upload will resolve this issue.
+![Model does not match](pics/model_does_not_match.jpg)
 
-### Resolving "Model does not match" on Display
-
-![Model Does Not Match](pics/model_does_not_match.jpg)
-
-This is one more case where the message sounds more alarming than it actually is.
-Often, a simple reboot of the panel is enough to restore the previous TFT file.
-This issue typically arises from a corrupt TFT file or server response issues.
-For troubleshooting, refer to the following sections:
-
-- [Using a Local Source (Home Assistant)](#using-a-local-source-home-assistant)
-- [HTTP Instead of HTTPS](#http-instead-of-https) - Especially important when using the `arduino` framework.
-- [Check the File Size by Downloading to Your Computer](#check-the-file-size-by-downloading-to-your-computer)
+Normalmente um reinício volta o `.tft` anterior. Costuma vir de um arquivo corrompido ou de problema no servidor; veja
+[Servir pelo Home Assistant](#servir-pelo-home-assistant), [HTTP em vez de HTTPS](#http-em-vez-de-https) e
+[Conferir o tamanho do arquivo](#conferir-o-tamanho-do-arquivo).
 
 > [!TIP]
-> If the TFT transfer has started, your panel might not respond to the reset button on the
-> device's page in Home Assistant or to holding the hardware button for 15 seconds.
-> In such cases, you can either power cycle your device using the room's relay on your electrical plate
-> or use a pin to press the hardware restart button in a small hole behind the device.
-> ![Image](pics/eu_reset_button.png)
+> Com a gravação em andamento, o painel pode não responder ao reinício pelo Home Assistant. Desligue o disjuntor do painel, ou aperte com
+> um alfinete o botão de reinício no furinho atrás do aparelho.
 
-### If using manual IP, make sure you have a DNS server configured
+## Com IP fixo, configure um DNS
 
-At least one DNS server is required to enable TFT transfer directly from GitHub; otherwise use `nextion_update_url`.
-If you are setting up a manual IP as a customization, please remember to add a valid DNS server for your panel,
-as described in [Network](network.md#dns-server).
+Sem DNS o painel não acha o GitHub. Veja [Rede](network.md#gateway-e-dns), ou sirva o `.tft` localmente pelo IP.
 
-### Using the `nspanel_blank.tft` File to Assist
+## Os controles de gravação não aparecem
 
-Many TFT upload problems are associated with the Nextion Active Reparse Mode,
-which is used in some implementations like the original Sonoff firmware or other popular custom firmwares.
-Installing any TFT file from this project will disable this mode.
-However, the size of a typical TFT file (7 to 12 Mb) can be challenging for devices with limited memory,
-such as the ESP32 in your panel, especially over a serial interface.
+Se **Update TFT display** não aparece na página do dispositivo e não dá para ativar a entidade, remova o painel da integração ESPHome,
+reinicie o Home Assistant e adicione o painel de novo.
 
-To facilitate the process, we've created the `nspanel_blank.tft` file.
-Although it's not a fully functional TFT file, it's sufficient to disable the Reparse Mode and is significantly smaller (less than 300kb).
+## Espere antes de gravar
 
-If you encounter any issues, try installing the `nspanel_blank.tft` file first. This should make it easier to subsequently install larger, fully functional TFT files.
+Logo depois da partida a tela pode ainda não ter conectado ao firmware. Espere até 2 minutos. A versão do ESPHome na
+[página de partida](error_initializing.md) indica que a conexão foi feita.
 
-### Enabling TFT upload components
+## Servir pelo Home Assistant
 
-If the components necessary for uploading a TFT file are not available in the device's page under **Settings** > **Devices & services** > **ESPHome**,
-and you cannot simply enable the entity on it's settings, please try removing the device integration from there, restart your Home Assistant instance and then add the device again.
-It should be automatically detected as a new integration, but if this is not happening,
-click the **Add integration** button, select **ESPHome**, add the device hostname or IP address and follow the steps required.
+Se o painel não alcança `raw.githubusercontent.com`, sirva o `.tft` pelo Home Assistant e aponte `nextion_update_base_url` para a pasta.
+Veja [Servir o `.tft` pelo Home Assistant](addon_upload_tft.md#servir-o-tft-pelo-home-assistant).
+Use `nextion_update_url` só para um `.tft` próprio; ele tem prioridade sobre `nextion_update_base_url`.
 
-### Wait a Bit Before Starting the TFT Upload
+## HTTP em vez de HTTPS
 
-- **Issue**: The Nextion display might not connect to ESPHome immediately after boot.
-- **Solution**: Wait up to 2 minutes for the boot script to complete.
-If you are already using a TFT from this project, the display of ESPHome version and the framework used (`arduino` vs `esp-idf`) is an indication that a communication was established.
-If you haven't installed any TFT yet, look for Nextion-related messages on ESPHome logs.
-- **Additional Guidance**: Knowing when the device is fully booted and ready to accept the TFT upload can prevent many issues.
-Observe any changes in the display or logs indicators to ensure the device is ready.
+HTTPS às vezes falha no ESP. Use HTTP no servidor local e na URL.
 
-### Using a Local Source (Home Assistant)
+## Use o IP em vez do nome
 
-- **Issue**: Problems with downloading the TFT from GitHub, for example when your panels cannot reach `raw.githubusercontent.com`.
-- **Solution**: Host the TFT files on your Home Assistant and point `nextion_update_base_url` to them.
-This keeps the automatic selection of the TFT file based on the **Display model**.
-- **Step-by-Step Guide**: See [Using a local base URL with automatic model selection](addon_upload_tft.md#example-using-a-local-base-url-with-automatic-model-selection).
-- **Additional Guidance**: Prefer `nextion_update_base_url` over `nextion_update_url`.
-`nextion_update_url` uses the URL as-is and ignores the **Display model**, so a wrong file (for example, the US portrait TFT on an EU panel) results in a rotated display.
-Use it only for custom TFT files.
-When it is set, it takes priority over `nextion_update_base_url`, so remove it when switching to `nextion_update_base_url`.
+Troque `http://homeassistant.local:8123/local/nspanel` por `http://192.168.0.100:8123/local/nspanel`.
 
-### HTTP Instead of HTTPS
+## Tire as personalizações
 
-- **Issue**: HTTPS connections may be problematic with ESP, especially when using `arduino` as framework.
-- **Solution**: Use HTTP for hosting the TFT file and in the `nextion_update_base_url` (or `nextion_update_url`).
-- **Why HTTP?**: HTTP can be more stable for these connections.
-To switch, simply replace 'https' with 'http' in your URLs and make sure your http server supports non-secure connections.
+Personalizações pesadas podem deixar pouca memória para a gravação. Tire-as temporariamente. O Bluetooth não precisa sair: o addon para o
+Bluetooth antes de gravar.
 
-### Remove Customizations
+## Aumente os tempos limite
 
-- **Issue**: Memory-intensive customizations may leave too little free memory for the upload.
-- **Solution**: Temporarily remove any customizations to free up memory.
-Bluetooth (e.g. the [Bluetooth Proxy add-on](addon_bluetooth_proxy.md)) does not need to be removed,
-as the TFT upload add-on stops the Bluetooth stack and releases its memory before the upload starts.
-- **How to Remove Customizations**: Identify any additional features you've added and remove them from your configuration file.
-Pay special attention to memory-intensive customizations.
-
-### Use IP Address Instead of DNS
-
-- **Issue**: DNS may cause connection problems.
-- **Solution**: Use the IP address of your Home Assistant directly.
-- **Example**: In `nextion_update_base_url`, replace `http://homeassistant.local:8123/local/nspanel-easy` with `http://192.168.0.100:8123/local/nspanel-easy`.
-
-### Increase the Upload Timeouts
-
-- **Issue**: The upload starts normally but aborts partway, often on slow or congested networks, or when the file is served by a busy Home Assistant instance.
-The ESPHome logs show the HTTP request timing out or the upload watchdog aborting the transfer.
-- **Solution**: Raise `tft_upload_http_timeout` and `tft_upload_watchdog_timeout` in your panel's YAML.
-The defaults are `10s` and `15s`, which are enough for a healthy local network.
+Se a gravação começa e para no meio (rede lenta ou Home Assistant ocupado), aumente os tempos:
 
 ```yaml
 substitutions:
@@ -122,97 +68,24 @@ substitutions:
   tft_upload_watchdog_timeout: 45s
 ```
 
-- **Additional Guidance**: Keep the watchdog timeout above the HTTP timeout, otherwise the watchdog aborts the transfer before a slow request has a chance to complete.
-These settings require the [Upload TFT add-on](addon_upload_tft.md) and have no effect without it.
+Mantenha o do watchdog maior que o do HTTP.
 
-### Check the File Size by Downloading to Your Computer
+## Conferir o tamanho do arquivo
 
-- **Issue**: Ensuring the file size matches the GitHub version.
-- **Solution**: Use the same URL you provided to ESPHome to download the file on your computer and compare sizes.
-- **Verification Steps**: Download the file, then right-click and select 'Properties' to check the size.
-Compare this with the size listed on GitHub or from the file you downloaded directly from GitHub.
+Baixe o arquivo no computador pela mesma URL que o painel usa e compare o tamanho com o da
+[release](https://github.com/victorvcunha/nspanel-essential/releases) (cerca de 13,5 MB).
 
-### Power Cycle Your Panel
+## Desligue e ligue
 
-- **Issue**: General troubleshooting.
-- **Solution**: Turn off the power supply, wait for a moment, and then power it back on.
-If your panel is already installed in the wall, you can often power cycle it by switching the relay connected to your panel in your electricity relay's panel.
-- **How Long to Wait**: It's recommended to wait at least 30 seconds before turning the power back on.
-This duration helps ensure that the system resets to a clean state.
+Desligue o disjuntor do painel, espere 30 segundos e ligue de novo.
 
-> [!TIP]
-> If you don't have easy access to your relay's panel, an alternative is to
-> use a pin to press the hardware restart button, located in a small hole behind the device.
-> Although this action does not replicate a full power cycle, it might resolve the issue in some cases.
-> ![Hardware Reset Button](pics/eu_reset_button.png)
+## Grave o firmware de novo
 
-### Consider changing the framework
+Comente as personalizações e os addons, deixando só o `nspanel_esphome.yaml`, instale, tente a gravação e depois volte com os addons.
+Confira também se o firmware usa o `esp-idf` (o padrão); o `arduino` não é suportado.
 
-- **Issue**: You might be facing some situation where the transfer engine used by your framework cannot handle it properly.
-- **Solution**: ~~Temporarily switch between the frameworks~~ If you're using the deprecated Arduino framework, migrate to ESP-IDF framework.
-- **Additional Guidance**: ~~This project supports both `arduino` (ESPHome default) or `esp-idf` (this project default) frameworks.~~
-This project officially supports only `esp-idf` framework as of v4.3.22. Arduino framework has been deprecated.
-The upload TFT engines have some differences, so using ESP-IDF framework may solve some issues.
+## Outro servidor HTTP
 
-> [!WARNING]
-> **Arduino framework is deprecated** as of v4.3.22 and no longer officially supported. If you're experiencing issues with Arduino framework, please migrate to ESP-IDF.
+Se o servidor estiver sobrecarregado, tente outro no computador (NGINX, Apache, ou `python -m http.server` numa pasta com o arquivo).
 
-You can set the framework you want by adding this to your ESPHome yaml:
-
-#### ESP-IDF (RECOMMENDED)
-
-```yaml
-esp32:
-  framework:
-    type: esp-idf
-```
-
-#### Arduino (DEPRECATED - NOT SUPPORTED)
->
-> [!WARNING]
-> **DEPRECATED:** Arduino framework support has been discontinued as of v4.3.22.
-
-```yaml
-esp32:
-  framework:
-    type: arduino
-```
-
-### Flash your panel again
-
-- **Issue**: Your firmware might be missing some important library, you may be using an outdated version or the ESP may be out of memory.
-- **Solution**: Remove all add-ons and non-essential customization and flash your panel again.
-- **Step-by-Step Guide**:
-    1. Look at your YAML file and comment out all the customization (typically on a section name "My customizations") and any of the remote files other than `nspanel_esphome.yaml`.
-    2. Flash your panel with the new cleaner yaml. You can do this over the air/wirelessly, although it is recommended to use serial when changing between frameworks
-    3. Retry the TFT update.
-    4. Add the add-ons and removed customizations back, then flash once more.
-
-### Try an alternative http service
-
-- **Issue**: Your current http server may be overloaded.
-- **Solution**: Try another http server installed in your computer.
-There are many options available for free to run under your local Windows, macOS, or Linux machine.
-- **Examples**: Just to name some:
-
-  | Solution | Website | Supported OSs | Pros | Cons |
-  | ---------- | --------- | --------------- | ------ | ------ |
-  | NGINX | [nginx.org](https://nginx.org/en/) | Linux, Windows, macOS | High performance, efficient for static content, good for high concurrency | Configuration can be complex for beginners |
-  | IIS | [Microsoft Web Platform](https://www.microsoft.com/web/downloads/platform.aspx) | Windows | Integrated with Windows, GUI for setup, good for Windows environments | Limited to Windows OS |
-  | Apache | [httpd.apache.org](https://httpd.apache.org/) | Linux, Windows, macOS | Highly reliable and flexible, wide OS compatibility, extensive customization | Can be less efficient under high load than NGINX |
-  | XAMPP | [apachefriends.org](https://www.apachefriends.org/index.html) | Linux, Windows, macOS | All-in-one package, easy to install, ideal for beginners | Not optimized for high-traffic sites, more suited for development than production |
-
-## Additional Tips and Resources
-
-After troubleshooting, if issues persist, consult the [Issues](https://github.com/edwardtfn/NSPanel-Easy/issues) and please open a new issue for tailored help.
-
-Please share as much info as possible, like:
-
-1. Describing (or a picture of) what is in your screen
-2. Are updating from a previous version of this same project, or coming from another NSPanel customization (which one?) or customizing for the first time a panel with original Sonoff settings?
-3. Please share the ESPHome logs from when your panel starts to the moment the upload fails.
-4. Describe what you have already tried.
-
-## Important note
-
-Remember, these steps are a guideline and might vary slightly based on your specific setup and previously installed system.
+Se nada resolver, veja [Relatar um problema](howto.md#relatar-um-problema).

@@ -1,28 +1,17 @@
-# Add-on: Display Light
+# Addon: tela como luz
 
-## Description
+Mostra a tela do painel como uma luz no Home Assistant: dá para ligar, desligar e ajustar o brilho como qualquer luz,
+e incluir a tela nas mesmas automações e cenas das luzes (por exemplo apagar todas as telas à noite).
 
-You can set your display as a light in Home Assistant, allowing you to control the brightness
-and turn on/off just like any other light. This is useful for automations that control when
-your panel is on with the same automation you use for your lights.
-
-**To enable this add-on**, uncomment the following line in your ESPHome YAML packages section:
+Para ligar, acrescente o arquivo à lista `files:`:
 
 ```yaml
 packages:
   remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
+    url: https://github.com/victorvcunha/nspanel-essential
     ref: latest
     refresh: 300s
     files:
-      - nspanel_esphome.yaml # Basic package
-      # Optional add-ons
-      - esphome/nspanel_esphome_addon_display_light.yaml  # Uncomment to enable
+      - nspanel_esphome.yaml
+      - esphome/nspanel_esphome_addon_display_light.yaml
 ```
-
-**Features:**
-
-- Control display brightness through Home Assistant
-- Turn display on/off like any other light entity
-- Include display in lighting automations
-- Schedule display sleep/wake times

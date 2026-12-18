@@ -1,45 +1,35 @@
-# Add-on: Bluetooth Proxy
+# Addon: proxy Bluetooth
 
-## Description
-
-This add-on turns your panel into an ESPHome [Bluetooth Proxy](https://esphome.io/components/bluetooth_proxy/),
-extending the Bluetooth range of Home Assistant. It is useful for connecting Bluetooth devices
-near the panel and for tracking BLE devices (e.g. phones or tags) from room to room.
-
-To save resources, BLE scanning runs only while Home Assistant is connected to the panel.
+Transforma o painel num [proxy Bluetooth](https://esphome.io/components/bluetooth_proxy/) do ESPHome, ampliando o alcance do
+Bluetooth do Home Assistant: serve para dispositivos Bluetooth perto do painel e para rastrear dispositivos BLE (celulares, etiquetas)
+de cômodo em cômodo. Para poupar recursos, a busca BLE só roda enquanto o Home Assistant está conectado ao painel.
 
 > [!IMPORTANT]
-> Bluetooth is memory intensive and reduces the heap available for the rest of the firmware.
-> See [Tips for Managing Memory](customization.md#tips-for-managing-memory).
->
-> It also increases the firmware size considerably. If your configuration gets close to the flash limit, see [Reducing flash usage](customization.md#reducing-flash-usage).
+> O Bluetooth usa bastante memória e aumenta muito o tamanho do firmware.
+> Veja [Memória](customization.md#memória) e [Reduzir o uso da flash](customization.md#reduzir-o-uso-da-flash).
 
-## Installation
+## Instalação
 
-Add the `nspanel_esphome_addon_bluetooth_proxy.yaml` file to the `files` list of your `remote_package`, after the basic package:
+Acrescente o arquivo à lista `files:`, depois do pacote básico:
 
 ```yaml
 packages:
   remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
+    url: https://github.com/victorvcunha/nspanel-essential
     ref: latest
     refresh: 300s
     files:
-      - nspanel_esphome.yaml  # Basic package
-      # Optional add-ons
+      - nspanel_esphome.yaml
       - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml
 ```
 
-### Settings
-
-The following substitution can be set in your local yaml:
-
-| Substitution | Default | Description |
+| Substitution | Padrão | O que faz |
 | --- | --- | --- |
-| `bluetooth_proxy_active_scan` | `"true"` | Request scan responses from advertising devices. Provides more data (e.g. device names), at the cost of more airtime. |
+| `bluetooth_proxy_active_scan` | `"true"` | Pede respostas de busca aos dispositivos: mais dados (como nomes), mais uso do rádio. |
 
-## Home Assistant
+O addon de [gravação do TFT](addon_upload_tft.md) para o Bluetooth e libera a memória antes de gravar, então os dois funcionam juntos.
 
-Once the panel is connected, Home Assistant discovers it as a Bluetooth adapter,
-listed under **Settings** > **Devices & services** > **Bluetooth**.
-No additional entities are created on the panel's device page.
+## No Home Assistant
+
+O Home Assistant descobre o painel como um adaptador Bluetooth, em **Configurações** > **Dispositivos e serviços** > **Bluetooth**.
+Nenhuma entidade nova aparece na página do painel.

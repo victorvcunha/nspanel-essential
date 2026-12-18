@@ -43,16 +43,6 @@ body:
       placeholder: e.g., 2026.11.18
     validations:
       required: false
-  - type: dropdown
-    attributes:
-      label: Panel Model
-      description: Select your NSPanel model.
-      options:
-        - EU
-        - US
-        - US (Landscape)
-    validations:
-      required: false
   - type: markdown
     attributes:
       value: |

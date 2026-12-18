@@ -1,0 +1,157 @@
+# Migrar do NSPanel Easy
+
+Este guia troca um painel que roda o [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy) pelo NSPanel Essential,
+sem abrir o painel: tudo é feito pela rede (OTA) e pelo Home Assistant.
+
+O NSPanel Essential nasceu do NSPanel Easy **v2026.12.0**. O firmware, o `.tft` e o blueprint seguem a mesma estrutura,
+então o dispositivo no Home Assistant, as entidades, as ações (`esphome.<painel>_...`) e o evento `esphome.nspanel_easy`
+continuam com os mesmos nomes.
+
+## Antes de começar
+
+- O painel precisa ser um **NSPanel US montado em pé**. O modelo EU e o US deitado (paisagem) não são suportados.
+- Atualize o NSPanel Easy para a **v2026.12.0** antes, se estiver numa versão mais antiga. A partir dela a troca é direta.
+- Guarde uma cópia do YAML do painel no ESPHome e da automação do blueprint (no editor da automação, **Editar em YAML**).
+- Firmware, `.tft` e blueprint precisam ir juntos para o NSPanel Essential: o `.tft` novo depende do firmware novo.
+  Durante a troca o painel pode ficar alguns minutos com a tela de partida ou com a página de "versão desatualizada"; é esperado.
+
+## O que muda
+
+**Visual.** Tema escuro no estilo do painel Guition: fundo azul-marinho, cards com borda e destaque ciano quando ligados.
+O tema claro não existe mais.
+
+**Páginas.** Ficam:
+
+- As 4 **páginas de botões**, agora uma grade 2×4 de cards (8 por página), sem título e sem chips.
+- O **resumo** (a antiga Entities page 01): relógio, nome do painel e 8 cards.
+  Os cards 1 e 2 são fixos (temperatura interna e tempo); os cards 3 a 8 mostram as entidades 03 a 08 da Entities page 01.
+- As páginas de detalhe (luz, ar-condicionado, persiana, mídia, ventilador etc.), a previsão do tempo, o alarme, o QR code,
+  as configurações e o protetor de tela.
+
+Veja [Interface](interface.md) para os gestos.
+
+**Saíram:**
+
+| Recurso do NSPanel Easy | No NSPanel Essential |
+| :- | :- |
+| Home page (e Home simples) | Não existe. A página principal é a `buttonpage01` (substitution `home_page`). |
+| Chips | Não existem. |
+| Valores e gráficos da Home | Use os cards do resumo. |
+| Botões personalizados da Home | Use as páginas de botões. |
+| Entities pages 02 a 04 | Não existem. Só a Entities page 01, que virou o resumo. |
+| Utilities page | Não existe. |
+| Página de notificação (`notification_show`, `notification_clear`) | Não existe. Use as notificações do Home Assistant. |
+| Addon `cover` | Não existe. Controle as persianas pelo Home Assistant, com um botão na página de botões. |
+| Addons `climate_heat`, `climate_cool`, `climate_dual` e `climate_backup` | Não existem. Use o [addon PID](addon_climate.md) ou um termostato do Home Assistant. |
+| Modelos EU, US paisagem e Blank | Não são suportados. |
+
+## 1. Firmware (ESPHome)
+
+Abra o YAML do painel no ESPHome Device Builder e troque o pacote remoto:
+
+```yaml
+packages:
+  remote_package:
+    url: https://github.com/victorvcunha/nspanel-essential  # Era https://github.com/edwardtfn/NSPanel-Easy
+    ref: latest
+    refresh: 300s
+    files:
+      - nspanel_esphome.yaml
+```
+
+Confira também:
+
+- **Addons que saíram:** apague das listas `files:` os arquivos `nspanel_esphome_addon_climate_heat.yaml`,
+  `..._climate_cool.yaml`, `..._climate_dual.yaml`, `esphome/nspanel_esphome_addon_climate_backup.yaml` e
+  `esphome/nspanel_esphome_addon_cover.yaml`. Quem usava o termostato com relé pode passar para o
+  [addon PID](addon_climate.md) (`nspanel_esphome_addon_climate_pid_single.yaml` ou `..._pid_dual.yaml`).
+- **Substitutions que saíram:** apague, se tiver, `home_page_simple`, `chips_page_alarm`, `chips_page_buttons`,
+  `chips_page_screensaver`, `climate_chip_visibility_default`, `pid_boost_chip`, `wifi_icon_colors`, `cover_device_class`,
+  `backup_heater_relay`, `backup_cooler_relay`, `climate_backup_delay`, `graph_draw_batch_delay`,
+  `graph_draw_queue_timeout`, `graph_refresh_interval`, `interlock_wait_time`, `qrcode_icon_color_initial_value` e
+  `tone_notification`. Elas não quebram a compilação, mas não fazem mais nada.
+- **Personalizações** que usavam a Home, os chips, a página de notificação ou as Entities pages 02 a 04 precisam sair
+  (por exemplo `home_vis_set`, `home_value_redraw`, `is_home_page`): esses scripts não existem mais e a compilação falha.
+- **`.tft` personalizado:** se você usava `nextion_update_url` para servir um `.tft` próprio, apague a linha (o firmware
+  passa a baixar o `nspanel_portrait.tft` da release deste repositório) ou aponte para o `.tft` do NSPanel Essential.
+  Um `.tft` do NSPanel Easy não funciona com este firmware.
+
+Depois:
+
+1. No menu de três pontos do painel, escolha **Clean Build Files** (para baixar o pacote novo).
+2. Clique em **Install** > **Wirelessly**.
+
+O painel reinicia com o firmware novo e, cerca de um minuto depois, baixa e grava o `.tft` novo sozinho
+(de 10 a 20 minutos, com barra de progresso). Não desligue durante a gravação.
+Se não começar, aperte **Update TFT display** na página do dispositivo no Home Assistant.
+Problemas: [Problemas na gravação do TFT](tft_upload.md).
+
+> [!NOTE]
+> Na página do dispositivo no Home Assistant, o modelo passa de `NSPanel-Easy` para `nspanel-essential` e o fabricante,
+> para `victorvcunha`. É o mesmo dispositivo: as entidades e o histórico continuam.
+
+## 2. Blueprint
+
+O blueprint do NSPanel Essential é um arquivo novo no Home Assistant, ao lado do antigo.
+
+1. Importe o blueprint deste repositório:
+
+   <!-- markdownlint-disable MD013 -->
+   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_easy_blueprint.yaml)
+   <!-- markdownlint-enable MD013 -->
+
+   Endereço: `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_easy_blueprint.yaml`.
+   Ele aparece como **NSPanel Essential Configuration** e fica em `blueprints/automation/victorvcunha/nspanel_easy_blueprint.yaml`.
+2. Abra a automação do painel, clique em **⋮** > **Editar em YAML** e troque o caminho do blueprint:
+
+   ```yaml
+   use_blueprint:
+     path: victorvcunha/nspanel_easy_blueprint.yaml  # Era edwardtfn/nspanel_easy_blueprint.yaml
+     input:
+       # ... suas configurações continuam aqui
+   ```
+
+3. Salve e volte ao editor visual para revisar as configurações (veja abaixo).
+4. Repita para cada painel. Quando nenhuma automação usar mais o blueprint antigo, apague-o em
+   **Configurações** > **Automações e cenas** > **Blueprints**.
+
+As configurações que continuam existindo mantêm o valor: páginas de botões, botões físicos, relés, tempo,
+clima, QR code, protetor de tela, versões e configurações avançadas.
+
+### Configurações que mudaram
+
+| Antes (NSPanel Easy) | Agora (NSPanel Essential) |
+| :- | :- |
+| Home page - Indoor Temperature Sensor | **Resumo, card 1 - Temperatura interna** (mesmo valor). Sem ela, o card mostra o sensor do próprio painel. |
+| Home page - Outdoor Temperature Sensor | **Resumo, card 2 - Temperatura externa** (mesmo valor). Sem ela, usa a temperatura da entidade de tempo. |
+| Entities page 01, entidades 01 e 02 | Saíram: os cards 1 e 2 do resumo são fixos. Mova o que estava nelas para as entidades 03 a 08. |
+| Entities page 01, entidades 03 a 08 | Continuam: são os cards 3 a 8 do resumo. Ganharam **Destaque** e **Tocar abre os detalhes**. |
+| Home page (valores, botões, relés, cores), Chips, Utilities, Notifications, Entities pages 02 a 04, `sun_zone` | Saíram. |
+
+As entradas que saíram ficam guardadas no YAML da automação, sem efeito.
+Para limpar, apague-as em **Editar em YAML**.
+
+> [!NOTE]
+> Mudar as entidades dos cards do resumo (destaque e toque) reinicia o painel uma vez: as assinaturas das entidades
+> só valem a partir da partida seguinte. Veja [Assinaturas da API](api_subscribe.md).
+
+### Opcional: ações personalizadas dos cards
+
+Para que o toque num card do resumo rode uma ação sua (em vez de abrir os detalhes da entidade), importe também o
+blueprint `personalizacoes/nspanel_resumo_cards.yaml` deste repositório. Veja [Blueprint](blueprint.md#ações-personalizadas-dos-cards).
+
+## 3. Conferir
+
+- A tela mostra a página de botões no visual novo.
+- Puxar de cima para baixo abre o resumo, com o relógio, o nome do painel e os cards.
+- Na página do dispositivo no Home Assistant, **Version - Firmware**, **Version - TFT** e **Version - Blueprint**
+  mostram a mesma versão.
+
+Se o painel ficar na tela de partida, veja [Problemas na partida](error_initializing.md).
+
+## Voltar para o NSPanel Easy
+
+Faça o caminho inverso: aponte o pacote de volta para `https://github.com/edwardtfn/NSPanel-Easy`, apague o
+`nextion_update_url` se tiver posto um, rode **Clean Build Files** e **Install**, e troque o `path:` da automação para
+`edwardtfn/nspanel_easy_blueprint.yaml`. O firmware do NSPanel Easy grava o `.tft` dele sozinho.
+As configurações que saíram do blueprint (Home, chips etc.) precisam ser preenchidas de novo.

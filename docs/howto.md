@@ -1,268 +1,81 @@
-# How-to
+# Como fazer
 
-In this document, we collect important information, tips, and solutions related to various topics noticed over time.
-This is a community-driven resource, and we encourage everyone to contribute their knowledge.
+Receitas para o dia a dia com o NSPanel Essential.
 
-## Community Contribution
+- [Atualizar o NSPanel Essential](#atualizar-o-nspanel-essential)
+- [Usar outra versão](#usar-outra-versão)
+- [Abrir uma página](#abrir-uma-página)
+- [Acordar o painel](#acordar-o-painel)
+- [Tocar um som (RTTTL)](#tocar-um-som-rtttl)
+- [Iniciar automações por um botão](#iniciar-automações-por-um-botão)
+- [Termostato do Home Assistant com os relés](#termostato-do-home-assistant-com-os-relés)
+- [Trocar a senha do Wi-Fi](#trocar-a-senha-do-wi-fi)
+- [Tirar os eventos do painel do recorder](#tirar-os-eventos-do-painel-do-recorder)
+- [Relatar um problema](#relatar-um-problema)
 
-If you have a solution or tip to share, please contribute! Your knowledge can significantly help others in the community.
-You can write a short message with your findings, and we'll include it here.
+Nos exemplos, `<painel>` é o nome do dispositivo no ESPHome (por exemplo `nspanel_sala`).
 
-## Topics and Solutions
+## Atualizar o NSPanel Essential
 
-Below are the topics covered in this document, each with relevant tips and solutions.
+São três passos, sempre nesta ordem:
 
-1. [How do I create "Issues" when I have a problem](#how-to-create-issues-when-i-have-a-problem)
-2. [Update NSPanel Easy](#update-nspanel-easy)
-3. [Notification via HA](#notification-via-ha)
-4. [Climate control with relays](#climate-control-with-relays)
-5. [Call a page directly](#call-a-page-directly)
-6. [Play RTTTL Sound](#play-rtttl-sound)
-7. [Start automations via Input_Boolean](#start-automations-via-input_boolean)
-8. [Updating Wi-Fi and OTA passwords in ESPHome with this project](#updating-wi-fi-settings-and-ota-passwords-in-esphome-with-this-project)
-9. [Keep the panel events out of the recorder](#keep-the-panel-events-out-of-the-recorder)
+1. [Atualizar o firmware](#atualizar-o-firmware).
+2. [Atualizar o TFT](#atualizar-o-tft) (normalmente automático).
+3. [Atualizar o blueprint](#atualizar-o-blueprint).
 
-## How to create "issues" when I have a problem
-
-> _**To be able to solve your problem, it is important for us to have as much information as possible**_.
-
-* Describe your problem as detailed as possible.
-* Please write your ESPHome and Home Assistant version, as the version of files of this project (TFT, ESPHome and Blueprint).
-* Please go to your automation and then to the "3 dots" and then to _**Edit as YAML**_.
-Copy the complete code and attach it to the ticket
-* An important "helper" for solving problems is the trace of an automation.
-You can find the trace under _**Settings --> Automations & Scenes --> your NSPanel automation --> Traces (top right)**_
-
-<!-- markdownlint-disable MD028 -->
-> [!NOTE]
-> TRACES! Please execute again what does not work and open the trace immediately afterwards.
-> Often you have to open the trace after the reboot too.
-> During the startup, most things are loaded.
-
-> [!IMPORTANT]  
-> In the trace you can see by the _**"orange "**_ lines which way the automation has gone.
-> Please tell us this path.
-> Also, please take one or more screenshots and add them to your ticket.
-> Especially important for us is where the _**"Orange "**_ line ends, because most of the time this is also where the problem is.
-
-> [!IMPORTANT]  
-> When you have opened the trace, there is a _**"timestamp "**_ at the top.
-> It is important that you select the correct timestamp.
-<!-- markdownlint-enable MD028 -->
-
-### Example trace after reboot
-
-![Bildschirmfoto 2022-11-27 um 14 54 58](https://user-images.githubusercontent.com/41958506/204139082-70d3a8d1-1c82-43cb-88f2-573f2e276a48.png)
-
-### Example automations Blueprint
-
-```yaml
-alias: YYXYYXYYX - NSPanel Configuration
-description: ""
-use_blueprint:
-  path: nspanel_configuration.yaml
-  input:
-    nspanel_name: nspanel_dev
-    language: DE
-    sync_value_ha: select_no
-    sync_slider_ha: select_no
-    weather: AccuWeather
-    accuweather: home_wetter
-    outdoortemp: sensor.terrasse_garage_motion_sensor_temperature
-    humidity: sensor.kinderzimmer_lea_temperatur_sensor_humidity
-    climate: climate.nspanel_buro
-    left_button_entity: light.haustur_spot_2
-    right_button_entity: light.haustur_spot_1
-    entity01: light.buro_sideboard
-    entity01_name: Sideboard
-    entity02: cover.kuche_rollo
-    entity02_name: Küche Rollo
-    entity03: switch.buro_dart_beleuchtung
-    entity03_name: Dart Licht
-    delay: 2
-    right_button_name: Test 1
-    left_button_name: Test 2
-```
-
-## Update NSPanel Easy
-
-Updating a running panel takes three steps, always in this order:
-
-1. [Update ESPHome](#update-esphome) - install the new firmware on your panel.
-2. [Update TFT](#update-tft) - usually automatic, nothing to do.
-3. [Update Blueprint](#update-blueprint) - re-import the Blueprint in Home Assistant.
-
-With the default configuration (`ref: latest`), each step always installs the latest release.
-You do not need to edit your ESPHome configuration.
-
-<!-- markdownlint-disable MD028 -->
-> [!NOTE]
-> Here, "ESPHome" means the NSPanel Easy firmware running on your panel, which you install from ESPHome Device Builder.
-> It is not the ESPHome Device Builder add-on itself. That one only needs updating when it is older than the
-> [minimum version required](version_compatibility.md).
+Com `ref: latest` no YAML (o padrão), cada passo instala a última release. Não é preciso mudar o YAML.
 
 > [!TIP]
-> If you update the Blueprint first, nothing breaks: the Blueprint pauses the panel and creates a notification
-> until the firmware is updated. Just finish the remaining steps.
-> The version notification clears itself once everything is up to date.
-<!-- markdownlint-enable MD028 -->
+> Se o blueprint for atualizado antes, nada quebra: ele pausa o painel e cria uma notificação até o firmware ser
+> atualizado. A notificação some sozinha quando tudo está na mesma versão.
 
-### Update ESPHome
+### Atualizar o firmware
 
-1. Go to ESPHome Device Builder (in your Home Assistant) and find your panel.
-    Click the 3-dot menu and select **Clean Build Files**, so the new version is downloaded:
-    ![Clean Build Files menu](pics/esphome_dashboard_clean_build_files.png)
+1. No ESPHome Device Builder, abra o menu de três pontos do painel e escolha **Clean Build Files**,
+   para o pacote novo ser baixado.
+   ![Clean Build Files](pics/esphome_dashboard_clean_build_files.png)
+2. Clique em **Install** > **Wirelessly**.
 
-2. When the clean-up is done, click the **Install** button:
-    ![Install button on Clean Build Files dialog](pics/esphome_dashboard_clean_build_files_install_button.png)
+O firmware é compilado e instalado; o painel reinicia no fim.
 
-3. Select **Wirelessly**:
-    ![image](pics/esphome_dashboard_install_wirelessly.png)
+### Atualizar o TFT
 
-The new firmware is built and installed on your panel, which restarts at the end:
+Normalmente não há nada a fazer: cerca de um minuto depois de reiniciar com o firmware novo, o painel percebe que a
+tela precisa de outro `.tft` e grava sozinho (de 10 a 20 minutos). Não desligue o painel durante a gravação.
 
-![image](pics/esphome_dashboard_install_completed.png)
+Se não começar (por exemplo com `upload_tft_automatically: false`), vá à página do dispositivo no Home Assistant
+e aperte **Update TFT display**.
 
-### Update TFT
+### Atualizar o blueprint
 
-Usually there is nothing to do: about one minute after the panel restarts with the new firmware,
-it detects that the display needs a new TFT file and uploads it automatically.
-The display shows the upload progress and restarts when done. Do not power off the panel during the upload.
+1. Em **Configurações** > **Automações e cenas** > **Blueprints**, encontre **NSPanel Essential Configuration**.
+2. No menu de três pontos, escolha **Reimportar blueprint** e confirme.
+   ![Reimportar blueprint](pics/ha_blueprint_dashboard_reimport.png)
 
-If the upload does not start (for example, when automatic upload is disabled), start it manually:
+As configurações são mantidas. Vale abrir a automação para ver se apareceram opções novas.
 
-1. Go to **Settings** > **Devices & services** > **ESPHome** and select your panel.
-2. Under **Configuration**, press **Update TFT display**.
+## Usar outra versão
 
-### Update Blueprint
+As versões publicadas estão nas [releases](https://github.com/victorvcunha/nspanel-essential/releases).
+Cada release tem a tag `v<versão>`; a tag `latest` sempre aponta para a última.
 
-1. In Home Assistant, go to **Settings** > **Automations & scenes**, select the tab **Blueprints**
-    and find the blueprint named "**NSPanel Easy Configuration**".
-2. Click the 3-dot menu and select **Re-import blueprint**:
+> [!IMPORTANT]
+> Firmware, TFT e blueprint precisam estar na mesma versão.
 
-    ![image](pics/ha_blueprint_dashboard_reimport.png)
-3. Click the **Re-import** button:
+- **Firmware:** no YAML, troque `ref: latest` pela tag, por exemplo `ref: v2026.12.1`, rode **Clean Build Files** e instale.
+  `ref: main` pega o código mais recente, ainda sem release (por sua conta e risco).
+- **TFT:** acompanha a versão do firmware sozinho: o firmware baixa o `.tft` da mesma tag.
+  Se não gravar sozinho, aperte **Update TFT display**.
+- **Blueprint:** edite o arquivo `/config/blueprints/automation/victorvcunha/nspanel_easy_blueprint.yaml` e cole o
+  conteúdo do `nspanel_easy_blueprint.yaml` da tag desejada (no GitHub, abra o arquivo na tag e use **Copy raw file**).
+  Depois, em **Ferramentas de desenvolvedor** > **YAML**, recarregue as automações.
 
-    ![image](pics/ha_blueprint_dashboard_reimport_confirm.png)
-4. Done. Your existing settings are kept.
-    New settings may be available, so it is worth reviewing your panel's automation.
+## Abrir uma página
 
-## Notification via HA
-
-To show a notification on the NSPanel, the following action call can be used:
-
-```yaml
-action: esphome.panelname_notification_show
-data:
-  label: Example label text
-  message: Example message text
-```
-
-> [!NOTE]
-> For more details about this action call, please refer to our [API documentation](api.md#notification-show-action-notification_show).
-
-To clear any notifications, the following action call can be used:
+Para abrir uma página a partir de uma automação, mande o comando `page` da Nextion pela ação `component_text_list`:
 
 ```yaml
-action: esphome.panelname_notification_clear
-```
-
-> [!NOTE]
-> For more details about this action call, please refer to our [API documentation](api.md#notification-clear-action-notification_clear).
-
-To use the notifications in an automation, again simply use the action call as shown in the example below:
-
-```yaml
-description: ""
-mode: single
-trigger:
-  - platform: state
-    entity_id:
-      - binary_sensor.motion_detector
-    to: "on"
-condition: []
-action:
-  - action: esphome.panelname_notification_show
-    data:
-      label: Motion Detected
-      message: Example for a Notification on the Panel Screen
-```
-
-## Climate control with Relays
->
-> [!WARNING]
-> Although these instructions are still valid,
-> since v4.0 there is a better way to setup a climate control using the panel's relays and the [add-on climate](addon_climate.md),
-> which will continue to work even if Home Assistant and/or WiFi are not available.
-> You probably only want to use this approach if you are not using the built-in thermometer.
-
-In order to use the NSPanel to control a radiator or underfloor heating, at least one Generic Thermostat must be created in the HA.
-More information can be found here: <https://www.home-assistant.io/integrations/generic_thermostat/>
-
-Example configuration Generic Thermostat:
-
-```yaml
-climate:
-  - platform: generic_thermostat
-    name: Study
-    heater: switch.study_heater ## Wenn das NSPanel Relays den Heizkreis Regler schaltet, kann dieses hier definiert werden
-    target_sensor: sensor.study_temperature ## Hier kann der NSPanel Sensor verwendet werden
-    min_temp: 15
-    max_temp: 21
-    ac_mode: false
-    target_temp: 17
-    cold_tolerance: 0.3
-    hot_tolerance: 0
-    min_cycle_duration:
-      seconds: 5
-    keep_alive:
-      minutes: 3
-    initial_hvac_mode: "off"
-    away_temp: 16
-    precision: 0.1
-```
-
-Afterwards, the climate.entity must be assigned accordingly in the panel configuration.
-
-## Call a Page Directly
-
-In user-created automations within Home Assistant, there are scenarios where you might want to automatically display a specific page on your device's screen.
-The following action enables this functionality:
-
-### Basic Pages
-
-To open a specific page, send the Nextion `page` command with the `esphome.xxxxx_component_text_list` action,
-targeting the `command` memory variable.
-Here's an example that demonstrates how to open the `home` page:
-
-```yaml
-action: esphome.xxxxx_component_text_list
-data:
-  page: mem
-  id: command
-  txt_list:
-    - page home
-```
-
-Currently, the following pages can be accessed using this method:
-
-* `buttonpage01`
-* `buttonpage02`
-* `buttonpage03`
-* `buttonpage04`
-* `entitypage01`
-* `entitypage02`
-* `entitypage03`
-* `entitypage04`
-* `home`
-* `qrcode`
-* `screensaver`
-* `utilities`
-
-For instance, to directly navigate to button page 2, replace `home` in the command with `buttonpage02`:
-
-```yaml
-action: esphome.xxxxx_component_text_list
+action: esphome.<painel>_component_text_list
 data:
   page: mem
   id: command
@@ -270,165 +83,89 @@ data:
     - page buttonpage02
 ```
 
-> [!NOTE]
-> For more details about this action call, please refer to our [API documentation](api.md#component-text-list-action-component_text_list).
+Páginas que abrem assim: `buttonpage01` a `buttonpage04`, `entitypage01` (resumo), `weather01` a `weather05`,
+`qrcode`, `settings` e `screensaver`.
 
-### Entity-Specific Pages
-
-For entity-specific pages, a more detailed call is required as it involves specifying the entity.
-You can use the action `esphome.xxxxx_entity_details_show` as shown in the following example:
+Para a página de detalhe de uma entidade, use `entity_details_show`:
 
 ```yaml
-action: esphome.xxxxx_entity_details_show
+action: esphome.<painel>_entity_details_show
 data:
-  entity_id: climate.my_thermostat
+  entity: climate.sala
   back_page: buttonpage01
 ```
 
-> [!NOTE]
-> For more details about this action call, please refer to our [API documentation](api.md#entity-details-show-action-entity_details_show).
+Veja a [API](api.md) para os detalhes de cada ação.
 
-### Wake-up Page
+## Acordar o painel
 
-You may have configured a specific **Wake-up page** on your device.
-This page is automatically displayed after the device boots up or wakes up from sleep mode (such as the `screensaver` page).
-To open this page, you have two options:
+A ação `wake_up` acorda o painel do protetor de tela e, se `reset_timer` for `true`, reinicia a contagem do tempo sem uso.
+Com o painel já aceso, a página atual continua.
 
-1. Directly call the page if it is one of the [Basic pages](#basic-pages).
-2. Use the `esphome.xxxxx_wake_up` action as follows:
-
-   ```yaml
-   action: esphome.xxxxx_wake_up
-   data:
-     reset_timer: true
-   ```
-
-    The `reset_timer` parameter allows you to control the **Timeout sleep timer**.
-    Setting it to `true` resets the timer, while `false` continues counting down from the current value.
-
-   > [!IMPORTANT]
-   > The `wake_up` action is not registered by default. To enable it, add `include_action_wake_up: true` to the substitutions in your ESPHome YAML.
-   > See [Reducing Registered API Actions](install.md#reducing-registered-api-actions) for details.
-
-> [!NOTE]
-> While Home Assistant is disconnected, the panel wakes up to the home page if the selected wake-up page needs Home Assistant.
-> See [Feedback when Home Assistant is unavailable](customization.md#feedback-when-home-assistant-is-unavailable).
-
-The **Wake-up** action differs from a normal page call in that it only opens the wake-up page if the panel is in sleep mode.
-If the panel is already active, the current page remains displayed.
-This feature is particularly useful in conjunction with a motion sensor to wake up your panel automatically.
-By repeatedly calling this action whenever motion is detected, the panel can be either woken up or have its sleep timeout timer reset (if `reset_timer` is set to `true`).
-For binary sensors in Home Assistant, the Blueprint's [Wake-up sensors](blueprint.md#wake-up-sensors-optional) setting does this without an automation.
-It also keeps the panel on while a sensor is `On`.
-
-> [!NOTE]
-> For more details about this action call, please refer to our [API documentation](api.md#wake-up-action-wake_up).
-
-## Play RTTTL Sound
-
-HA can send a RTTTL to the NSPanel, custom melodies are possible.
-
-To use this function, call the following action: `rtttl_play`
-
-You can find many RTTTL strings on the web, the important thing is that they must start with the name and then a colon.
-
-Here is an example:
-
-```txt
-The Simpsons:d=4,o=5,b=160:c.6,e6,f#6,8a6,g.6,e6,c6,8a,8f#,8f#,8f#,2g,8p,8p,8f#,8f#,8f#,8g,a#.,8c6,8c6,8c6,c6
+```yaml
+action: esphome.<painel>_wake_up
+data:
+  reset_timer: true
 ```
 
-![HA - Developer Tools - Action - RTTTL Play](pics/ha_developer_tools_action_rtttl_play.png)
+> [!IMPORTANT]
+> A ação `wake_up` não vem registrada. Para ligar, use a substitution `include_action_wake_up: true`.
 
-More information: <https://esphome.io/components/rtttl/#common-beeps>
+Para sensores binários do Home Assistant (presença, porta), a opção [Wake-up sensors](blueprint.md#screensaver)
+do blueprint faz isso sem automação e ainda mantém o painel aceso enquanto o sensor estiver `On`.
 
-> [!NOTE]
-> For more details about this action call, please refer to our [API documentation](api.md#rtttl-play-action-rtttl_play).
+## Tocar um som (RTTTL)
 
-## Start Automations via Input_Boolean
+A ação `rtttl_play` toca uma melodia no formato RTTTL no buzzer do painel. O texto precisa começar com o nome e dois-pontos:
 
-Although the NSPanel can execute scripts directly over the buttons, there is also the possibility of starting automations directly by the means of Input_Boolean.
+```yaml
+action: esphome.<painel>_rtttl_play
+data:
+  tone: "dois curtos:d=4,o=5,b=100:16e6,16e6"
+```
 
-For this, a helper must first be created under _**Settings --> Devices & services --> Helpers**_
+Mais exemplos: <https://esphome.io/components/rtttl/#common-beeps>.
 
-Now add the created Input_Boolean as a trigger in the desired automation under State.
+## Iniciar automações por um botão
 
-In the last step, assign the trigger to a button in the Panel Config.
+Crie um ajudante **Alternar** (`input_boolean`) em **Configurações** > **Dispositivos e serviços** > **Ajudantes**,
+use-o como gatilho da automação e escolha esse ajudante num botão do painel.
+Outra opção é a **Custom action** do botão no blueprint.
 
-## Updating Wi-Fi settings and OTA Passwords in ESPHome with This Project
+## Termostato do Home Assistant com os relés
 
-### Overview
+O jeito recomendado de controlar aquecimento com os relés é o [addon PID](addon_climate.md), que funciona mesmo sem
+Wi-Fi ou sem o Home Assistant. Quem preferir um termostato do próprio Home Assistant pode usar o
+[Generic Thermostat](https://www.home-assistant.io/integrations/generic_thermostat/) com o relé do painel como `heater`
+e o sensor do painel como `target_sensor`, e escolher esse `climate` em **Main climate Entity** no blueprint.
 
-The OTA password is set by the `ota_password` substitution, which is blank by default.
-If your panel uses the [OTA encryption](customization.md#ota-encryption), a blank `ota_password` or a password of its own, changing the Wi-Fi password does not affect the OTA updates:
-change the `wifi_ssid` and `wifi_password` substitutions, flash your device, and then update your access point.
+## Trocar a senha do Wi-Fi
 
-If your `ota_password` is set to `${wifi_password}` (as suggested in the migration guide),
-the OTA password also changes with the Wi-Fi password, so both must be updated together, as described below.
-Failing to do so can lead to connection issues.
+Com a [criptografia do OTA](customization.md#criptografia-do-ota) (`ota_encryption: true`) ou um `ota_password` próprio,
+trocar o Wi-Fi não afeta o OTA:
 
-### Step-by-Step Guide
+1. Mude `wifi_ssid` e `wifi_password` (ou os segredos) e instale no painel, **ainda com a rede antiga funcionando**.
+2. Depois mude a rede no roteador.
 
-1. **Prepare Your Device for Update**
-   * Ensure your device is connected to your computer and is accessible via your current Wi-Fi network.
+Se o seu `ota_password` for `${wifi_password}`, a senha do OTA muda junto. Nesse caso, antes, instale uma vez com este
+trecho na área de personalização, que faz o painel aceitar a senha nova no próximo OTA, e depois apague o trecho:
 
-2. **Update OTA Password First**
-   * Open your panel's YAML.
-   * Add the following in the customization area:
+```yaml
+esphome:
+  on_boot:
+    - priority: 600
+      then:
+        - lambda: |-
+            id(ota_std).set_auth_password("A nova senha do Wi-Fi");
+```
 
-     ```yaml
-     esphome:
-       on_boot:
-         - priority: 600
-           then:
-             - lambda: |-
-                 id(ota_std).set_auth_password("Your new Wi-Fi password");
-     ```
+Se o painel perder o Wi-Fi, só resta gravar pelo cabo (veja [Instalação](install.md#2-primeira-gravação-pelo-cabo)).
 
-   * Flash your device.
-It will use the current password for this flash and will inform your device to start using the new password for the next OTA.
-   * When your device starts, **remove the lines above**.
-   * Find the `wifi_ssid` and `wifi_password` key in the `substitutions` area (usually at the beginning of the file) and change it to your new Wi-Fi password.
-    If that is point to `!secret`, you will have to edit it in your `secrets.yaml` file instead.
-   * Flash your device again with the updated YAML.
-It will use the current Wi-Fi to connect to your device and the new Wi-Fi password as the OTA password, then will inform your device to connect to the Wi-Fi with the new settings.
+## Tirar os eventos do painel do recorder
 
-3. **Update Wi-Fi Settings in Your Access Point**
-
-### Important Notes
-
-* The device will still be using the old Wi-Fi settings for this update.
-If you've already changed your Wi-Fi network settings, this step will fail.
-* **Troubleshooting: Unable to Connect via Wi-Fi**
-  * If your device cannot connect to Wi-Fi due to a password or SSID change, you will need to flash the device via a serial connection.
-  * Connect your device to your computer using a USB-to-Serial adapter.
-  * Use the ESPHome flasher tool to upload the new configuration.
-  * In this case, don't worry about the OTA password, as it's not required when flashing via serial.
-
-### Verify the Update
-
-* Once the new configuration is uploaded, your device should automatically connect to your Wi-Fi network with the new settings.
-* Verify that OTA updates are working with the new password.
-
-### Additional Tips
-
-* **Backup Your Configuration:** Always keep a backup of your ESPHome configuration files.
-* **Network Accessibility:** Ensure your device remains within your Wi-Fi network's range during the update process.
-* **Serial Flashing:** Familiarize yourself with the process of flashing via serial, as it's a reliable fallback method.
-
-### Conclusion
-
-By carefully updating both your Wi-Fi settings and OTA passwords in your ESPHome configuration, you can avoid connection issues.
-Remember to always back up your configuration and be prepared to use a serial connection if Wi-Fi connectivity is lost.
-
-## Keep the panel events out of the recorder
-
-The panels talk to the Blueprint through `esphome.nspanel_easy` events, and the Blueprint asks itself to render a page again
-with `nspanel_easy_page_refresh_request` events. Home Assistant's recorder stores every event by default, so with several
-panels these events can be among the most stored ones in your database.
-
-They are only messages between the panel and the Blueprint, so you can leave them out of the recorder in your
-`configuration.yaml`:
+O painel e o blueprint trocam muitos eventos (`esphome.nspanel_easy` e `nspanel_easy_page_refresh_request`),
+e o recorder do Home Assistant guarda todos. Para deixá-los fora do banco de dados, ponha no `configuration.yaml`
+e reinicie o Home Assistant:
 
 ```yaml
 recorder:
@@ -438,14 +175,16 @@ recorder:
       - nspanel_easy_page_refresh_request
 ```
 
-If your `configuration.yaml` already has a `recorder:` section, add the `exclude` lines to it instead of adding a second
-`recorder:` key. If it already has an `event_types` list under `exclude`, add only the two event types to that list.
+Se já existir uma seção `recorder:`, acrescente só as linhas do `exclude`. Os painéis continuam funcionando igual;
+os eventos só deixam de ser gravados e de aparecer no diário de bordo.
 
-Restart Home Assistant to apply the change.
+## Relatar um problema
 
-> [!NOTE]
-> The exclusion changes only what is stored in the database. The events still reach the Blueprint, so the panels work as
-> before. Excluded events are no longer shown in the logbook, and events already stored are removed only by the recorder's
-> regular purge (`purge_keep_days`).
+Abra uma [issue](https://github.com/victorvcunha/nspanel-essential/issues) com:
 
-More information: <https://www.home-assistant.io/integrations/recorder/>
+- O que aparece na tela (uma foto ajuda) e o que você esperava.
+- As versões do firmware, do TFT e do blueprint (na página do dispositivo: **Version - Firmware**, **Version - TFT**,
+  **Version - Blueprint**) e do ESPHome e do Home Assistant.
+- O log do ESPHome desde a partida do painel.
+- O YAML da automação (**⋮** > **Editar em YAML**) e, se o problema for no blueprint, o rastreamento (**Rastreamentos**)
+  logo depois de repetir o problema.

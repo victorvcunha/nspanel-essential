@@ -1,19 +1,15 @@
-# Version compatibility
+# Compatibilidade de versões
 
-NSPanel Easy targets **Home Assistant** and **ESPHome** versions released no more than
-one month before the NSPanel Easy release date.
-
-For example, a firmware released in December 2026 will generally require Home Assistant and
-ESPHome versions from November 2026 or later (i.e., `2026.11.x`).
+O NSPanel Essential acompanha versões do **Home Assistant** e do **ESPHome** lançadas até um mês antes de cada release.
+Por exemplo, um firmware de dezembro de 2026 costuma exigir Home Assistant e ESPHome de novembro de 2026 ou mais novos (`2026.11.x`).
 
 > [!NOTE]
-> This is a best-effort guideline, not a hard contract.
-> Exceptions may occur if a dependency introduces a breaking change that requires a newer version,
-> in which case the minimum version can be higher than the one described above.
-> Releases before November 2026 targeted versions released no more than two months before the release date.
+> É uma orientação, não uma garantia. Uma mudança incompatível numa dependência pode exigir uma versão mais nova.
 
-## Finding the exact minimum ESPHome version
+## Versões mínimas exatas
 
-The enforced minimum ESPHome version is declared in the firmware itself and checked at
-compile time. You will get a clear error if your ESPHome installation is too old to
-compile the firmware.
+- **ESPHome:** declarada no firmware (`min_esphome_compiler_version`) e conferida na compilação, que falha com uma mensagem clara se o
+  ESPHome for antigo.
+- **Home Assistant:** declarada no blueprint (`homeassistant: min_version`); o Home Assistant recusa importar um blueprint mais novo que ele.
+
+Firmware, `.tft` e blueprint precisam estar na mesma versão (veja [Atualizar o NSPanel Essential](howto.md#atualizar-o-nspanel-essential)).

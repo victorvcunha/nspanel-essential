@@ -22,7 +22,7 @@ sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 
 [[component]]
@@ -37,7 +37,7 @@ sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#ffffff"
+pco = "#e6ecf5"
 xcen = 0
 txt = ""
 txt_maxl = 100
@@ -82,7 +82,7 @@ sta = 0
 font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 
 [[component]]
@@ -113,8 +113,8 @@ picc = "picture-0000"
 bco = "#000000"
 picc2 = "picture-0000"
 bco2 = "#000000"
-pco = "#e7e3e7"
-pco2 = "#292c29"
+pco = "#b8c4d8"
+pco2 = "#7e8ba3"
 txt = ""
 txt_maxl = 3
 
@@ -133,8 +133,8 @@ picc = "picture-0000"
 bco = "#000000"
 picc2 = "picture-0000"
 bco2 = "#000000"
-pco = "#292c29"
-pco2 = "#292c29"
+pco = "#7e8ba3"
+pco2 = "#7e8ba3"
 txt = ""
 txt_maxl = 3
 
@@ -159,7 +159,7 @@ picc = "picture-0000"
 bco = "#000000"
 picc2 = "picture-0000"
 bco2 = "#000000"
-pco = "#848284"
+pco = "#8e9bb3"
 txt = ""
 txt_maxl = 3
 
@@ -174,7 +174,7 @@ h = 60
 sta = 0
 font = "font-10"
 picc = "picture-0000"
-pco = "#e7e3e7"
+pco = "#b8c4d8"
 txt = ""
 txt_maxl = 3
 
@@ -190,7 +190,7 @@ sta = 0
 font = "font-10"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#e7e7e7"
+pco = "#b8c4d8"
 txt = ""
 txt_maxl = 3
 
@@ -206,7 +206,7 @@ sta = 0
 font = "font-10"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#e7e7e7"
+pco = "#b8c4d8"
 txt = ""
 txt_maxl = 3
 
@@ -222,7 +222,7 @@ sta = 2
 font = "font-02"
 pic = "picture-0116"
 pic2 = "picture-0114"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 txt_maxl = 20
 
@@ -238,7 +238,7 @@ sta = 2
 font = "font-02"
 pic = "picture-0120"
 pic2 = "picture-0118"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 txt_maxl = 20
 
@@ -254,7 +254,7 @@ sta = 2
 font = "font-02"
 pic = "picture-0124"
 pic2 = "picture-0122"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 txt_maxl = 20
 
@@ -270,7 +270,7 @@ sta = 2
 font = "font-02"
 pic = "picture-0128"
 pic2 = "picture-0126"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 txt_maxl = 20
 
@@ -286,7 +286,7 @@ sta = 2
 font = "font-02"
 pic = "picture-0132"
 pic2 = "picture-0130"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 txt_maxl = 20
 
@@ -301,6 +301,6 @@ sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#e7e7e7"
+pco = "#b8c4d8"
 txt = ""
 txt_maxl = 40

@@ -109,13 +109,15 @@ script:
                 is_this_state ? 43 : 42
             );
 
-            const uint32_t bg_color = is_this_state ? Colors::RGB565_GREEN : Colors::RGB565_GRAY_LIGHT;
-            const uint32_t font_color = is_this_state ? Colors::RGB565_WHITE : Colors::RGB565_BLACK;
+            // NSPanel Essential: Guition colors. The current mode is a card switched on (amber icon), the others plain cards
+            const uint32_t bg_color = is_this_state ? Colors::GUITION_CARD_ON : Colors::GUITION_CARD;
+            const uint32_t text_color = is_this_state ? Colors::GUITION_TEXT : Colors::GUITION_TEXT_SECONDARY;
+            const uint32_t icon_color = is_this_state ? Colors::GUITION_ICON_ON : Colors::GUITION_ICON_OFF;
 
             disp1->set_component_background_color((std::string(button_name) + "_text").c_str(), bg_color);
             disp1->set_component_background_color((std::string(button_name) + "_icon").c_str(), bg_color);
-            disp1->set_component_font_color((std::string(button_name) + "_text").c_str(), font_color);
-            disp1->set_component_font_color((std::string(button_name) + "_icon").c_str(), font_color);
+            disp1->set_component_font_color((std::string(button_name) + "_text").c_str(), text_color);
+            disp1->set_component_font_color((std::string(button_name) + "_icon").c_str(), icon_color);
 
             // Handle visibility based on button type and configuration
             bool should_hide;
@@ -273,19 +275,20 @@ script:
       state: string
     then:
       - lambda: |-
+          // NSPanel Essential: Guition colors (armed in cyan, pending in amber; triggered stays red)
           const char* icon = Icons::MDI_SHIELD_ALERT_OUTLINE;
-          uint16_t color = Colors::RGB565_WHITE;
+          uint16_t color = Colors::GUITION_TEXT;
 
           // Optimized state checking using first character for fast branching
           if (state[0] == 'd') {  // "disarmed" or "disarming"
             icon = Icons::MDI_SHIELD_OFF_OUTLINE;
-            color = (state == "disarming") ? Colors::RGB565_YELLOW : Colors::RGB565_WHITE;
+            color = (state == "disarming") ? Colors::GUITION_ALERT : Colors::GUITION_TEXT;
           } else if (state[0] == 'a') {  // "armed_*" or "arming"
             if (state == "arming") {
               icon = Icons::MDI_SHIELD_OUTLINE;
-              color = Colors::RGB565_YELLOW;
+              color = Colors::GUITION_ALERT;
             } else {
-              color = Colors::RGB565_GREEN;
+              color = Colors::GUITION_CYAN;
               if (state == "armed_home") {
                 icon = Icons::MDI_SHIELD_HOME_OUTLINE;
               } else if (state == "armed_away") {
@@ -300,7 +303,7 @@ script:
             }
           } else if (state == "pending") {
             icon = Icons::MDI_SHIELD_OUTLINE;
-            color = Colors::RGB565_YELLOW;
+            color = Colors::GUITION_ALERT;
           } else if (state == "triggered") {
             icon = Icons::MDI_SHIELD_ALERT_OUTLINE;
             color = Colors::RGB565_RED;

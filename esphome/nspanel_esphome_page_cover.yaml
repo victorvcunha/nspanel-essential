@@ -127,7 +127,7 @@ script:
           if (view.battery >= 0) {
             disp1->send_command_printf("battery_value.txt=\"%d%s%%\"", view.battery, unit_space);
             disp1->send_command_printf("battery_icon.txt=\"%s\"", view.battery_icon);
-            disp1->send_command("battery_icon.pco=52857");  // nextion.color.grey_super_light
+            disp1->send_command("battery_icon.pco=48699");  // NSPanel Essential: Guition secondary text (#B8C4D8)
           }  // if (battery)
 
   - id: !extend reset_globals

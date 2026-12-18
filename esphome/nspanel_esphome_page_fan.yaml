@@ -115,14 +115,14 @@ script:
           const FanFeatures fan = fan_features(*entity);
           const bool on = (entity->state == "on");
           const bool clear_all_pending = entity_snapshot.constructor || entity_snapshot.settled;
-          constexpr uint16_t GREY_WHITE = 59164;  // nextion.color.grey_white
-          constexpr uint16_t GREY_DARK = 10596;   // nextion.color.grey_dark
+          constexpr uint16_t GREY_WHITE = 48699;  // NSPanel Essential: Guition secondary text (#B8C4D8)
+          constexpr uint16_t GREY_DARK = 10699;   // NSPanel Essential: Guition border (#2A3A5C)
 
           // State of the mode buttons; pending presses cleared on the active one, or on all
           auto paint_mode_button = [&](int slot, bool active) {
             disp1->send_command_printf("mode_bt%d.val=%d", slot, active ? 1 : 0);
             if (active || clear_all_pending) {
-              disp1->send_command_printf("mode_bt%d.pco=65535", slot);   // nextion.color.white
+              disp1->send_command_printf("mode_bt%d.pco=59262", slot);   // NSPanel Essential: Guition text (#E6ECF5)
               disp1->send_command_printf("mode_bt%d.pco2=65535", slot);  // nextion.color.white
             }  // if (active or clear_all_pending)
           };
@@ -144,7 +144,7 @@ script:
             disp1->send_command("vis bt_oscillate,1");
           }  // if (oscillate)
 
-          disp1->send_command("power_button.pco=50712");  // [192, 192, 192], for every fan
+          disp1->send_command("power_button.pco=48699");  // NSPanel Essential: Guition secondary text, for every fan
 
           // Speed widgets are visible by default on the TFT, and `vis` is kept across page entries
           for (const char *component : {"fan_value", "fanslider", "button_up", "button_down"}) {

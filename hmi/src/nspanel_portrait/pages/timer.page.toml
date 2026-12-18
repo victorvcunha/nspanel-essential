@@ -22,7 +22,7 @@ sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#ffffff"
+pco = "#e6ecf5"
 xcen = 0
 txt = ""
 txt_maxl = 100
@@ -39,7 +39,7 @@ sta = 0
 font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 
 [[component]]
@@ -57,7 +57,7 @@ picc = "picture-0000"
 bco = "#000000"
 picc2 = "picture-0000"
 bco2 = "#000000"
-pco = "#848284"
+pco = "#8e9bb3"
 txt = ""
 txt_maxl = 3
 
@@ -103,7 +103,7 @@ h = 240
 sta = 0
 font = "font-06"
 picc = "picture-0000"
-pco = "#dee3e7"
+pco = "#b8c4d8"
 txt = ""
 txt_maxl = 16
 
@@ -116,7 +116,7 @@ w = 300
 h = 30
 sta = 0
 picc = "picture-0000"
-pco = "#bdc3ce"
+pco = "#b8c4d8"
 txt = ""
 
 [[component]]
@@ -154,8 +154,8 @@ y = 373
 w = 50
 h = 50
 font = "font-10"
-bco = "#292c29"
-pco = "#ffffff"
+bco = "#16233d"
+pco = "#e6ecf5"
 txt = ""
 txt_maxl = 4
 
@@ -167,8 +167,8 @@ y = 373
 w = 50
 h = 50
 font = "font-10"
-bco = "#292c29"
-pco = "#ffffff"
+bco = "#16233d"
+pco = "#e6ecf5"
 txt = ""
 txt_maxl = 4
 
@@ -180,8 +180,8 @@ y = 373
 w = 50
 h = 50
 font = "font-10"
-bco = "#292c29"
-pco = "#ffffff"
+bco = "#16233d"
+pco = "#e6ecf5"
 txt = ""
 txt_maxl = 4
 

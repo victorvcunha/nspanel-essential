@@ -11,10 +11,10 @@ substitutions:
   ## Change only in your      ##
   ## local yaml substitutions ##
   ##############################
-  THEME_DARK_COLOR_PCO_MAIN: ${COLOR_WHITE}                # Foreground font color for main information
-  THEME_DARK_COLOR_PCO_SECONDARY: ${COLOR_GRAY_LIGHT}      # Foreground font color for secondary information
-  THEME_DARK_COLOR_PCO_NAVIGATION: ${COLOR_GRAY_MOSS}      # Foreground font color for navigation components, like back button or page index
-  THEME_DARK_COLOR_PCO_UNSUPPORTED: ${COLOR_GRAY_DARKEST}  #  Foreground font color for unsupported or unavailable components
+  THEME_DARK_COLOR_PCO_MAIN: '59262'         # #E6ECF5 (Guition), main information
+  THEME_DARK_COLOR_PCO_SECONDARY: '48699'    # #B8C4D8 (Guition), secondary information
+  THEME_DARK_COLOR_PCO_NAVIGATION: '36054'   # #8E9BB3 (Guition), navigation, like back button or page index
+  THEME_DARK_COLOR_PCO_UNSUPPORTED: '10699'  # #2A3A5C (Guition), unsupported or unavailable components
   COLOR_BLACK: '0'              # Colors::RGB565_BLACK
   COLOR_BLUE_INDIGO: '10597'    # Colors::RGB565_BLUE_INDIGO
   COLOR_CYAN_BRIGHT: '7519'     # Colors::RGB565_CYAN_BRIGHT

@@ -151,7 +151,7 @@ script:
             disp1->send_command_printf("lightslider.val=%d", brightness_pct);
             disp1->send_command_printf("light_value.txt=\"%d%s%%\"", brightness_pct, unit_space);
             disp1->send_command_printf("light_value_2.txt=\"%d%s%%\"", brightness_pct, unit_space);
-            disp1->send_command("power_button.pco=50712");  // [192, 192, 192]
+            disp1->send_command("power_button.pco=48699");  // NSPanel Essential: Guition secondary text (#B8C4D8)
           }  // if (brightness)
 
           if (features.color_temp) {

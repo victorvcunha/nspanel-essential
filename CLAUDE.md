@@ -22,7 +22,7 @@ HA em `http://192.168.31.3:8123`. O `.tft` personalizado é servido de `/config/
 
 ## Estado atual
 
-As mudanças do visual Guition já estão direto na fonte `hmi/src/nspanel_portrait` (aplicadas uma única vez com `ferramentas/personalizar.py`, que não deve ser rodado de novo). Compilada, a fonte gera um `.tft` idêntico byte a byte ao `nspanel_portrait_custom.tft` instalado nos painéis.
+As mudanças do visual Guition já estão direto na fonte `hmi/src/nspanel_portrait` (aplicadas uma única vez com `ferramentas/personalizar.py`, que não deve ser rodado de novo). O `.tft` é compilado pelo CI a partir da fonte.
 
 - **CI:** `hmi_build.yml` compila os `.hmi`/`.tft` a cada push na `main` que mexa em `hmi/src` e faz o commit dos arquivos gerados. `esphome_build.yml` compila o firmware a cada push na `main`. `versioning.yml` está só manual até o passo 3. Os workflows do projeto original que dependiam de segredos (Discord, Claude) ou da comunidade (stale, labeler, métricas, docs) foram removidos.
 - **`ferramentas/`:**
@@ -62,9 +62,7 @@ Mudanças já feitas:
 ## Problemas conhecidos
 
 - **Timeout Page:** resolvido com `home_page` (a `buttonpage01` é a página principal de verdade); falta testar no aparelho.
-- Páginas de previsão (`weather01..05`) ainda com o visual original.
-- Faixa roxa na página de mídia (do `.tft` original).
-- Páginas de detalhe (luz, ar, persiana, mídia) ainda com os controles originais.
+- Páginas de detalhe e de previsão: só as cores mudaram (passo 5); a disposição e os controles são os originais. Falta ver no aparelho.
 - O Victor relatou outros bugs, ainda não detalhados.
 
 ## Roteiro
@@ -74,4 +72,7 @@ Mudanças já feitas:
    - ~~Segunda limpeza~~ Feita: sem Chips, sem Home (e `home_simple`), sem Graph (só servia os valores da Home), sem Entities pages 02–04, Utilities e Notification, e sem os addons cover, climate heat/cool/dual e climate backup (dependia deles). Ficam as 4 páginas de botões, a Entities page 01 (resumo) e os addons PID. No `.tft`, os globais que a Home guardava (`time`, `date`, `units_sep`, `dec_sep`...) foram para a página `boot`.
 3. Firmware: ~~cor do botão ligado; rótulos dos botões físicos em qualquer página; página principal configurável; versão e URL do `.tft` apontando para as releases do próprio repositório~~ (feito); ~~resumo nativo (destaque e toque)~~ (feito: o firmware acompanha as entidades).
 4. ~~Blueprint: simplificar e incorporar o dos cards~~ Feito: um blueprint só (ações dos cards no principal); sem "Value column alignment" e "Show Entity Icons" (cards sempre com ícone e valor à esquerda); campos do resumo renomeados para "Resumo, card N - Entidade/Nome/Ícone" (as chaves continuam `entities_entityNN*`).
-5. Visual Guition nas páginas de detalhe.
+5. ~~Visual Guition nas páginas de detalhe~~ Feito (só cores e imagens; disposição original):
+   - `gerar_imagens.py` desenha as peças (sliders da persiana, ventilador, luz e brilho; modos do ventilador; botões de ação das configurações; barra de temperatura do ar, slot 37) e passa como `trocas` ao `compor()`; os quadros do alarme (slots 42–45) são gravados direto, com o fundo nos cantos.
+   - Cores das `.page.toml` e `.nx` das páginas de detalhe trocadas pela paleta; globais `color_pco_*` do `program.nx` e substitutions `THEME_DARK_COLOR_PCO_*` também.
+   - Firmware: constantes `Colors::GUITION_*` em `nextion_constants.h`; alarme (botões e ícone), modos inativos do ar e do aquecedor, setas e modos do ventilador, botão de ligar da luz/ventilador, bateria da persiana e progresso da mídia.

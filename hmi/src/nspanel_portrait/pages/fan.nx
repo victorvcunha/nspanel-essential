@@ -26,17 +26,17 @@ on fanslider.up:
   fan_value.txt+="%"
   if(fanslider.val>fanslider.minval)
   {
-    button_down.pco=59164
+    button_down.pco=48699
   }else
   {
-    button_down.pco=10597
+    button_down.pco=10699
   }
   if(fanslider.val<fanslider.maxval)
   {
-    button_up.pco=59164
+    button_up.pco=48699
   }else
   {
-    button_up.pco=10597
+    button_up.pco=10699
   }
   timer0.en=1
 
@@ -48,17 +48,17 @@ on fanslider.slide:
   fan_value.txt+="%"
   if(fanslider.val>fanslider.minval)
   {
-    button_down.pco=59164
+    button_down.pco=48699
   }else
   {
-    button_down.pco=10597
+    button_down.pco=10699
   }
   if(fanslider.val<fanslider.maxval)
   {
-    button_up.pco=59164
+    button_up.pco=48699
   }else
   {
-    button_up.pco=10597
+    button_up.pco=10699
   }
 
 on swipe.down:
@@ -115,17 +115,17 @@ on button_up.down:
   }
   if(fanslider.val>fanslider.minval)
   {
-    button_down.pco=59164
+    button_down.pco=48699
   }else
   {
-    button_down.pco=10597
+    button_down.pco=10699
   }
   if(fanslider.val<fanslider.maxval)
   {
-    button_up.pco=59164
+    button_up.pco=48699
   }else
   {
-    button_up.pco=10597
+    button_up.pco=10699
   }
 
 on button_up.up:
@@ -143,17 +143,17 @@ on button_down.down:
   }
   if(fanslider.val>fanslider.minval)
   {
-    button_down.pco=59164
+    button_down.pco=48699
   }else
   {
-    button_down.pco=10597
+    button_down.pco=10699
   }
   if(fanslider.val<fanslider.maxval)
   {
-    button_up.pco=59164
+    button_up.pco=48699
   }else
   {
-    button_up.pco=10597
+    button_up.pco=10699
   }
 
 on button_down.up:
@@ -179,10 +179,10 @@ on bt_oscillate.up:
   bt_oscillate.pco=color_pco_highlight
 
 on power_button.up:
-  power_button.pco=31
+  power_button.pco=15966
 
 on mode_button.down:
-  mode_button.pco=31
+  mode_button.pco=15966
 
 on mode_bt1.up:
   if(mode_bt1.val==0)

@@ -12,11 +12,11 @@ int resumo_origem=0  // página de onde o resumo foi aberto
 int resumo_aplicado=-1  // último destaque desenhado nos cards do resumo
 int pic_background_main=0 // Background picture to be used on pages by default
 int pic_button_off=46 // Background picture for non-pressed buttons on buttonpageXX
-int color_pco_main=65535  // Foreground font color for main information
-int color_pco_secondary=52857  // Foreground font color for secondary information
-int color_pco_navigation=33808  // Foreground font color for navigation components, like back button or page index
-int color_pco_unsupported=6339  // Foreground font color for unsupported or unavailable components
-int color_pco_highlight=31  // Foreground font color for highlighted or pending-action components
+int color_pco_main=59262  // Foreground font color for main information
+int color_pco_secondary=48699  // Foreground font color for secondary information
+int color_pco_navigation=36054  // Foreground font color for navigation components, like back button or page index
+int color_pco_unsupported=10699  // Foreground font color for unsupported or unavailable components
+int color_pco_highlight=15966  // Foreground font color for highlighted or pending-action components
 int button_back_font=8
 // Boot flag
 int display_ack=0

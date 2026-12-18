@@ -118,6 +118,104 @@ fundo = tela("fontes/fundo.png")
 c_off = card("botao_off.png", CARD, BORDA, 1)
 c_on = card("botao_on.png", LIGADO, BORDA_LIG, 2)
 
+# ------------------------------------------------------------------ peças das páginas de detalhe
+AMBAR = "#FFC94D"   # ícone ligado; aqui, o brilho da luz
+TEXTO2 = "#B8C4D8"  # texto secundário
+
+
+def peca(nome, w, h, r, cor, borda=None, larg=1, listras=None, fundo_cor=None):
+    """Peça (fonte da composição) com cantos arredondados. listras=(cor, passo) desenha faixas horizontais
+    (lâminas da persiana); fundo_cor pinta o retângulo todo antes, para as imagens copiadas direto (sem fundo)."""
+    sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, w, h)
+    ctx = cairo.Context(sup)
+    if fundo_cor:
+        ctx.set_source_rgb(*rgb(fundo_cor))
+        ctx.paint()
+    b = larg / 2 if borda else 0
+    caixa(ctx, b, b, w - 2 * b, h - 2 * b, r)
+    ctx.set_source_rgb(*rgb(cor))
+    ctx.fill_preserve()
+    if listras:
+        ctx.save()
+        ctx.clip()
+        cor_l, passo = listras
+        ctx.set_source_rgb(*rgb(cor_l))
+        for y in range(passo // 2, h, passo):
+            ctx.rectangle(0, y, w, max(2, passo // 3))
+        ctx.fill()
+        ctx.restore()
+        caixa(ctx, b, b, w - 2 * b, h - 2 * b, r)
+    if borda:
+        ctx.set_line_width(larg)
+        ctx.set_source_rgb(*rgb(borda))
+        ctx.stroke()
+    else:
+        ctx.new_path()
+    caminho = os.path.join(FONTES, nome)
+    sup.write_to_png(caminho)
+    return caminho
+
+
+def barra_clima(nome):
+    """Fundo da página de clima (e do aquecedor de água): a barra da temperatura alvo, com - e +, num card.
+    A faixa vai do ciano (frio) ao âmbar (quente), nas cores do painel Guition."""
+    sup = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(sup)
+    x, y, w, h = 9, 263, 302, 35           # mesma área da barra original
+    caixa(ctx, x + 0.5, y + 0.5, w - 1, h - 1, h / 2)
+    ctx.set_source_rgb(*rgb(CARD))
+    ctx.fill_preserve()
+    ctx.set_line_width(1)
+    ctx.set_source_rgb(*rgb(BORDA))
+    ctx.stroke()
+    gx, gy, gw, gh = 49, 272, 222, 17      # sob o slider (x 49, largura 222)
+    grad = cairo.LinearGradient(gx, 0, gx + gw, 0)
+    grad.add_color_stop_rgb(0, *rgb(CIANO))
+    grad.add_color_stop_rgb(0.5, *rgb(BORDA))
+    grad.add_color_stop_rgb(1, *rgb("#FFB020"))
+    caixa(ctx, gx, gy, gw, gh, gh / 2)
+    ctx.set_source(grad)
+    ctx.fill()
+    ctx.set_source_rgb(*rgb(TEXTO2))     # - e +
+    ctx.set_line_width(2.5)
+    cy = y + h / 2
+    for cx in (27, 293):
+        ctx.move_to(cx - 7, cy)
+        ctx.line_to(cx + 7, cy)
+    ctx.move_to(293, cy - 7)
+    ctx.line_to(293, cy + 7)
+    ctx.stroke()
+    caminho = os.path.join(FONTES, nome)
+    sup.write_to_png(caminho)
+    return caminho
+
+
+pecas = {
+    # sliders verticais: vazio = card com borda; cheio = ciano (âmbar no brilho da luz)
+    "cover_slider_inactive": peca("persiana_off.png", 83, 233, 18, CARD, BORDA),
+    "cover_slider_active": peca("persiana_on.png", 83, 233, 18, CIANO),
+    "cover_tilt_slider_inactive": peca("lamina_off.png", 83, 233, 18, CARD, BORDA, listras=(BORDA, 14)),
+    "cover_tilt_slider_active": peca("lamina_on.png", 83, 233, 18, CARD, CIANO, 1, listras=(CIANO, 14)),
+    "fan_slider_inactive": peca("ventilador_off.png", 83, 233, 18, CARD, BORDA),
+    "fan_slider_active": peca("ventilador_on.png", 83, 233, 18, CIANO),
+    "light_slider_level_inactive": peca("luz_off.png", 85, 235, 18, CARD, BORDA),
+    "light_slider_level_active": peca("luz_on.png", 85, 235, 18, AMBAR),
+    # modos do ventilador: como os botões (ligado = fundo azul e borda ciano)
+    **{f"fan_mode_{n}_inactive": peca("modo_off.png", 150, 40, 20, CARD, BORDA) for n in range(1, 6)},
+    **{f"fan_mode_{n}_active": peca("modo_on.png", 150, 40, 20, LIGADO, BORDA_LIG, 2) for n in range(1, 6)},
+    # configurações: barras de brilho e botões de ação
+    "settings_brightness_slider_inactive": peca("brilho_off.png", 40, 250, 20, CARD, BORDA),
+    "settings_brightness_slider_active": peca("brilho_on.png", 40, 250, 20, CIANO),
+    "settings_button_action_reboot": peca("acao.png", 60, 60, 12, CARD, BORDA),
+    "climate_background": barra_clima("clima.png"),
+}
+for ident in ("cover_slider_pair_inactive", "cover_slider_pair_active"):
+    pecas[ident] = pecas[ident.replace("_pair", "")]
+pecas["settings_dim_slider_inactive"] = pecas["settings_brightness_slider_inactive"]
+pecas["settings_dim_slider_active"] = pecas["settings_brightness_slider_active"]
+for ident in ("sleep", "theme", "status"):
+    pecas["settings_button_action_" + ident] = pecas["settings_button_action_reboot"]
+
 # ------------------------------------------------------------------ imagens para o .hmi
 sys.path.insert(0, AQUI)
 from compor import compor  # noqa: E402
@@ -125,10 +223,18 @@ SLOTS = os.path.join(OUT, "imagens_hmi")
 feitos = compor(SLOTS, fundo, {
     "buttons_pages_background_inactive_dark": c_off,
     "buttons_pages_background_active_dark": c_on,
+    **pecas,
 }, coords_novas={
     "buttons_pages_background_inactive_dark": [f"{x},{y}" for x, y in BOTOES],
     "buttons_pages_background_active_dark": [f"{x},{y}" for x, y in BOTOES],
 })
+# alarme: os quadros dos modos são copiados direto para o .tft (sem composição), então levam o fundo nos cantos.
+# 42 = modo disponível, 43 = modo atual, 44 = tocado, 45 = inicial
+for slot, (cor, borda, larg) in {42: (CARD, BORDA, 1), 43: (LIGADO, BORDA_LIG, 2),
+                                 44: (LIGADO, AMBAR, 2), 45: (CARD, BORDA, 1)}.items():
+    Image.open(peca(f"alarme_{slot}.png", 100, 100, 16, cor, borda, larg, fundo_cor=FUNDO)).convert("RGB").save(
+        os.path.join(SLOTS, f"{slot}.png"))
+    feitos[slot] = f"alarm_tile_{slot}"
 tela("imagens_hmi/136.png", TILES, tam=(TILE_W, TILE_H), extras=[CONFIG])
 # resumo com todos os cards destacados (o .tft recorta só o card que precisa), como na Guition:
 # 137 = ativo (borda ciano), 138 = alerta (borda âmbar)

@@ -446,7 +446,7 @@ on timer2.timer:
   printh FF FF FF
 
 on preset_button.down:
-  preset_button.pco=31
+  preset_button.pco=15966
 
 on fan_button.down:
-  fan_button.pco=31
+  fan_button.pco=15966

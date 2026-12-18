@@ -86,6 +86,18 @@ constexpr uint16_t RGB565_RED = 63488;            ///< Alert/triggered state (RG
 constexpr uint16_t RGB565_WHITE = 65535;          ///< White/default (RGB565: 0xFFFF)
 constexpr uint16_t RGB565_YELLOW = 65024;         ///< Warning/pending state (RGB565: 0xFE00)
 constexpr uint16_t RGB565_YELLOW_GOLDEN = 64992;  ///< Golden yellow (RGB565: 0xFDE0)
+
+// NSPanel Essential: the palette of the Guition panel
+constexpr uint16_t GUITION_BACKGROUND = 2212;       ///< Page background (#0B1426)
+constexpr uint16_t GUITION_CARD = 4359;             ///< Card (#16233D)
+constexpr uint16_t GUITION_CARD_ON = 6505;          ///< Card switched on (#1B2D4D)
+constexpr uint16_t GUITION_BORDER = 10699;          ///< Card border (#2A3A5C)
+constexpr uint16_t GUITION_CYAN = 15966;            ///< Border of a card switched on, accents (#3BC9F5)
+constexpr uint16_t GUITION_ICON_ON = 65097;         ///< Icon switched on (#FFC94D)
+constexpr uint16_t GUITION_ICON_OFF = 31828;        ///< Icon switched off (#7E8BA3)
+constexpr uint16_t GUITION_TEXT = 59262;            ///< Text (#E6ECF5)
+constexpr uint16_t GUITION_TEXT_SECONDARY = 48699;  ///< Secondary text (#B8C4D8)
+constexpr uint16_t GUITION_ALERT = 64900;           ///< Alert (#FFB020)
 }  // namespace Colors
 
 // =============================================================================

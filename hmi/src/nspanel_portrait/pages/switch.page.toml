@@ -22,7 +22,7 @@ sta = 0
 font = "font-02"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#ffffff"
+pco = "#e6ecf5"
 xcen = 0
 txt = ""
 txt_maxl = 100
@@ -39,7 +39,7 @@ sta = 0
 font = "font-08"
 bco = "#000000"
 picc = "picture-0000"
-pco = "#ffffff"
+pco = "#e6ecf5"
 txt = ""
 
 [[component]]
@@ -57,7 +57,7 @@ picc = "picture-0000"
 bco = "#000000"
 picc2 = "picture-0000"
 bco2 = "#000000"
-pco = "#848284"
+pco = "#8e9bb3"
 txt = ""
 txt_maxl = 3
 

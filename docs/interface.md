@@ -73,14 +73,25 @@ Gestos no resumo:
 ## Previsão do tempo
 
 São 5 páginas (`weather01` a `weather05`), uma por dia, a partir da entidade de tempo do blueprint.
-O **X** e **empurrar para cima** voltam ao resumo. Essas páginas ainda têm o visual original.
+O **X** e **empurrar para cima** voltam ao resumo. Seguem as cores do painel (fundo e textos), mas mantêm a
+disposição original.
 
 ## Páginas de detalhe
 
 Abrem pelo toque longo num botão, pelo toque num card do resumo ou pela ação `entity_details_show`.
 Há páginas para luz, ar-condicionado e termostato, persiana, ventilador, mídia, aspirador, aquecedor de água,
 alarme, temporizador, seleção (`select`/`input_select`), botão e interruptor.
-Ainda têm os controles e o visual originais.
+Os controles são os originais, com as cores do painel Guition:
+
+- **Fundo e textos:** fundo `#0B1426`, texto principal `#E6ECF5`, secundário `#B8C4D8`, navegação (X) `#8E9BB3`.
+- **Barras (sliders):** a parte vazia é um card (`#16233D` com borda `#2A3A5C`); a parte cheia é ciano `#3BC9F5`
+  (posição da persiana, velocidade do ventilador, brilho da tela, progresso e volume da mídia) ou âmbar `#FFC94D`
+  (brilho da luz). As lâminas da persiana aparecem como listras.
+- **Temperatura (ar e aquecedor de água):** a barra vai do ciano (frio) ao âmbar (quente).
+- **Modos:** do ventilador e do alarme, como os botões: card normal ou ligado (`#1B2D4D` com borda ciano). No
+  alarme, o modo atual tem o ícone âmbar e o tocado, borda âmbar. Nos modos do ar, o ativo mantém a cor do modo
+  (laranja para aquecer, azul para resfriar...) e os outros ficam em `#7E8BA3`.
+- **Listas e teclado:** seleção, confirmação e teclado numérico usam os mesmos cards.
 
 ## Botões físicos
 

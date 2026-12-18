@@ -41,14 +41,14 @@ constexpr WaterHeaterModeButton WATER_HEATER_MODE_BUTTONS[] = {
     {"button05", "heat_pump", Icons::MDI_HEAT_PUMP, Colors::RGB565_BLUE},
     {"button06", "performance", Icons::MDI_HEAT_WAVE, Colors::RGB565_RED},
     {"button07", "high_demand", Icons::MDI_SPEEDOMETER, Colors::RGB565_RED},
-    {"button08", "off", Icons::MDI_POWER, Colors::RGB565_BLUE_INDIGO},
+    {"button08", "off", Icons::MDI_POWER, Colors::GUITION_TEXT},
 };
 
 /// @brief Number of operation mode buttons.
 constexpr uint8_t WATER_HEATER_MODE_BUTTONS_COUNT = sizeof(WATER_HEATER_MODE_BUTTONS) / sizeof(WaterHeaterModeButton);
 
 /// @brief Font color of a supported mode that is not active, as on the climate page.
-constexpr uint16_t WATER_HEATER_MODE_INACTIVE_COLOR = Colors::RGB565_GRAY_LIGHT;
+constexpr uint16_t WATER_HEATER_MODE_INACTIVE_COLOR = Colors::GUITION_ICON_OFF;  // NSPanel Essential: Guition palette
 
 /// @brief What the page shows: the slider and the values next to it.
 struct WaterHeaterView {

@@ -209,10 +209,10 @@ on button_back.down:
   page back_page_id
 
 on power_button.up:
-  power_button.pco=31
+  power_button.pco=15966
 
 on effect_button.up:
-  effect_button.pco=31
+  effect_button.pco=15966
 
 on light_button.down:
   // Show brightness controls

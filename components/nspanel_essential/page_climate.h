@@ -169,19 +169,19 @@ struct ClimateModeButton {
  * The HMI reports a tap as `climate,slot,<n>`, with n from 1 to 7 in this order.
  */
 constexpr ClimateModeButton CLIMATE_MODE_BUTTONS[] = {
-    {"button01", "climate.button01", CLIMATE_MODE_AUTO, "auto", Colors::RGB565_GREEN, Colors::RGB565_GRAY_LIGHT,
+    {"button01", "climate.button01", CLIMATE_MODE_AUTO, "auto", Colors::RGB565_GREEN, Colors::GUITION_ICON_OFF,
      Icons::MDI_CALENDAR_SYNC},
-    {"button02", "climate.button02", CLIMATE_MODE_HEAT_COOL, "heat_cool", Colors::RGB565_WHITE,
-     Colors::RGB565_GRAY_LIGHT, Icons::MDI_AUTORENEW},
-    {"button03", "climate.button03", CLIMATE_MODE_HEAT, "heat", Colors::RGB565_DEEP_ORANGE, Colors::RGB565_GRAY_LIGHT,
+    {"button02", "climate.button02", CLIMATE_MODE_HEAT_COOL, "heat_cool", Colors::GUITION_TEXT,
+     Colors::GUITION_ICON_OFF, Icons::MDI_AUTORENEW},
+    {"button03", "climate.button03", CLIMATE_MODE_HEAT, "heat", Colors::RGB565_DEEP_ORANGE, Colors::GUITION_ICON_OFF,
      Icons::MDI_FIRE},
-    {"button04", "climate.button04", CLIMATE_MODE_COOL, "cool", Colors::RGB565_BLUE, Colors::RGB565_GRAY_LIGHT,
+    {"button04", "climate.button04", CLIMATE_MODE_COOL, "cool", Colors::RGB565_BLUE, Colors::GUITION_ICON_OFF,
      Icons::MDI_SNOWFLAKE},
-    {"button05", "climate.button05", CLIMATE_MODE_DRY, "dry", Colors::RGB565_ORANGE, Colors::RGB565_GRAY_LIGHT,
+    {"button05", "climate.button05", CLIMATE_MODE_DRY, "dry", Colors::RGB565_ORANGE, Colors::GUITION_ICON_OFF,
      Icons::MDI_WATER_PERCENT},
-    {"button06", "climate.button06", CLIMATE_MODE_FAN_ONLY, "fan_only", Colors::RGB565_CYAN, Colors::RGB565_GRAY_LIGHT,
+    {"button06", "climate.button06", CLIMATE_MODE_FAN_ONLY, "fan_only", Colors::RGB565_CYAN, Colors::GUITION_ICON_OFF,
      Icons::MDI_FAN},
-    {"button07", "climate.button07", CLIMATE_MODE_OFF, "off", Colors::RGB565_BLUE_INDIGO, Colors::RGB565_GRAY,
+    {"button07", "climate.button07", CLIMATE_MODE_OFF, "off", Colors::GUITION_TEXT, Colors::GUITION_ICON_OFF,
      Icons::MDI_POWER},
 };
 

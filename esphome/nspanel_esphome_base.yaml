@@ -20,7 +20,7 @@ substitutions:
   name: ${device_name}
   project_tag: nspanel_easy
   TAG_BASE: nspanel.base
-  ref_url: https://github.com/edwardtfn/NSPanel-Easy
+  ref_url: https://github.com/victorvcunha/nspanel-essential
   ref_name: v${version}
 
 button:
@@ -38,9 +38,9 @@ esp32:
 esphome:
   name: ${name}
   friendly_name: ${friendly_name}
-  comment: NSPanel Easy
+  comment: NSPanel Essential
   project:
-    name: edwardtfn.NSPanel-Easy
+    name: victorvcunha.nspanel-essential
     version: ${version}
   build_flags:
     - -D NSPANEL_EASY_BASE

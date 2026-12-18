@@ -1,0 +1,120 @@
+---
+name: Release
+
+# NSPanel Essential: cria uma versão a partir da main, só manualmente.
+#
+# - Versão CalVer YYYY.M.seq: a informada, ou a próxima do mês (maior que a atual).
+# - Grava a versão no firmware (versioning/version.yaml), no blueprint e na fonte do TFT.
+# - Compila o HMI e o TFT com a versão nova e faz o commit na main.
+# - Cria a tag v<versão>, move a tag latest (usada pelo source_url do blueprint) e
+#   publica a release com o .tft e o blueprint.
+#
+# O firmware baixa o componente (ref_url/ref_name) e o .tft (nextion_update_base_url)
+# da tag v<versão> deste repositório.
+
+# yamllint disable-line rule:truthy
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão (YYYY.M.seq). Vazio: a próxima do mês.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: '0'
+
+      - name: Version
+        id: version
+        env:
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          current="$(sed -n 's/^version: //p' versioning/version.yaml)"
+          if [ -n "${REQUESTED}" ]; then
+            version="${REQUESTED}"
+          else
+            month="$(date -u +%Y.%-m)"
+            seq=0
+            # The next sequence of the month, above the current version and every tag
+            for v in "${current}" $(git tag --list "v${month}.*" | sed 's/^v//'); do
+              case "${v}" in
+                "${month}".*) n="${v##*.}"; [ "${n}" -ge "${seq}" ] && seq=$((n + 1)) ;;
+              esac
+            done
+            version="${month}.${seq}"
+          fi  # requested
+          if ! echo "${version}" | grep -qE '^[0-9]{4}\.[0-9]{1,2}\.[0-9]+$'; then
+            echo "::error::Invalid version '${version}', expected YYYY.M.seq"
+            exit 1
+          fi  # format
+          if git rev-parse -q --verify "refs/tags/v${version}" >/dev/null; then
+            echo "::error::Tag v${version} already exists"
+            exit 1
+          fi  # tag exists
+          if [ "$(printf '%s\n%s\n' "${current}" "${version}" | sort -V | tail -1)" != "${version}" ] ||
+             [ "${current}" = "${version}" ]; then
+            echo "::error::Version ${version} is not above the current ${current}"
+            exit 1
+          fi  # not newer
+          echo "Releasing ${version} (current ${current})"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Set the version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          sed -i "s/^version: .*/version: ${VERSION}/" versioning/version.yaml
+          grep -qx "version: ${VERSION}" versioning/version.yaml
+          BLUEPRINT=nspanel_easy_blueprint.yaml
+          sed -i "s/^  name: NSPanel Essential Configuration.*/  name: NSPanel Essential Configuration (v${VERSION})/" "${BLUEPRINT}"
+          grep -qx "  name: NSPanel Essential Configuration (v${VERSION})" "${BLUEPRINT}"
+          sed -i "s/^  blueprint_version: .*/  blueprint_version: ${VERSION}/" "${BLUEPRINT}"
+          grep -qx "  blueprint_version: ${VERSION}" "${BLUEPRINT}"
+          # The "next" sentinels require the release being created
+          sed -i "s/^  min_esphome_version: next$/  min_esphome_version: ${VERSION}/" "${BLUEPRINT}"
+          sed -i "s/^  min_blueprint_version: next$/  min_blueprint_version: ${VERSION}/; s/^  min_tft_version: next$/  min_tft_version: ${VERSION}/" \
+            esphome/nspanel_esphome_version.yaml
+          python3 .github/scripts/set_tft_version.py "${VERSION}"
+
+      - name: Build HMI and TFT
+        run: bash hmi/dev/scripts/hmi_build.sh
+
+      - name: Commit, tag and push
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add versioning/version.yaml nspanel_easy_blueprint.yaml esphome/nspanel_esphome_version.yaml \
+            hmi/src 'hmi/*.hmi' 'hmi/*.tft'
+          git commit -m "Release v${VERSION} [skip ci]"
+          git tag "v${VERSION}"
+          git tag -f latest
+          git push origin HEAD:main "refs/tags/v${VERSION}"
+          git push -f origin refs/tags/latest
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" --title "v${VERSION}" --generate-notes --latest \
+            hmi/nspanel_portrait.tft nspanel_easy_blueprint.yaml
+...

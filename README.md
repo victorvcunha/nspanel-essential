@@ -14,8 +14,10 @@ mais o projeto original. O README original foi mantido em
 - `hmi/src/nspanel_portrait`: fonte da interface Nextion, já com o visual Guition.
   O GitHub Actions compila o `.tft` a cada push na `main` e faz o commit em `hmi/`.
 - `ferramentas/`: geração das imagens no estilo Guition e simulador do `.tft`.
-- `personalizacoes/`: YAML dos rótulos dos botões físicos e blueprint dos cards do
-  resumo, até serem incorporados ao firmware e ao blueprint.
+- `personalizacoes/`: blueprint dos cards do resumo, até ser incorporado ao blueprint
+  principal.
+- Releases: workflow manual `Release` no GitHub Actions; o firmware baixa o componente
+  e o `.tft` da tag `v<versão>` deste repositório.
 
 ## Roteiro
 

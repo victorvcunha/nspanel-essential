@@ -706,8 +706,7 @@ script:
       reset_timer: bool
     then:
       - lambda: |-
-          const uint8_t target_page_id = wakeup_page_resolve(api_server->is_connected_with_state_subscription(),
-                                                             id(is_embedded_thermostat));
+          const uint8_t target_page_id = wakeup_page_resolve(api_server->is_connected_with_state_subscription());
           ESP_LOGV("${TAG_HW_DISPLAY}", "Wake-up (%s->%s)", page_names[current_page_id], page_names[target_page_id]);
           ESP_LOGV("${TAG_HW_DISPLAY}", "  reset timer: %s", YESNO(reset_timer));
           // A wake-up not announced as automatic (see `brightness_auto_hold_arm`) was asked by the user, by a
@@ -727,12 +726,6 @@ script:
               (current_page_id == get_page_id("screensaver") or current_page_id == get_page_id("boot"))) {
             brightness_auto_hold_armed = automatic;  // Consumed by the page change
             ESP_LOGD("${TAG_HW_DISPLAY}", "Wake-up on page %s", page_names[target_page_id]);
-            #ifdef NSPANEL_ESSENTIAL_PAGE_CLIMATE
-            if (target_page_id == get_page_id("climate")) {
-              detailed_entity->publish_state((id(is_embedded_thermostat)) ? "embedded_climate" : "");
-              disp1->send_command_printf("climate_embedded=%i", id(is_embedded_thermostat) ? 1 : 0);
-            }
-            #endif  // NSPANEL_ESSENTIAL_PAGE_CLIMATE
             goto_page->execute(target_page_id);
           }
           if (reset_timer) {
@@ -746,8 +739,7 @@ script:
     mode: restart
     then:
       - lambda: |-
-          const uint8_t target_page_id = wakeup_page_resolve(api_server->is_connected_with_state_subscription(),
-                                                             id(is_embedded_thermostat));
+          const uint8_t target_page_id = wakeup_page_resolve(api_server->is_connected_with_state_subscription());
           if (target_page_id == get_page_id("boot") or target_page_id == get_page_id("screensaver")) return;
           disp1->send_command_printf("wakeup_page_id=%" PRIu8, target_page_id);
 
@@ -838,8 +830,6 @@ text_sensor:
     internal: false
     disabled_by_default: false
     update_interval: never
-    # Extended by:
-    #   - addon_climate_base
 
   - id: disp1_local_event
     name: NSPanel local event

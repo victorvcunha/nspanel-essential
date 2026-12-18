@@ -148,17 +148,13 @@ static_assert(get_page_id("weather05") != UINT8_MAX, "Missing required page: wea
  * @brief Whether a page works without Home Assistant.
  *
  * Mirrors the TFT: every page not listed here leaves through its Preinitialize
- * event while `api==0`. The climate page is the exception, as it only works
- * offline when it shows the embedded thermostat.
+ * event while `api==0`.
  *
  * @param page_id Page to check.
- * @param climate_embedded Whether the climate page would show the embedded thermostat.
  * @return true when the page can be shown while Home Assistant is not connected.
  */
-constexpr bool is_page_offline_capable(uint8_t page_id, bool climate_embedded) {
+constexpr bool is_page_offline_capable(uint8_t page_id) {
   switch (page_id) {
-    case get_page_id("climate"):
-      return climate_embedded;
     case get_page_id("boot"):
     case get_page_id("confirm"):
     case get_page_id("buttonpage01"):  // NSPanel Essential: the main pages, shown without Home Assistant
@@ -175,28 +171,17 @@ constexpr bool is_page_offline_capable(uint8_t page_id, bool climate_embedded) {
 }
 
 /**
- * @brief Whether a page works without Home Assistant, as the display is now.
- *
- * Uses the current embedded thermostat state of the climate page.
- *
- * @param page_id Page to check.
- * @return true when the page can be shown while Home Assistant is not connected.
- */
-bool is_page_offline_capable(uint8_t page_id);
-
-/**
  * @brief Resolve the page the display should wake up to.
  *
  * Falls back to home_page_id when Home Assistant is not connected and the
  * configured wake-up page would only bounce back.
  *
  * @param api_connected Whether the API is connected with a state subscription.
- * @param climate_embedded Whether the climate page would show the embedded thermostat.
  * @return Page id to wake up to.
  */
-inline uint8_t wakeup_page_resolve(bool api_connected, bool climate_embedded) {
+inline uint8_t wakeup_page_resolve(bool api_connected) {
   // An id that is not a page (never expected, as it is validated where it is set) falls back to home
-  if (wakeup_page_id < PAGE_COUNT && (api_connected || is_page_offline_capable(wakeup_page_id, climate_embedded))) {
+  if (wakeup_page_id < PAGE_COUNT && (api_connected || is_page_offline_capable(wakeup_page_id))) {
     return wakeup_page_id;
   }
   return home_page_id;

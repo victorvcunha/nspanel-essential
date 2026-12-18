@@ -21,7 +21,7 @@ Firmware ESPHome, interface (`.tft`) e blueprint do Home Assistant para o **Sono
 - **Resumo:** puxe de cima para baixo. Relógio, nome do painel, temperatura interna, tempo e 6 cards que acendem (ativo ou alerta)
   conforme as entidades.
 - **Tudo local:** o painel acompanha as entidades sozinho, pelas [assinaturas da API](api_subscribe.md), sem rodar automação a cada mudança.
-  Os relés e o termostato PID funcionam sem Wi-Fi.
+  Os relés funcionam sem Wi-Fi.
 
 Veja [Interface](interface.md).
 
@@ -31,7 +31,7 @@ Veja [Interface](interface.md).
   [Backup do firmware original](backup_stock_firmware.md)
 - **Configurar:** [Blueprint](blueprint.md) · [Interface](interface.md) · [Substitutions](substitutions.md) · [Idioma](localization.md) ·
   [Rede](network.md) · [Personalização](customization.md) · [Pinos](pins_customization.md) · [UART da tela](hw_uart.md)
-- **Addons:** [Gravação do TFT](addon_upload_tft.md) · [Clima PID](addon_climate.md) · [Proxy Bluetooth](addon_bluetooth_proxy.md) ·
+- **Addons:** [Gravação do TFT](addon_upload_tft.md) · [Proxy Bluetooth](addon_bluetooth_proxy.md) ·
   [Luz da tela](addon_display_light.md) · [ESPectre](addon_espectre.md)
 - **Guias:** [Como fazer](howto.md) · [Alarme](alarm.md)
 - **Referência:** [API](api.md) · [Assinaturas da API](api_subscribe.md) · [Área das páginas](page_canvas.md) ·

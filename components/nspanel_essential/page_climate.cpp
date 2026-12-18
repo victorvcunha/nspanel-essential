@@ -27,8 +27,6 @@ namespace esphome::nspanel_essential {
 
 static const char *const TAG = "nspanel.page.climate";
 
-bool climate_embedded_visible = false;
-
 /// @brief What a slot of the mode row does: a kind, and an index for it.
 struct ClimateSlot {
   ClimateSlotKind kind;  ///< Mode, preset, or not used

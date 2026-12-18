@@ -115,7 +115,6 @@ data:
 
 - `entity` (texto): o `entity_id`. O domínio escolhe a página: `alarm_control_panel`, `button`, `climate`, `cover`, `fan`,
   `humidifier` (na página do aquecedor de água), `input_boolean`, `input_button`, `light`, `media_player`, `switch` e `water_heater`.
-  `embedded_climate` abre o termostato do próprio painel.
 - `back_page` (texto): para onde voltar: `home` (a página principal) ou `buttonpage01` a `buttonpage04`. Vazio mantém o destino atual.
 
 ```yaml

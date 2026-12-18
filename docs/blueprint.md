@@ -60,8 +60,7 @@ O sensor do painel marca mais que a temperatura real, porque o próprio painel e
 Escolha um sensor de temperatura (ou um `climate`) no mesmo cômodo, perto do painel mas não logo acima dele,
 e o painel calibra o próprio sensor contra ele automaticamente.
 
-O painel continua usando o próprio sensor para tudo, inclusive o termostato do [addon PID](addon_climate.md),
-e assim segue funcionando sem o Home Assistant. A referência só ajusta a entidade **Temperature Correction**:
+O painel continua usando o próprio sensor para tudo e assim segue funcionando sem o Home Assistant. A referência só ajusta a entidade **Temperature Correction**:
 
 - A calibração começa 30 minutos depois da partida, quando o aquecimento do painel se estabiliza.
 - Uma vez por minuto, a correção anda devagar na direção da diferença entre a referência e a leitura sem correção.
@@ -81,11 +80,6 @@ indicar unidade diferente.
 ## Climate entity
 
 - **Main climate Entity:** a entidade climática principal. O toque no card 1 do resumo abre a página dela.
-  Com o [addon PID](addon_climate.md), escolha aqui o termostato criado pelo painel.
-- **Embedded thermostat - Entity override:** o blueprint reconhece o termostato do próprio painel pelo ID terminado em
-  `_thermostat`. Se você renomeou a entidade, escolha-a aqui para ela continuar sendo controlada no painel.
-- **Embedded Thermostat - Regulate on the Calibration Reference:** com o addon PID e uma referência de calibração,
-  o termostato regula pela referência em vez do sensor calibrado do painel.
 
 ## Climate page, Water heater page e Humidifier page
 

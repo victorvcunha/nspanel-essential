@@ -210,8 +210,7 @@ Home Assistant conectar. A cor é `color_on` ou `color_off`, conforme a classifi
 ## Limites
 
 - **Têm quem desenhe:** `buttonpage01` a `buttonpage04`, `entitypage01`, `climate` (botões personalizados `button08` e `button09`),
-  `wakeup` (sensores de acordar) e `calibration` (referência de temperatura: componente `temperature` só para calibrar, ou `thermostat`
-  para também ser a temperatura do termostato PID). Vínculos para outras páginas são aceitos e guardados, mas nada é desenhado
+  `wakeup` (sensores de acordar) e `calibration` (referência de temperatura para calibrar o sensor do painel, componente `temperature`). Vínculos para outras páginas são aceitos e guardados, mas nada é desenhado
   (`[no renderer]` no log).
 - **Uma mudança de vínculos custa um reinício.** Aparência, inversão e envios iguais não.
 - **O painel não grava envios sem conferência indefinidamente:** depois de três envios seguidos sem o marcador de fim, fica com o último

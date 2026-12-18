@@ -5,7 +5,7 @@ escuro de cards: fundo `#0B1426`, cards azul-marinho, destaque ciano e ícones �
 
 - **4 páginas de botões** em grade 2×4, trocadas com um deslize.
 - **Resumo** (puxe de cima para baixo): relógio, temperatura interna, tempo e 6 cards que acendem conforme as entidades.
-- **Tudo local:** o painel acompanha as entidades sozinho, sem rodar automação a cada mudança. Relés e termostato PID funcionam sem Wi-Fi.
+- **Tudo local:** o painel acompanha as entidades sozinho, sem rodar automação a cada mudança. Os relés funcionam sem Wi-Fi.
 - Configurado por um blueprint do Home Assistant, sem programar.
 
 ## Começar

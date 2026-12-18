@@ -37,7 +37,6 @@ GLOBALS_ALIAS = "Global variables"
 RESULT_NAME = "api_subscriptions"
 
 NSPANEL_TEMP = "sensor.nspanel_temperature"
-THERMOSTAT_EMBEDDED = "climate.nspanel_thermostat"
 WEATHER_ENTITY = "weather.home"
 
 CASES = 4000
@@ -48,7 +47,7 @@ MAX_REPORTED_DIFFERENCES = 20
 TEMP_ENTITY_SAMPLES = ("", None, "sensor.outdoor", ["sensor.outdoor"], [], "climate.living", ["climate.living"],
                        WEATHER_ENTITY, NSPANEL_TEMP, "invalid")
 CALIBRATION_SAMPLES = ("", "sensor.reference", ["sensor.reference"], [], "climate.reference",
-                       ["climate.reference"], NSPANEL_TEMP, THERMOSTAT_EMBEDDED, "invalid")
+                       ["climate.reference"], NSPANEL_TEMP, "invalid")
 WAKE_UP_SAMPLES = (None, [], "", "binary_sensor.motion", ["binary_sensor.motion"],
                    ["binary_sensor.motion", "", "binary_sensor.door"], ["", "", "binary_sensor.door"])
 
@@ -102,7 +101,6 @@ def run(hass, variables, home_page, case):
     hass.db = case["db"]
     context = {
         "nspaneltemp": NSPANEL_TEMP,
-        "thermostat_embedded": THERMOSTAT_EMBEDDED,
         "home_page": render(hass, resolve(home_page, case["inputs"]), {}),
         # Global variable; the button pages are checked by button_checks(), so the random cases leave them empty
         "buttons_pages": {"labels": {}, "buttons": case.get("buttons", [])},
@@ -122,14 +120,11 @@ def cases():
             "indoortemp": rng.choice(TEMP_ENTITY_SAMPLES),
             "outdoortemp": rng.choice(TEMP_ENTITY_SAMPLES),
             "temp_calibration_reference": rng.choice(CALIBRATION_SAMPLES),
-            "thermostat_use_temp_reference": rng.choice((True, False)),
             "wake_up_sensors": rng.choice(WAKE_UP_SAMPLES),
         }
         db = {}
         if rng.random() < 0.7:
             db[WEATHER_ENTITY] = MockState(WEATHER_ENTITY, "sunny", {"temperature": 7})
-        if rng.random() < 0.5:
-            db[THERMOSTAT_EMBEDDED] = MockState(THERMOSTAT_EMBEDDED, "heat", {"current_temperature": 21})
         yield {"inputs": inputs, "db": db}
 
 

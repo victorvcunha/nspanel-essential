@@ -19,7 +19,7 @@ Firmware ESPHome, interface e blueprint do Home Assistant para o Sonoff NSPanel 
 
 ## Addons
 
-- [Gravação do TFT](addon_upload_tft.md), [Clima PID](addon_climate.md), [Proxy Bluetooth](addon_bluetooth_proxy.md),
+- [Gravação do TFT](addon_upload_tft.md), [Proxy Bluetooth](addon_bluetooth_proxy.md),
   [Luz da tela](addon_display_light.md), [ESPectre](addon_espectre.md).
 
 ## Guias e referência

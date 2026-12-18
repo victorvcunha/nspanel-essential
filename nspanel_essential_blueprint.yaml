@@ -277,10 +277,8 @@ blueprint:
             between this reference and the panel's sensor. Leave the field empty to set the correction manually.
 
             Place the reference in the same room, near the panel but not directly above it, as the panel's heat rises.
-            If the embedded thermostat regulates on it (see **Embedded Thermostat - Regulate on the Calibration Reference**),
-            place it where the room temperature should be measured instead.
             You may select either a temperature `sensor` entity or a `climate` entity,
-            in which case its **current temperature** is used. The panel's own sensor and thermostat cannot be selected.
+            in which case its **current temperature** is used. The panel's own sensor cannot be selected.
 
             The entity must report in the same unit as `temp_units` in your ESPHome settings.
 
@@ -344,8 +342,6 @@ blueprint:
           description: >
             Main climate entity, controlled on the climate page.
 
-            Select your panel's own thermostat here if you use the Climate add-on to control the climate system with your panel's relays.
-
             *Only one entity may be selected.*
           default: *selector_entity_single_default_empty
           selector:
@@ -353,41 +349,6 @@ blueprint:
               multiple: *selector_entity_single_multiple
               filter:
                 domain: climate
-        thermostat_embedded_entity:
-          name: Embedded thermostat - Entity override (Optional)
-          description: >
-            Leave it empty to recognize the panel's own thermostat (Climate add-on) automatically,
-            by its default entity ID (ending with `_thermostat`).
-
-            Select an entity **only** if the panel's thermostat is not recognized, because its entity ID was renamed in Home Assistant.
-            Select the panel's own thermostat, the same entity selected as the main climate entity,
-            so it keeps being controlled on the panel itself, also when Home Assistant is not available.
-          default: *selector_entity_single_default_empty
-          selector:
-            entity:
-              multiple: *selector_entity_single_multiple
-              filter:
-                domain: climate
-        thermostat_use_temp_reference:
-          name: Embedded Thermostat - Regulate on the Calibration Reference
-          description: >-
-            Toggle to have the panel's embedded thermostat (Climate add-on) control its relays using
-            **NSPanel Temperature Sensor - Calibration Reference - Entity** directly,
-            for example when that sensor is placed elsewhere in the room.
-            Leave it disabled when the reference is next to the panel, as the calibration alone already covers that case.
-
-            When disabled, the thermostat uses the NSPanel's own sensor, calibrated against that reference,
-            and keeps working fully on its own while Home Assistant is unavailable.
-
-            When enabled, the thermostat falls back to the calibrated NSPanel sensor whenever the reference
-            has no usable value, has not changed for `temp_reference_max_age` (2 hours by default),
-            differs from the panel's sensor by more than 10 °C (18 °F),
-            or Home Assistant has been unavailable for longer than `api_stale_grace_period`.
-
-            Has no effect when no calibration reference is selected.
-          default: false
-          selector:
-            boolean:
     climate_page_settings:
       name: Climate page
       icon: mdi:thermostat-cog
@@ -4498,18 +4459,6 @@ trigger_variables:
     {%- set m = nspanel_entities | select("search", "^sensor\\..+_temperature$") | list %}
     {{ m[0] if m | count > 0 else "sensor." ~ entity_prefix ~ "_temperature" }}
 
-  # The embedded thermostat is recognized by its default `_thermostat` suffix. With a renamed or localized
-  # entity_id, it is selected by the user in the "Embedded thermostat - Entity override" input, which then
-  # replaces the detection. Otherwise it is handled as an external climate entity (#640).
-  thermostat_embedded_override: !input thermostat_embedded_entity
-  thermostat_embedded: >-
-    {%- if thermostat_embedded_override is string and thermostat_embedded_override | length > 0 -%}
-      {{ thermostat_embedded_override }}
-    {%- else -%}
-      {%- set m = nspanel_entities | select("search", "^climate\\..+_thermostat$") | list -%}
-      {{ m[0] if m | count > 0 else "climate." ~ entity_prefix ~ "_thermostat" }}
-    {%- endif %}
-
   detailed_entity: >-
     {%- set m = nspanel_entities | select("search", "^sensor\\..+_detailed_entity$") | list %}
     {{ m[0] if m | count > 0 else "sensor." ~ entity_prefix ~ "_detailed_entity" }}
@@ -5592,7 +5541,6 @@ actions:
 
       ##### GENERAL ENTITYS #####
       climate: !input climate
-      embedded_climate: '{{ climate == thermostat_embedded }}'
       domain_automation_button_action: !input domain_automation_button_action
 
       ##### GENERAL SETTINGS #####
@@ -6007,14 +5955,7 @@ actions:
         alias: variables_light_modes
         variables:
           entity_id_valid: '{{ entity_id is string and entity_id.split(".") | count == 2 }}'
-          # "embedded_climate" is not a real entity_id and cannot be split, but it
-          # must still resolve to the climate domain so its detail page can open.
-          entity_domain: >-
-            {{
-              "climate"
-              if entity_id == "embedded_climate"
-              else (entity_id.split(".")[0] if entity_id_valid else "")
-            }}
+          entity_domain: '{{ entity_id.split(".")[0] if entity_id_valid else "" }}'
           entity_domain_is_light: '{{ entity_id_valid and entity_domain == "light" }}'
           supported_features: '{{ state_attr(entity_id, "supported_features") | int(0) if entity_id_valid else 0 }}'
           supported_color_modes: >-
@@ -6239,14 +6180,13 @@ actions:
                                 {%- endif -%}
 
                               temp_calibration_reference_tmp: !input temp_calibration_reference
-                              thermostat_use_temp_reference_tmp: !input thermostat_use_temp_reference
 
-                              # Never the panel's own sensor or thermostat: both already include the correction being calibrated.
+                              # Never the panel's own sensor: it already includes the correction being calibrated.
                               temp_calibration_entity: >
                                 {%- set e = temp_calibration_reference_tmp[0]
                                             if temp_calibration_reference_tmp is list and temp_calibration_reference_tmp | count > 0
                                             else temp_calibration_reference_tmp -%}
-                                {%- if e is string and "." in e and e not in [nspaneltemp, thermostat_embedded] -%}
+                                {%- if e is string and "." in e and e != nspaneltemp -%}
                                 {{ e }}
                                 {%- endif -%}
                           - variables:
@@ -6277,16 +6217,13 @@ actions:
                                 {%- for sensor in sensors | default([], true) -%}
                                   {%- set ns.wakeup = ns.wakeup + [{"entity": sensor, "component": "sensor%02d" | format(loop.index)}] -%}
                                 {%- endfor -%}
-                                {#- Reference for the panel's temperature sensor. The component selects the mode: calibration only,
-                                    or also the thermostat's direct source.
+                                {#- Reference for the panel's temperature sensor, for its calibration.
                                     A climate entity's attribute is not re-sent when it disappears, so its state tells when it is unavailable -#}
                                 {%- set calibration = [
                                       {"entity": temp_calibration_entity,
                                        "attribute": "current_temperature" if calibration_is_climate else "",
                                        "page": "calibration",
-                                       "component": "thermostat"
-                                                    if thermostat_use_temp_reference_tmp and states[thermostat_embedded] is not none
-                                                    else "temperature"},
+                                       "component": "temperature"},
                                       {"entity": temp_calibration_entity if calibration_is_climate else "",
                                        "page": "calibration", "component": "availability"}
                                     ] -%}
@@ -6711,42 +6648,6 @@ actions:
                                 }}
                             continue_on_error: true
                           - *delay_boot
-
-                      - alias: Climate entity
-                        sequence:
-                          - variables:
-                              climate_entity_id_valid: '{{ climate is string and climate is match "climate." }}'
-                              climate_friendly_name: '{{ state_attr(climate, "friendly_name") if climate_entity_id_valid else "" }}'
-
-                          - alias: Climate friendly name
-                            if:
-                              - >-
-                                {{
-                                  climate == thermostat_embedded and
-                                  climate_entity_id_valid and
-                                  state_attr(climate, "friendly_name") | string | length > 0
-                                }}
-                            then:
-                              - action: 'esphome.{{ action_prefix }}_component_text_list'
-                                data:
-                                  page: mem
-                                  id: addon_climate_friendly_name
-                                  txt_list:
-                                    - '{{ climate_friendly_name if climate_friendly_name is string else "" }}'
-                                continue_on_error: true
-                              - *delay_boot
-
-                          - alias: Embedded climate
-                            sequence:
-                              - variables:
-                                  embedded_climate: '{{ climate == thermostat_embedded }}'
-                              - action: 'esphome.{{ action_prefix }}_component_val'
-                                data:
-                                  page: mem
-                                  id: embedded_climate
-                                  val: '{{ 1 if embedded_climate else 0 }}'
-                                continue_on_error: true
-                              - *delay_boot
 
                       - alias: HW Buttons settings
                         sequence:
@@ -8002,7 +7903,6 @@ actions:
                                     - >-
                                       {{
                                         page_constructor and
-                                        not embedded_climate and
                                         nspanel_event.page is defined and
                                         nspanel_event.page == pages.climate
                                       }}
@@ -8018,13 +7918,8 @@ actions:
                                     - *delay_default
 
                                 ##### The panel renders the page from a snapshot of the entity (#636) #####
-                                # The embedded thermostat is drawn by the panel itself, and the custom buttons follow their
-                                # subscriptions
-                                - condition: >-
-                                    {{
-                                      climate_entity is string and climate_entity is match "climate." and
-                                      not (climate_entity == climate and embedded_climate)
-                                    }}
+                                # The custom buttons follow their subscriptions
+                                - condition: '{{ climate_entity is string and climate_entity is match "climate." }}'
                                 - variables:
                                     # Entities shown on the page, by role
                                     snapshot_roles: '{{ {"main": climate_entity} }}'
@@ -8658,7 +8553,7 @@ actions:
                                                   page: mem
                                                   id: details_overlap
                                                   txt_list:
-                                                    - '{{ "embedded_climate" if entity_id == thermostat_embedded else entity_id }}'
+                                                    - '{{ entity_id }}'
                                                     - >-
                                                       {{
                                                         overlap.name
@@ -8682,7 +8577,7 @@ actions:
                                                 continue_on_error: true
                                               - action: 'esphome.{{ action_prefix }}_entity_details_show'
                                                 data:
-                                                  entity: '{{ "embedded_climate" if entity_id == thermostat_embedded else entity_id }}'
+                                                  entity: '{{ entity_id }}'
                                                   back_page: '{{ back_page }}'
                                                 continue_on_error: true
                                               - condition: '{{ entity_name is string }}'
@@ -9161,10 +9056,7 @@ actions:
                                     last_click_button.entity is defined and
                                     last_click_button.entity is string and
                                     last_click_button.entity | length > 0 and
-                                    (
-                                      last_click_button.entity == "embedded_climate" or
-                                      last_click_button.entity.split(".") | count == 2
-                                    )
+                                    last_click_button.entity.split(".") | count == 2
                                   else "unknown"
                                 }}
                           - choose:

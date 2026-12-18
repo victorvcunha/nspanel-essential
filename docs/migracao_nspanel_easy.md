@@ -45,7 +45,7 @@ Veja [Interface](interface.md) para os gestos.
 | Utilities page | Não existe. |
 | Página de notificação (`notification_show`, `notification_clear`) | Não existe. Use as notificações do Home Assistant. |
 | Addon `cover` | Não existe. Controle as persianas pelo Home Assistant, com um botão na página de botões. |
-| Addons `climate_heat`, `climate_cool`, `climate_dual` e `climate_backup` | Não existem. Use o [addon PID](addon_climate.md) ou um termostato do Home Assistant. |
+| Addons `climate_heat`, `climate_cool`, `climate_dual`, `climate_backup` e os termostatos PID (`climate_pid_single`, `climate_pid_dual`) | Não existem. Use um termostato do Home Assistant (como o [Generic Thermostat](howto.md#termostato-do-home-assistant-com-os-relés)). |
 | Página de QR code (ação `qrcode`) | Não existe. |
 | Select **Display Model** do dispositivo | Não existe: o modelo é sempre o NSPanel US em pé. |
 | Tamanhos de fonte e de ícone no blueprint | Fixos no código. |
@@ -69,8 +69,9 @@ Confira também:
 
 - **Addons que saíram:** apague das listas `files:` os arquivos `nspanel_esphome_addon_climate_heat.yaml`,
   `..._climate_cool.yaml`, `..._climate_dual.yaml`, `esphome/nspanel_esphome_addon_climate_backup.yaml` e
-  `esphome/nspanel_esphome_addon_cover.yaml`. Quem usava o termostato com relé pode passar para o
-  [addon PID](addon_climate.md) (`nspanel_esphome_addon_climate_pid_single.yaml` ou `..._pid_dual.yaml`).
+  `esphome/nspanel_esphome_addon_cover.yaml`, e também os termostatos PID
+  (`nspanel_esphome_addon_climate_pid_single.yaml` e `..._pid_dual.yaml`). Quem usava o termostato com relé pode passar
+  para um termostato do Home Assistant, como o Generic Thermostat.
 - **Substitutions que saíram:** apague, se tiver, `home_page_simple`, `chips_page_alarm`, `chips_page_buttons`,
   `chips_page_screensaver`, `climate_chip_visibility_default`, `pid_boost_chip`, `wifi_icon_colors`, `cover_device_class`,
   `backup_heater_relay`, `backup_cooler_relay`, `climate_backup_delay`, `graph_draw_batch_delay`,

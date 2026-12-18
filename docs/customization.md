@@ -19,7 +19,6 @@ Exemplos:
 - [Botões de dormir e acordar](#botões-de-dormir-e-acordar) e [acordar pelos botões físicos](#acordar-pelos-botões-físicos)
 - [Sono profundo](#sono-profundo)
 - [Ações agendadas](#ações-agendadas)
-- [Presets do clima](#presets-do-clima)
 - [Scripts dos botões físicos](#scripts-dos-botões-físicos), [toque duplo](#toque-duplo-nos-botões-físicos) e
   [botão de pulso](#botão-de-pulso)
 - [Relés: modo local](#expor-o-modo-local-dos-relés), [intertravamento](#intertravamento-dos-relés) e
@@ -156,7 +155,7 @@ Usa bastante memória.
 
 Sem o Home Assistant, o painel não abre páginas que dependem dele: volta para a página principal (e acorda nela, se a página de
 acordar depender do Home Assistant). Funcionam sem ele as páginas de botões (com os estados guardados), o resumo (o card 1 passa a
-mostrar o sensor do painel), as configurações e a página do clima com o termostato embutido.
+mostrar o sensor do painel) e as configurações.
 
 Depois de um reinício sem o Home Assistant, o painel espera cerca de um minuto e termina a partida com as configurações guardadas.
 Quando o Home Assistant volta, ele pede as configurações ao blueprint de novo.
@@ -300,28 +299,6 @@ time:
         seconds: 0
         then:
           - switch.turn_off: relay_1
-```
-
-Com o [addon PID](addon_climate.md), dá para agendar o termostato com `climate.control` no `thermostat_embedded`.
-
-## Presets do clima
-
-Com o [addon PID](addon_climate.md) dual:
-
-```yaml
-climate:
-  - id: !extend thermostat_embedded
-    default_preset: "Home"
-    preset:
-      - name: "Off"
-        default_target_temperature_low: ${temp_min} ${temp_units}
-        mode: "off"
-      - name: Home
-        default_target_temperature_low: 21 ${temp_units}
-        mode: "heat"
-      - name: Away
-        default_target_temperature_low: 16.5 ${temp_units}
-        mode: "heat"
 ```
 
 ## Scripts dos botões físicos

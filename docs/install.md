@@ -57,7 +57,6 @@ A instalação tem três partes, que precisam estar sempre na mesma versão:
          # Addons opcionais:
          # - esphome/nspanel_esphome_addon_display_light.yaml    # Tela como luz no HA
          # - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml  # Proxy Bluetooth
-         # - nspanel_esphome_addon_climate_pid_single.yaml       # Termostato PID
    ```
 
 4. Clique em **Save**.

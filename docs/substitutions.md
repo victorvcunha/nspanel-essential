@@ -102,7 +102,6 @@ Tempos, memória e diagnóstico. Os padrões servem para quase todos; mude só p
 | `temp_calibration_time_constant` | `30` | Minutos para a correção cobrir cerca de 63 % de uma mudança. |
 | `temp_calibration_max_age` | `120` | Minutos sem mudança da referência antes da calibração pausar. |
 | `temp_calibration_hysteresis` | `0.75` | Fração de um passo da correção que o valor calibrado precisa andar antes da correção mudar. |
-| `temp_reference_max_age` | `temp_calibration_max_age` | Minutos sem mudança da referência antes do [termostato PID](addon_climate.md#fonte-da-temperatura) voltar ao sensor do painel. |
 | `THEME_DARK_COLOR_PCO_MAIN`, `_SECONDARY`, `_NAVIGATION`, `_UNSUPPORTED` | `65535`, `52857`, `33808`, `6339` | Cores RGB565 dos textos principal, secundário, de navegação e indisponível. |
 | `WIFI_USE_PSRAM` | `true` | Deixa o Wi-Fi usar a PSRAM, liberando memória interna. |
 | `memory_dump_details` | `false` | Detalha cada região de memória no log. Só para diagnóstico. |
@@ -117,6 +116,5 @@ Tempos, memória e diagnóstico. Os padrões servem para quase todos; mude só p
 | `GPIO_*` | [Pinos](pins_customization.md) |
 | `include_action_wake_up` | [Como fazer](howto.md#acordar-o-painel) |
 | Gravação do TFT (`upload_tft_automatically`, `nextion_update_url`...) | [Addon: gravação do TFT](addon_upload_tft.md#opções) |
-| Termostato PID | [Addon: termostato PID](addon_climate.md#opções) |
 | `bluetooth_proxy_active_scan` | [Addon: proxy Bluetooth](addon_bluetooth_proxy.md) |
 | `espectre_*` | [Addon: ESPectre](addon_espectre.md#opções) |

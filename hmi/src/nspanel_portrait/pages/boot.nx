@@ -110,9 +110,6 @@ on tm_status.timer:
   va1.txt+=", now "
   covx dim,va0.txt,0,0
   va1.txt+=va0.txt
-  va1.txt+="\rThermostat "
-  covx climate_embedded,va0.txt,0,0
-  va1.txt+=va0.txt
   va1.txt+=", recmod "
   covx recmod,va0.txt,0,0
   va1.txt+=va0.txt

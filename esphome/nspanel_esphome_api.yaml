@@ -164,7 +164,7 @@ api:
     # Displays detailed information for a specific entity.
     - action: entity_details_show
       variables:
-        entity: string     # The ID of the entity for which details are shown. Supports "embedded_climate" for built-in climate control.
+        entity: string     # The ID of the entity for which details are shown.
         back_page: string  # Specifies the page to return to. Accepts "home" or "buttonpage01" to "buttonpage04".
       then:
         - script.execute:
@@ -282,7 +282,7 @@ script:
   - id: entity_details_open
     mode: restart
     parameters:
-      entity: string     # The ID of the entity for which details are shown. Supports "embedded_climate".
+      entity: string     # The ID of the entity for which details are shown.
       back_page: string  # Page to return to; empty keeps the current return target.
     then:
       - lambda: |-
@@ -298,14 +298,7 @@ script:
           // Humidifiers (and dehumidifiers) share the water heater page: one setpoint, a mode list
           // and on/off. The Blueprint renders humidity on it and translates the page's actions.
           else if (entity_id.domain == "humidifier")          entity_id.domain = "water_heater";
-          #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
-          if (entity == "embedded_climate")                   entity_id.domain = "climate";
-          #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
-          if (entity_id.domain != "invalid"
-              #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
-              or entity == "embedded_climate"
-              #endif  // NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
-              ) {
+          if (entity_id.domain != "invalid") {
             const uint8_t details_page_id = get_page_id(entity_id.domain.c_str());
             const bool entity_changed = (detailed_entity->state != entity);
             detailed_entity->publish_state(entity);

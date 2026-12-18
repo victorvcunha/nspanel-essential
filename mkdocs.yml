@@ -112,7 +112,6 @@ nav:
       - UART da tela: hw_uart.md
   - Addons:
       - Gravação do TFT: addon_upload_tft.md
-      - Clima PID: addon_climate.md
       - Proxy Bluetooth: addon_bluetooth_proxy.md
       - Luz da tela: addon_display_light.md
       - ESPectre: addon_espectre.md

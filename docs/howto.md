@@ -134,8 +134,7 @@ Outra opção é a **Custom action** do botão no blueprint.
 
 ## Termostato do Home Assistant com os relés
 
-O jeito recomendado de controlar aquecimento com os relés é o [addon PID](addon_climate.md), que funciona mesmo sem
-Wi-Fi ou sem o Home Assistant. Quem preferir um termostato do próprio Home Assistant pode usar o
+Para controlar um aquecedor com os relés, use um termostato do próprio Home Assistant, como o
 [Generic Thermostat](https://www.home-assistant.io/integrations/generic_thermostat/) com o relé do painel como `heater`
 e o sensor do painel como `target_sensor`, e escolher esse `climate` em **Main climate Entity** no blueprint.
 

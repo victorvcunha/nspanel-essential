@@ -121,9 +121,6 @@ script:  # Scripts
           #ifdef NSPANEL_ESSENTIAL_ADDON_UPLOAD_TFT
           ESP_LOGCONFIG("${TAG_CORE}", "  - Upload TFT");
           #endif
-          #ifdef NSPANEL_ESSENTIAL_ADDON_CLIMATE_BASE
-          ESP_LOGCONFIG("${TAG_CORE}", "  - Climate - Base");
-          #endif
           #ifdef NSPANEL_ESSENTIAL_PREBUILT
           ESP_LOGCONFIG("${TAG_CORE}", "  - Pre-built");
           #endif

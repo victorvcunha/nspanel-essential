@@ -17,8 +17,6 @@ namespace esphome::nspanel_essential {
 
 static const char *const TAG = "nspanel.hw.temperature";
 
-std::function<void()> temp_reference_changed;
-
 /// @brief Whether the reference currently has a usable value; false while Home Assistant is stale.
 static bool reference_usable = false;
 /// @brief Whether the reference entity itself is available. Only a climate reference reports it,
@@ -31,8 +29,6 @@ static uint32_t reference_changed_ms = 0;
 /// @brief Set once temp_reference_aged_out() has reported the reference too old; cleared on a change.
 /// Keeps it too old after millis() - reference_changed_ms wraps around, about 49.7 days later.
 static bool reference_aged_reported = false;
-/// @brief Whether the binding targets the "thermostat" component.
-static bool reference_drives_thermostat = false;
 /// @brief Smoothed correction, in °C; NAN until the first sample.
 static float correction_smoothed_c = NAN;
 
@@ -56,21 +52,14 @@ void temp_reference_render(const SubBinding &binding, const SubRuntime &rt, cons
     if (available != reference_available) {
       reference_available = available;
       ESP_LOGD(TAG, "Calibration reference %s %s", binding.entity, available ? "available" : "unavailable");
-      if (reference_drives_thermostat && temp_reference_changed) {
-        temp_reference_changed();
-      }
     }
     return;
   }
-
-  // Only the value binding carries the mode; the availability binding must not reset it
-  reference_drives_thermostat = (strcmp(binding.component, "thermostat") == 0);
 
   // A stale value cannot be trusted, so it is handled like an unusable one. A non-finite
   // number ("nan", "inf") parses successfully but would poison the correction.
   const optional<float> value = api_stale ? optional<float>{} : parse_number<float>(state);
   const bool usable = value.has_value() && std::isfinite(*value);
-  bool changed = false;
   if (usable) {
 #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
     const float celsius = fahrenheit_to_celsius(*value);
@@ -84,19 +73,12 @@ void temp_reference_render(const SubBinding &binding, const SubRuntime &rt, cons
       reference_c = celsius;
       reference_changed_ms = millis();
       reference_aged_reported = false;
-      changed = true;
       ESP_LOGV(TAG, "Temperature reference %s: %.2f °C", binding.entity, celsius);
     }
   }
 
-  changed = changed || (usable != reference_usable);
   reference_usable = usable;
-  if (changed && reference_drives_thermostat && temp_reference_changed) {
-    temp_reference_changed();
-  }
 }
-
-bool temp_reference_drives_thermostat() { return reference_drives_thermostat; }
 
 optional<float> temp_reference_get(uint32_t max_age_ms) {
   if (!reference_usable || !reference_available || reference_aged_reported || reference_too_old(max_age_ms)) {

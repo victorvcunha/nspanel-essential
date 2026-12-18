@@ -34,8 +34,6 @@ TESTS = [
     {"name": "Basic (Arduino)", "yaml-file": ".test/esphome_ard_basic.yaml"},
     {"name": "Display as a Light", "yaml-file": ".test/esphome_idf_display_as_light.yaml"},
     {"name": "Basic (IDF)", "yaml-file": ".test/esphome_idf_basic.yaml"},
-    {"name": "Climate PID Single", "yaml-file": ".test/esphome_idf_climate_pid_single.yaml"},
-    {"name": "Climate PID Dual", "yaml-file": ".test/esphome_idf_climate_pid_dual.yaml"},
     {"name": "Core", "yaml-file": ".test/esphome_idf_core.yaml"},
     {"name": "Standard", "yaml-file": ".test/esphome_idf_standard.yaml"},
 ]

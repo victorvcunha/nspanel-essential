@@ -20,13 +20,10 @@
 
 /**
  * @file page_climate.h
- * @brief Climate page: shared by the embedded thermostat (drawn from the climate add-on) and the
- *        Home Assistant climates (drawn from the Blueprint's entity snapshot, issue #636).
+ * @brief Climate page: Home Assistant climates, drawn from the Blueprint's entity snapshot (issue #636).
  */
 
 namespace esphome::nspanel_essential {
-
-extern bool climate_embedded_visible;
 
 /// Popup select context used by the climate page preset picker.
 constexpr const char *CLIMATE_PRESET_MODE_CONTEXT = "climate_preset_mode";
@@ -150,8 +147,7 @@ constexpr ClimateCustomPresetIcon climate_custom_preset_icons[] = {
  * @brief HVAC mode button on the climate page.
  *
  * Each button selects one HVAC mode. The button is shown only when the climate supports
- * that mode (the embedded thermostat's traits, or a Home Assistant climate's `hvac_modes`),
- * so the page matches the device. Both use the same colors.
+ * that mode (the climate's `hvac_modes`), so the page matches the device.
  *
  * The buttons are also the seven slots of the row (see `ClimateSlot`): by default each mode
  * is on its own button, and the HMI shows each button with the icon of its mode.
@@ -243,7 +239,7 @@ struct ClimateSlotAction {
 /**
  * @brief Put each HVAC mode back on its own button.
  *
- * The default layout, used by the embedded thermostat and until a Home Assistant climate is rendered.
+ * The default layout, used until a Home Assistant climate is rendered.
  * Called when the climate page opens.
  */
 void climate_slots_reset();

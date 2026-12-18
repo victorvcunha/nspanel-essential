@@ -1,7 +1,7 @@
 // Página do ar, como a da Guition: o card da temperatura (- alvo +), os modos e os botões extras
 // (predefinição, ventilação e os 2 do blueprint). Os sliders só guardam o valor e ficam escondidos.
 on climate.load:
-  if(api==0&&climate_embedded==0)
+  if(api==0)
   {
     page home_page_id
   }

@@ -6,7 +6,7 @@
 ##################################################################################################
 ---
 blueprint:
-  name: NSPanel Easy Configuration (v2026.12.0)
+  name: NSPanel Essential Configuration (v2026.12.0)
   author: Edward Firmo (https://github.com/edwardtfn)
   description: >
     # NSPanel Easy Configuration via Blueprint
@@ -14,7 +14,7 @@ blueprint:
 
     This project enables comprehensive configuration of your NSPanel through a Blueprint featuring a user interface.
 
-  source_url: https://raw.githubusercontent.com/edwardtfn/NSPanel-Easy/refs/tags/latest/nspanel_easy_blueprint.yaml
+  source_url: https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_easy_blueprint.yaml
   domain: automation
   homeassistant:
     min_version: 2026.11.0
@@ -1727,8 +1727,38 @@ blueprint:
                 # Values are page names (comma-separated when an option covers more than one page)
                 - label: "Home (default)"
                   value: 'home'
+                - label: "Buttons pages"
+                  value: 'buttonpage01,buttonpage02,buttonpage03,buttonpage04'
+                - label: "Entities pages"
+                  value: 'entitypage01,entitypage02,entitypage03,entitypage04'
+                - label: "Notification page"
+                  value: 'notification'
+                - label: "QR code page"
+                  value: 'qrcode'
                 - label: "Screen saver (sleep) page"
                   value: 'screensaver'
+                - label: "Settings page"
+                  value: 'settings'
+                - label: "Utilities page"
+                  value: 'utilities'
+                - label: "Weather pages"
+                  value: 'weather01,weather02,weather03,weather04,weather05'
+                - label: "Alarm control panel page"
+                  value: 'alarm'
+                - label: "Climate page"
+                  value: 'climate'
+                - label: "Cover page"
+                  value: 'cover'
+                - label: "Fan page"
+                  value: 'fan'
+                - label: "Light page"
+                  value: 'light'
+                - label: "Media player page"
+                  value: 'media_player'
+                - label: "Confirm pop-up page"
+                  value: 'confirm'
+                - label: "Keyboard pop-up page"
+                  value: 'keyb_num'
         hw_buttons_bar_color_on:
           name: Hardware Buttons - Bar color when `On`
           description: "Choose a color for the button's bars when the controlled entity is `On`."

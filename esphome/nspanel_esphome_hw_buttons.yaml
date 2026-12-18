@@ -561,21 +561,26 @@ script:
             uint16_t x;
             uint16_t y;
           };
-          LabelPosition left;
-          LabelPosition right;
+          // Above the bars of the US portrait display, on any page
+          static constexpr LabelPosition left{16, 446};
+          static constexpr LabelPosition right{184, 446};
+          // The fill type is static in the HMI, as for the bars: these pages use a solid color (or no
+          // background) and all the others a picture, which is cropped behind the label
+          char page_background[24];
           if (current_page_id == get_page_id("home")) {
             background = "pic_background_main";
             fill = XSTR_FILL_CROP_IMAGE;
-            left = LabelPosition{16, 446};
-            right = LabelPosition{184, 446};
           } else if (current_page_id == get_page_id("screensaver")) {
             background = "screensaver_bco";
             fill = XSTR_FILL_SOLID_COLOR;
-            left = LabelPosition{16, 446};
-            right = LabelPosition{184, 446};
           } else {
-            if (show) ESP_LOGW("${TAG_HW_BUTTONS}", "Labels not supported on page '%s'", page_names[current_page_id]);
-            return;
+            const bool solid_background = current_page_id == get_page_id("alarm") or
+                                          current_page_id == get_page_id("confirm") or
+                                          current_page_id == get_page_id("keyb_num");
+            snprintf(page_background, sizeof(page_background), "%s.%s", page_names[current_page_id],
+                     solid_background ? "bco" : "pic");
+            background = page_background;
+            fill = solid_background ? XSTR_FILL_SOLID_COLOR : XSTR_FILL_CROP_IMAGE;
           }  // if (current_page_id)
 
           // Labels' font color follows the bar color, when enabled

@@ -298,6 +298,18 @@ script:
                 return;
               }
 
+              #if defined(NSPANEL_EASY_PAGE_ENTITIES) && defined(NSPANEL_EASY_SUBSCRIBE)
+              // NSPanel Essential: a summary card bound to open its entity does it on the panel
+              if (page == "entitypage01" and event == "short_click") {
+                const char *tap_entity = resumo_tap_entity(params[2].c_str());
+                if (tap_entity != nullptr) {
+                  ESP_LOGD("${TAG_HW_DISPLAY}", "%s opens %s", params[2].c_str(), tap_entity);
+                  entity_details_open->execute(std::string(tap_entity), std::string("entitypage01"));
+                  return;
+                }  // if (tap_entity)
+              }  // if (summary card)
+              #endif  // NSPANEL_EASY_PAGE_ENTITIES && NSPANEL_EASY_SUBSCRIBE
+
               // A page package may claim the click, e.g. to ask for confirmation
               if (click_interceptor and click_interceptor(page, event, params[2])) {
                 ESP_LOGD("${TAG_HW_DISPLAY}", "%s handled locally", event.c_str());

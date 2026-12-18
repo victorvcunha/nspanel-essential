@@ -167,52 +167,10 @@ api:
         entity: string     # The ID of the entity for which details are shown. Supports "embedded_climate" for built-in climate control.
         back_page: string  # Specifies the page to return to. Accepts "home" or "buttonpage01" to "buttonpage04".
       then:
-        - lambda: |-
-            ESP_LOGV("${TAG_API}", "Action: entity_details_show");
-            ESP_LOGV("${TAG_API}", "  entity:    '%s'", entity.c_str());
-            ESP_LOGV("${TAG_API}", "  back_page: '%s'", back_page.c_str());
-            HomeAssistantEntity entity_id = extractHomeAssistantEntity(entity);
-            if      (entity_id.domain == "alarm_control_panel") entity_id.domain = "alarm";
-            else if (entity_id.domain == "input_boolean")       entity_id.domain = "switch";
-            else if (entity_id.domain == "input_button")        entity_id.domain = "button";
-            else if (entity_id.domain == "input_select")        entity_id.domain = "select";
-            else if (entity_id.domain == "lawn_mower")          entity_id.domain = "vacuum";
-            // Humidifiers (and dehumidifiers) share the water heater page: one setpoint, a mode list
-            // and on/off. The Blueprint renders humidity on it and translates the page's actions.
-            else if (entity_id.domain == "humidifier")          entity_id.domain = "water_heater";
-            #ifdef NSPANEL_EASY_ADDON_CLIMATE_BASE
-            if (entity == "embedded_climate")                   entity_id.domain = "climate";
-            #endif  // NSPANEL_EASY_ADDON_CLIMATE_BASE
-            if (entity_id.domain != "invalid"
-                #ifdef NSPANEL_EASY_ADDON_CLIMATE_BASE
-                or entity == "embedded_climate"
-                #endif  // NSPANEL_EASY_ADDON_CLIMATE_BASE
-                ) {
-              const uint8_t details_page_id = get_page_id(entity_id.domain.c_str());
-              const bool entity_changed = (detailed_entity->state != entity);
-              detailed_entity->publish_state(entity);
-              if (details_page_id != UINT8_MAX and details_page_id == current_page_id and entity_changed) {
-                // `goto_page` ignores requests for the current page, so reload it directly.
-                // The reload fires `on_page`, which reports the new entity to the Blueprint.
-                ESP_LOGD("${TAG_API}", "Reload page '%s' for '%s'", page_names[details_page_id], entity.c_str());
-                disp1->goto_page(details_page_id);
-              } else {
-                goto_page->execute(details_page_id);
-              }  // if (same page, different entity)
-              // An empty `back_page` means "keep the current return target".
-              // An unknown page name would resolve to UINT8_MAX, which is not a valid
-              // page and would break the back button, so fall back to the home page.
-              if (!back_page.empty()) {
-                uint8_t back_page_id = get_page_id(back_page.c_str());
-                if (back_page_id == UINT8_MAX) {
-                  ESP_LOGW("${TAG_API}", "Unknown back_page '%s', falling back to home", back_page.c_str());
-                  back_page_id = home_page_id;
-                } else if (back_page_id == get_page_id("home")) {
-                  back_page_id = home_page_id;  // The selected home page, such as the simple one (#339)
-                }  // if (back_page_id)
-                disp1->send_command_printf("back_page_id=%" PRIu8, back_page_id);
-              }
-            }
+        - script.execute:
+            id: entity_details_open
+            entity: !lambda return entity;
+            back_page: !lambda return back_page;
 
     # State and attributes of the entities shown on an entity details page, for the firmware to render.
     # The Blueprint sends the raw data instead of computing each text and value itself (issue #636).
@@ -321,6 +279,61 @@ esphome:
     - -D NSPANEL_EASY_API
 
 script:
+  # Opens the details page of an entity: the `entity_details_show` action, and the panel itself
+  # (NSPanel Essential: a tap on a summary card)
+  - id: entity_details_open
+    mode: restart
+    parameters:
+      entity: string     # The ID of the entity for which details are shown. Supports "embedded_climate".
+      back_page: string  # Page to return to; empty keeps the current return target.
+    then:
+      - lambda: |-
+          ESP_LOGV("${TAG_API}", "Action: entity_details_show");
+          ESP_LOGV("${TAG_API}", "  entity:    '%s'", entity.c_str());
+          ESP_LOGV("${TAG_API}", "  back_page: '%s'", back_page.c_str());
+          HomeAssistantEntity entity_id = extractHomeAssistantEntity(entity);
+          if      (entity_id.domain == "alarm_control_panel") entity_id.domain = "alarm";
+          else if (entity_id.domain == "input_boolean")       entity_id.domain = "switch";
+          else if (entity_id.domain == "input_button")        entity_id.domain = "button";
+          else if (entity_id.domain == "input_select")        entity_id.domain = "select";
+          else if (entity_id.domain == "lawn_mower")          entity_id.domain = "vacuum";
+          // Humidifiers (and dehumidifiers) share the water heater page: one setpoint, a mode list
+          // and on/off. The Blueprint renders humidity on it and translates the page's actions.
+          else if (entity_id.domain == "humidifier")          entity_id.domain = "water_heater";
+          #ifdef NSPANEL_EASY_ADDON_CLIMATE_BASE
+          if (entity == "embedded_climate")                   entity_id.domain = "climate";
+          #endif  // NSPANEL_EASY_ADDON_CLIMATE_BASE
+          if (entity_id.domain != "invalid"
+              #ifdef NSPANEL_EASY_ADDON_CLIMATE_BASE
+              or entity == "embedded_climate"
+              #endif  // NSPANEL_EASY_ADDON_CLIMATE_BASE
+              ) {
+            const uint8_t details_page_id = get_page_id(entity_id.domain.c_str());
+            const bool entity_changed = (detailed_entity->state != entity);
+            detailed_entity->publish_state(entity);
+            if (details_page_id != UINT8_MAX and details_page_id == current_page_id and entity_changed) {
+              // `goto_page` ignores requests for the current page, so reload it directly.
+              // The reload fires `on_page`, which reports the new entity to the Blueprint.
+              ESP_LOGD("${TAG_API}", "Reload page '%s' for '%s'", page_names[details_page_id], entity.c_str());
+              disp1->goto_page(details_page_id);
+            } else {
+              goto_page->execute(details_page_id);
+            }  // if (same page, different entity)
+            // An empty `back_page` means "keep the current return target".
+            // An unknown page name would resolve to UINT8_MAX, which is not a valid
+            // page and would break the back button, so fall back to the home page.
+            if (!back_page.empty()) {
+              uint8_t back_page_id = get_page_id(back_page.c_str());
+              if (back_page_id == UINT8_MAX) {
+                ESP_LOGW("${TAG_API}", "Unknown back_page '%s', falling back to home", back_page.c_str());
+                back_page_id = home_page_id;
+              } else if (back_page_id == get_page_id("home")) {
+                back_page_id = home_page_id;  // The selected home page, such as the simple one (#339)
+              }  // if (back_page_id)
+              disp1->send_command_printf("back_page_id=%" PRIu8, back_page_id);
+            }
+          }
+
   # Runs when an entity snapshot arrives; each page extends it and renders its own snapshot.
   # The snapshot is in `entity_snapshot`, valid until the next one arrives.
   - id: entity_snapshot_received

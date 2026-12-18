@@ -41,6 +41,7 @@
 #ifdef NSPANEL_EASY_PAGE_CLIMATE
 #include "page_climate.h"
 #endif  // NSPANEL_EASY_PAGE_CLIMATE
+#include "page_resumo.h"  // Guards itself
 
 namespace esphome::nspanel_easy {
 
@@ -591,6 +592,9 @@ SubRenderFn sub_resolve_renderer(const char *page) {
 #ifdef NSPANEL_EASY_PAGE_CLIMATE
       {"climate", &climate_sub_render},  // Custom buttons
 #endif                                   // NSPANEL_EASY_PAGE_CLIMATE
+#ifdef NSPANEL_EASY_PAGE_ENTITIES
+      {"entitypage01", &resumo_sub_render},  // NSPanel Essential: summary cards
+#endif                                       // NSPANEL_EASY_PAGE_ENTITIES
   };
   for (const PageEntry &entry : PAGES) {
     if (strcmp(page, entry.page) == 0) {

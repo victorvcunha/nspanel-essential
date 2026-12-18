@@ -73,6 +73,10 @@ script:
   - id: !extend page_change
     then:
       - lambda: |-
+          #ifdef NSPANEL_EASY_SUBSCRIBE
+          // NSPanel Essential: the summary highlight, lost when the display restarts
+          if (new_page_id == get_page_id("entitypage01")) resumo_send();
+          #endif  // NSPANEL_EASY_SUBSCRIBE
           if (new_page_id == get_page_id("entitypage01")) page_entitypage->execute(1);
           else if (new_page_id == get_page_id("entitypage02")) page_entitypage->execute(2);
           else if (new_page_id == get_page_id("entitypage03")) page_entitypage->execute(3);

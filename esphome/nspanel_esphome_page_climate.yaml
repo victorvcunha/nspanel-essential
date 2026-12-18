@@ -25,6 +25,11 @@ display:
               climate_fan_mode_open->execute();
               return;
             }
+            if (page_id == get_page_id("climate") and             // Page `climate`
+                component_id == hmi::climate::SWING_BUTTON.id) {  // Swing mode button
+              climate_swing_mode_open->execute();
+              return;
+            }
 
 esphome:
   build_flags:
@@ -79,6 +84,31 @@ script:
       - lambda: |-
           ESP_LOGV("${TAG_PAGE_CLIMATE}", "Script: climate_fan_mode_open");
           if (!climate_fan_modes_to_picker(detailed_entity->state)) return;
+          popup_select_open->execute(
+            get_page_id("climate"),
+            std::string("${LOCALIZATION[LANG].select.please_select}")
+          );
+
+  # NSPanel Essential: the swing mode button. With two modes (as "off" and "vertical") a tap toggles between
+  # them, as the two buttons of the Guition panel; with more, it opens the picker.
+  - id: climate_swing_mode_open
+    mode: single
+    then:
+      - lambda: |-
+          ESP_LOGV("${TAG_PAGE_CLIMATE}", "Script: climate_swing_mode_open");
+          const std::string toggle = climate_swing_mode_toggle();
+          if (!toggle.empty()) {
+            ESP_LOGD("${TAG_PAGE_CLIMATE}", "Dispatch: climate.set_swing_mode entity='%s' swing_mode='%s'",
+                     detailed_entity->state.c_str(), toggle.c_str());
+            fire_ha_event("action_call", {
+              {"action", "climate.set_swing_mode"},
+              {"entity", detailed_entity->state.c_str()},
+              {"key", "swing_mode"},
+              {"value", toggle.c_str()}
+            });
+            return;
+          }  // if (two modes)
+          if (!climate_swing_modes_to_picker(detailed_entity->state)) return;
           popup_select_open->execute(
             get_page_id("climate"),
             std::string("${LOCALIZATION[LANG].select.please_select}")
@@ -153,6 +183,7 @@ script:
           climate_mode_buttons_render(*entity);
           climate_presets_render(*entity);
           climate_fan_modes_render(*entity);
+          climate_swing_modes_render(*entity);
 
   - id: !extend localization_units_separator_update
     then:
@@ -188,6 +219,18 @@ script:
             });
             return;
           }  // if (fan mode)
+          if (context == CLIMATE_SWING_MODE_CONTEXT) {
+            if (mask == 0) return;  // A climate with swing modes always has one, so a deselect tap is a no-op
+            ESP_LOGD("${TAG_PAGE_CLIMATE}", "Dispatch: climate.set_swing_mode entity='%s' swing_mode='%s'",
+                     entity.c_str(), value.c_str());
+            fire_ha_event("action_call", {
+              {"action", "climate.set_swing_mode"},
+              {"entity", entity.c_str()},
+              {"key", "swing_mode"},
+              {"value", value.c_str()}
+            });
+            return;
+          }  // if (swing mode)
           if (context != CLIMATE_PRESET_MODE_CONTEXT) return;
 
           if (mask == 0) {
@@ -361,6 +404,7 @@ script:
       - lambda: |-
           change_climate_state->stop();
           climate_preset_open->stop();
+          climate_swing_mode_open->stop();
 
   - id: !extend stop_page_constructors
     then:

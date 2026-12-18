@@ -7941,6 +7941,8 @@ actions:
                                         - preset_mode
                                         - fan_modes
                                         - fan_mode
+                                        - swing_modes
+                                        - swing_mode
                                 - *send_entity_snapshot
                             - alias: Button page
                               conditions:

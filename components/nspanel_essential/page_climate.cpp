@@ -48,6 +48,10 @@ static std::string climate_preset_mode;
 static std::vector<std::string> climate_fan_modes;
 /// @brief Its active fan mode; empty when unknown.
 static std::string climate_fan_mode;
+/// @brief Swing modes of the Home Assistant climate shown on the page.
+static std::vector<std::string> climate_swing_modes;
+/// @brief Its active swing mode; empty when unknown.
+static std::string climate_swing_mode;
 
 /**
  * @brief Numeric attribute.
@@ -394,6 +398,60 @@ bool climate_fan_modes_to_picker(const std::string &entity_id) {
       popup_select_cache_mask = (1u << idx);
       break;
     }  // if (active fan mode)
+  }  // for each option
+  return true;
+#else   // NSPANEL_ESSENTIAL_PAGE_POPUP_SELECT
+  (void) entity_id;
+  return false;
+#endif  // NSPANEL_ESSENTIAL_PAGE_POPUP_SELECT
+}
+
+void climate_swing_modes_render(const SnapshotEntity &entity) {
+  const optional<uint32_t> features = parse_number<uint32_t>(entity.attribute("supported_features"));
+  const std::vector<std::string> *modes = entity.list("swing_modes");
+  const bool supported = (features.value_or(0) & 32) != 0 && modes != nullptr && !modes->empty();  // SWING_MODE
+  climate_swing_modes = supported ? *modes : std::vector<std::string>{};
+  climate_swing_mode = climate_unusable(entity.attribute("swing_mode")) ? "" : entity.attribute("swing_mode");
+  if (nextion_display == nullptr) {
+    return;
+  }  // if (no display)
+  if (!supported) {
+    nextion_display->hide_component(hmi::climate::SWING_BUTTON.name);
+    return;
+  }  // if (no swing modes)
+  const bool swinging = !climate_swing_mode.empty() && !str_equals_case_insensitive(climate_swing_mode, "off");
+  nextion_display->set_component_text(hmi::climate::SWING_BUTTON.name,
+                                      swinging ? Icons::MDI_ARROW_OSCILLATING : Icons::MDI_ARROW_OSCILLATING_OFF);
+  nextion_display->send_command_printf("climate.%s.pco=%s", hmi::climate::SWING_BUTTON.name,
+                                       swinging ? "color_pco_main" : "color_pco_secondary");
+  nextion_display->send_command_printf("climate.%s.picc=%u", hmi::climate::SWING_BUTTON.name,
+                                       swinging ? hmi::climate::PICTURE_CARD_SELECTED : hmi::climate::PICTURE_CARD);
+  nextion_display->show_component(hmi::climate::SWING_BUTTON.name);
+}
+
+std::string climate_swing_mode_toggle() {
+  if (climate_swing_modes.size() != 2) {
+    return "";
+  }  // if (not two modes)
+  return (climate_swing_modes[0] == climate_swing_mode) ? climate_swing_modes[1] : climate_swing_modes[0];
+}
+
+bool climate_swing_modes_to_picker(const std::string &entity_id) {
+#ifdef NSPANEL_ESSENTIAL_PAGE_POPUP_SELECT
+  if (climate_swing_modes.empty()) {
+    ESP_LOGW(TAG, "%s has no swing modes", entity_id.c_str());
+    return false;
+  }  // if (no swing modes)
+  popup_select_cache_entity = entity_id;
+  popup_select_cache_context = CLIMATE_SWING_MODE_CONTEXT;
+  popup_select_cache_mode = POPUP_SELECT_MODE_SINGLE;
+  popup_select_cache_options = popup_select_visible_options(climate_swing_modes, climate_swing_mode);
+  popup_select_cache_mask = 0;
+  for (size_t idx = 0; idx < popup_select_cache_options.size(); ++idx) {
+    if (popup_select_cache_options[idx] == climate_swing_mode) {
+      popup_select_cache_mask = (1u << idx);
+      break;
+    }  // if (active swing mode)
   }  // for each option
   return true;
 #else   // NSPANEL_ESSENTIAL_PAGE_POPUP_SELECT

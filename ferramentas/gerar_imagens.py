@@ -384,16 +384,18 @@ PRESET_COR = "#24375C"
 fundo_paginas("147.png", PE_BOTOES + [PE_PAINEL] + [c(x, y, w, h, 20, PRESET_COR, BORDA, 2) for x, y, w, h in PE_PRESETS])
 fundo_paginas("148.png", PE_BOTOES + [PE_PAINEL] + [c(x, y, w, h, 20, PRESET_COR, CIANO, 4) for x, y, w, h in PE_PRESETS])
 fundo_paginas("149.png", [c(8, 56, 148, 348), PE_PAINEL] + [c(8 + n * 104, 422, 96, 40, 20) for n in range(3)])
-# Ar: card da temperatura (- alvo +), os modos (7 cards) e os botões extras (predefinição, ventilação e os 2 do
-# blueprint). 150 é o fundo da página; 151 e 152 só são recortados (cards normais e o modo escolhido).
+# Ar: card da temperatura (- alvo +), os modos (7 cards) e os botões extras (predefinição, ventilação, oscilação e
+# os 2 do blueprint). 150 é o fundo da página; 151 e 152 só são recortados (cards normais e os escolhidos: o modo
+# atual e a oscilação ligada).
 AR_PAINEL = c(8, 56, 304, 170)
 AR_CIRCULOS = [(18, 88, 64, -1), (238, 88, 64, 1)]
 AR_MODOS = [(8 + n * 44, 234, 40, 80) for n in range(7)]
-AR_EXTRAS = [c(8 + n * 78, 322, 70, 80) for n in range(4)]
+AR_EXTRAS = [(8 + n * 62, 322, 56, 80) for n in range(5)]
 fundo_paginas("150.png", [AR_PAINEL], AR_CIRCULOS)
-fundo_paginas("151.png", [AR_PAINEL] + [c(x, y, w, h, 12) for x, y, w, h in AR_MODOS] + AR_EXTRAS, AR_CIRCULOS)
-fundo_paginas("152.png", [AR_PAINEL] + [c(x, y, w, h, 12, LIGADO, CIANO, 2) for x, y, w, h in AR_MODOS] + AR_EXTRAS,
-              AR_CIRCULOS)
+fundo_paginas("151.png", [AR_PAINEL] + [c(x, y, w, h, 12) for x, y, w, h in AR_MODOS]
+              + [c(*e) for e in AR_EXTRAS], AR_CIRCULOS)
+fundo_paginas("152.png", [AR_PAINEL] + [c(x, y, w, h, 12, LIGADO, CIANO, 2) for x, y, w, h in AR_MODOS]
+              + [c(*e, 16, LIGADO, CIANO, 2) for e in AR_EXTRAS], AR_CIRCULOS)
 for slot, ident in {147: "cover_background", 148: "cover_presets_selected", 149: "cover_background_tilt",
                     150: "climate_background", 151: "climate_cards", 152: "climate_cards_selected"}.items():
     feitos[slot] = ident

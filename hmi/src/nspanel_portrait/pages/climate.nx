@@ -27,13 +27,16 @@ on climate.load:
   button06.font=button_font.val
   vis button07,0
   button07.font=button_font.val
-  // Predefinição e ventilação: escondidas até o firmware ou o blueprint confirmar
+  // Predefinição, ventilação e oscilação: escondidas até o firmware confirmar
   vis preset_button,0
   preset_button.font=button_font.val
   preset_button.pco=color_pco_secondary
   vis fan_button,0
   fan_button.font=button_font.val
   fan_button.pco=color_pco_secondary
+  vis swing_button,0
+  swing_button.font=button_font.val
+  swing_button.pco=color_pco_secondary
   // Botões do blueprint: o firmware mostra os configurados
   vis button08,0
   vis button09,0
@@ -426,3 +429,6 @@ on preset_button.down:
 
 on fan_button.down:
   fan_button.pco=15966
+
+on swing_button.down:
+  swing_button.pco=15966

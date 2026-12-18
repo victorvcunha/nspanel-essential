@@ -30,6 +30,8 @@ constexpr const char *CLIMATE_PRESET_MODE_CONTEXT = "climate_preset_mode";
 
 /// Popup select context used by the climate page fan mode picker.
 constexpr const char *CLIMATE_FAN_MODE_CONTEXT = "climate_fan_mode";
+/// Popup select context used by the climate page swing mode picker.
+constexpr const char *CLIMATE_SWING_MODE_CONTEXT = "climate_swing_mode";
 
 namespace hmi::climate {
 
@@ -47,6 +49,7 @@ constexpr uint8_t PICTURE_CARD = 151;                          ///< Card of a mo
 constexpr uint8_t PICTURE_CARD_SELECTED = 152;                 ///< Card of the active mode (or preset): cyan border
 constexpr HMIComponent PRESET_BUTTON = {"preset_button", 26};  ///< Preset mode button (3 chars max)
 constexpr HMIComponent FAN_BUTTON = {"fan_button", 27};        ///< Fan mode button (3 chars max)
+constexpr HMIComponent SWING_BUTTON = {"swing_button", 28};    ///< Swing mode button (3 chars max)
 
 }  // namespace hmi::climate
 
@@ -331,6 +334,34 @@ void climate_fan_modes_render(const SnapshotEntity &entity);
  * @return false when the climate has no fan modes.
  */
 bool climate_fan_modes_to_picker(const std::string &entity_id);
+
+/**
+ * @brief Keep the swing modes of a Home Assistant climate, and draw the swing mode button.
+ *
+ * NSPanel Essential: the button is shown only when the climate supports swing modes. While the
+ * swing is on (any mode but "off"), it shows the oscillating icon on the selected card.
+ *
+ * @param entity The climate, from the snapshot.
+ */
+void climate_swing_modes_render(const SnapshotEntity &entity);
+
+/**
+ * @brief The swing mode a tap on the button switches to, for a climate with two swing modes.
+ *
+ * With two modes (as "off" and "vertical") the button toggles between them, as the two buttons of
+ * the Guition panel; with more, the picker opens instead.
+ *
+ * @return The other swing mode, or empty when the climate has more (or fewer) than two.
+ */
+std::string climate_swing_mode_toggle();
+
+/**
+ * @brief Fill the picker with the swing modes of the Home Assistant climate shown on the page.
+ *
+ * @param entity_id The climate, which the picker reports with the selected swing mode.
+ * @return false when the climate has no swing modes.
+ */
+bool climate_swing_modes_to_picker(const std::string &entity_id);
 
 #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
 /**

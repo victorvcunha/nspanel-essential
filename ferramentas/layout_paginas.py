@@ -2,8 +2,8 @@
 """Layout das páginas de detalhe da luz, da persiana e do ar (como as páginas do painel Guition).
 
 Reescreve hmi/src/nspanel_portrait/pages/{light,cover,climate}.page.toml. A ordem dos componentes é a dos
-IDs: o firmware usa alguns (luz: 3 efeitos, 4 e 25 liga/desliga; ar: 26 predefinição e 27 ventilação, em
-page_climate.h). O código das páginas fica nos .nx; as imagens (139 a 152) vêm de gerar_imagens.py.
+IDs: o firmware usa alguns (luz: 3 efeitos, 4 e 25 liga/desliga; ar: 26 predefinição, 27 ventilação e
+28 oscilação, em page_climate.h). O código das páginas fica nos .nx; as imagens (139 a 152) vêm de gerar_imagens.py.
 Na página do ar, os componentes que só guardam valores (variáveis, timers, sliders) são copiados do
 climate.page.toml atual.
 
@@ -189,12 +189,12 @@ def ar():
         kv.update(x=8 + n * 44, y=234, w=40, h=80, sta=0, picc=C, bco="#16233d", xcen=1, ycen=1)
         comp(**kv)
     # extras: predefinição, ventilação e os 2 botões do blueprint
-    for n, nome in enumerate(("preset_button", "fan_button", "button08", "button09")):        # 26-29
-        kv = dict(orig[nome])
-        kv.update(x=8 + n * 78, y=322, w=70, h=80, sta=0, picc=C, bco="#16233d", xcen=1, ycen=1)
+    for n, nome in enumerate(("preset_button", "fan_button", "swing_button", "button08", "button09")):  # 26-30
+        kv = dict(orig.get(nome, orig["fan_button"]))  # a oscilação nasce como cópia da ventilação
+        kv.update(name=nome, x=8 + n * 62, y=322, w=56, h=80, sta=0, picc=C, bco="#16233d", xcen=1, ycen=1)
         comp(**kv)
     # sliders: só guardam o valor (a página não os mostra, como a Guition)
-    for nome in ("climateslider", "slider_high", "slider_low"):                               # 30-32
+    for nome in ("climateslider", "slider_high", "slider_low"):                               # 31-33
         igual(nome, x=8, y=440, w=304, h=25)
     for nome in ("climatesetting", "lastclick", "timer0", "temp_offset", "temp_step", "temp_number0", "va2",
                  "click_comp", "click_timer", "active_slider", "is_temp_range", "timer1", "timer2", "temp_number1",

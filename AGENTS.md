@@ -24,7 +24,6 @@ Não há outros modelos (EU, paisagem), tema claro, Home, chips, Entities pages 
   O resumo (cards 1 e 2, destaque e toque) fica em `page_resumo.cpp`.
 - `nspanel_essential_blueprint.yaml`: blueprint (muito grande; edite com cuidado). O evento do painel é `esphome.nspanel_essential`
   (no projeto original, `esphome.nspanel_easy`).
-- `personalizacoes/`: blueprint das ações personalizadas dos cards (até ir para o principal).
 - `hmi/src/nspanel_portrait/`: fonte da tela, a referência. O `.hmi` e o `.tft` em `hmi/` são gerados pela CI.
 - `ferramentas/`: `gerar_imagens.py`/`compor.py` (imagens Guition), `simular.py` (simulador headless), `personalizar.py` (histórico;
   não rodar de novo).

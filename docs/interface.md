@@ -47,7 +47,7 @@ configurações da tela. Embaixo ficam 8 cards em grade 2×4.
 | :-: | :- | :- |
 | 1 | Temperatura interna ("Interna") | Abre a entidade climática principal, se houver |
 | 2 | Tempo agora: ícone, condição em português e temperatura externa | Abre a previsão do tempo |
-| 3 a 8 | Entidades 03 a 08 da Entities page 01 do blueprint | Abre os detalhes da entidade ou roda uma ação sua |
+| 3 a 8 | As entidades da seção "Resumo (cards 3 a 8)" do blueprint | Abre os detalhes da entidade ou roda uma ação sua |
 
 **Card 1.** Usa a entidade de "Resumo, card 1 - Temperatura interna" (um sensor ou um `climate`). Sem ela,
 sem valor ou sem conexão com o Home Assistant, mostra o sensor de temperatura do próprio painel.
@@ -63,7 +63,7 @@ sem ela, da própria entidade de tempo.
   (por exemplo uma janela aberta ou um sensor de vazamento).
 
 O painel acompanha essas entidades sozinho, sem depender da automação.
-Veja [Blueprint](blueprint.md#resumo-entities-page-01) para configurar.
+Veja [Blueprint](blueprint.md#resumo-cards-3-a-8) para configurar.
 
 Gestos no resumo:
 

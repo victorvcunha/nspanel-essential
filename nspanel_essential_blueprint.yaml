@@ -308,6 +308,14 @@ blueprint:
             *Only one entity may be selected.*
           default: *selector_entity_single_default_empty
           selector: *entity_temp_or_climate_sensor_selector
+        card01_acao:
+          name: Resumo, card 1 - Ação ao tocar
+          description: >-
+            NSPanel Essential: ação que roda quando o card 1 é tocado e não há entidade climática principal
+            (com ela, o toque abre a página dela).
+          default: []
+          selector:
+            action: {}
         outdoortemp:
           name: Resumo, card 2 - Temperatura externa
           description: >-
@@ -3671,42 +3679,15 @@ blueprint:
           default: ""
           selector:
             text:
-    entities_pages:
-      name: Entities pages - Overall
-      icon: mdi:format-list-bulleted-square
-      description: Select how to display the entities pages.
-      collapsed: true
-      input:
-        entitypages_value_alignment:
-          name: Value column alignment
-          description: >
-            *Entity pages*
-            *Select the alignment for the column containing the values on the entity pages.*
-          default: "0"
-          selector:
-            select:
-              multiple: false
-              options:
-                - label: "Right (default)"
-                  value: "0"
-                - label: "Center"
-                  value: "1"
-                - label: "Left"
-                  value: "2"
-        entitypages_show_entities_icons:
-          name: Entity Pages - Show Entity Icons
-          description: "Display icons associated with each entity."
-          default: true
-          selector:
-            boolean:
     entities_page_01:
-      name: Entities page 01
-      icon: mdi:format-list-bulleted-square
-      description: Select what to display in the entities page.
+      name: Resumo (cards 3 a 8)
+      icon: mdi:view-grid-outline
+      description: >-
+        Os cards 3 a 8 do resumo. Os cards 1 e 2 são fixos (temperatura interna e tempo), em Weather and temperature.
       collapsed: true
       input:
         entities_entity03:
-          name: Entity page 1, Row 3 - Entity
+          name: Resumo, card 3 - Entidade
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3716,13 +3697,13 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity03_name:
-          name: Entity page 1, Row 3 - Label
+          name: Resumo, card 3 - Nome
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity03_icon:
-          name: Entity page 1, Row 3 - Icon
+          name: Resumo, card 3 - Ícone
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
@@ -3745,13 +3726,22 @@ blueprint:
           name: Resumo, card 3 - Tocar abre os detalhes
           description: >-
             NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque vai para o Home Assistant como evento `button_click` (page `entitypage01`,
-            component `card03`), para uma ação personalizada.
+            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
           default: true
           selector:
             boolean:
+        entities_entity03_acao:
+          name: Resumo, card 3 - Ação ao tocar
+          visible:
+            field: entities_entity03
+            operator: exists
+          description: >-
+            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+          default: []
+          selector:
+            action: {}
         entities_entity04:
-          name: Entity page 1, Row 4 - Entity
+          name: Resumo, card 4 - Entidade
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3761,13 +3751,13 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity04_name:
-          name: Entity page 1, Row 4 - Label
+          name: Resumo, card 4 - Nome
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity04_icon:
-          name: Entity page 1, Row 4 - Icon
+          name: Resumo, card 4 - Ícone
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
@@ -3790,13 +3780,22 @@ blueprint:
           name: Resumo, card 4 - Tocar abre os detalhes
           description: >-
             NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque vai para o Home Assistant como evento `button_click` (page `entitypage01`,
-            component `card04`), para uma ação personalizada.
+            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
           default: true
           selector:
             boolean:
+        entities_entity04_acao:
+          name: Resumo, card 4 - Ação ao tocar
+          visible:
+            field: entities_entity04
+            operator: exists
+          description: >-
+            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+          default: []
+          selector:
+            action: {}
         entities_entity05:
-          name: Entity page 1, Row 5 - Entity
+          name: Resumo, card 5 - Entidade
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3806,13 +3805,13 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity05_name:
-          name: Entity page 1, Row 5 - Label
+          name: Resumo, card 5 - Nome
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity05_icon:
-          name: Entity page 1, Row 5 - Icon
+          name: Resumo, card 5 - Ícone
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
@@ -3835,13 +3834,22 @@ blueprint:
           name: Resumo, card 5 - Tocar abre os detalhes
           description: >-
             NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque vai para o Home Assistant como evento `button_click` (page `entitypage01`,
-            component `card05`), para uma ação personalizada.
+            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
           default: true
           selector:
             boolean:
+        entities_entity05_acao:
+          name: Resumo, card 5 - Ação ao tocar
+          visible:
+            field: entities_entity05
+            operator: exists
+          description: >-
+            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+          default: []
+          selector:
+            action: {}
         entities_entity06:
-          name: Entity page 1, Row 6 - Entity
+          name: Resumo, card 6 - Entidade
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3851,13 +3859,13 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity06_name:
-          name: Entity page 1, Row 6 - Label
+          name: Resumo, card 6 - Nome
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity06_icon:
-          name: Entity page 1, Row 6 - Icon
+          name: Resumo, card 6 - Ícone
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
@@ -3880,13 +3888,22 @@ blueprint:
           name: Resumo, card 6 - Tocar abre os detalhes
           description: >-
             NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque vai para o Home Assistant como evento `button_click` (page `entitypage01`,
-            component `card06`), para uma ação personalizada.
+            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
           default: true
           selector:
             boolean:
+        entities_entity06_acao:
+          name: Resumo, card 6 - Ação ao tocar
+          visible:
+            field: entities_entity06
+            operator: exists
+          description: >-
+            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+          default: []
+          selector:
+            action: {}
         entities_entity07:
-          name: Entity page 1, Row 7 - Entity
+          name: Resumo, card 7 - Entidade
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3896,13 +3913,13 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity07_name:
-          name: Entity page 1, Row 7 - Label
+          name: Resumo, card 7 - Nome
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity07_icon:
-          name: Entity page 1, Row 7 - Icon
+          name: Resumo, card 7 - Ícone
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
@@ -3925,13 +3942,22 @@ blueprint:
           name: Resumo, card 7 - Tocar abre os detalhes
           description: >-
             NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque vai para o Home Assistant como evento `button_click` (page `entitypage01`,
-            component `card07`), para uma ação personalizada.
+            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
           default: true
           selector:
             boolean:
+        entities_entity07_acao:
+          name: Resumo, card 7 - Ação ao tocar
+          visible:
+            field: entities_entity07
+            operator: exists
+          description: >-
+            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+          default: []
+          selector:
+            action: {}
         entities_entity08:
-          name: Entity page 1, Row 8 - Entity
+          name: Resumo, card 8 - Entidade
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3941,13 +3967,13 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity08_name:
-          name: Entity page 1, Row 8 - Label
+          name: Resumo, card 8 - Nome
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity08_icon:
-          name: Entity page 1, Row 8 - Icon
+          name: Resumo, card 8 - Ícone
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
@@ -3970,11 +3996,20 @@ blueprint:
           name: Resumo, card 8 - Tocar abre os detalhes
           description: >-
             NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque vai para o Home Assistant como evento `button_click` (page `entitypage01`,
-            component `card08`), para uma ação personalizada.
+            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
           default: true
           selector:
             boolean:
+        entities_entity08_acao:
+          name: Resumo, card 8 - Ação ao tocar
+          visible:
+            field: entities_entity08
+            operator: exists
+          description: >-
+            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+          default: []
+          selector:
+            action: {}
     screensaver_settings:
       name: Screensaver
       icon: mdi:sleep
@@ -6824,18 +6859,6 @@ actions:
                             continue_on_error: true
                           - *delay_boot
 
-                      - alias: Entity pages alignment
-                        sequence:
-                          - variables:
-                              entitypages_value_alignment: !input entitypages_value_alignment
-                          - action: 'esphome.{{ action_prefix }}_component_val'
-                            data:
-                              page: mem
-                              id: ent_value_xcen
-                              val: '{{ int(entitypages_value_alignment) if is_number(entitypages_value_alignment) else 0 }}'
-                            continue_on_error: true
-                          - *delay_boot
-
                       - alias: Screensaver settings
                         sequence:
                           - action: 'esphome.{{ action_prefix }}_component_color'
@@ -7192,7 +7215,6 @@ actions:
                           - &variables-entity_pages
                             variables:
                               event_page: '{{ nspanel_event.page if nspanel_event is defined and nspanel_event.page is defined else pages.current }}'
-                              entitypages_show_entities_icons: !input entitypages_show_entities_icons
                           ##### Entities #####
                           - repeat:
                               for_each: >
@@ -7233,12 +7255,7 @@ actions:
                                         page: mem
                                         id: command
                                         txt_list:
-                                          - >-
-                                            {% if entitypages_show_entities_icons %}
-                                              {{ repeat.item.component }}_icon.txt="{{ entity_icon }}"
-                                            {% else %}
-                                              {{ repeat.item.component }}_icon.txt=""
-                                            {% endif %}
+                                          - '{{ repeat.item.component }}_icon.txt="{{ entity_icon }}"'
                                           - '{{ repeat.item.component }}_label.txt="{{ entity_name }}"'
                                       continue_on_error: true
                                     - *delay_default
@@ -8543,6 +8560,31 @@ actions:
                   - '{{ nspanel_event.type == "button_click" }}'
                 sequence:
                   - choose:
+                      # NSPanel Essential: the summary cards whose tap does not open the details
+                      - alias: Summary cards
+                        conditions:
+                          - >-
+                            {{
+                              nspanel_event.page is defined and nspanel_event.page == "entitypage01" and
+                              nspanel_event.command is defined and nspanel_event.command == "short_click" and
+                              nspanel_event.component is defined and nspanel_event.component is match "card0[1-8]$"
+                            }}
+                        sequence:
+                          - choose:
+                              - conditions: '{{ nspanel_event.component == "card01" }}'
+                                sequence: !input card01_acao
+                              - conditions: '{{ nspanel_event.component == "card03" }}'
+                                sequence: !input entities_entity03_acao
+                              - conditions: '{{ nspanel_event.component == "card04" }}'
+                                sequence: !input entities_entity04_acao
+                              - conditions: '{{ nspanel_event.component == "card05" }}'
+                                sequence: !input entities_entity05_acao
+                              - conditions: '{{ nspanel_event.component == "card06" }}'
+                                sequence: !input entities_entity06_acao
+                              - conditions: '{{ nspanel_event.component == "card07" }}'
+                                sequence: !input entities_entity07_acao
+                              - conditions: '{{ nspanel_event.component == "card08" }}'
+                                sequence: !input entities_entity08_acao
                       - alias: Hardware buttons
                         conditions:
                           - >-

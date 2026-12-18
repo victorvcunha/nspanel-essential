@@ -146,34 +146,27 @@ Para cada botão:
 
 O comportamento do toque e do toque longo está em [Interface](interface.md#páginas-de-botões).
 
-## Resumo (Entities page 01)
+## Resumo (cards 3 a 8)
 
-A Entities page 01 é o resumo. Os cards 1 e 2 são fixos (veja [Weather and temperature](#weather-and-temperature));
+A seção **Resumo (cards 3 a 8)** (a antiga Entities page 01) configura o resumo. Os cards 1 e 2 são fixos (veja [Weather and temperature](#weather-and-temperature));
 as linhas 3 a 8 são os cards 3 a 8.
-
-**Entities pages - Overall:** alinhamento da coluna de valores e se os ícones das entidades aparecem.
 
 Para cada linha 3 a 8:
 
-- **Entity, Label e Icon:** a entidade, o nome e o ícone do card.
+- **Entidade, Nome e Ícone:** a entidade, o nome e o ícone do card.
 - **Resumo, card N - Destaque:**
   - *Ativo* (padrão): borda ciano enquanto a entidade está ligada, aberta, tocando, em uso ou com valor maior que zero.
   - *Alerta*: borda e valor âmbar nessas mesmas condições. Bom para janelas abertas, vazamento, alarme.
   - *Nunca destacar.*
 - **Resumo, card N - Tocar abre os detalhes:** ligado (padrão), o toque abre a página de detalhe da entidade direto no painel.
-  Desligado, o toque vai para o Home Assistant como evento `button_click` (página `entitypage01`, componente `cardNN`),
-  para uma ação sua (veja abaixo).
+  Desligado, o toque roda a **Ação ao tocar**.
+- **Resumo, card N - Ação ao tocar:** uma ação sua (ligar uma cena, abrir um portão...), usada com
+  **Tocar abre os detalhes** desligado. O card 1 tem a mesma opção em
+  [Weather and temperature](#weather-and-temperature): ela roda quando não há entidade climática principal.
 
 > [!NOTE]
 > O destaque e o toque são feitos pelo próprio painel, que acompanha as entidades por [assinaturas](api_subscribe.md).
 > Mudar a entidade, o destaque ou o toque de um card reinicia o painel uma vez.
-
-### Ações personalizadas dos cards
-
-O blueprint `personalizacoes/nspanel_resumo_cards.yaml` roda uma ação sua quando um card com
-**Tocar abre os detalhes** desligado é tocado. Importe pelo endereço
-`https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/heads/main/personalizacoes/nspanel_resumo_cards.yaml`
-e crie uma automação por painel, escolhendo a ação de cada card. Ele vai ser incorporado ao blueprint principal mais adiante.
 
 ## Screensaver
 

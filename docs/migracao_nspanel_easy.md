@@ -136,7 +136,7 @@ clima, protetor de tela, versões e configurações avançadas.
 | Home page - Indoor Temperature Sensor | **Resumo, card 1 - Temperatura interna** (mesmo valor). Sem ela, o card mostra o sensor do próprio painel. |
 | Home page - Outdoor Temperature Sensor | **Resumo, card 2 - Temperatura externa** (mesmo valor). Sem ela, usa a temperatura da entidade de tempo. |
 | Entities page 01, entidades 01 e 02 | Saíram: os cards 1 e 2 do resumo são fixos. Mova o que estava nelas para as entidades 03 a 08. |
-| Entities page 01, entidades 03 a 08 | Continuam: são os cards 3 a 8 do resumo. Ganharam **Destaque** e **Tocar abre os detalhes**. |
+| Entities page 01, entidades 03 a 08 | Continuam: são os cards 3 a 8 do resumo. Ganharam **Destaque**, **Tocar abre os detalhes** e **Ação ao tocar**. |
 | Button page, Button N - Label | **Name (line 1)**, 1ª linha do card. Vazio usa o nome da entidade sem a área. Ganhou a **Area (line 2)**. |
 | Home page (valores, botões, relés, cores), Chips, Utilities, Notifications, Entities pages 02 a 04, QR code, títulos das páginas, tamanhos de fonte e de ícone, `sun_zone` | Saíram. |
 
@@ -147,10 +147,8 @@ Para limpar, apague-as em **Editar em YAML**.
 > Mudar as entidades dos cards do resumo (destaque e toque) reinicia o painel uma vez: as assinaturas das entidades
 > só valem a partir da partida seguinte. Veja [Assinaturas da API](api_subscribe.md).
 
-### Opcional: ações personalizadas dos cards
-
-Para que o toque num card do resumo rode uma ação sua (em vez de abrir os detalhes da entidade), importe também o
-blueprint `personalizacoes/nspanel_resumo_cards.yaml` deste repositório. Veja [Blueprint](blueprint.md#ações-personalizadas-dos-cards).
+Para que o toque num card do resumo rode uma ação sua (em vez de abrir os detalhes da entidade), desligue
+**Tocar abre os detalhes** do card e escolha a **Ação ao tocar**. Veja [Blueprint](blueprint.md#resumo-cards-3-a-8).
 
 ## 3. Conferir
 

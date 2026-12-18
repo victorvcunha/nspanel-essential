@@ -11,7 +11,6 @@ Como o projeto está organizado e como compilar, testar e publicar.
 | `hmi/src/nspanel_portrait/` | Fonte da interface da tela, em texto (formato do nxwright): páginas, imagens, fontes. |
 | `hmi/nspanel_portrait.hmi`, `hmi/nspanel_portrait.tft` | Projeto e `.tft` gerados pela CI a partir da fonte. Não edite à mão. |
 | `nspanel_essential_blueprint.yaml` | Blueprint do Home Assistant. |
-| `personalizacoes/` | Blueprint das ações personalizadas dos cards. |
 | `ferramentas/` | Scripts de apoio (abaixo). |
 | `prebuilt/` | YAML do firmware pré-compilado. |
 | `docs/` | Esta documentação. |

@@ -1,9 +1,4 @@
 on home.load:
-  // Home escondida: com o HA conectado, vai direto para a página de botões
-  if(api==1)
-  {
-    page buttonpage01
-  }
   back_page_id=home_page_id
   // restore chips
   for(sys0=11;sys0<=20;sys0++)

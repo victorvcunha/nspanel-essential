@@ -223,7 +223,7 @@ script:
           if (wakeup_page_id >= PAGE_COUNT) {
             // Not the name of a page: keep a valid id, as it is used to look up the name of the page
             ESP_LOGW("${TAG_HW_DISPLAY}", "Unknown wake-up page, using home");
-            wakeup_page_id = get_page_id("home");
+            wakeup_page_id = home_page_id;
           }  // if (wakeup_page_id >= PAGE_COUNT)
           wakeup_page_update->execute();
 
@@ -807,7 +807,7 @@ select:
             if (wakeup_page_id >= PAGE_COUNT) {
               // Not the name of a page (e.g. an option of a customization): keep a page the display can open
               ESP_LOGW("${TAG_HW_DISPLAY}", "Unknown wake-up page '%s', using home", x.c_str());
-              wakeup_page_id = get_page_id("home");
+              wakeup_page_id = home_page_id;
             }  // if (wakeup_page_id >= PAGE_COUNT)
             wakeup_page_update->execute();
             wait_to_be_ready->execute();

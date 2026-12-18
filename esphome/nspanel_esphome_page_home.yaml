@@ -12,7 +12,11 @@ substitutions:
   ## Change only in your      ##
   ## local yaml substitutions ##
   home_page_simple: false  # Prototype (#339): use the simple home page (clock and big custom buttons) as home
+  # NSPanel Essential: the main page, where the panel falls back after the timeout and that every "home"
+  # navigation opens. Any page name (see page_names in pages.h); `home_page_simple: true` takes precedence.
+  home_page: buttonpage01
   TAG_PAGE_HOME: nspanel.page.home
+  HOME_PAGE_NAME: ${'home_simple' if home_page_simple else home_page}
   SUN_DEFAULT_LATITUDE: '0'
   SUN_DEFAULT_LONGITUDE: '0'
   ##############################
@@ -88,6 +92,15 @@ globals:
     initial_value: '0'
 
 script:
+  # The main page (`home_page`), set before the display starts, as it is sent to it on boot
+  - id: !extend boot_preparation
+    then:
+      - lambda: |-
+          constexpr uint8_t HOME_PAGE_ID = get_page_id("${HOME_PAGE_NAME}");
+          static_assert(HOME_PAGE_ID < PAGE_COUNT, "home_page is not the name of a page");
+          home_page_id = HOME_PAGE_ID;
+          ESP_LOGI("${TAG_PAGE_HOME}", "Main page: ${HOME_PAGE_NAME}");
+
   - id: !extend action_component_color
     then:
       - lambda: |-

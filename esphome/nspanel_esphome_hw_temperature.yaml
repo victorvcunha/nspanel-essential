@@ -177,4 +177,11 @@ sensor:
             return x + temperature_correction->state;
           #endif
 
+    on_value:
+      then:
+        - lambda: |-
+            #if defined(NSPANEL_EASY_PAGE_ENTITIES) && defined(NSPANEL_EASY_SUBSCRIBE)
+            resumo_temp_local(x);  // NSPanel Essential: card 1 of the summary, when no other temperature is usable
+            #endif  // NSPANEL_EASY_PAGE_ENTITIES && NSPANEL_EASY_SUBSCRIBE
+
 ...

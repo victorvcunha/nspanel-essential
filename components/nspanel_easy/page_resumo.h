@@ -21,6 +21,14 @@
  * The highlight of the 8 cards is sent to the TFT in the global variable
  * `entitypage01.destaque`, 2 bits per card (0 normal, 1 active, 2 alert), card 1
  * in the lowest bits. The page applies it with its `destaque_tm` timer.
+ *
+ * Cards 1 and 2 are fixed, and drawn by the panel itself:
+ * - card 1, the indoor temperature: `card01:t` binds a sensor (or a climate's
+ *   current_temperature). Without it, or while it has no usable value or Home Assistant
+ *   is away, the panel's own sensor is shown, so the card also works offline.
+ * - card 2, the weather: `card02:w` binds the weather entity (its condition gives the
+ *   icon and the text) and `card02:t` the outdoor temperature (the weather's
+ *   temperature attribute, or a sensor). A tap opens the weather pages (in the TFT).
  */
 
 namespace esphome::nspanel_easy {
@@ -39,10 +47,20 @@ enum ResumoDestaque : uint8_t {
  * @brief Parse a summary card target, e.g. "card03" or "card03:a".
  * @param component Component name of the binding.
  * @param card Receives the card index, 0-based.
- * @param role Receives the role suffix: '\0' (active), 'a' (alert) or 'd' (details on tap).
+ * @param role Receives the role suffix: '\0' (active), 'a' (alert), 'd' (details on tap),
+ *             't' (temperature, cards 1 and 2) or 'w' (weather condition, card 2).
  * @return false when the component is not a card target.
  */
 bool resumo_parse_target(const char *component, uint8_t &card, char &role);
+
+/**
+ * @brief The panel's own temperature, shown on card 1 when no other is usable.
+ * @param celsius Corrected reading of the panel's sensor, in °C (NAN when unknown).
+ */
+void resumo_temp_local(float celsius);
+
+/// @brief Write cards 1 and 2 (indoor temperature and weather) when the summary is the current page.
+void resumo_cards_send();
 
 /**
  * @brief Whether a card's state counts as active.

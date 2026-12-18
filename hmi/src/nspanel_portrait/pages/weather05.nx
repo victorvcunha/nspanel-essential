@@ -1,7 +1,7 @@
 on weather05.load:
   if(api==0)
   {
-    page home_page_id
+    page entitypage01
   }
   // set background image and fg color to all components
   // button_back font size
@@ -39,11 +39,11 @@ on swipe.up:
     {
       //page
     }
-    // Down to Up
+    // Down to Up: back to the summary, as the other pages opened from it
     swipec2=0-swipedy
     if(swipec<-100)
     {
-      //page
+      page entitypage01
     }
   }
 
@@ -52,4 +52,4 @@ on swipestore.timer:
   swipey=tch1
 
 on button_back.down:
-  page home_page_id
+  page entitypage01

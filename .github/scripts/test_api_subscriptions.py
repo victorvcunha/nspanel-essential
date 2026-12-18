@@ -7,7 +7,8 @@ state and Blueprint inputs, and compares the resulting list: the subscriptions p
 page, component, attribute, icon, icon color and inverted flag), in order. Meant for refactorings that must not
 change what the panel subscribes to (issue #657): run it against the version before the change.
 
-The cases cover the temperature calibration reference (empty, sensor, climate, the panel's own entities, with
+The cases cover the weather entity and the indoor and outdoor temperatures of the summary's fixed cards 1 and 2
+(empty, single entity or list, sensor, climate, weather or the panel's own sensor), the temperature calibration reference (empty, sensor, climate, the panel's own entities, with
 and without the embedded thermostat) and the wake-up sensors (none, a single entity or a list with gaps).
 The button pages and the summary cards (entities page 01) are checked separately, against fixed expectations:
 the entity's binding and the optional value, colour, State Indicator Entity and icon attribute bindings, and the
@@ -44,6 +45,8 @@ SEED = 657
 MAX_REPORTED_DIFFERENCES = 20
 
 # Values each kind of input takes in the cases
+TEMP_ENTITY_SAMPLES = ("", None, "sensor.outdoor", ["sensor.outdoor"], [], "climate.living", ["climate.living"],
+                       WEATHER_ENTITY, NSPANEL_TEMP, "invalid")
 CALIBRATION_SAMPLES = ("", "sensor.reference", ["sensor.reference"], [], "climate.reference",
                        ["climate.reference"], NSPANEL_TEMP, THERMOSTAT_EMBEDDED, "invalid")
 WAKE_UP_SAMPLES = (None, [], "", "binary_sensor.motion", ["binary_sensor.motion"],
@@ -116,6 +119,8 @@ def cases():
     for _ in range(CASES):
         inputs = {
             "weather_entity": rng.choice(("", WEATHER_ENTITY, None)),
+            "indoortemp": rng.choice(TEMP_ENTITY_SAMPLES),
+            "outdoortemp": rng.choice(TEMP_ENTITY_SAMPLES),
             "temp_calibration_reference": rng.choice(CALIBRATION_SAMPLES),
             "thermostat_use_temp_reference": rng.choice((True, False)),
             "wake_up_sensors": rng.choice(WAKE_UP_SAMPLES),
@@ -139,7 +144,8 @@ def button(component, entity, **fields):
 def button_checks(hass, version):
     """Check the button page bindings of the tested version against fixed expectations; return the failures."""
     inputs = next(cases())["inputs"]
-    inputs.update({"weather_entity": "", "wake_up_sensors": [], "temp_calibration_reference": ""})
+    inputs.update({"weather_entity": "", "indoortemp": "", "outdoortemp": "", "wake_up_sensors": [],
+                   "temp_calibration_reference": ""})
     db = {
         "light.desk": MockState("light.desk", "on", {"icon": "mdi:lamp"}),
         "switch.fan": MockState("switch.fan", "off", {}),
@@ -179,24 +185,45 @@ def card(number, entity, destaque="nenhum", toque=False):
 def card_checks(hass, version):
     """Check the summary card bindings of the tested version against fixed expectations; return the failures."""
     inputs = next(cases())["inputs"]
-    inputs.update({"weather_entity": "", "wake_up_sensors": [], "temp_calibration_reference": ""})
+    inputs.update({"weather_entity": "", "indoortemp": "", "outdoortemp": "", "wake_up_sensors": [],
+                   "temp_calibration_reference": ""})
     entities = [
-        card(1, "light.desk", "ativo"),                    # highlight while active
-        card(2, "binary_sensor.door", "alerta", True),     # alert highlight, tap opens the details
-        card(3, "switch.fan", "nenhum", True),             # tap only
-        card(4, "sensor.a"),                               # nothing bound
-        card(5, "invalid", "ativo", True),                 # not an entity_id
-        {"entity": "light.desk", "page": "entitypage01", "component": "value06"},  # no card
+        card(3, "light.desk", "ativo"),                    # highlight while active
+        card(4, "binary_sensor.door", "alerta", True),     # alert highlight, tap opens the details
+        card(5, "switch.fan", "nenhum", True),             # tap only
+        card(6, "sensor.a"),                               # nothing bound
+        card(7, "invalid", "ativo", True),                 # not an entity_id
+        {"entity": "light.desk", "page": "entitypage01", "component": "value08"},  # no card
     ]
-    expected = [
-        ("light.desk", "card01"), ("binary_sensor.door", "card02:a"), ("binary_sensor.door", "card02:d"),
-        ("switch.fan", "card03:d"),
+    failures = []
+    checks = (
+        # Without weather and temperatures: no fixed bindings (the panel shows its own sensor on card 1)
+        ({}, []),
+        # Weather entity only: its condition and its temperature attribute on card 2
+        ({"weather_entity": WEATHER_ENTITY},
+         [(WEATHER_ENTITY, "card02:w", None), (WEATHER_ENTITY, "card02:t", "temperature")]),
+        # A climate as indoor temperature, a sensor outside; the panel's own sensor needs no binding
+        ({"weather_entity": WEATHER_ENTITY, "indoortemp": "climate.living", "outdoortemp": ["sensor.outdoor"]},
+         [("climate.living", "card01:t", "current_temperature"), (WEATHER_ENTITY, "card02:w", None),
+          ("sensor.outdoor", "card02:t", None)]),
+        ({"indoortemp": NSPANEL_TEMP}, []),
+    )
+    cards = [
+        ("light.desk", "card03", None), ("binary_sensor.door", "card04:a", None),
+        ("binary_sensor.door", "card04:d", None), ("switch.fan", "card05:d", None),
     ]
-    result = run_safely(hass, version, {"inputs": inputs, "db": {}, "entities": entities})
-    if isinstance(result, str):
-        return [result]
-    actual = [(item["entity"], item["component"]) for item in result if item.get("page") == "entitypage01"]
-    return [] if actual == expected else [f"card bindings: expected {expected}, got {actual}"]
+    for extra, fixed in checks:
+        case_inputs = dict(inputs, **extra)
+        result = run_safely(hass, version, {"inputs": case_inputs, "db": {}, "entities": entities})
+        if isinstance(result, str):
+            failures.append(result)
+            continue
+        actual = [(item["entity"], item["component"], item.get("attribute") or None) for item in result
+                  if item.get("page") == "entitypage01"]
+        expected = fixed + cards
+        if actual != expected:
+            failures.append(f"card bindings with {extra}: expected {expected}, got {actual}")
+    return failures
 
 
 def run_safely(hass, version, case):

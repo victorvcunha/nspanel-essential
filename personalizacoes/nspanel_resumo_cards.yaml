@@ -7,6 +7,9 @@ blueprint:
     Destaque"). Para um card usar a ação daqui, desligue "Resumo, card N - Tocar abre os
     detalhes" no blueprint principal. Os cards seguem a ordem da Entities page 01: 1 e 2 na
     primeira linha, 3 e 4 na segunda, e assim por diante.
+
+    Os cards 1 e 2 são fixos: o 1 (temperatura interna) usa a ação daqui só sem uma entidade
+    climática principal no blueprint principal, e o 2 (tempo) sempre abre a previsão.
   domain: automation
   input:
     nspanel:
@@ -17,21 +20,11 @@ blueprint:
           filter:
             - integration: esphome
     card01_secao:
-      name: Card 1
+      name: Card 1 (temperatura interna)
       icon: mdi:numeric-1-box-outline
       collapsed: false
       input:
         card01_acao:
-          name: Ação ao tocar
-          default: []
-          selector:
-            action: {}
-    card02_secao:
-      name: Card 2
-      icon: mdi:numeric-2-box-outline
-      collapsed: true
-      input:
-        card02_acao:
           name: Ação ao tocar
           default: []
           selector:
@@ -113,8 +106,6 @@ actions:
   - choose:
       - conditions: "{{ trigger.event.data.component == 'card01' }}"
         sequence: !input card01_acao
-      - conditions: "{{ trigger.event.data.component == 'card02' }}"
-        sequence: !input card02_acao
       - conditions: "{{ trigger.event.data.component == 'card03' }}"
         sequence: !input card03_acao
       - conditions: "{{ trigger.event.data.component == 'card04' }}"

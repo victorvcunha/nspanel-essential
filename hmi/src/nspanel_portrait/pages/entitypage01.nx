@@ -286,13 +286,8 @@ on card02.up:
   sys1+=sys2
   if(sys1<=40)
   {
-    // toque (não deslize): avisa o HA, que executa a ação do card
-    printh 92
-    prints "localevent",0
-    printh 00
-    prints "entitypage01,short_click,card02",0
-    printh 00
-    printh FF FF FF
+    // toque (não deslize): o card do tempo abre a previsão
+    page weather01
   }
 
 on card03.down:

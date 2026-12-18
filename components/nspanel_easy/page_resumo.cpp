@@ -5,13 +5,20 @@
 #if defined(NSPANEL_EASY_PAGE_ENTITIES) && defined(NSPANEL_EASY_SUBSCRIBE)
 
 #include <cinttypes>
+#include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 #include "esphome/components/nextion/nextion.h"
+#include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
 
+#include "all_icons.h"
+#include "base.h"
 #include "nextion_components.h"
+#include "pages.h"
+#include "text.h"
 
 namespace esphome::nspanel_easy {
 
@@ -39,6 +46,10 @@ bool resumo_parse_target(const char *component, uint8_t &card, char &role) {
     role = '\0';
   } else if (suffix[0] == ':' && (suffix[1] == 'a' || suffix[1] == 'd') && suffix[2] == '\0') {
     role = suffix[1];
+  } else if (suffix[0] == ':' && suffix[1] == 't' && suffix[2] == '\0' && number <= 2) {
+    role = 't';  // Temperature: indoor on card 1, outdoor on card 2
+  } else if (suffix[0] == ':' && suffix[1] == 'w' && suffix[2] == '\0' && number == 2) {
+    role = 'w';  // Weather condition
   } else {
     return false;
   }
@@ -69,11 +80,145 @@ void resumo_send() {
   nextion_display->send_command_printf("entitypage01.destaque.val=%" PRIu16, resumo_destaque);
 }
 
+// ---------------------------------------------------------------------------
+// Cards 1 and 2: indoor temperature and weather
+
+/// @brief A weather condition from Home Assistant, with its icon and text on card 2.
+struct ResumoTempo {
+  const char *condition;
+  const char *icon;
+  const char *text;
+};
+
+static constexpr ResumoTempo RESUMO_TEMPOS[] = {
+    {"clear-night", Icons::MDI_WEATHER_NIGHT, "Céu limpo"},
+    {"cloudy", Icons::MDI_WEATHER_CLOUDY, "Nublado"},
+    {"exceptional", Icons::MDI_ALERT_CIRCLE_OUTLINE, "Alerta"},
+    {"fog", Icons::MDI_WEATHER_FOG, "Neblina"},
+    {"hail", Icons::MDI_WEATHER_HAIL, "Granizo"},
+    {"lightning", Icons::MDI_WEATHER_LIGHTNING, "Raios"},
+    {"lightning-rainy", Icons::MDI_WEATHER_LIGHTNING_RAINY, "Tempestade"},
+    {"partlycloudy", Icons::MDI_WEATHER_PARTLY_CLOUDY, "Nuvens"},
+    {"pouring", Icons::MDI_WEATHER_POURING, "Chuva forte"},
+    {"rainy", Icons::MDI_WEATHER_RAINY, "Chuva"},
+    {"snowy", Icons::MDI_WEATHER_SNOWY, "Neve"},
+    {"snowy-rainy", Icons::MDI_WEATHER_SNOWY_RAINY, "Neve e chuva"},
+    {"sunny", Icons::MDI_WEATHER_SUNNY, "Ensolarado"},
+    {"windy", Icons::MDI_WEATHER_WINDY, "Ventania"},
+    {"windy-variant", Icons::MDI_WEATHER_WINDY_VARIANT, "Vento"},
+};
+
+static constexpr const char *RESUMO_TEMP_INTERNA = "Interna";  ///< Label of card 1
+static constexpr const char *RESUMO_TEMPO = "Tempo";           ///< Label of card 2 without a condition
+static constexpr const char *RESUMO_SEM_VALOR = "--";          ///< Value of a card with nothing to show
+
+static float resumo_local_c = NAN;          ///< Panel's own temperature, in °C
+static float resumo_interna = NAN;          ///< Indoor temperature from Home Assistant (`card01:t`)
+static float resumo_externa = NAN;          ///< Outdoor temperature (`card02:t`)
+static int8_t resumo_tempo = -1;            ///< Index in RESUMO_TEMPOS of the condition (`card02:w`); -1 for none
+
+/**
+ * @brief Format a temperature as the other pages do: Celsius with one decimal, Fahrenheit with none.
+ * @param value Temperature in the unit set by `temp_units`.
+ * @param out Destination buffer.
+ * @param size Size of the destination buffer.
+ */
+static void resumo_format_temp(float value, char *out, size_t size) {
+  char buffer[16];
+  const char *separator = (units_separator_str != nullptr) ? units_separator_str->c_str() : "";
+#if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+  snprintf(buffer, sizeof(buffer), "%.0f%s\u00b0F", value, separator);
+#else   // Celsius
+  snprintf(buffer, sizeof(buffer), "%.1f%s\u00b0C", value, separator);
+#endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+  const char decimal =
+      (decimal_separator_str == nullptr || decimal_separator_str->empty()) ? '.' : (*decimal_separator_str)[0];
+  const std::string adjusted = adjustDecimalSeparator(buffer, decimal);
+  strncpy(out, adjusted.c_str(), size - 1);
+  out[size - 1] = '\0';
+}
+
+void resumo_cards_send() {
+  if (nextion_display == nullptr || current_page_id != get_page_id("entitypage01")) {
+    return;  // Written again when the summary opens
+  }
+  char text[16];
+
+  // Card 1: Home Assistant's indoor temperature while it is usable, otherwise the panel's own sensor
+  float interna = api_stale ? NAN : resumo_interna;
+  if (std::isnan(interna) && !std::isnan(resumo_local_c)) {
+#if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+    interna = (resumo_local_c * 1.8f) + 32.0f;
+#else   // Celsius
+    interna = resumo_local_c;
+#endif  // NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
+  }
+  if (std::isnan(interna)) {
+    strncpy(text, RESUMO_SEM_VALOR, sizeof(text));
+  } else {
+    resumo_format_temp(interna, text, sizeof(text));
+  }
+  nextion_display->set_component_text("value01_icon", Icons::MDI_THERMOMETER);
+  nextion_display->set_component_text("value01_label", RESUMO_TEMP_INTERNA);
+  nextion_display->set_component_text("value01", text);
+
+  // Card 2: the weather, only while Home Assistant is there
+  const int8_t tempo = api_stale ? -1 : resumo_tempo;
+  const float externa = api_stale ? NAN : resumo_externa;
+  if (std::isnan(externa)) {
+    strncpy(text, RESUMO_SEM_VALOR, sizeof(text));
+  } else {
+    resumo_format_temp(externa, text, sizeof(text));
+  }
+  nextion_display->set_component_text("value02_icon",
+                                      tempo >= 0 ? RESUMO_TEMPOS[tempo].icon : Icons::MDI_WEATHER_PARTLY_CLOUDY);
+  nextion_display->set_component_text("value02_label", tempo >= 0 ? RESUMO_TEMPOS[tempo].text : RESUMO_TEMPO);
+  nextion_display->set_component_text("value02", text);
+}
+
+void resumo_temp_local(float celsius) {
+  if (std::isnan(celsius) ? std::isnan(resumo_local_c) : std::fabs(celsius - resumo_local_c) < 0.05f) {
+    return;  // Shown with one decimal: a smaller change would not show
+  }
+  resumo_local_c = celsius;
+  if (std::isnan(resumo_interna) || api_stale) {
+    resumo_cards_send();
+  }
+}
+
+/**
+ * @brief Render a binding of card 1 or 2 (temperature or weather condition).
+ * @param card Card index, 0-based.
+ * @param role 't' for a temperature, 'w' for the weather condition.
+ * @param state State of the entity, or its attribute.
+ */
+static void resumo_fixed_render(uint8_t card, char role, const char *state) {
+  if (role == 'w') {
+    int8_t index = -1;
+    for (size_t i = 0; i < sizeof(RESUMO_TEMPOS) / sizeof(RESUMO_TEMPOS[0]); ++i) {
+      if (state != nullptr && strcmp(state, RESUMO_TEMPOS[i].condition) == 0) {
+        index = static_cast<int8_t>(i);
+        break;
+      }
+    }
+    resumo_tempo = index;
+  } else {
+    const optional<float> value = (state != nullptr) ? parse_number<float>(state) : optional<float>{};
+    (card == 0 ? resumo_interna : resumo_externa) = value.has_value() ? *value : NAN;
+  }
+  resumo_cards_send();
+}
+
 void resumo_sub_render(const SubBinding &binding, const SubRuntime & /*rt*/, const char *state, bool visible) {
   uint8_t card = 0;
   char role = '\0';
   if (!resumo_parse_target(binding.component, card, role)) {
     ESP_LOGW(TAG, "'%s' is not a summary card", binding.component);
+    return;
+  }
+
+  if (role == 't' || role == 'w') {
+    resumo_fixed_render(card, role, state);
     return;
   }
 

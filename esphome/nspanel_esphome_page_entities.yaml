@@ -74,8 +74,12 @@ script:
     then:
       - lambda: |-
           #ifdef NSPANEL_EASY_SUBSCRIBE
-          // NSPanel Essential: the summary highlight, lost when the display restarts
-          if (new_page_id == get_page_id("entitypage01")) resumo_send();
+          // NSPanel Essential: the summary highlight, lost when the display restarts, and the fixed
+          // cards 1 and 2 (indoor temperature and weather), which the page does not keep
+          if (new_page_id == get_page_id("entitypage01")) {
+            resumo_send();
+            resumo_cards_send();
+          }
           #endif  // NSPANEL_EASY_SUBSCRIBE
           if (new_page_id == get_page_id("entitypage01")) page_entitypage->execute(1);
 

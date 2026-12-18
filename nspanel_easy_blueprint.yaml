@@ -245,7 +245,8 @@ blueprint:
           description: >
             Select your weather entity.
 
-            This will be used for the weather pages.
+            Usada no card 2 do resumo (ícone, condição e, sem outra escolhida, a temperatura externa)
+            e nas páginas de previsão, que abrem ao tocar no card.
 
             *Only one entity may be selected.*
           default: &selector_entity_single_default_empty []
@@ -289,6 +290,38 @@ blueprint:
                 - domain: sensor
                   device_class: temperature
                 - domain: climate
+        indoortemp:
+          name: Resumo, card 1 - Temperatura interna
+          description: >-
+            NSPanel Essential: o card 1 do resumo mostra a temperatura interna. Escolha um sensor de
+            temperatura ou um `climate`, que mostra a temperatura atual dele.
+
+            Vazio, ou enquanto a entidade não tem valor ou o Home Assistant não responde, o card mostra
+            o sensor do próprio painel, que funciona também sem rede. Com uma entidade climática principal
+            (em "Climate entity"), tocar no card abre a página dela.
+
+            A entidade deve usar a mesma unidade de `temp_units` das configurações do ESPHome.
+
+            *Only one entity may be selected.*
+          default: *selector_entity_single_default_empty
+          selector: *entity_temp_or_climate_sensor_selector
+        outdoortemp:
+          name: Resumo, card 2 - Temperatura externa
+          description: >-
+            NSPanel Essential: o card 2 do resumo mostra o tempo da entidade de tempo acima (ícone e
+            condição) e a temperatura externa. Vazio, usa a temperatura da entidade de tempo. Tocar no
+            card abre as páginas de previsão.
+
+            A entidade deve usar a mesma unidade de `temp_units` das configurações do ESPHome.
+
+            *Only one entity may be selected.*
+          default: *selector_entity_single_default_empty
+          selector:
+            entity:
+              multiple: *selector_entity_single_multiple
+              filter:
+                - domain: sensor
+                  device_class: temperature
     climate_settings:
       name: Climate entity
       icon: mdi:thermostat-cog
@@ -3489,96 +3522,6 @@ blueprint:
           default: ""
           selector:
             text:
-        entities_entity01:
-          name: Entity page 1, Row 1 - Entity
-          description: >-
-            Choose an entity to display in this position. If left blank, no entity will be shown.
-
-            *Only one entity may be selected.*
-          default: *selector_entity_single_default_empty
-          selector:
-            entity:
-              multiple: *selector_entity_single_multiple
-        entities_entity01_name:
-          name: Entity page 1, Row 1 - Label
-          description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
-          default: ""
-          selector:
-            text:
-        entities_entity01_icon:
-          name: Entity page 1, Row 1 - Icon
-          description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
-          default: []
-          selector: *selector_icon
-        entities_entity01_destaque:
-          name: Resumo, card 1 - Destaque
-          description: >-
-            NSPanel Essential: destaca o card enquanto a entidade está ligada, aberta, tocando, em uso
-            ou com valor maior que zero. O painel acompanha o estado sozinho.
-          default: ativo
-          selector:
-            select:
-              options:
-                - label: Ativo (borda ciano)
-                  value: ativo
-                - label: Alerta (borda e valor âmbar)
-                  value: alerta
-                - label: Nunca destacar
-                  value: nenhum
-        entities_entity01_toque:
-          name: Resumo, card 1 - Tocar abre os detalhes
-          description: >-
-            NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque vai para o Home Assistant como evento `button_click` (page `entitypage01`,
-            component `card01`), para uma ação personalizada.
-          default: true
-          selector:
-            boolean:
-        entities_entity02:
-          name: Entity page 1, Row 2 - Entity
-          description: >-
-            Choose an entity to display in this position. If left blank, no entity will be shown.
-
-            *Only one entity may be selected.*
-          default: *selector_entity_single_default_empty
-          selector:
-            entity:
-              multiple: *selector_entity_single_multiple
-        entities_entity02_name:
-          name: Entity page 1, Row 2 - Label
-          description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
-          default: ""
-          selector:
-            text:
-        entities_entity02_icon:
-          name: Entity page 1, Row 2 - Icon
-          description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
-          default: []
-          selector: *selector_icon
-        entities_entity02_destaque:
-          name: Resumo, card 2 - Destaque
-          description: >-
-            NSPanel Essential: destaca o card enquanto a entidade está ligada, aberta, tocando, em uso
-            ou com valor maior que zero. O painel acompanha o estado sozinho.
-          default: ativo
-          selector:
-            select:
-              options:
-                - label: Ativo (borda ciano)
-                  value: ativo
-                - label: Alerta (borda e valor âmbar)
-                  value: alerta
-                - label: Nunca destacar
-                  value: nenhum
-        entities_entity02_toque:
-          name: Resumo, card 2 - Tocar abre os detalhes
-          description: >-
-            NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque vai para o Home Assistant como evento `button_click` (page `entitypage01`,
-            component `card02`), para uma ação personalizada.
-          default: true
-          selector:
-            boolean:
         entities_entity03:
           name: Entity page 1, Row 3 - Entity
           description: >-
@@ -4604,16 +4547,6 @@ triggers:
         event: start
 
   - triggers:  # Entities page 01
-      - alias: Entity 01
-        id: trigger_entitypage_state
-        trigger: state
-        entity_id: !input entities_entity01
-
-      - alias: Entity 02
-        id: trigger_entitypage_state
-        trigger: state
-        entity_id: !input entities_entity02
-
       - alias: Entity 03
         id: trigger_entitypage_state
         trigger: state
@@ -5413,22 +5346,7 @@ actions:
         labels:
           entitypage01: !input 'entity_page01_label'
         entities:
-          - entity: !input 'entities_entity01'
-            name: !input 'entities_entity01_name'
-            icon: !input 'entities_entity01_icon'
-            page: entitypage01
-            component: value01
-            destaque: !input 'entities_entity01_destaque'
-            toque: !input 'entities_entity01_toque'
-            card: card01
-          - entity: !input 'entities_entity02'
-            name: !input 'entities_entity02_name'
-            icon: !input 'entities_entity02_icon'
-            page: entitypage01
-            component: value02
-            destaque: !input 'entities_entity02_destaque'
-            toque: !input 'entities_entity02_toque'
-            card: card02
+          # Cards 1 and 2 are fixed (indoor temperature and weather), drawn by the panel from its subscriptions
           - entity: !input 'entities_entity03'
             name: !input 'entities_entity03_name'
             icon: !input 'entities_entity03_icon'
@@ -6112,6 +6030,25 @@ actions:
 
                           - alias: variables_temperature_entities_from_input
                             variables:
+                              # NSPanel Essential: cards 1 and 2 of the summary
+                              indoortemp_tmp: !input indoortemp
+                              indoor_temp_entity: >-
+                                {%- set e = indoortemp_tmp[0]
+                                            if indoortemp_tmp is list and indoortemp_tmp | count > 0
+                                            else indoortemp_tmp -%}
+                                {#- The panel's own sensor needs no binding: the card shows it without one -#}
+                                {%- if e is string and "." in e and e != nspaneltemp -%}
+                                {{ e }}
+                                {%- endif -%}
+                              outdoortemp_tmp: !input outdoortemp
+                              outdoor_temp_entity: >-
+                                {%- set e = outdoortemp_tmp[0]
+                                            if outdoortemp_tmp is list and outdoortemp_tmp | count > 0
+                                            else outdoortemp_tmp -%}
+                                {%- if e is string and "." in e -%} {{ e }}
+                                {%- else -%} {{ weather_entity }}
+                                {%- endif -%}
+
                               temp_calibration_reference_tmp: !input temp_calibration_reference
                               thermostat_use_temp_reference_tmp: !input thermostat_use_temp_reference
 
@@ -6202,6 +6139,19 @@ actions:
                                           attribute="icon", component=button.component ~ ":i")] -%}
                                   {%- endif -%}
                                 {%- endfor -%}
+                                {#- NSPanel Essential: the fixed cards of the summary. Card 1, the indoor temperature (:t), and a tap
+                                    opening the main climate (:d); card 2, the weather condition (:w) and the outdoor temperature (:t) -#}
+                                {%- set summary_fixed = [
+                                      {"entity": indoor_temp_entity,
+                                       "attribute": "current_temperature" if indoor_temp_entity.split(".")[0] == "climate" else "",
+                                       "page": "entitypage01", "component": "card01:t"},
+                                      {"entity": climate if climate is defined and climate is string else "",
+                                       "page": "entitypage01", "component": "card01:d"},
+                                      {"entity": weather_entity, "page": "entitypage01", "component": "card02:w"},
+                                      {"entity": outdoor_temp_entity,
+                                       "attribute": "temperature" if outdoor_temp_entity.split(".")[0] == "weather" else "",
+                                       "page": "entitypage01", "component": "card02:t"}
+                                    ] -%}
                                 {#- NSPanel Essential: summary cards (entities page 01), followed by the panel.
                                     cardNN highlights while active (:a as an alert); :d makes a tap open the details -#}
                                 {%- set ns_cards = namespace(items=[]) -%}
@@ -6221,6 +6171,7 @@ actions:
                                 {{
                                   (
                                     ns_buttons.items
+                                    + summary_fixed
                                     + ns_cards.items
                                     + (climate_custom_buttons | map("combine", {"page": "climate"}) | list)
                                     + (ns.wakeup | map("combine", {"page": "wakeup"}) | list)
@@ -6843,7 +6794,8 @@ actions:
                               txt_list_payload: >
                                 {% set ns = namespace(items=[], any_entities=false) %}
                                 {% for page in pages.entitypages %}
-                                  {% set has_entities = entities_pages.entities
+                                  {#- The summary always has its fixed cards 1 and 2 -#}
+                                  {% set has_entities = page == "entitypage01" or entities_pages.entities
                                         | selectattr("page", "defined")
                                         | selectattr("page", "eq", page)
                                         | selectattr("entity", "defined")

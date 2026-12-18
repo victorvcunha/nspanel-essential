@@ -47,7 +47,6 @@ script:
     then:
       - lambda: |-
           refresh_datetime->execute();
-          refresh_wifi_icon->execute(false);
 
   - id: refresh_datetime
     mode: restart
@@ -112,9 +111,9 @@ script:
               const std::string placeholder = "${TIME_PLACEHOLDER}";
               screensaver_show(placeholder, placeholder, "");
             }  // if screensaver showing the time
-            disp1->set_component_text("home.meridiem", " ");
-            disp1->set_component_text("home.time", "${TIME_PLACEHOLDER}");
-            disp1->set_component_text("home.date", " ");
+            // NSPanel Essential: global variables of the boot page, copied by the summary (entitypage01)
+            disp1->set_component_text("boot.time", "${TIME_PLACEHOLDER}");
+            disp1->set_component_text("boot.date", " ");
             return;
           }  // if (!now.is_valid())
 
@@ -135,7 +134,7 @@ script:
           std::string time_format_str_sleep = time_format_str;
           nspanel_easy::replace_all(time_format_str_sleep, "%p", meridiem_text);
 
-          // Resolve %p for home page — strip from time string, set meridiem component separately
+          // Screensaver, stacked: meridiem in its own component, stripped from the time string
           // Trim both ends after replacement to avoid leading/trailing whitespace
           nspanel_easy::replace_all(time_format_str, "%p", "");
           while (!time_format_str.empty() && time_format_str.front() == ' ')
@@ -149,11 +148,9 @@ script:
                              has_meridiem ? meridiem_text : "");
           }  // if screensaver showing the time
 
-          disp1->set_component_text("home.meridiem", has_meridiem ? meridiem_text : " ");
-          disp1->set_component_text("home.time", now.strftime(time_format_str).c_str());
-
-          // Date
-          render_date->execute("home.date", static_cast<uint32_t>(now.timestamp));
+          // NSPanel Essential: global variables of the boot page, copied by the summary (entitypage01)
+          disp1->set_component_text("boot.time", now.strftime(time_format_str_sleep).c_str());
+          render_date->execute("boot.date", static_cast<uint32_t>(now.timestamp));
 
   - id: render_date
     mode: restart

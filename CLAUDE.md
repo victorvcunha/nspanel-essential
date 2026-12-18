@@ -44,17 +44,18 @@ Mudanças já feitas:
   - Puxar de cima para baixo abre o resumo (`entitypage01`); empurrar para cima volta (`resumo_origem=dp`).
   - Na `buttonpage01`, deslizar para a direita leva à última página de botões ativa.
 - **Resumo (`entitypage01`):**
-  - Relógio (font-05) copiado de `home.time`/`home.date`; `page_label` (font-02) com o nome do painel.
+  - Relógio (font-05) copiado de `boot.time`/`boot.date` (globais da página `boot`, escritos pelo firmware); `page_label` (font-02) com o nome do painel.
   - 8 cards 2×4 com fundo próprio (`cardNNbg`, IDs 3–10) e hotspots `card01..08` que mandam `localevent "entitypage01,short_click,cardNN"`.
   - Destaque pela variável global `entitypage01.destaque` (2 bits por card: 0 normal, 1 ativo, 2 alerta), aplicada por `destaque_tm` (150 ms).
   - **Nativo (firmware):** o blueprint principal vincula a entidade de cada linha da Entities page 01 pelas assinaturas (`api_subscribe`): `cardNN` (ativo), `cardNN:a` (alerta), `cardNN:d` (toque abre os detalhes no painel, pelo script `entity_details_open`). `page_resumo.cpp` classifica o estado (como as outras assinaturas; valor numérico ≤ 0 é inativo) e escreve `entitypage01.destaque`. Sem `:d`, o toque vai para o HA como `button_click`. Entradas no blueprint: "Resumo, card N - Destaque" e "Resumo, card N - Tocar abre os detalhes". Mudar os vínculos reinicia o painel (as assinaturas só valem no boot seguinte).
-- **Página principal:** substitution `home_page` (padrão `buttonpage01`) define o `home_page_id`; o timeout volta para ela e toda navegação para "home" abre ela.
+- **Página principal:** substitution `home_page` (padrão `buttonpage01`, em `hw_display.yaml`) define o `home_page_id`; o timeout volta para ela e toda navegação para "home" abre ela.
 - **Rótulos dos botões físicos:** o firmware desenha em qualquer página escolhida em "Hardware Buttons - Labels Pages" do blueprint (xstr y 446, recorte do fundo da página). Para a cor seguir a barra: `buttons_bar_text_follow_color: "true"`.
 - **Blueprint `personalizacoes/nspanel_resumo_cards.yaml`:** só as ações personalizadas dos cards (evento `button_click`), para os cards com "Tocar abre os detalhes" desligado. O destaque saiu dele: o painel faz sozinho.
 
 ## Problemas conhecidos
 
 - **Timeout Page:** resolvido com `home_page` (a `buttonpage01` é a página principal de verdade); falta testar no aparelho.
+- As páginas de previsão do tempo (`weather01..05`) continuam no `.tft` e no blueprint, mas sem caminho na interface (abriam pela Home).
 - Faixa roxa na página de mídia (do `.tft` original).
 - Páginas de detalhe (luz, ar, persiana, mídia) ainda com os controles originais.
 - O Victor relatou outros bugs, ainda não detalhados.
@@ -63,6 +64,7 @@ Mudanças já feitas:
 
 1. ~~Fork e base: aplicar as mudanças direto na fonte; GitHub Actions gerando o `.tft` (`hmi_build.yml`) e compilando o firmware.~~ Feito.
 2. ~~Enxugar: remover os outros modelos e o tema claro.~~ Feito: só a fonte `nspanel_portrait`; o firmware tem um único modelo (`NSPanel US`, ID 2 na EEPROM) e não tem mais o select `Background type`. As imagens do tema claro continuam nos slots do `.tft` (o ID é a posição na lista e o firmware usa os números); `hmi/dev/pics` e `docs/` ainda citam os outros modelos.
+   - ~~Segunda limpeza~~ Feita: sem Chips, sem Home (e `home_simple`), sem Graph (só servia os valores da Home), sem Entities pages 02–04, Utilities e Notification, e sem os addons cover, climate heat/cool/dual e climate backup (dependia deles). Ficam as 4 páginas de botões, a Entities page 01 (resumo) e os addons PID. No `.tft`, os globais que a Home guardava (`time`, `date`, `units_sep`, `dec_sep`...) foram para a página `boot`.
 3. Firmware: ~~cor do botão ligado; rótulos dos botões físicos em qualquer página; página principal configurável; versão e URL do `.tft` apontando para as releases do próprio repositório~~ (feito); ~~resumo nativo (destaque e toque)~~ (feito: o firmware acompanha as entidades).
 4. Blueprint: simplificar e incorporar o dos cards.
 5. Visual Guition nas páginas de detalhe.

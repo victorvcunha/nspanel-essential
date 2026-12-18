@@ -8,6 +8,8 @@
 
 ---
 substitutions:
+  # NSPanel Essential: the button pages, where the bars and labels are drawn by default
+  BUTTONS_PAGES_DEFAULT: '((1ULL << get_page_id("buttonpage01")) | (1ULL << get_page_id("buttonpage02")) | (1ULL << get_page_id("buttonpage03")) | (1ULL << get_page_id("buttonpage04")))'
   ##############################
   ## Change only in your      ##
   ## local yaml substitutions ##
@@ -207,11 +209,11 @@ globals:
     restore_value: true
     initial_value: '${buttons_color_off}'
 
-  # Bitmask of the pages (by page id) where the buttons bars are drawn - home page by default
+  # Bitmask of the pages (by page id) where the buttons bars are drawn - the button pages by default
   - id: buttons_bars_pages
     type: uint64_t
     restore_value: true
-    initial_value: '1ULL << get_page_id("home")'
+    initial_value: '${BUTTONS_PAGES_DEFAULT}'
 
   # Hardware buttons labels, drawn by ESPHome on the pages selected in `buttons_labels_pages`
   - id: button_left_label
@@ -236,11 +238,11 @@ globals:
     restore_value: true
     initial_value: '${COLOR_GRAY_LIGHT}'
 
-  # Bitmask of the pages (by page id) where the labels are drawn - home page by default
+  # Bitmask of the pages (by page id) where the labels are drawn - the button pages by default
   - id: buttons_labels_pages
     type: uint64_t
     restore_value: true
-    initial_value: '1ULL << get_page_id("home")'
+    initial_value: '${BUTTONS_PAGES_DEFAULT}'
 
   # Page table (PAGE_TABLE_HASH) in use when `buttons_bars_pages` and `buttons_labels_pages` were saved
   - id: buttons_pages_table_hash
@@ -257,8 +259,8 @@ script:
           // are reset to the defaults until the Blueprint sends them again.
           if (id(buttons_pages_table_hash) == PAGE_TABLE_HASH) return;
           ESP_LOGI("${TAG_HW_BUTTONS}", "Page table changed, buttons pages reset to defaults");
-          id(buttons_bars_pages) = 1ULL << get_page_id("home");
-          id(buttons_labels_pages) = 1ULL << get_page_id("home");
+          id(buttons_bars_pages) = ${BUTTONS_PAGES_DEFAULT};
+          id(buttons_labels_pages) = ${BUTTONS_PAGES_DEFAULT};
           id(buttons_pages_table_hash) = PAGE_TABLE_HASH;
 
   - id: !extend action_component_color
@@ -301,8 +303,8 @@ script:
             }  // for (page_name : txt_list)
             if (has_page_names and pages_mask == 0) {
               // Pages were selected, but none is valid - fall back to the default instead of hiding the bars
-              ESP_LOGW("${TAG_HW_BUTTONS}", "Buttons bars: no valid page selected, using 'home'");
-              pages_mask = 1ULL << get_page_id("home");
+              ESP_LOGW("${TAG_HW_BUTTONS}", "Buttons bars: no valid page selected, using the button pages");
+              pages_mask = ${BUTTONS_PAGES_DEFAULT};
             }  // if (has_page_names and pages_mask == 0)
             // The bars on the current page must follow the new selection without waiting for a page load
             const bool was_shown = current_page_id < PAGE_COUNT and
@@ -372,8 +374,8 @@ script:
             }  // for (page_name : txt_list)
             if (has_page_names and pages_mask == 0) {
               // Pages were selected, but none is valid - fall back to the default instead of hiding the labels
-              ESP_LOGW("${TAG_HW_BUTTONS}", "Labels: no valid page selected, using 'home'");
-              pages_mask = 1ULL << get_page_id("home");
+              ESP_LOGW("${TAG_HW_BUTTONS}", "Labels: no valid page selected, using the button pages");
+              pages_mask = ${BUTTONS_PAGES_DEFAULT};
             }  // if (has_page_names and pages_mask == 0)
             if (id(buttons_labels_pages) == pages_mask) return;
             // Labels already drawn on the current page must be cleared if it's no longer selected
@@ -567,10 +569,7 @@ script:
           // The fill type is static in the HMI, as for the bars: these pages use a solid color (or no
           // background) and all the others a picture, which is cropped behind the label
           char page_background[24];
-          if (current_page_id == get_page_id("home")) {
-            background = "pic_background_main";
-            fill = XSTR_FILL_CROP_IMAGE;
-          } else if (current_page_id == get_page_id("screensaver")) {
+          if (current_page_id == get_page_id("screensaver")) {
             background = "screensaver_bco";
             fill = XSTR_FILL_SOLID_COLOR;
           } else {

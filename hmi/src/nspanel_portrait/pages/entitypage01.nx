@@ -1,28 +1,6 @@
 on entitypage01.load:
-  if(api==0)
-  {
-    page home_page_id
-  }
-  sys0=is_entitypage01+is_entitypage02+is_entitypage03+is_entitypage04
-  if(sys0>1)
-  {
-    page_index.txt+="●"
-    if(is_entitypage02==1)
-    {
-      page_index.txt+="○"
-    }
-    if(is_entitypage03==1)
-    {
-      page_index.txt+="○"
-    }
-    if(is_entitypage04==1)
-    {
-      page_index.txt+="○"
-    }
-  }else
-  {
-    vis page_index,0
-  }
+  // NSPanel Essential: the only entities page, also shown without Home Assistant
+  vis page_index,0
   // fundo do resumo (imagem 136) e cores no estilo da Guition
   b[0].pic=136
   for(sys0=11;sys0<=37;sys0++)
@@ -37,8 +15,8 @@ on entitypage01.load:
   }
   page_label.pco=59262
   // relógio e data copiados da Home (o firmware atualiza os componentes globais de lá)
-  relogio.txt=home.time.txt
-  data.txt=home.date.txt
+  relogio.txt=boot.time.txt
+  data.txt=boot.date.txt
   // destaque dos cards (2 bits por card), como na Guition
   resumo_aplicado=destaque.val
   sys0=destaque.val
@@ -222,10 +200,6 @@ on swipe.down:
   swipestore.en=1 // Start swipestore timer
 
 on swipe.up:
-  if(api==0)
-  {
-    page home_page_id
-  }
   swipestore.en=0
   // Touch has ended, x
   if(tch0==0)
@@ -240,19 +214,7 @@ on swipe.up:
     swipec2=0-swipedx
     if(swipec<swipec2)
     {
-      if(is_entitypage02==1)
-      {
-        page entitypage02
-      }else if(is_entitypage03==1)
-      {
-        page entitypage03
-      }else if(is_entitypage04==1)
-      {
-        page entitypage04
-      }else
-      {
-        page home_page_id
-      }
+      page home_page_id
     }
   }
   // Touch has ended, y
@@ -496,8 +458,8 @@ on card08.up:
   }
 
 on relogio_tm.timer:
-  relogio.txt=home.time.txt
-  data.txt=home.date.txt
+  relogio.txt=boot.time.txt
+  data.txt=boot.date.txt
 
 on destaque_tm.timer:
   if(destaque.val!=resumo_aplicado)

@@ -10,19 +10,6 @@ substitutions:
   TAG_PAGE_WEATHER: nspanel.page.weather
   SECONDS_PER_DAY: 86400
 
-display:
-  - id: !extend disp1
-    on_touch:
-      then:
-        - lambda: |-
-            if (touch_event) return;                            // Ignore the touch, so only the release will be used
-            if (page_id == get_page_id("home") and              // Page `home`
-                (component_id == hmi::home::WEATHER.id or       // Outdoor temperature
-                component_id == hmi::home::OUTDOOR_TEMP.id)) {  // Weather picture
-              goto_page->execute(get_page_id("weather01"));
-              return;
-            }
-
 globals:
   - id: weather_icon
     type: uint8_t

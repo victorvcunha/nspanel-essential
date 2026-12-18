@@ -103,10 +103,6 @@ packages:
     files:
       - nspanel_esphome.yaml # Basic package
       # Optional advanced and add-on configurations
-      # - esphome/nspanel_esphome_addon_climate_cool.yaml
-      # - esphome/nspanel_esphome_addon_climate_heat.yaml
-      # - esphome/nspanel_esphome_addon_climate_dual.yaml
-      # - esphome/nspanel_esphome_addon_cover.yaml
       # - esphome/nspanel_esphome_addon_display_light.yaml  # Show the display as a light in Home Assistant
 ```
 
@@ -1099,9 +1095,8 @@ Notes:
 > This changes how the relays behave, but not how they are wired.
 > Please make sure the wiring is right for your installation, and have it done by a qualified electrician where required.
 >
-> Do not use this with the [cover add-on](addon_cover.md) or any other use of the relays that needs both of them off at the same time:
-> the cover add-on stops the motor by turning both relays off, and with this customization, turning one relay off turns the other one on,
-> so the motor could keep running.
+> Do not use this with any use of the relays that needs both of them off at the same time (such as a cover motor):
+> with this customization, turning one relay off turns the other one on, so the motor could keep running.
 
 ### Restart with 15s button press
 

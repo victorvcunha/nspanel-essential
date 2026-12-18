@@ -4566,7 +4566,7 @@ script:
             } else {
               id(units_separator) = txt;
             }  // if (txt == "space")
-            disp1->set_component_text("home.units_sep", id(units_separator).c_str());
+            disp1->set_component_text("boot.units_sep", id(units_separator).c_str());
             localization_units_separator_update->execute();
             return;
           }
@@ -4575,7 +4575,7 @@ script:
     then:
       - lambda: |-
           // Restored units separator, so values are formatted correctly before Home Assistant connects
-          disp1->set_component_text("home.units_sep", id(units_separator).c_str());
+          disp1->set_component_text("boot.units_sep", id(units_separator).c_str());
 
   - id: !extend dump_config
     then:

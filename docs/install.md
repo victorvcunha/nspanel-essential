@@ -142,10 +142,6 @@ Follow these steps to add a new device in the ESPHome Dashboard:
        files:
          - nspanel_esphome.yaml # Basic package
          # Optional advanced and add-on configurations
-         # - esphome/nspanel_esphome_addon_climate_cool.yaml
-         # - esphome/nspanel_esphome_addon_climate_heat.yaml
-         # - esphome/nspanel_esphome_addon_climate_dual.yaml
-         # - esphome/nspanel_esphome_addon_cover.yaml
          # - esphome/nspanel_esphome_addon_display_light.yaml  # Show the display as a light in Home Assistant
    ```
 

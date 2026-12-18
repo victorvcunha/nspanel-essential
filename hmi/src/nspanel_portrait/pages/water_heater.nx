@@ -106,7 +106,7 @@ on decrease_temp.down:
     sys0=temp_number0.val
     sys1=temp_step.val
     call format_tenths
-    target.txt=home.tenths_txt.txt+temp_unit.txt
+    target.txt=boot.tenths_txt.txt+temp_unit.txt
   }
 
 on decrease_temp.up:
@@ -121,7 +121,7 @@ on increase_temp.down:
     sys0=temp_number0.val
     sys1=temp_step.val
     call format_tenths
-    target.txt=home.tenths_txt.txt+temp_unit.txt
+    target.txt=boot.tenths_txt.txt+temp_unit.txt
   }
 
 on increase_temp.up:
@@ -208,7 +208,7 @@ on slider.up:
   sys0=temp_number0.val
   sys1=temp_step.val
   call format_tenths
-  target.txt=home.tenths_txt.txt+temp_unit.txt
+  target.txt=boot.tenths_txt.txt+temp_unit.txt
   timer0.en=1
 
 on slider.slide:
@@ -217,7 +217,7 @@ on slider.slide:
   sys0=temp_number0.val
   sys1=temp_step.val
   call format_tenths
-  target.txt=home.tenths_txt.txt+temp_unit.txt
+  target.txt=boot.tenths_txt.txt+temp_unit.txt
 
 on timer0.timer:
   timer0.en=0

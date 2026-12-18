@@ -41,26 +41,6 @@ button:
             id: wakeup
             reset_timer: true
 
-# Add custom presets to your climate (heat in this example)
-climate:
-  - id: !extend thermostat_embedded
-    heat_deadband: 0.3
-    heat_overrun: 0.0
-    default_preset: "Home"
-    preset:
-      - name: "Off"
-        default_target_temperature_low: ${temp_min} ${temp_units}
-        mode: "off"
-      - name: Home
-        default_target_temperature_low: 21 ${temp_units}
-        mode: "heat"
-      - name: Away
-        default_target_temperature_low: 16.5 ${temp_units}
-        mode: "heat"
-      - name: Sleep
-        default_target_temperature_low: 17.5 ${temp_units}
-        mode: "heat"
-
 esphome:
   # change OTA password, remove after flashing
   on_boot:
@@ -185,31 +165,6 @@ time:
         seconds: 0
         then:
           - switch.turn_off: relay_1
-      # Scheduled climate
-      - hours: 7
-        minutes: 0
-        seconds: 0
-        then:
-          - climate.control:
-              id: thermostat_embedded
-              mode: auto
-              target_temperature: 22°C
-      - hours: 19
-        minutes: 0
-        seconds: 0
-        then:
-          - climate.control:
-              id: thermostat_embedded
-              mode: auto
-              target_temperature: 20°C
-      - hours: 23
-        minutes: 0
-        seconds: 0
-        then:
-          - climate.control:
-              id: thermostat_embedded
-              mode: auto
-              target_temperature: 18°C
 
 web_server:
   # Custom web server credentials

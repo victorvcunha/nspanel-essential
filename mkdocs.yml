@@ -118,7 +118,6 @@ nav:
       - Upload TFT: addon_upload_tft.md
       - Bluetooth proxy: addon_bluetooth_proxy.md
       - Climate: addon_climate.md
-      - Cover: addon_cover.md
       - Display light: addon_display_light.md
       - ESPectre: addon_espectre.md
   - Guides:

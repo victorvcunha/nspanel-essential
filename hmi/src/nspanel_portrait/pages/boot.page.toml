@@ -476,3 +476,51 @@ x = 18
 y = 250
 w = 288
 h = 26
+
+# NSPanel Essential: global variables, formerly on the home page
+[[component]]
+name = "time"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 12
+
+[[component]]
+name = "date"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 25
+
+[[component]]
+name = "units_sep"
+type = "variable"
+vscope = 1
+sta = 1
+txt = " "
+txt_maxl = 5
+
+[[component]]
+name = "dec_sep"
+type = "variable"
+vscope = 1
+sta = 1
+txt = "."
+txt_maxl = 1
+
+[[component]]
+name = "tenths_txt"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+
+[[component]]
+name = "tenths_tmp"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 6

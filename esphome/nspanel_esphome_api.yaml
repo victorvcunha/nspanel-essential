@@ -230,12 +230,10 @@ api:
             ESP_LOGV("${TAG_API}", "Processing component ID: '%s'", id.c_str());
             ESP_LOGV("${TAG_API}", "  page: '%s'", page.c_str());
 
-            const bool is_chip_target = (page == "chips");
-            const bool target_is_home_page = (page == "home");
-            const bool target_is_current_page = (page == current_page->state) || is_chip_target;
+            const bool target_is_current_page = (page == current_page->state);
 
-            // Only process if home page (global) OR current page
-            if (!target_is_home_page && !target_is_current_page) {
+            // Only process the current page
+            if (!target_is_current_page) {
               ESP_LOGV("${TAG_API}", "Skipping: Not current page");
               return;
             }
@@ -260,7 +258,7 @@ api:
               icon.c_str(),
               icon_color.size() == 3 ? rgbTo565(icon_color) : -1,
               visible,
-              target_is_home_page,
+              false,  // target_is_home_page: there is no global page
               target_is_current_page
             );
 
@@ -323,12 +321,11 @@ script:
             // An unknown page name would resolve to UINT8_MAX, which is not a valid
             // page and would break the back button, so fall back to the home page.
             if (!back_page.empty()) {
-              uint8_t back_page_id = get_page_id(back_page.c_str());
+              // "home" is the main page (`home_page`)
+              uint8_t back_page_id = (back_page == "home") ? home_page_id : get_page_id(back_page.c_str());
               if (back_page_id == UINT8_MAX) {
                 ESP_LOGW("${TAG_API}", "Unknown back_page '%s', falling back to home", back_page.c_str());
                 back_page_id = home_page_id;
-              } else if (back_page_id == get_page_id("home")) {
-                back_page_id = home_page_id;  // The selected home page, such as the simple one (#339)
               }  // if (back_page_id)
               disp1->send_command_printf("back_page_id=%" PRIu8, back_page_id);
             }
@@ -355,7 +352,6 @@ script:
           ESP_LOGV("${TAG_API}", "  component: '%s'", component.c_str());
           ESP_LOGV("${TAG_API}", "  color:     %" PRIu16, color);
           if (page == "mem") return;
-          if (page == "chips") return;
           if (page.empty()) {
             disp1->set_component_font_color(component.c_str(), color);
             return;
@@ -438,7 +434,6 @@ script:
     then:
       # Extended by:
       # - hw_buttons
-      # - page_home
       # - page_qrcode
       # - page_screensaver
       # - version
@@ -522,17 +517,7 @@ script:
                                                                               extractNextionComponent(component, page);
           const std::string component_page = nextion_component.page;
           const char* target_id = nextion_component.component_id;
-          const bool target_is_home_page = (component_page == "home");
           const bool is_current_page = (component_page == current_page->state);
-
-          // Nextion does not retain vis across page loads, so home page
-          // visibility is mirrored into the vis_home bitmask, which the page's
-          // Preinitialize event walks on entry. Companion components (*_icon)
-          // follow their parent and have no bit of their own, so home_vis_set()
-          // simply finds no match for them.
-          if (target_is_home_page) {
-            home_vis_set(target_id, visible);
-          }
 
           // Apply the vis command only when the target page is currently visible
           if (page.empty() || is_current_page) {
@@ -540,8 +525,7 @@ script:
             return;
           }
 
-          if (!target_is_home_page)
-            ESP_LOGW("${TAG_API}", "Not the current page (%s vs %s)", page.c_str(), current_page->state.c_str());
+          ESP_LOGW("${TAG_API}", "Not the current page (%s vs %s)", page.c_str(), current_page->state.c_str());
 
   - id: action_icon
     mode: queued
@@ -556,7 +540,6 @@ script:
       target_is_current_page: bool
     then:
       - lambda: |-
-          if (page == "chips") return;  // This is handled elsewhere
           if (page == "mem") return;    // This is handled elsewhere
 
           // Determine target ID format based on page context
@@ -583,10 +566,7 @@ script:
             disp1->set_component_font_color(target_id, static_cast<uint16_t>(icon_color));
           }
 
-          // Visibility is handled unconditionally: action_component_visibility
-          // writes the persistent vis_* variable for home page targets even when
-          // another page is showing, and applies the live vis command only when
-          // the target page is the current one.
+          // Visibility: applied by action_component_visibility when the target page is the current one
           action_component_visibility->execute(component.page, component.component_id, visible);
 
   - id: api_unavailable_feedback  # Something requiring Home Assistant was used while it is not connected
@@ -597,8 +577,6 @@ script:
       # - hw_wifi
       - lambda: |-
           ESP_LOGD("${TAG_API}", "Home Assistant unavailable feedback on page '%s'", page_names[current_page_id]);
-          // The home page shows the connection icon, which explains the refusal (see hw_wifi)
-          if (current_page_id == get_page_id("home")) return;
           // Leave any other page that cannot work without Home Assistant
           if (!is_page_offline_capable(current_page_id)) goto_page->execute(home_page_id);
 

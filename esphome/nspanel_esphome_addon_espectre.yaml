@@ -56,11 +56,6 @@ binary_sensor:
               - script.execute:
                   id: wakeup
                   reset_timer: true
-      # display or hide the motion sensor icon, also when the state becomes unknown, as when sensing is turned off
-      on_state_change:
-        - script.execute:
-            id: refresh_relays
-            relay_mask: 2
     calibrating:
       name: "Calibration Active"
 
@@ -170,20 +165,6 @@ script:
             lambda: return system_flags.tft_upload_active or system_flags.ota_in_progress;
           then:
             - script.execute: espectre_stop
-
-  # display/hide the motion sensor icon in chip relay_2
-  # chip_relay2 is repurposed to mirror the ESPectre motion sensor instead of relay 2's own state.
-  # The built-in relay 2 branch is excluded at build time (NSPANEL_EASY_ADDON_ESPECTRE), so this is the only writer of that chip.
-  - id: !extend refresh_relays
-    then:
-      - lambda: |-
-          if (system_flags.tft_upload_active) return;  // Skip refresh if TFT update is in progress
-          if (!(relay_mask & 2)) return;
-          // An unknown state, as when sensing is turned off, is no motion
-          const bool motion = espectre_motion->has_state() and espectre_motion->state;
-          if (chip_states[CHIP_IDX_RELAY2].visible == motion) return;
-          chip_states[CHIP_IDX_RELAY2].visible = motion;
-          chip_render(CHIP_IDX_RELAY2);
 
   # Sensing starts as soon as the component is set up, with the switch's saved state. With espectre_quiet_boot_log,
   # the runtime's status line (espectre.runtime, every few seconds) is held back until the boot completes, to keep the

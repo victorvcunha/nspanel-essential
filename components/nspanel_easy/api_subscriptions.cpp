@@ -11,7 +11,6 @@
 #include <cinttypes>
 #include <cstdio>
 #include <cstring>
-#include <ctime>  // For time and mktime, the calendar lead time
 
 #include <esp_attr.h>
 #include <esp_heap_caps.h>
@@ -23,12 +22,6 @@
 #include "esphome/core/log.h"
 #include "esphome/core/preferences.h"
 
-#ifdef NSPANEL_EASY_CHIPS
-#include "chips.h"
-#endif  // NSPANEL_EASY_CHIPS
-#ifdef NSPANEL_EASY_PAGE_HOME
-#include "page_home.h"
-#endif  // NSPANEL_EASY_PAGE_HOME
 #ifdef NSPANEL_EASY_HW_DISPLAY
 #include "hw_display.h"
 #endif  // NSPANEL_EASY_HW_DISPLAY
@@ -475,51 +468,6 @@ static uint16_t sub_find_target(const SubBinding *set, uint16_t count, const cha
  *
  * @param idx Binding index.
  */
-/// @brief Lead time of calendar chips, in seconds (see sub_set_calendar_lead()).
-static uint32_t sub_calendar_lead_s = 0;
-
-/// @brief Clock values before this epoch (2024-01-01) mean the clock is not set yet.
-static constexpr time_t SUB_CLOCK_VALID_EPOCH = 1704067200;
-
-/// @brief Time a calendar chip stays shown after the event start, until Home Assistant reports the event as on.
-static constexpr time_t SUB_CALENDAR_START_GRACE_S = 120;
-
-/**
- * @brief Whether a calendar chip is within its lead time before the next event.
- *
- * Home Assistant reports `start_time` in its local time, as "YYYY-MM-DD HH:MM:SS",
- * and the panel's clock and time zone come from Home Assistant, so both read the same.
- *
- * @param binding The calendar binding.
- * @param rt Its runtime state, with the start of the current or next event.
- * @return true from the lead time before the event starts until shortly after it starts
- *         (SUB_CALENDAR_START_GRACE_S), so the chip does not blink before the `on` state arrives.
- */
-static bool sub_calendar_upcoming(const SubBinding &binding, const SubRuntime &rt) {
-  if (sub_calendar_lead_s == 0 || strcmp(binding.page, "chips") != 0 || rt.start_time[0] == '\0') {
-    return false;
-  }
-  const time_t now = ::time(nullptr);
-  if (now < SUB_CLOCK_VALID_EPOCH) {
-    return false;  // The clock has not been synchronised yet
-  }
-
-  struct tm start_tm{};
-  if (sscanf(rt.start_time, "%d-%d-%d %d:%d:%d", &start_tm.tm_year, &start_tm.tm_mon, &start_tm.tm_mday,
-             &start_tm.tm_hour, &start_tm.tm_min, &start_tm.tm_sec) != 6) {
-    return false;  // No upcoming event ("None"), or an unexpected format
-  }
-  start_tm.tm_year -= 1900;
-  start_tm.tm_mon -= 1;
-  start_tm.tm_isdst = -1;  // Let the time zone decide on daylight saving time
-  const time_t start = mktime(&start_tm);
-  if (start == static_cast<time_t>(-1)) {
-    return false;
-  }
-
-  return now >= start - static_cast<time_t>(sub_calendar_lead_s) && now < start + SUB_CALENDAR_START_GRACE_S;
-}
-
 /**
  * @brief Classify a binding's current state.
  *
@@ -538,15 +486,7 @@ static SubEntityState sub_classify(const SubBinding &binding, const SubRuntime &
     effective = rt.action;
   }
 
-  const SubEntityState eval = evaluate_sub_state(domain, effective);
-
-  // A calendar chip is already shown during its lead time before the next event. The effective
-  // state follows, so renderers pick the active icon and colour as during the event.
-  if (domain == SUB_DOMAIN_CALENDAR && eval == SUB_STATE_OFF && sub_calendar_upcoming(binding, rt)) {
-    effective = "on";
-    return SUB_STATE_ON;
-  }
-  return eval;
+  return evaluate_sub_state(domain, effective);
 }
 
 static void sub_apply(uint16_t idx) {
@@ -571,12 +511,6 @@ SubRenderFn sub_resolve_renderer(const char *page) {
     SubRenderFn render;
   };
   static constexpr PageEntry PAGES[] = {
-#ifdef NSPANEL_EASY_CHIPS
-      {"chips", &chip_sub_render},
-#endif  // NSPANEL_EASY_CHIPS
-#ifdef NSPANEL_EASY_PAGE_HOME
-      {"home", &home_sub_render},
-#endif  // NSPANEL_EASY_PAGE_HOME
 #ifdef NSPANEL_EASY_HW_DISPLAY
       {"wakeup", &wakeup_sensor_render},
 #endif  // NSPANEL_EASY_HW_DISPLAY
@@ -602,31 +536,6 @@ SubRenderFn sub_resolve_renderer(const char *page) {
     }
   }
   return nullptr;
-}
-
-/**
- * @brief Reject targets that are driven locally rather than by Home Assistant.
- *
- * The relay and embedded-thermostat chips keep their own persisted appearance
- * and render without Home Assistant, so a subscription must never claim them.
- * Once those slots become user-assignable this becomes a check against whatever
- * currently owns the slot.
- *
- * @param page Target page.
- * @param component Target component.
- * @return true when the target may be bound.
- */
-static bool sub_target_allowed(const char *page, const char *component) {
-  if (strcmp(page, "chips") != 0) {
-    return true;
-  }
-  static constexpr const char *LOCAL_CHIPS[] = {"chip_relay1", "chip_relay2", "chip_climate"};
-  for (const char *reserved : LOCAL_CHIPS) {
-    if (strcmp(component, reserved) == 0) {
-      return false;
-    }
-  }
-  return true;
 }
 
 uint16_t sub_load() {
@@ -728,7 +637,6 @@ static constexpr uint16_t SUB_CHAIN_END = UINT16_MAX;
 enum class SubKind : uint8_t {
   STATE,        ///< The state, or the binding's own attribute
   HVAC_ACTION,  ///< The hvac_action attribute of a climate
-  CAL_START,    ///< The start_time attribute of a calendar chip
 };
 
 /**
@@ -747,9 +655,6 @@ static bool sub_needs(const SubBinding &binding, SubKind kind) {
   } else if (kind == SubKind::HVAC_ACTION) {
     // Climate visibility follows hvac_action when available
     return binding.domain == SUB_DOMAIN_CLIMATE && binding.attribute[0] == '\0';
-  } else if (kind == SubKind::CAL_START) {
-    // A calendar chip can be shown before its next event (only chips use it)
-    return binding.domain == SUB_DOMAIN_CALENDAR && binding.attribute[0] == '\0' && strcmp(binding.page, "chips") == 0;
   }  // if (kind)
   return false;
 }
@@ -781,9 +686,6 @@ static char *sub_kind_field(SubRuntime &rt, SubKind kind, size_t &size) {
   if (kind == SubKind::HVAC_ACTION) {
     size = sizeof(rt.action);
     return rt.action;
-  } else if (kind == SubKind::CAL_START) {
-    size = sizeof(rt.start_time);
-    return rt.start_time;
   }  // if (kind)
   size = sizeof(rt.state);
   return rt.state;
@@ -792,7 +694,7 @@ static char *sub_kind_field(SubRuntime &rt, SubKind kind, size_t &size) {
 /**
  * @brief Subscribe once to each entity (and attribute) a kind of subscription needs, for all its bindings.
  *
- * Bindings that show the same entity (e.g. on a button page, a chip and the home page) share one subscription:
+ * Bindings that show the same entity (e.g. on a button page and the summary) share one subscription:
  * the panel asks Home Assistant once, which then sends each update once, and the update is delivered to every
  * binding in the chain. Without this, Home Assistant would track the entity once per binding and send each
  * update as many times, and each copy would reach every one of those bindings.
@@ -836,8 +738,6 @@ static uint16_t sub_subscribe_kind(SubKind kind, uint16_t *next) {
     const char *attribute = nullptr;
     if (kind == SubKind::HVAC_ACTION) {
       attribute = SUB_HVAC_ACTION;
-    } else if (kind == SubKind::CAL_START) {
-      attribute = SUB_CALENDAR_START;
     } else if (binding.attribute[0] != '\0') {
       attribute = binding.attribute;
     }  // if (kind)
@@ -895,11 +795,10 @@ void sub_subscribe_all() {
   }  // if (no memory)
   const uint16_t states = sub_subscribe_kind(SubKind::STATE, next);
   const uint16_t actions = sub_subscribe_kind(SubKind::HVAC_ACTION, next);
-  const uint16_t starts = sub_subscribe_kind(SubKind::CAL_START, next);
   free(next);
 
   ESP_LOGI(TAG, "%" PRIu16 " binding(s) subscribed with %" PRIu16 " subscription(s) | heap cost=%d B", sub_count,
-           static_cast<uint16_t>(states + actions + starts),
+           static_cast<uint16_t>(states + actions),
            static_cast<int>(heap_before - heap_caps_get_free_size(MALLOC_CAP_INTERNAL)));
 #else   // USE_API_HOMEASSISTANT_STATES
   ESP_LOGE(TAG, "api: homeassistant_states is not enabled; no subscription is possible");
@@ -926,11 +825,6 @@ void sub_push_binding(const char *push_id, const char *page, const char *compone
       ESP_LOGW(TAG, "%s.%s: icon '%s' is not known", page, component, icon_name);
     }
   }  // if (icon by name)
-
-  if (!sub_target_allowed(page, component)) {
-    ESP_LOGW(TAG, "%s.%s is driven locally and cannot be bound", page, component);
-    return;
-  }
 
   // Overlapping blueprint runs (e.g. a configuration change while another run
   // is still pushing) interleave their calls. Only the newest push is staged:
@@ -1667,29 +1561,6 @@ void sub_render_page(const char *page) {
     if (strcmp(sub_bindings[idx].page, page) == 0) {
       sub_apply(idx);
     }  // if (binding on the page)
-  }  // for each binding
-}
-
-void sub_set_calendar_lead(uint32_t minutes) {
-  const uint32_t lead_s = minutes * 60;
-  if (lead_s == sub_calendar_lead_s) {
-    return;
-  }
-  sub_calendar_lead_s = lead_s;
-  ESP_LOGD(TAG, "Calendar chips lead time: %" PRIu32 " min", minutes);
-  sub_calendar_recheck();
-}
-
-void sub_calendar_recheck() {
-  for (uint16_t idx = 0; idx < sub_count; ++idx) {
-    if (sub_bindings[idx].domain != SUB_DOMAIN_CALENDAR) {
-      continue;
-    }
-    // Rendered again only when the lead time changed the classification
-    const char *effective = nullptr;
-    if (sub_classify(sub_bindings[idx], sub_runtime[idx], effective) != sub_runtime[idx].last_state) {
-      sub_apply(idx);
-    }
   }  // for each binding
 }
 

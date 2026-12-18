@@ -422,8 +422,6 @@ script:
           ESP_LOGI("${TAG_UPLOAD_TFT}", "Free heap before: %" PRIu32 " bytes, largest block: %zu bytes",
                                         esp_get_free_heap_size(), heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
 
-          action_component_visibility->execute("home", "bt_icon", false);  // Hide Bluetooth icon on page "home"
-
           // Once more right before the teardown, in case Home Assistant reconnected during the last wait
           upload_tft_quiesce_bluetooth->execute();
           // Disable BLE stack

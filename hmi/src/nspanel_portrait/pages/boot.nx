@@ -116,18 +116,6 @@ on tm_status.timer:
   va1.txt+=", recmod "
   covx recmod,va0.txt,0,0
   va1.txt+=va0.txt
-  // Home page items shown: the bits set in vis_home
-  sys0=vis_home
-  sys1=0
-  while(sys0>0)
-  {
-    sys2=sys0&1
-    sys1+=sys2
-    sys0=sys0>>1
-  }
-  va1.txt+="\rHome "
-  covx sys1,va0.txt,0,0
-  va1.txt+=va0.txt
   // Button and entity pages in use
   sys1=0
   if(is_buttonpage01!=0)
@@ -146,23 +134,11 @@ on tm_status.timer:
   {
     sys1++
   }
-  va1.txt+=", buttons "
+  va1.txt+="\rButtons "
   covx sys1,va0.txt,0,0
   va1.txt+=va0.txt
   sys1=0
   if(is_entitypage01!=0)
-  {
-    sys1++
-  }
-  if(is_entitypage02!=0)
-  {
-    sys1++
-  }
-  if(is_entitypage03!=0)
-  {
-    sys1++
-  }
-  if(is_entitypage04!=0)
   {
     sys1++
   }

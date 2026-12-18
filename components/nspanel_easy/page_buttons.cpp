@@ -632,12 +632,8 @@ void buttons_loop() {
     page.dirty = false;
     if (page.configured) {
       if (!page.label.empty()) {
-        // Otherwise the page's default stays. With the chips, the title is the one under them.
-#if NSPANEL_EASY_CHIPS_PAGE_BUTTONS
-        nextion_display->set_component_text("label_chips", page.label.c_str());
-#else
+        // Otherwise the page's default stays
         nextion_display->set_component_text("page_label", page.label.c_str());
-#endif  // NSPANEL_EASY_CHIPS_PAGE_BUTTONS
       }
       nextion_display->set_component_value("confirm", page.confirm);
     }  // if (page.configured)

@@ -162,8 +162,7 @@ These are covered in the page of the feature they belong to:
 | `GPIO_*` | [GPIO Pin Configuration](pins_customization.md#-available-gpio-keys) |
 | `include_action_wake_up` | [API: Wake Up Action](api.md#wake-up-action-wake_up) |
 | `bluetooth_proxy_active_scan` | [Add-on: Bluetooth Proxy](addon_bluetooth_proxy.md#settings) |
-| Climate add-on, including the backup mode | [Add-on: Climate](addon_climate.md#configuration) |
-| `cover_device_class`, `interlock_wait_time` | [Add-on: Cover](addon_cover.md#substitutions) |
+| Climate add-on (PID) | [Add-on: Climate](addon_climate.md#configuration) |
 | `espectre_*` | [Add-on: ESPectre](addon_espectre.md#configuration) |
 | TFT upload add-on, including `include_action_upload_tft` and `include_button_scan_baud_rate` | [Add-on: Upload TFT](addon_upload_tft.md#configuration) |
 <!-- markdownlint-enable MD013 -->

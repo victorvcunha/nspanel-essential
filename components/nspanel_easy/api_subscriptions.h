@@ -101,12 +101,6 @@ static_assert(NSPANEL_EASY_SUB_ENTITY_LEN <= 255, "api_subscribe_entity_len must
 ///        SubBinding::attribute which is subscribed instead of the state.
 static constexpr const char SUB_HVAC_ACTION[] = "hvac_action";
 
-/// @brief Attribute of a calendar entity with the start of its current or next event.
-static constexpr const char SUB_CALENDAR_START[] = "start_time";
-
-/// @brief Length of a calendar start time ("YYYY-MM-DD HH:MM:SS") with its terminator.
-static constexpr uint8_t SUB_CALENDAR_START_LEN = 20;
-
 /// @brief Consecutive unverified commits tolerated before refusing to commit again.
 static constexpr uint8_t SUB_MAX_UNVERIFIED_COMMITS = 3;
 
@@ -155,7 +149,7 @@ enum SubDomain : uint8_t {
   SUB_DOMAIN_LOCK,          ///< lock
   SUB_DOMAIN_WATER_HEATER,  ///< water_heater
   SUB_DOMAIN_VALUE,         ///< input_number, number, sensor; any usable non-false value is active
-  SUB_DOMAIN_CALENDAR,      ///< calendar; also subscribes to the start_time attribute, for the chip lead time
+  SUB_DOMAIN_CALENDAR,      ///< calendar
 };
 
 /// @brief Icon and colour for a component in a given state.
@@ -174,8 +168,8 @@ struct SubAppearance {
  */
 struct SubBinding {
   char entity[SUB_ENTITY_LEN];              ///< entity_id; empty means the slot is unused
-  char page[SUB_PAGE_LEN];                  ///< Target page, e.g. "chips"
-  char component[SUB_COMPONENT_LEN];        ///< Target component, e.g. "chip01"
+  char page[SUB_PAGE_LEN];                  ///< Target page, e.g. "buttonpage01"
+  char component[SUB_COMPONENT_LEN];        ///< Target component, e.g. "button01"
   char device_class[SUB_DEVICE_CLASS_LEN];  ///< HA device_class, empty when unset
   char attribute[SUB_ATTR_LEN];             ///< Attribute to read instead of the state; empty to use the state
   uint8_t domain;                           ///< SubDomain, derived from entity at bind time
@@ -207,7 +201,6 @@ struct SubPackChunk {
 struct SubRuntime {
   char state[SUB_STATE_LEN];                ///< Last raw state string
   char action[SUB_STATE_LEN];               ///< Last hvac_action value; climate bindings only
-  char start_time[SUB_CALENDAR_START_LEN];  ///< Start of the current or next event; calendar bindings only
   char icon_on[4];                          ///< Blueprint-supplied icon for the active state
   char icon_off[4];                         ///< Blueprint-supplied icon for the inactive state
   uint16_t color_on;                        ///< Blueprint-supplied colour for the active state
@@ -215,7 +208,7 @@ struct SubRuntime {
   SubEntityState last_state;                ///< Classification of the effective state
   bool has_appearance;                      ///< Blueprint has pushed appearance in this session
   uint16_t received;                        ///< Updates received in the current statistics window (see sub_log_stats())
-  uint16_t next[3];                         ///< Next binding sharing each subscription (see sub_subscribe_all())
+  uint16_t next[2];                         ///< Next binding sharing each subscription (see sub_subscribe_all())
 };
 
 /**
@@ -227,8 +220,7 @@ struct SubRuntime {
  *
  * @param binding The binding being rendered.
  * @param rt Runtime state, including blueprint-supplied appearance.
- * @param state Effective state string; hvac_action for climate when usable, and "on" for a calendar
- *              chip within its lead time.
+ * @param state Effective state string; hvac_action for climate when usable.
  * @param visible Whether the component should be shown.
  */
 using SubRenderFn = void (*)(const SubBinding &binding, const SubRuntime &rt, const char *state, bool visible);
@@ -411,8 +403,7 @@ inline SubEntityState evaluate_sub_state(SubDomain domain, const char *state) {
     }  // case SUB_DOMAIN_VALUE
 
     case SUB_DOMAIN_CALENDAR: {
-      // A calendar is on while one of its events is ongoing. The lead time before
-      // an event is applied on top of this classification (see sub_calendar_recheck()).
+      // A calendar is on while one of its events is ongoing.
       if (strcmp(state, "on") == 0) {
         return SUB_STATE_ON;
       }
@@ -498,8 +489,7 @@ static constexpr size_t COVER_ICONS_FALLBACK = (sizeof(COVER_ICONS) / sizeof(COV
  *
  * @param domain Domain of the bound entity.
  * @param device_class HA device_class, or an empty string when unset. Cover only.
- * @param state Effective state string; hvac_action for climate when usable, and "on" for a calendar
- *              chip within its lead time.
+ * @param state Effective state string; hvac_action for climate when usable.
  * @param color_on Fallback colour for active states.
  * @param color_off Fallback colour for inactive states.
  * @return Icon codepoint and RGB565 colour.
@@ -689,8 +679,7 @@ static constexpr uint8_t SUB_ICON_KEY_LEN = 48;
  * when the Blueprint pushed no icon (no override, no `icon` attribute).
  *
  * @param binding The binding.
- * @param state Effective state string; hvac_action for climate when usable, and "on" for a calendar
- *              chip within its lead time.
+ * @param state Effective state string; hvac_action for climate when usable.
  * @param color_on Colour for active states.
  * @param color_off Colour for inactive states.
  * @return Icon codepoint and RGB565 colour; a null icon when nothing matches.
@@ -893,25 +882,6 @@ void sub_render_all();
  * @param page Target page of the bindings, e.g. "climate".
  */
 void sub_render_page(const char *page);
-
-/**
- * @brief Set how long before a calendar event its chips are shown.
- *
- * Applies to calendar bindings on the chips page only: from the lead time before
- * the next event starts, they classify as active, as during the event itself.
- * Re-checks the calendar bindings when the value changes.
- *
- * @param minutes Lead time in minutes; 0 shows a chip only during the event.
- */
-void sub_set_calendar_lead(uint32_t minutes);
-
-/**
- * @brief Re-check the calendar bindings against the clock.
- *
- * A chip's lead time starts without any state change, so this runs every minute.
- * Only bindings whose classification changed are rendered again.
- */
-void sub_calendar_recheck();
 
 /// @brief Bindings named in the statistics log line, by updates received.
 static constexpr uint8_t SUB_STATS_TOP = 5;

@@ -18,17 +18,6 @@ on screensaver.load:
     text.txt="NSPanel Easy"
     dim=15
   }
-  // restore chips
-  for(sys0=6;sys0<=15;sys0++)
-  {
-    b[sys0].bco=screensaver.bco
-    b[sys0].font=chip_font
-  }
-  if(chips_screensaver==1)
-  {
-    sys0=6  // id of chip_relay1 on this page
-    call chips_copy_home
-  }
   sendme
 
 on screensaver.up:
@@ -144,36 +133,6 @@ on apply_settings.timer:
   {
     time_meridiem.pco=screensaver_pco
   }
-
-on chip_relay1.up:
-  page wakeup_page_id
-
-on chip_relay2.up:
-  page wakeup_page_id
-
-on chip_climate.up:
-  page wakeup_page_id
-
-on chip01.up:
-  page wakeup_page_id
-
-on chip02.up:
-  page wakeup_page_id
-
-on chip03.up:
-  page wakeup_page_id
-
-on chip04.up:
-  page wakeup_page_id
-
-on chip05.up:
-  page wakeup_page_id
-
-on chip06.up:
-  page wakeup_page_id
-
-on chip07.up:
-  page wakeup_page_id
 
 on boot_wait.timer:
   // Runs only after power on, until ESPHome connects (esphome=1) and takes over.

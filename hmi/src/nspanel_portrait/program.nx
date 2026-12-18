@@ -5,11 +5,9 @@ int sys0=0,sys1=0,sys2=0,sys3=0
 int swipex=0,swipey=0,swipex2=0,swipey2=0,swipec=0,swipec2=0,swipedx=100,swipedy=100
 int climate_embedded=0
 int light_features_mask=0
-// page home visibility bitmask - see home Preinitialize Event for the bit assignment
-int vis_home=0
 int is_buttonpage01=0, is_buttonpage02=0, is_buttonpage03=0, is_buttonpage04=0
-int is_entitypage01=0, is_entitypage02=0, is_entitypage03=0, is_entitypage04=0
-int home_page_id=1, back_page_id=1, wakeup_page_id=1
+int is_entitypage01=0
+int home_page_id=4, back_page_id=4, wakeup_page_id=4  // buttonpage01, until ESPHome sends the main page
 int resumo_origem=0  // página de onde o resumo foi aberto
 int resumo_aplicado=-1  // último destaque desenhado nos cards do resumo
 int pic_background_main=0 // Background picture to be used on pages by default
@@ -20,10 +18,6 @@ int color_pco_navigation=33808  // Foreground font color for navigation componen
 int color_pco_unsupported=6339  // Foreground font color for unsupported or unavailable components
 int color_pco_highlight=31  // Foreground font color for highlighted or pending-action components
 int button_back_font=8
-int chip_font=7
-int chips_screensaver=1
-int chips_buttons=0
-int chips_alarm=0
 // Boot flag
 int display_ack=0
 int esphome=0 // 0 = ESPHome did not connect to the display since it started, 1 = connected

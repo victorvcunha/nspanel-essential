@@ -7,19 +7,19 @@
 #####################################################################################################
 ##### PI/PWM control for slow systems such as underfloor heating, replacing the two-point       #####
 ##### control of the dual add-on.                                                               #####
-##### - thermostat_embedded keeps holding setpoints and mode for display, chip and Blueprint,   #####
+##### - thermostat_embedded keeps holding setpoints and mode for display and Blueprint,         #####
 #####   but only switches the dummy relay 0.                                                    #####
 ##### - Two internal PID controllers do the actual control: target_temperature_low -> heat,     #####
 #####   target_temperature_high -> cool. The mode (off/heat/cool/heat_cool) is copied as well.  #####
 ##### - The relays are modulated by the PWM cycle of the PID base.                             #####
 #####################################################################################################
-##### ATTENTION: Do NOT combine with climate_heat, climate_cool, climate_dual,                  #####
-##### climate_pid_single or climate_backup. The climate base is included by this file.          #####
+##### ATTENTION: Do NOT combine with climate_pid_single. The climate base is included by this   #####
+##### file.                                                                                      #####
 #####################################################################################################
 ---
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_ADDON_CLIMATE_DUAL  # Dual setpoint UI on the display, as with the dual add-on
+    - -D NSPANEL_EASY_ADDON_CLIMATE_DUAL  # Dual setpoint UI on the display
 
 climate:
   # Thermostat facade: holds setpoints and mode, deadband/overrun only drive the activity display
@@ -139,18 +139,18 @@ script:
           static nspanel_easy::PidPwmChannel last_channel = nspanel_easy::PID_PWM_CHANNEL_NONE;
           if (channel != last_channel) {
             last_channel = channel;
-            if (id(is_embedded_thermostat)) update_climate_chip->execute();
+            if (id(is_embedded_thermostat)) update_climate_icon->execute();
           }
 
   ###################################################################################################
-  ##### Display: replaces the action source of the climate chip. The base takes the action from #####
+  ##### Display: replaces the action source of the climate icon. The base takes the action from #####
   ##### the thermostat facade, whose hysteresis does not drive the relays here. Here it comes    #####
-  ##### from the channel of the current PWM cycle instead; the base's render_climate_chip draws #####
-  ##### the chip and the climate page icon.                                                     #####
+  ##### from the channel of the current PWM cycle instead; the base's render_climate_icon draws #####
+  ##### the climate page icon.                                                                  #####
   ###################################################################################################
-  - id: !remove update_climate_chip
+  - id: !remove update_climate_icon
 
-  - id: update_climate_chip
+  - id: update_climate_icon
     mode: single
     then:
       - lambda: |-
@@ -166,7 +166,7 @@ script:
               action = nspanel_easy::CLIMATE_ACTION_IDLE;
             }
           }
-          render_climate_chip->execute(action, mode);
+          render_climate_icon->execute(action, mode);
 
 number:
 interval:

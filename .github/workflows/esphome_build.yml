@@ -84,7 +84,6 @@ jobs:
             nspanel_esphome*.yaml
             esphome/nspanel_esphome*.yaml
             prebuilt/nspanel_esphome*.yaml
-            prebuilt/wall_display*.yaml
             .github/workflows/esphome_build.yml
             .github/requirements.txt
             .github/requirements-esp-idf-size.txt

@@ -1,9 +1,4 @@
 on buttonpage03.load:
-  // Redirect to home if API is not connected
-  if(api==0)
-  {
-    page home_page_id
-  }
   // Build page index dots based on active pages
   page_index.txt=""
   if(is_buttonpage01>0)
@@ -20,20 +15,9 @@ on buttonpage03.load:
     page_index.txt+="○"
   }
   button_back.font=button_back_font
-  // Chips, at the same position as on the home page (shown when chips_buttons is set)
-  for(sys0=51;sys0<=60;sys0++)
-  {
-    b[sys0].font=chip_font
-    b[sys0].txt=""
-  }
-  // Visual Guition: sem título, sem chips e sem o X
+  // Visual Guition: sem título e sem o X
   vis page_label,0
-  vis label_chips,0
   vis button_back,0
-  for(sys0=51;sys0<=60;sys0++)
-  {
-    vis sys0,0
-  }
   // Set up button slots from bitmask
   for(sys0=0;sys0<8;sys0++)
   {
@@ -72,10 +56,6 @@ on swipe.down:
   swipestore.en=1 // Start swipestore timer
 
 on swipe.up:
-  if(api==0)
-  {
-    page home_page_id
-  }
   swipestore.en=0
   // Touch has ended, x
   if(tch0==0)

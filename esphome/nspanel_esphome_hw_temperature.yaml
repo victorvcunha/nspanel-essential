@@ -28,12 +28,6 @@ esphome:
     - -D NSPANEL_EASY_HW_TEMPERATURE
     - -D NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT=${1 if TEMP_UNIT_IS_FAHRENHEIT else 0}
 
-globals:
-  - id: embedded_indoor_temp  # Is embedded sensor used for indoor temperature?
-    type: bool
-    restore_value: true
-    initial_value: 'true'
-
 number:
   - id: temperature_correction  # Temperature correction
     name: Temperature Correction
@@ -57,70 +51,10 @@ number:
             temp_nspanel->publish_state(temp_nspanel->get_raw_state());
 
 script:
-  - id: !extend action_component_val
-    then:
-      - lambda: |-
-          if (page != "mem") return;
-          if (component == "embedded_indoor_temperature") {
-            id(embedded_indoor_temp) = (val>0);
-          }
-
-  - id: !extend boot_nextion
-    then:
-      - lambda: |-
-          // Only when using subscriptions
-          #if defined(NSPANEL_EASY_PAGE_HOME) && defined(NSPANEL_EASY_SUBSCRIBE)
-          indoor_temp_fallback = []() { display_embedded_temp->execute(); };
-          #endif  // NSPANEL_EASY_PAGE_HOME && NSPANEL_EASY_SUBSCRIBE
-
-  - id: display_embedded_temp  # Show panel's temperature if selected, or API or Wi-Fi are out
-    mode: single
-    then:
-      - lambda: |-
-          if (system_flags.tft_upload_active) return;
-          #if defined(NSPANEL_EASY_PAGE_HOME) && defined(NSPANEL_EASY_SUBSCRIBE)
-          if (indoor_temp_bound && indoor_temp_valid) return;  // The subscription owns this component
-          #endif  // NSPANEL_EASY_PAGE_HOME && NSPANEL_EASY_SUBSCRIBE
-          if (!id(embedded_indoor_temp) and
-              api_server->is_connected_with_state_subscription() and
-              wifi_component->is_connected() and
-              current_page_id != ${PAGE_BOOT_ID})
-            return;
-          if (isnan(temp_nspanel->state)) {
-            disp1->set_component_text(hmi::home::INDR_TEMP.name, "");
-            return;
-          }
-
-          static char buffer[15];
-          #if NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT
-          // Fahrenheit with no decimal
-          snprintf(buffer, sizeof(buffer), "%.0f%s${temp_units}", celsius_to_fahrenheit(temp_nspanel->state),
-                                                                  id(units_separator).c_str());
-          #else
-          // Celsius with one decimal
-          snprintf(buffer, sizeof(buffer), "%.1f%s${temp_units}", temp_nspanel->state,
-                                                                  id(units_separator).c_str());
-          #endif
-
-          disp1->set_component_text(hmi::home::INDR_TEMP.name,
-                                    adjustDecimalSeparator(buffer, id(mui_decimal_separator)[0]).c_str());
-
   - id: !extend dump_config
     then:
       - lambda: |-
           ESP_LOGCONFIG("${TAG_HW_TEMPERATURE}", "Temperature unit: ${temp_units}");
-
-  - id: !extend localization_units_separator_update
-    then:
-      - script.execute: display_embedded_temp
-
-  - id: !extend resync_display
-    then:
-      - script.execute: display_embedded_temp
-
-  - id: !extend stop_all
-    then:
-      - lambda: display_embedded_temp->stop();
 
 interval:
   - interval: 1min  # Auto-calibration against a Home Assistant reference; one sample per minute
@@ -243,7 +177,4 @@ sensor:
             return x + temperature_correction->state;
           #endif
 
-    on_value:
-      then:
-        - script.execute: display_embedded_temp
 ...

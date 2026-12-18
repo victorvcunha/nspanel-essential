@@ -116,12 +116,6 @@ script:
   - id: !extend dump_config
     then:
       - lambda: |-
-          #ifdef NSPANEL_EASY_ADDON_CLIMATE_BACKUP
-            #error "The climate backup add-on cannot be combined with the PID add-ons: it follows the thermostat's actions, which do not drive the relays here."
-          #endif  // NSPANEL_EASY_ADDON_CLIMATE_BACKUP
-          #ifdef NSPANEL_EASY_ADDON_CLIMATE_ONOFF
-            #error "The PID add-ons cannot be combined with the climate heat, cool or dual add-ons: both would drive the thermostat and the relays."
-          #endif  // NSPANEL_EASY_ADDON_CLIMATE_ONOFF
           static_assert((${pid_min_time_limit}) > 0, "pid_min_time_limit must be above 0");
           static_assert((${pid_min_time_limit}) <= 900, "pid_min_time_limit must not exceed 900");
           static_assert((${pid_min_on_time}) >= (${pid_min_time_limit}) && (${pid_min_on_time}) <= 900,

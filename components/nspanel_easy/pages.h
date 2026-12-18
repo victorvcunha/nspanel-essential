@@ -22,12 +22,11 @@ namespace esphome::nspanel_easy {
  * such as settings, home, weather information, and more.
  */
 constexpr const char *const page_names[] = {
-    "boot",         "home",         "screensaver",  "alarm",        "button",    "buttonpage01", "buttonpage02",
-    "buttonpage03", "buttonpage04", "canvas",       "climate",      "confirm",   "cover",        "entitypage01",
-    "entitypage02", "entitypage03", "entitypage04", "fan",          "graph",     "keyb_num",     "light",
-    "media_player", "notification", "popup_select", "qrcode",       "select",    "settings",     "switch",
-    "timer",        "utilities",    "vacuum",       "water_heater", "weather01", "weather02",    "weather03",
-    "weather04",    "weather05",    "home_simple"};
+    "boot",     "screensaver", "alarm",        "button",       "buttonpage01", "buttonpage02", "buttonpage03",
+    "buttonpage04", "canvas",  "climate",      "confirm",      "cover",        "entitypage01", "fan",
+    "keyb_num", "light",       "media_player", "popup_select", "qrcode",       "select",       "settings",
+    "switch",   "timer",       "vacuum",       "water_heater", "weather01",    "weather02",    "weather03",
+    "weather04", "weather05"};
 
 constexpr size_t PAGE_COUNT = sizeof(page_names) / sizeof(page_names[0]);
 static_assert(PAGE_COUNT <= UINT8_MAX, "PAGE_COUNT exceeds uint8_t range");
@@ -128,16 +127,10 @@ static_assert(get_page_id("climate") != UINT8_MAX, "Missing required page: clima
 static_assert(get_page_id("confirm") != UINT8_MAX, "Missing required page: confirm");
 static_assert(get_page_id("cover") != UINT8_MAX, "Missing required page: cover");
 static_assert(get_page_id("entitypage01") != UINT8_MAX, "Missing required page: entitypage01");
-static_assert(get_page_id("entitypage02") != UINT8_MAX, "Missing required page: entitypage02");
-static_assert(get_page_id("entitypage03") != UINT8_MAX, "Missing required page: entitypage03");
-static_assert(get_page_id("entitypage04") != UINT8_MAX, "Missing required page: entitypage04");
 static_assert(get_page_id("fan") != UINT8_MAX, "Missing required page: fan");
-static_assert(get_page_id("graph") != UINT8_MAX, "Missing required page: graph");
-static_assert(get_page_id("home") != UINT8_MAX, "Missing required page: home");
 static_assert(get_page_id("keyb_num") != UINT8_MAX, "Missing required page: keyb_num");
 static_assert(get_page_id("light") != UINT8_MAX, "Missing required page: light");
 static_assert(get_page_id("media_player") != UINT8_MAX, "Missing required page: media_player");
-static_assert(get_page_id("notification") != UINT8_MAX, "Missing required page: notification");
 static_assert(get_page_id("popup_select") != UINT8_MAX, "Missing required page: popup_select");
 static_assert(get_page_id("qrcode") != UINT8_MAX, "Missing required page: qrcode");
 static_assert(get_page_id("screensaver") != UINT8_MAX, "Missing required page: screensaver");
@@ -145,7 +138,6 @@ static_assert(get_page_id("settings") != UINT8_MAX, "Missing required page: sett
 static_assert(get_page_id("select") != UINT8_MAX, "Missing required page: select");
 static_assert(get_page_id("switch") != UINT8_MAX, "Missing required page: switch");
 static_assert(get_page_id("timer") != UINT8_MAX, "Missing required page: timer");
-static_assert(get_page_id("utilities") != UINT8_MAX, "Missing required page: utilities");
 static_assert(get_page_id("water_heater") != UINT8_MAX, "Missing required page: water_heater");
 static_assert(get_page_id("weather01") != UINT8_MAX, "Missing required page: weather01");
 static_assert(get_page_id("weather02") != UINT8_MAX, "Missing required page: weather02");
@@ -170,8 +162,11 @@ constexpr bool is_page_offline_capable(uint8_t page_id, bool climate_embedded) {
       return climate_embedded;
     case get_page_id("boot"):
     case get_page_id("confirm"):
-    case get_page_id("home"):
-    case get_page_id("home_simple"):
+    case get_page_id("buttonpage01"):  // NSPanel Essential: the main pages, shown without Home Assistant
+    case get_page_id("buttonpage02"):
+    case get_page_id("buttonpage03"):
+    case get_page_id("buttonpage04"):
+    case get_page_id("entitypage01"):
     case get_page_id("qrcode"):
     case get_page_id("screensaver"):
     case get_page_id("settings"):

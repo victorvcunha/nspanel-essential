@@ -7,12 +7,11 @@ state and Blueprint inputs, and compares the resulting list: the subscriptions p
 page, component, attribute, icon, icon color and inverted flag), in order. Meant for refactorings that must not
 change what the panel subscribes to (issue #657): run it against the version before the change.
 
-The cases cover the weather, outdoor and indoor temperature inputs (empty, single entity or list, visible or
-not), the temperature calibration reference (empty, sensor, climate, the panel's own entities, with and without
-the embedded thermostat), the wake-up sensors (none, a single entity or a list with gaps), and the chips and
-custom buttons (missing, empty, invalid and valid entities, with and without icon and color).
-The button pages are checked separately, against fixed expectations: the entity's binding and the optional
-value, colour, State Indicator Entity and icon attribute bindings.
+The cases cover the temperature calibration reference (empty, sensor, climate, the panel's own entities, with
+and without the embedded thermostat) and the wake-up sensors (none, a single entity or a list with gaps).
+The button pages and the summary cards (entities page 01) are checked separately, against fixed expectations:
+the entity's binding and the optional value, colour, State Indicator Entity and icon attribute bindings, and the
+card's highlight (cardNN, cardNN:a) and tap (cardNN:d) bindings.
 
 Usage:
   test_api_subscriptions.py REFERENCE_BLUEPRINT [BLUEPRINT]
@@ -45,11 +44,6 @@ SEED = 657
 MAX_REPORTED_DIFFERENCES = 20
 
 # Values each kind of input takes in the cases
-ENTITY_SAMPLES = (None, "", "invalid", "sensor.a", "binary_sensor.door", "light.kitchen", "climate.living")
-ICON_SAMPLES = (None, "", "mdi:lightbulb", "mdi:not-an-icon")
-COLOR_SAMPLES = (None, [], [255, 0, 0], [1, 2])
-TEMP_ENTITY_SAMPLES = ("", "sensor.outdoor", ["sensor.outdoor"], [], "climate.living", ["climate.living"],
-                       WEATHER_ENTITY)
 CALIBRATION_SAMPLES = ("", "sensor.reference", ["sensor.reference"], [], "climate.reference",
                        ["climate.reference"], NSPANEL_TEMP, THERMOSTAT_EMBEDDED, "invalid")
 WAKE_UP_SAMPLES = (None, [], "", "binary_sensor.motion", ["binary_sensor.motion"],
@@ -82,7 +76,7 @@ def resolve(node, inputs):
 
 
 def load(path):
-    """Return the variables of the step, in order up to the result, and the global `home_page` variable."""
+    """Return the variables of the step, in order up to the result, and the global `home_page` variable (if any)."""
     with open(path, encoding="utf-8") as f:
         data = yaml.load(f, Loader=InputLoader)  # nosec B506 - SafeLoader subclass
     step = find(data.get("actions"), lambda d: d.get("alias") == STEP_ALIAS)
@@ -96,7 +90,7 @@ def load(path):
             continue
         variables.extend(found.items())
         if RESULT_NAME in found:
-            return variables, global_step["variables"]["home_page"]
+            return variables, global_step["variables"].get("home_page", {})
     sys.exit(f"ERROR: '{RESULT_NAME}' not found in '{STEP_ALIAS}' of {path}")
 
 
@@ -109,6 +103,7 @@ def run(hass, variables, home_page, case):
         "home_page": render(hass, resolve(home_page, case["inputs"]), {}),
         # Global variable; the button pages are checked by button_checks(), so the random cases leave them empty
         "buttons_pages": {"labels": {}, "buttons": case.get("buttons", [])},
+        "entities_pages": {"labels": {}, "entities": case.get("entities", [])},
     }
     for name, value in variables:
         context[name] = render(hass, resolve(value, case["inputs"]), context)
@@ -121,25 +116,10 @@ def cases():
     for _ in range(CASES):
         inputs = {
             "weather_entity": rng.choice(("", WEATHER_ENTITY, None)),
-            "outdoortemp": rng.choice(TEMP_ENTITY_SAMPLES),
-            "home_outdoor_temp_visible": rng.choice((True, False)),
-            "indoortemp": rng.choice(TEMP_ENTITY_SAMPLES),
-            "home_indoor_temp_visible": rng.choice((True, False)),
             "temp_calibration_reference": rng.choice(CALIBRATION_SAMPLES),
             "thermostat_use_temp_reference": rng.choice((True, False)),
             "wake_up_sensors": rng.choice(WAKE_UP_SAMPLES),
         }
-        for index in range(1, 8):
-            prefix = f"chip{index:02d}"
-            inputs[prefix] = rng.choice(ENTITY_SAMPLES)
-            inputs[prefix + "_inverted"] = rng.choice((True, False, None))
-            inputs[prefix + "_icon"] = rng.choice(ICON_SAMPLES)
-            inputs[prefix + "_icon_color"] = rng.choice(COLOR_SAMPLES)
-        for index in range(1, 8):
-            prefix = f"home_custom_button{index:02d}"
-            inputs[prefix] = rng.choice(ENTITY_SAMPLES)
-            inputs[prefix + "_icon"] = rng.choice(ICON_SAMPLES)
-            inputs[prefix + "_name"] = rng.choice((None, "", "Name"))
         db = {}
         if rng.random() < 0.7:
             db[WEATHER_ENTITY] = MockState(WEATHER_ENTITY, "sunny", {"temperature": 7})
@@ -159,10 +139,7 @@ def button(component, entity, **fields):
 def button_checks(hass, version):
     """Check the button page bindings of the tested version against fixed expectations; return the failures."""
     inputs = next(cases())["inputs"]
-    inputs.update({f"chip{index:02d}": None for index in range(1, 8)})
-    inputs.update({f"home_custom_button{index:02d}": None for index in range(1, 8)})
-    inputs.update({"weather_entity": "", "outdoortemp": "", "indoortemp": "", "wake_up_sensors": [],
-                   "temp_calibration_reference": ""})
+    inputs.update({"weather_entity": "", "wake_up_sensors": [], "temp_calibration_reference": ""})
     db = {
         "light.desk": MockState("light.desk", "on", {"icon": "mdi:lamp"}),
         "switch.fan": MockState("switch.fan", "off", {}),
@@ -191,6 +168,35 @@ def button_checks(hass, version):
     actual = [(item["entity"], item["component"], item.get("attribute")) for item in result
               if item.get("page") == "buttonpage01"]
     return [] if actual == expected else [f"button bindings: expected {expected}, got {actual}"]
+
+
+def card(number, entity, destaque="nenhum", toque=False):
+    """A summary card (entities page 01) as the `entities_pages` global variable holds it."""
+    return {"entity": entity, "name": "", "icon": "", "page": "entitypage01", "component": f"value{number:02d}",
+            "destaque": destaque, "toque": toque, "card": f"card{number:02d}"}
+
+
+def card_checks(hass, version):
+    """Check the summary card bindings of the tested version against fixed expectations; return the failures."""
+    inputs = next(cases())["inputs"]
+    inputs.update({"weather_entity": "", "wake_up_sensors": [], "temp_calibration_reference": ""})
+    entities = [
+        card(1, "light.desk", "ativo"),                    # highlight while active
+        card(2, "binary_sensor.door", "alerta", True),     # alert highlight, tap opens the details
+        card(3, "switch.fan", "nenhum", True),             # tap only
+        card(4, "sensor.a"),                               # nothing bound
+        card(5, "invalid", "ativo", True),                 # not an entity_id
+        {"entity": "light.desk", "page": "entitypage01", "component": "value06"},  # no card
+    ]
+    expected = [
+        ("light.desk", "card01"), ("binary_sensor.door", "card02:a"), ("binary_sensor.door", "card02:d"),
+        ("switch.fan", "card03:d"),
+    ]
+    result = run_safely(hass, version, {"inputs": inputs, "db": {}, "entities": entities})
+    if isinstance(result, str):
+        return [result]
+    actual = [(item["entity"], item["component"]) for item in result if item.get("page") == "entitypage01"]
+    return [] if actual == expected else [f"card bindings: expected {expected}, got {actual}"]
 
 
 def run_safely(hass, version, case):
@@ -227,7 +233,11 @@ def main():
     for failure in failures:
         print(f"FAIL {failure}")
     print(f"Button page bindings: {'FAIL' if failures else 'OK'}")
-    return 1 if differences or failures else 0
+    card_failures = card_checks(hass, candidate)
+    for failure in card_failures:
+        print(f"FAIL {failure}")
+    print(f"Summary card bindings: {'FAIL' if card_failures else 'OK'}")
+    return 1 if differences or failures or card_failures else 0
 
 
 if __name__ == "__main__":

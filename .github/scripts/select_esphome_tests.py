@@ -27,21 +27,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Regular tests, ordered by the LPT heuristic (longest build first).
 TESTS = [
-    {"name": "Customizations", "yaml-file": ".test/esphome_idf_climate_heat_customizations.yaml"},
-    {"name": "Climate Cool + Bluetooth Proxy", "yaml-file": ".test/esphome_idf_climate_cool_bluetooth_proxy.yaml"},
+    {"name": "Customizations", "yaml-file": ".test/esphome_idf_customizations.yaml"},
     {"name": "Bluetooth Proxy", "yaml-file": ".test/esphome_idf_bluetooth_proxy.yaml"},
     {"name": "ESPectre", "yaml-file": ".test/esphome_idf_espectre.yaml"},
     {"name": "BLE Tracker", "yaml-file": ".test/esphome_idf_ble_tracker.yaml"},
     {"name": "Basic (Arduino)", "yaml-file": ".test/esphome_ard_basic.yaml"},
     {"name": "Display as a Light", "yaml-file": ".test/esphome_idf_display_as_light.yaml"},
     {"name": "Basic (IDF)", "yaml-file": ".test/esphome_idf_basic.yaml"},
-    {"name": "Climate Cool", "yaml-file": ".test/esphome_idf_climate_cool.yaml"},
-    {"name": "Climate Heat + Backup", "yaml-file": ".test/esphome_idf_climate_heat_backup.yaml"},
-    {"name": "Climate Heat", "yaml-file": ".test/esphome_idf_climate_heat.yaml"},
-    {"name": "Climate Dual", "yaml-file": ".test/esphome_idf_climate_dual.yaml"},
     {"name": "Climate PID Single", "yaml-file": ".test/esphome_idf_climate_pid_single.yaml"},
     {"name": "Climate PID Dual", "yaml-file": ".test/esphome_idf_climate_pid_dual.yaml"},
-    {"name": "Cover", "yaml-file": ".test/esphome_idf_cover.yaml"},
     {"name": "Core", "yaml-file": ".test/esphome_idf_core.yaml"},
     {"name": "Standard", "yaml-file": ".test/esphome_idf_standard.yaml"},
 ]
@@ -49,7 +43,6 @@ TESTS = [
 # Pre-built firmware tests.
 PREBUILT_TESTS = [
     {"name": "NSPanel Easy", "yaml-file": "prebuilt/nspanel_esphome_prebuilt.yaml"},
-    {"name": "Wall Display", "yaml-file": "prebuilt/wall_display.yaml"},
 ]
 
 # Tests built and run by other workflows, not by this matrix (not warned as untested).

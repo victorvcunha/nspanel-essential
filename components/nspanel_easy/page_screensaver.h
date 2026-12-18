@@ -33,9 +33,9 @@ namespace hmi::screensaver {
 constexpr HMIComponent TEXT = {"text", 4};  ///< Time/clock label (word-wrap enabled, 1000 chars max)
 // Stacked time (font 12 on the US model): one component per line, each centered on its own.
 // Present in both TFTs with the same IDs; hidden on page load and shown by ESPHome when used.
-constexpr HMIComponent TIME_HOUR = {"time_hour", 18};          ///< Stacked time: hour (screensaver font)
-constexpr HMIComponent TIME_MINUTE = {"time_minute", 19};      ///< Stacked time: minute (screensaver font)
-constexpr HMIComponent TIME_MERIDIEM = {"time_meridiem", 20};  ///< Stacked time: meridiem (smaller fixed font)
+constexpr HMIComponent TIME_HOUR = {"time_hour", 8};          ///< Stacked time: hour (screensaver font)
+constexpr HMIComponent TIME_MINUTE = {"time_minute", 9};      ///< Stacked time: minute (screensaver font)
+constexpr HMIComponent TIME_MERIDIEM = {"time_meridiem", 10};  ///< Stacked time: meridiem (smaller fixed font)
 
 // Touch capture components
 constexpr HMIComponent WAKEUP = {"wakeup", 1};  ///< Full-screen wake-up touch area

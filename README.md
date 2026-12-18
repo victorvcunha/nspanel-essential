@@ -22,7 +22,9 @@ mais o projeto original. O README original foi mantido em
 ## Roteiro
 
 1. Aplicar as mudanças direto na fonte; GitHub Actions gerando o `.tft` e o firmware.
-2. ~~Remover os outros modelos (EU, paisagem) e o tema claro.~~ Feito.
+2. ~~Remover os outros modelos (EU, paisagem) e o tema claro; tirar Chips, Home,
+   Entities pages 02–04, Utilities, Notification e os addons cover e climate
+   heat/cool/dual.~~ Feito.
 3. Firmware: cor do botão ligado, rótulos dos botões físicos, página principal
    configurável, resumo nativo, versão e URL do `.tft` apontando para este repositório.
 4. Blueprint simplificado, com os cards do resumo incorporados.

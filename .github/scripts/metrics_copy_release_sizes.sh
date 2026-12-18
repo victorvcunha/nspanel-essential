@@ -26,7 +26,7 @@ if [ "${#commit}" -ne 40 ] || ! git merge-base --is-ancestor "$commit" HEAD 2>/d
 fi  # if not measured on a commit of the release
 
 if ! git diff --quiet "$commit" HEAD -- \
-    'nspanel_esphome*.yaml' 'esphome/nspanel_esphome*.yaml' 'prebuilt/nspanel_esphome*.yaml' 'prebuilt/wall_display*.yaml' \
+    'nspanel_esphome*.yaml' 'esphome/nspanel_esphome*.yaml' 'prebuilt/nspanel_esphome*.yaml' \
     '.test/*.yaml' ':(glob)**/*.h' ':(glob)**/*.c' ':(glob)**/*.cpp' ':(glob)**/*.py' \
     ':(exclude)esphome/nspanel_esphome_version.yaml'; then
   echo "::notice title=Build sizes::The firmware changed after the sizes of dev were measured (${commit:0:7}): main.json left as it is"

@@ -32,7 +32,7 @@ on cover_close.down:
 on coverslider2.up:
   covx coverslider2.val,va1.txt,0,0
   cover_value_2.txt=va1.txt
-  cover_value_2.txt+=home.units_sep.txt
+  cover_value_2.txt+=boot.units_sep.txt
   cover_value_2.txt+="%"
   coversetting.txt="cover,position,"+va1.txt
   printh 92
@@ -45,7 +45,7 @@ on coverslider2.up:
 on coverslider2.slide:
   covx coverslider2.val,va1.txt,0,0
   cover_value_2.txt=va1.txt
-  cover_value_2.txt+=home.units_sep.txt
+  cover_value_2.txt+=boot.units_sep.txt
   cover_value_2.txt+="%"
 
 on cover_stop.down:
@@ -62,7 +62,7 @@ on button_back.down:
 on coverslider.up:
   covx coverslider.val,va1.txt,0,0
   cover_value.txt=va1.txt
-  cover_value.txt+=home.units_sep.txt
+  cover_value.txt+=boot.units_sep.txt
   cover_value.txt+="%"
   coversetting.txt="cover,position,"+va1.txt
   printh 92
@@ -75,13 +75,13 @@ on coverslider.up:
 on coverslider.slide:
   covx coverslider.val,va1.txt,0,0
   cover_value.txt=va1.txt
-  cover_value.txt+=home.units_sep.txt
+  cover_value.txt+=boot.units_sep.txt
   cover_value.txt+="%"
 
 on tiltslider.up:
   covx tiltslider.val,va1.txt,0,0
   tilt_value.txt=va1.txt
-  tilt_value.txt+=home.units_sep.txt
+  tilt_value.txt+=boot.units_sep.txt
   tilt_value.txt+="%"
   coversetting.txt="cover,tilt_position,"+va1.txt
   printh 92
@@ -94,5 +94,5 @@ on tiltslider.up:
 on tiltslider.slide:
   covx tiltslider.val,va1.txt,0,0
   tilt_value.txt=va1.txt
-  tilt_value.txt+=home.units_sep.txt
+  tilt_value.txt+=boot.units_sep.txt
   tilt_value.txt+="%"

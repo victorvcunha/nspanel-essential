@@ -6,7 +6,6 @@ rotation = 180
 encoding = "utf-8"
 pages = [
     "boot",
-    "home",
     "screensaver",
     "alarm",
     "button",
@@ -19,22 +18,16 @@ pages = [
     "confirm",
     "cover",
     "entitypage01",
-    "entitypage02",
-    "entitypage03",
-    "entitypage04",
     "fan",
-    "graph",
     "keyb_num",
     "light",
     "media_player",
-    "notification",
     "popup_select",
     "qrcode",
     "select",
     "settings",
     "switch",
     "timer",
-    "utilities",
     "vacuum",
     "water_heater",
     "weather01",
@@ -42,7 +35,6 @@ pages = [
     "weather03",
     "weather04",
     "weather05",
-    "home_simple",
 ]
 pictures = [
     "picture-0000",

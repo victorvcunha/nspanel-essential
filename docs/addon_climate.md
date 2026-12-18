@@ -2,11 +2,9 @@
 
 ## Description
 
-This add-on enables the use of your panel's relays to act as a thermostat (either cooler or heater)
-using the internal temperature sensor and independent of the network availability.
-
-For slow systems such as water underfloor heating, a PI/PWM control is available as an alternative to the on/off control,
-see [PID mode](#pid-mode-pipwm-control-for-slow-systems).
+This add-on enables the use of your panel's relays to act as a thermostat with PI/PWM control,
+for slow systems such as water underfloor heating, using the internal temperature sensor and independent of the network availability.
+See [PID mode](#pid-mode-pipwm-control-for-slow-systems).
 
 ### Attention
 
@@ -22,9 +20,9 @@ Don't use it to directly power your cooler/heater if it exceeds the panel specif
 
 ## Installation
 
-You will need to add the reference to `addon_climate_heat`, `addon_climate_cool` or `addon_climate_dual`
-(or one of the [PID packages](#pid-mode-pipwm-control-for-slow-systems)) files on your ESPHome settings in the `package` section
-and after the `remote_package` (base code), as shown below (for `heat` in this example):
+You will need to add the reference to one of the [PID packages](#pid-mode-pipwm-control-for-slow-systems)
+(`addon_climate_pid_single` or `addon_climate_pid_dual`) on your ESPHome settings in the `package` section
+and after the `remote_package` (base code), as shown below (for `pid_single` in this example):
 
 > [!NOTE]
 > Occasionally, ESPHome updates may result in the `entity_id` of embedded thermostats being appended with `_2`.
@@ -50,7 +48,7 @@ substitutions:
   upload_tft_automatically: true
 
   ## Add-on climate
-  heater_relay: "1"  # Possible values: "1" or "2"
+  valve_relay: "1"  # Possible values: "1" or "2"
 
 # Customization area
 ##### My customization - Start #####
@@ -65,12 +63,8 @@ packages:
     files:
       - nspanel_esphome.yaml # Basic package
       # Optional advanced and add-on configurations
-      # - esphome/nspanel_esphome_addon_climate_cool.yaml
-      - esphome/nspanel_esphome_addon_climate_heat.yaml
-      # - esphome/nspanel_esphome_addon_climate_dual.yaml
-      # - esphome/nspanel_esphome_addon_climate_pid_single.yaml  # PI/PWM control, see PID mode below
+      - esphome/nspanel_esphome_addon_climate_pid_single.yaml  # PI/PWM control, see PID mode below
       # - esphome/nspanel_esphome_addon_climate_pid_dual.yaml    # PI/PWM control, see PID mode below
-      # - esphome/nspanel_esphome_addon_cover.yaml
       # - esphome/nspanel_esphome_addon_display_light.yaml  # Show the display as a light in Home Assistant
 
 ```
@@ -82,16 +76,14 @@ The following keys are available to be used in your `substitutions`:
 <!-- markdownlint-disable MD013 MD033 -->
 | Key | Required | Supported values | Default | Description |
 | :- | :-: | :-: | :-: | :- |
-| cooler_relay | Mandatory for *cool* and *dual* | `1` or `2` | `0` (disabled) | Relay used to control the cooler. Use `1` for "Relay 1" or `2` for "Relay 2". |
-| heater_relay | Mandatory for *heat* and *dual* | `1` or `2` | `0` (disabled) | Relay used to control the heater. Use `1` for "Relay 1" or `2` for "Relay 2". |
 | temp_units | Optional | `°C` or `°F` | `°C` | Temperature unit used by everything the panel renders locally, not just this add-on. It is defined in the core package, so setting it here also changes the embedded temperature sensor and the Blueprint must be set to the same unit. See [Localization](localization.md#temperature-unit). |
 | min_off_time | Optional | Positive integer representing the number of seconds | `300` | Minimum duration (in seconds) the cooling/heating action must be disengaged before it may be engaged. |
 | min_run_time | Optional | Positive integer representing the number of seconds | `300` | Minimum duration (in seconds) the cooling/heating action must be engaged before it may be disengaged. |
 | min_idle_time | Optional | Positive integer representing the number of seconds | `30` | Minimum duration (in seconds) the idle action must be active before calling another climate action. |
 | target_low | Optional | Number representing a temperature in the selected unit | `18` (°C) or `64` (°F) | The initial lower threshold for the target temperature. |
 | target_high | Optional | Number representing a temperature in the selected unit | `24` (°C) or `75` (°F) | The initial higher threshold for the target temperature. |
-| temp_min | Optional | Number representing a temperature in the selected unit | *cool: `15` (°C) or `60` (°F)*<br>*heat: `7` (°C) or `45` (°F)*<br>*dual: `7` (°C) or `45` (°F)* | The minimum temperature the climate device can reach. Used to set the range of the frontend gauge. |
-| temp_max | Optional | Number representing a temperature in the selected unit | *cool: `45` (°C) or `113` (°F)*<br>*heat: `35` (°C) or `95` (°F)*<br>*dual: `45` (°C) or `113` (°F)* | The maximum temperature the climate device can reach. Used to set the range of the frontend gauge. |
+| temp_min | Optional | Number representing a temperature in the selected unit | `7` (°C) or `45` (°F) | The minimum temperature the climate device can reach. Used to set the range of the frontend gauge. |
+| temp_max | Optional | Number representing a temperature in the selected unit | `45` (°C) or `113` (°F) | The maximum temperature the climate device can reach. Used to set the range of the frontend gauge. |
 | cool_deadband | Optional | Number representing a temperature hysteresis in the selected unit | `0.5` (°C) or `1` (°F) | The minimum temperature differential (temperature above the set point) before engaging cooling. |
 | cool_overrun | Optional | Number representing a temperature hysteresis in the selected unit | `0.5` (°C) or `1` (°F) | The minimum temperature differential (cooling beyond the set point) before disengaging cooling. |
 | heat_deadband | Optional | Number representing a temperature hysteresis in the selected unit | `0.5` (°C) or `1` (°F) | The minimum temperature differential (temperature below the set point) before engaging heat. |
@@ -137,8 +129,6 @@ By default, the thermostat uses the panel's own temperature sensor, including th
 That sensor reads high because the panel heats itself up.
 Select a [calibration reference](blueprint.md#nspanel-temperature-sensor---calibration-reference-optional) in the Blueprint to correct it automatically.
 The thermostat keeps regulating on the panel's own sensor, so it keeps working fully on its own while Home Assistant is unavailable.
-The climate page stays reachable by tapping the indoor temperature on the home page, also after a reboot without Home Assistant,
-as the panel keeps the home page layout last sent by the Blueprint ([#735](https://github.com/edwardtfn/NSPanel-Easy/issues/735)).
 
 If the reference is placed elsewhere in the room and you want the thermostat to follow it,
 enable **Climate entity** > **Embedded Thermostat - Regulate on the Calibration Reference** in the Blueprint.
@@ -160,17 +150,15 @@ It switches back to the reference as soon as it can be trusted again.
 ## Modes
 
 The climate page shows only the HVAC modes supported by the thermostat, based on its configuration.
-With the default configuration, the `heat` add-on offers `Heat` and `Off`, the `cool` add-on offers `Cool` and `Off`, and the `dual` add-on offers `Heat/Cool`, `Heat`, `Cool` and `Off`.
+See [PID mode](#pid-mode-pipwm-control-for-slow-systems) for the modes each PID package offers.
 If you customize `thermostat_embedded` to support more modes (e.g. `auto_mode`, `dry_action` or `fan_only_action`), the matching buttons are shown automatically.
 
-With two setpoints (`dual` and `pid_dual`), the climate page shows only the setpoints the current mode uses:
+With two setpoints (`pid_dual`), the climate page shows only the setpoints the current mode uses:
 the low (heating) setpoint in `Heat`, the high (cooling) setpoint in `Cool`, and both in the other modes.
 The `+` and `-` buttons change the setpoint shown; with both shown, they change the high setpoint.
 
 The icon on the climate page shows what the thermostat is doing: colored while it is heating, cooling, drying or running the fan,
 otherwise the mode in gray (e.g. a gray fire while idle in `Heat`), and no icon while off.
-The climate chip on the home page shows the same icon, depending on **Main Climate - Chip Visibility** in the Blueprint:
-only while active (default), always, or never.
 
 ## Presets
 
@@ -180,65 +168,6 @@ This list is built by the panel itself, so presets can be changed even while Hom
 The preset button shows the icon of the active standard preset and, while a preset is active, takes the color of the active HVAC mode (e.g. orange in `heat`). Custom presets use the generic preset icon.
 
 By default, the add-on defines the presets `Off` and `Home`. See [Climate custom presets](customization.md#climate-custom-presets) to define your own.
-
-## Backup mode (local control only when Home Assistant is unavailable)
-
-The optional `addon_climate_backup` package lets Home Assistant (or any other system) be the primary climate controller,
-while the embedded thermostat takes over one or two relays only when Home Assistant is unavailable.
-
-The embedded thermostat keeps running all the time on its normal relays (typically `heater_relay: "0"`, a dummy relay),
-so it has no effect while Home Assistant is connected.
-When Home Assistant has been unavailable for longer than `climate_backup_delay`, the backup relays start to follow the embedded thermostat.
-When Home Assistant is back, the backup relays are turned off and control returns to Home Assistant.
-
-Home Assistant counts as connected when its ESPHome integration is connected to the panel and receiving its states, as it normally is.
-Other connections to the panel's API that do not receive states (for example, viewing the logs) do not count:
-with only those, Home Assistant is considered unavailable.
-
-While Home Assistant is connected, the panel does not switch the backup relays on its own:
-Home Assistant must switch them, e.g. with its own thermostat or an automation.
-If you want the panel's thermostat to switch the relay all the time, with or without Home Assistant, you don't need this package.
-Select the relay in `heater_relay` (or `cooler_relay`) instead, and Home Assistant can still change the target temperature and the mode:
-
-```yaml
-substitutions:
-  ## Add-on climate
-  heater_relay: "1"  # The embedded thermostat switches relay 1, with or without Home Assistant
-```
-
-> [!IMPORTANT]
-> This package requires one of the climate add-ons (`heat`, `cool` or `dual`) to be included as well; otherwise ESPHome reports `Source for extension of ID 'relay_0' was not found`.
-> The backup relays must be different from each other and from `heater_relay` / `cooler_relay`; this is checked at build time.
-> The embedded thermostat must be left in an active mode (e.g. preset `Home`), otherwise there is nothing to mirror during an outage.
-> The backup relay should be dedicated to this purpose. While the backup is active, any external change to it (e.g. from the hardware buttons) is reverted to match the embedded thermostat.
-> A reboot restarts the `climate_backup_delay` countdown. Without Home Assistant, the panel reboots after `api: reboot_timeout` (`60min` in this project),
-> and without Wi-Fi after `wifi: reboot_timeout` (`15min` by default in ESPHome). If longer outages are expected, consider increasing these (or setting them to `0s`) in your local yaml.
-
-<!-- markdownlint-disable MD013 -->
-| Key | Required | Supported values | Default | Description |
-| :- | :-: | :-: | :-: | :- |
-| backup_heater_relay | Optional | `0`, `1` or `2` | `0` (disabled) | Relay driven by the heat action while Home Assistant is unavailable. |
-| backup_cooler_relay | Optional | `0`, `1` or `2` | `0` (disabled) | Relay driven by the cool action while Home Assistant is unavailable. |
-| climate_backup_delay | Optional | Positive integer representing the number of seconds | `300` | Time without Home Assistant before the backup takes over. This also covers the time after a reboot. |
-
-<!-- markdownlint-enable MD013 -->
-
-```yaml
-substitutions:
-  ## Add-on climate
-  heater_relay: "0"         # The embedded thermostat drives a dummy relay while Home Assistant is available
-  backup_heater_relay: "2"  # Relay 2 is driven only when Home Assistant is unavailable
-
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml # Basic package
-      - esphome/nspanel_esphome_addon_climate_heat.yaml
-      - esphome/nspanel_esphome_addon_climate_backup.yaml
-```
 
 ## PID mode (PI/PWM control for slow systems)
 
@@ -277,22 +206,20 @@ How it works:
   It is also saved to flash every 30 minutes, so the controllers continue from it after a reboot.
 - *Dual only:* heating and cooling never run at the same time. If both controllers demand at once, e.g. in `heat_cool` mode with a retained integral term,
   the one whose setpoint is exceeded more wins. `heater_relay` and `cooler_relay` must be different relays (checked at build time).
-  The climate chip and the climate page show the relay that actually runs.
+  The climate page shows the relay that actually runs.
 - *Single only:* the thermostat offers the modes `off` and `heat`, which act as "room off/on".
   The operating mode (heat or cool) is read from `pid_mode_entity` and stored in flash,
   so the panel keeps the last mode while Home Assistant is unavailable.
   When the operating mode changes, the integral terms are reset and the valve is closed before the other controller takes over.
   The display follows the operating mode: the icon on the climate page shows a fire (heat) or a snowflake (cool),
-  colored while the valve is driven and gray while idle. The climate chip shows the same when its visibility is set to always;
-  with the default visibility (only while active), it is hidden while the valve is idle. On the climate page, the mode button shows heat or cool accordingly;
+  colored while the valve is driven and gray while idle. On the climate page, the mode button shows heat or cool accordingly;
   both buttons only switch the room on, the operating mode itself is changed in Home Assistant.
 - Presets: the dual add-on keeps `Off` and `Home`, as described in [Presets](#presets).
   The single add-on offers `Comfort`, `Eco` and `Off` instead, see [PID presets](#pid-presets-single-only).
 
 > [!IMPORTANT]
-> Include **only one** climate package: either `pid_single` or `pid_dual`, not together with `climate_heat`, `climate_cool`, `climate_dual` or each other; this is checked at build time.
+> Include **only one** climate package: either `pid_single` or `pid_dual`; this is checked at build time.
 > The PID packages include the climate base themselves.
-> The `climate_backup` add-on cannot be combined with the PID packages, as it follows the thermostat's actions, which do not drive the relays here; this is checked at build time.
 > After a reboot, the controllers continue from the integral term saved up to 30 minutes earlier; only the first boot starts from `pid_starting_integral`.
 > Without Home Assistant the panel reboots after `api: reboot_timeout` (`60min` in this project),
 > and without Wi-Fi after `wifi: reboot_timeout` (`15min` by default in ESPHome). Each reboot briefly interrupts the regulation and ends a running boost;
@@ -336,8 +263,6 @@ In PID mode, the deadband and overrun keys of the thermostat only affect the act
 | pid_mode_entity | single | Optional | Entity ID in Home Assistant | `input_select.climate_mode` | Entity holding the central operating mode. |
 | pid_mode_heat_state | single | Optional | String | `Heat` | State of `pid_mode_entity` that selects heating. |
 | pid_mode_cool_state | single | Optional | String | `Cool` | State of `pid_mode_entity` that selects cooling. Any other state is ignored. |
-| heater_relay | dual | Mandatory | `1` or `2` | `0` (disabled) | Relay driven by the heat controller. |
-| cooler_relay | dual | Mandatory | `1` or `2` | `0` (disabled) | Relay driven by the cool controller. |
 | pid_kp | both | Optional | Number | `0.3` | Proportional gain: output share per Kelvin of error (`0.3` = 30 %/K). Seed for the first boot only. |
 | pid_tn | both | Optional | Minutes | `180` | Integral time Tn. Seed for the first boot only; `ki` is calculated as `kp / (Tn × 60)`. |
 | pid_kd | both | Optional | Number | `0.0` | Derivative term, usually not useful for slow systems. |
@@ -617,171 +542,3 @@ packages:
       - esphome/nspanel_esphome_addon_climate_pid_dual.yaml
 ```
 
-## Examples
-
-### Cooler
-
-```yaml
-substitutions:
-  # Settings - Editable values
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
-
-  # Add-on configuration (if needed)
-  ## Upload TFT
-  upload_tft_automatically: true
-
-  ## Add-on climate
-  cooler_relay: "1"     # Possible values: "1" or "2"
-  temp_units: "°F"      # Temperatures in Fahrenheit
-  temp_min: "40"        # Min supported temperature is 40°F
-  temp_max: "80"        # Max supported temperature is 80°F
-  cool_deadband: "1.2"  # Temperature delta before engaging cooling
-  cool_overrun: "1.2"   # Temperature delta before disengaging cooling
-
-# Customization area
-##### My customization - Start #####
-##### My customization - End #####
-
-# Basic and optional configurations
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml # Basic package
-      # Optional advanced and add-on configurations
-      - esphome/nspanel_esphome_addon_climate_cool.yaml
-      # - esphome/nspanel_esphome_addon_climate_heat.yaml
-      # - esphome/nspanel_esphome_addon_climate_dual.yaml
-      # - esphome/nspanel_esphome_addon_display_light.yaml  # Show the display as a light in Home Assistant
-```
-
-### Heater
-
-```yaml
-substitutions:
-  # Settings - Editable values
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
-
-  # Add-on configuration (if needed)
-  ## Upload TFT
-  upload_tft_automatically: true
-
-  ## Add-on climate
-  heater_relay: "1"     # Possible values: "1" or "2"
-  temp_units: "°F"      # Temperatures in Fahrenheit
-  temp_min: "40"        # Min supported temperature is 40°F
-  temp_max: "80"        # Max supported temperature is 80°F
-  heat_deadband: "1.2"  # Temperature delta before engaging heat
-  heat_overrun: "1.2"   # Temperature delta before disengaging heat
-
-# Customization area
-##### My customization - Start #####
-##### My customization - End #####
-
-# Basic and optional configurations
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml # Basic package
-      # Optional advanced and add-on configurations
-      # - esphome/nspanel_esphome_addon_climate_cool.yaml
-      - esphome/nspanel_esphome_addon_climate_heat.yaml
-      # - esphome/nspanel_esphome_addon_climate_dual.yaml
-      # - esphome/nspanel_esphome_addon_display_light.yaml  # Show the display as a light in Home Assistant
-```
-
-### Dual
-
-```yaml
-substitutions:
-  # Settings - Editable values
-  device_name: "YOUR_NSPANEL_NAME"
-  friendly_name: "Your panel's friendly name"
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ota_password: ""  # Optional: set OTA password, or use ${wifi_password} for backward compatibility (see migration guide)
-  language: en      # Language code - see docs/localization.md for all supported codes
-
-  # Add-on configuration (if needed)
-  ## Upload TFT
-  upload_tft_automatically: true
-
-  ## Add-on climate
-  heater_relay: "1"     # Possible values: "1" or "2"
-  cooler_relay: "2"     # Possible values: "1" or "2"
-  temp_units: "°F"      # Temperatures in Fahrenheit
-  temp_min: "40"        # Min supported temperature is 40°F
-  temp_max: "80"        # Max supported temperature is 80°F
-  cool_deadband: "1.2"  # Temperature delta before engaging cooling
-  cool_overrun: "1.2"   # Temperature delta before disengaging cooling
-  heat_deadband: "1.2"  # Temperature delta before engaging heat
-  heat_overrun: "1.2"   # Temperature delta before disengaging heat
-
-# Customization area
-##### My customization - Start #####
-##### My customization - End #####
-
-# Basic and optional configurations
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    ref: latest
-    refresh: 300s
-    files:
-      - nspanel_esphome.yaml # Basic package
-      # Optional advanced and add-on configurations
-      # - esphome/nspanel_esphome_addon_climate_cool.yaml
-      # - esphome/nspanel_esphome_addon_climate_heat.yaml
-      - esphome/nspanel_esphome_addon_climate_dual.yaml
-      # - esphome/nspanel_esphome_addon_display_light.yaml  # Show the display as a light in Home Assistant
-```
-
-### Real Use Case Example: Water Underfloor Heating with NSPanel
-
-The NSPanel works nicely as a replacement for existing water underfloor heating controllers, installed at eye level and often powered by 100-240VAC.
-In my specific use case, the control valve is of the 'normally closed' type, meaning that an open relay indicates 'no heating.'
-I have utilized relay #1 for this purpose. It's important to note that this setup does not act as a PID controller, but operates on a simple on-off mechanism.
-The system initiates heating at a preset value below and turns it off at a value above the set point.
-I have set these values to `0.1°C` below and `0.1°C` above the target temperature, respectively.
-These adjustments have been effectively maintaining the desired temperature in all of our four rooms.
-The thermostat's settings range from a minimum of `15°C` to a maximum of `22°C`, with a granularity of `0.1°C` for adjustments.
-Furthermore, I have selected `18.3°C` as the default target temperature.
-
-```yaml
-substitutions:
-  ## Add-on climate
-  heater_relay: "1"     # Use relay 1
-  temp_min: "15"
-  temp_max: "22"
-  target_low: "18.3"    # Default target temperature
-  heat_deadband: "0.1"
-  heat_overrun: "0.1"
-
-climate:
-  - id: !extend thermostat_embedded
-    visual:
-      temperature_step:
-        target_temperature: 0.1  # See "Target temperature step" above
-```
-
-Please note that employing any filter to smooth the temperature readings, such as averaging, is discouraged if the relevant timescale exceeds 1min.
-Such filtering methods can delay the response times of an already slow underfloor heating system.
-Despite this, the temperature stability achieved is quite satisfactory, as illustrated in the graph below.
-
-![Temperature vs Time](pics/addon_underfloor.png)
-*On March 24th (around 9:20 PM) and March 25th (around 7:30AM) a window was opened, and all heaters were set to 'off.' for 30 min*

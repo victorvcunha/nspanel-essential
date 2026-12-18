@@ -123,7 +123,7 @@ on decrease_temp.down:
       sys0=temp_number0.val
       sys1=temp_step.val
       call format_tenths
-      target_high.txt=home.tenths_txt.txt+temp_unit.txt
+      target_high.txt=boot.tenths_txt.txt+temp_unit.txt
     }
   }else if(active_slider.val==1)
   {
@@ -135,7 +135,7 @@ on decrease_temp.down:
       sys0=temp_number1.val
       sys1=temp_step.val
       call format_tenths
-      target_high.txt=home.tenths_txt.txt+temp_unit.txt
+      target_high.txt=boot.tenths_txt.txt+temp_unit.txt
     }
   }else if(active_slider.val==2)
   {
@@ -147,7 +147,7 @@ on decrease_temp.down:
       sys0=temp_number2.val
       sys1=temp_step.val
       call format_tenths
-      target_low.txt=home.tenths_txt.txt+temp_unit.txt
+      target_low.txt=boot.tenths_txt.txt+temp_unit.txt
     }
   }
 
@@ -174,7 +174,7 @@ on increase_temp.down:
       sys0=temp_number0.val
       sys1=temp_step.val
       call format_tenths
-      target_high.txt=home.tenths_txt.txt+temp_unit.txt
+      target_high.txt=boot.tenths_txt.txt+temp_unit.txt
     }
   }else if(active_slider.val==1)
   {
@@ -186,7 +186,7 @@ on increase_temp.down:
       sys0=temp_number1.val
       sys1=temp_step.val
       call format_tenths
-      target_high.txt=home.tenths_txt.txt+temp_unit.txt
+      target_high.txt=boot.tenths_txt.txt+temp_unit.txt
     }
   }else if(active_slider.val==2)
   {
@@ -198,7 +198,7 @@ on increase_temp.down:
       sys0=temp_number2.val
       sys1=temp_step.val
       call format_tenths
-      target_low.txt=home.tenths_txt.txt+temp_unit.txt
+      target_low.txt=boot.tenths_txt.txt+temp_unit.txt
     }
   }
 
@@ -228,7 +228,7 @@ on slider_high.up:
   sys0=temp_number1.val
   sys1=temp_step.val
   call format_tenths
-  target_high.txt=home.tenths_txt.txt+temp_unit.txt
+  target_high.txt=boot.tenths_txt.txt+temp_unit.txt
   timer1.en=1
   active_slider.val=1
   temp_gap.val=3*temp_step.val
@@ -244,7 +244,7 @@ on slider_high.slide:
   sys0=temp_number1.val
   sys1=temp_step.val
   call format_tenths
-  target_high.txt=home.tenths_txt.txt+temp_unit.txt
+  target_high.txt=boot.tenths_txt.txt+temp_unit.txt
 
 on button01.up:
   // The firmware decides what each slot of this row does (an HVAC mode or a preset)
@@ -384,7 +384,7 @@ on slider_low.up:
   sys0=temp_number2.val
   sys1=temp_step.val
   call format_tenths
-  target_low.txt=home.tenths_txt.txt+temp_unit.txt
+  target_low.txt=boot.tenths_txt.txt+temp_unit.txt
   timer2.en=1
   active_slider.val=2
   temp_gap.val=3*temp_step.val
@@ -400,7 +400,7 @@ on slider_low.slide:
   sys0=temp_number2.val
   sys1=temp_step.val
   call format_tenths
-  target_low.txt=home.tenths_txt.txt+temp_unit.txt
+  target_low.txt=boot.tenths_txt.txt+temp_unit.txt
 
 on target_low.up:
   active_slider.val=2
@@ -411,7 +411,7 @@ on climateslider.up:
   sys0=temp_number0.val
   sys1=temp_step.val
   call format_tenths
-  target_high.txt=home.tenths_txt.txt+temp_unit.txt
+  target_high.txt=boot.tenths_txt.txt+temp_unit.txt
   active_slider.val=0
   timer0.en=1
 
@@ -421,7 +421,7 @@ on climateslider.slide:
   sys0=temp_number0.val
   sys1=temp_step.val
   call format_tenths
-  target_high.txt=home.tenths_txt.txt+temp_unit.txt
+  target_high.txt=boot.tenths_txt.txt+temp_unit.txt
 
 on timer1.timer:
   timer1.en=0

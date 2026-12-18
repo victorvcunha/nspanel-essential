@@ -34,7 +34,7 @@ def captura(nome):
 
 # "Firmware": HA conectado, páginas configuradas, hora e data
 cmd("api=1", "is_buttonpage01=255", "is_buttonpage02=15", "is_entitypage01=1",
-    'home.time.txt="09:41"', 'home.date.txt="Qui, 17 dez"')
+    'boot.time.txt="09:41"', 'boot.date.txt="Qui, 17 dez"')
 
 # ------------------------------------------------------------ página de botões
 cmd("page buttonpage01")

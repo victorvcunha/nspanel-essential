@@ -16,9 +16,6 @@ For best results you will need to make adjustments in _Home Assistant > Settings
    Be kind to it and keep an eye on the image size when building. If you have too many add-ons, you might need to choose.
    It is particularly demanding to use Bluetooth at the same time as Wi-Fi motion detection, as they share the same radio and airtime.
    The tweaks documented below make some necessary compromises to allow both to work together, but the combination is not recommended.
-2. This add-on repurposes the status icon (chip) normally used for **relay 2**: it shows motion instead of the relay state.
-   The relay itself keeps working, but its state is no longer shown on the display.
-   Consider this before combining it with add-ons that use relay 2, such as [Cover](addon_cover.md) or climate backup relay on relay 2 [Climate](addon_climate.md).
 
 ## Requirements
 
@@ -152,8 +149,6 @@ and 4.5 kB less RAM.
 | :- | :-: | :-: | :-: | :- |
 | base package | | | | |
 | + ESPectre | 1391455 | 39.9% | 75.8% | easily within capacity on both RAM and Flash |
-| + ESPectre + climate + climate_backup | 1413351 | 40.5% | 77.0% | minimal increase to RAM or Flash |
-| + ESPectre + climate + climate_backup + Bluetooth Proxy | 1813615 | 77.2% | 98.8% | RAM is still OK but very little remaining margin on Flash |
 <!-- markdownlint-enable MD013 MD033 -->
 
 > [!NOTE]
@@ -175,35 +170,11 @@ packages:
 
 Image size: 1391455 bytes, RAM: 39.9%, Flash: 75.8%
 
-### ESPectre and climate_backup
+### ESPectre with Bluetooth Proxy
 
 ```yaml
 substitutions:
   wakeup_with_button_press: true
-  backup_heater_relay: "1"
-  backup_cooler_relay: "0"  # Relay 2 status icon is used by ESPectre
-  climate_backup_delay: "3"
-packages:
-  remote_package:
-    url: https://github.com/edwardtfn/NSPanel-Easy
-    files:
-      - nspanel_esphome.yaml # Base package
-      - esphome/nspanel_esphome_addon_display_light.yaml
-      - esphome/nspanel_esphome_addon_climate_backup.yaml
-      - esphome/nspanel_esphome_addon_climate_dual.yaml
-      - esphome/nspanel_esphome_addon_espectre.yaml
-```
-
-Image size: 1413351 bytes, RAM: 40.5%, Flash: 77.0%
-
-### ESPectre with Bluetooth Proxy and Climate Backup
-
-```yaml
-substitutions:
-  wakeup_with_button_press: true
-  backup_heater_relay: "1"
-  backup_cooler_relay: "0"  # Relay 2 status icon is used by ESPectre
-  climate_backup_delay: "3"
 esp32:
   framework:
     type: esp-idf
@@ -222,10 +193,7 @@ packages:
     files:
       - nspanel_esphome.yaml # Base package
       - esphome/nspanel_esphome_addon_display_light.yaml
-      - esphome/nspanel_esphome_addon_climate_backup.yaml
-      - esphome/nspanel_esphome_addon_climate_heat.yaml
       - esphome/nspanel_esphome_addon_espectre.yaml
       - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml
 ```
 
-Image size: 1813615 bytes, RAM: 77.2%, Flash: 98.8%

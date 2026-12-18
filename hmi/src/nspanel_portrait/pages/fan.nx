@@ -22,7 +22,7 @@ on fanslider.up:
   sys0=100*fanslider.val/fanslider.maxval
   covx sys0,va0.txt,0,0
   fan_value.txt=va0.txt
-  fan_value.txt+=home.units_sep.txt
+  fan_value.txt+=boot.units_sep.txt
   fan_value.txt+="%"
   if(fanslider.val>fanslider.minval)
   {
@@ -44,7 +44,7 @@ on fanslider.slide:
   sys0=100*fanslider.val/fanslider.maxval
   covx sys0,va0.txt,0,0
   fan_value.txt=va0.txt
-  fan_value.txt+=home.units_sep.txt
+  fan_value.txt+=boot.units_sep.txt
   fan_value.txt+="%"
   if(fanslider.val>fanslider.minval)
   {
@@ -110,7 +110,7 @@ on button_up.down:
     sys0=100*fanslider.val/fanslider.maxval
     covx sys0,va0.txt,0,0
     fan_value.txt=va0.txt
-    fan_value.txt+=home.units_sep.txt
+    fan_value.txt+=boot.units_sep.txt
     fan_value.txt+="%"
   }
   if(fanslider.val>fanslider.minval)
@@ -138,7 +138,7 @@ on button_down.down:
     sys0=100*fanslider.val/fanslider.maxval
     covx sys0,va0.txt,0,0
     fan_value.txt=va0.txt
-    fan_value.txt+=home.units_sep.txt
+    fan_value.txt+=boot.units_sep.txt
     fan_value.txt+="%"
   }
   if(fanslider.val>fanslider.minval)

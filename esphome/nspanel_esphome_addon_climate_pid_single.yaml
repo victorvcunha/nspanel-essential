@@ -13,19 +13,19 @@
 #####   panel keeps regulating in the last mode while Home Assistant is unavailable.            #####
 ##### - Two internal PID controllers (heat/cool) follow the same setpoint; exactly one is       #####
 #####   active. Both feed one PWM cycle on one relay (shared valve actuators).                  #####
-##### - The display follows the operating mode: the climate chip and the climate page show      #####
-#####   the action of the active controller (fire/snowflake), and the mode button on the        #####
+##### - The display follows the operating mode: the climate page shows the action of the       #####
+#####   active controller (fire/snowflake), and the mode button on the                          #####
 #####   climate page switches between heat and cool.                                            #####
 ##### - Boost: a switch opens the valve fully for a set time, bypassing the controller.         #####
-#####   It has a button on the climate page and, optionally, a chip on the home page and its    #####
-#####   remaining time on the climate page, all driven locally, so they also work without HA.   #####
+#####   It has a button on the climate page and, optionally, its remaining time on the climate  #####
+#####   page, all driven locally, so they also work without HA.                                 #####
 ##### - Presets Comfort, Eco and Off, Comfort and Eco also as buttons on the climate page.      #####
 #####   Their temperatures follow Home Assistant entities (e.g. the helpers of a heating        #####
 #####   schedule) and are stored in flash. The panel marks the matching preset when the         #####
 #####   setpoint is set to one of them from elsewhere.                                          #####
 #####################################################################################################
-##### ATTENTION: Do NOT combine with climate_heat, climate_cool, climate_dual,                  #####
-##### climate_pid_dual or climate_backup. The climate base is included by this file.            #####
+##### ATTENTION: Do NOT combine with climate_pid_dual. The climate base is included by this     #####
+##### file.                                                                                      #####
 #####################################################################################################
 ---
 substitutions:
@@ -39,7 +39,6 @@ substitutions:
   pid_mode_heat_state: "Heat"                 # State of the mode entity that selects heating
   pid_mode_cool_state: "Cool"                 # State of the mode entity that selects cooling
   pid_boost_duration: "30"                    # Boost duration in minutes. Seed for the first boot only
-  pid_boost_chip: ""                          # User chip (chip01..chip07) taken over for the boost, or "" for none
   pid_boost_value: ""                         # Climate page value slot (value01..value04) for the remaining time, or "" for none
   ### Presets Comfort and Eco: temperatures from Home Assistant, seeds until the first value arrives ###
   pid_comfort_entity: input_number.climate_comfort  # HA entity with the comfort temperature (in temp_units)
@@ -56,7 +55,7 @@ substitutions:
 
 esphome:
   build_flags:
-    - -D NSPANEL_EASY_ADDON_CLIMATE_HEAT  # Single setpoint UI on the display, as with the heat add-on
+    - -D NSPANEL_EASY_ADDON_CLIMATE_HEAT  # Single setpoint UI on the display
 
 globals:
   - id: pid_cooling_mode  # Central operating mode: true = cool, false = heat
@@ -166,14 +165,14 @@ climate:
     preset_change:
       - script.execute: pid_apply_preset
 
-  # The controllers are defined in pid_base; their action drives the climate chip here
+  # The controllers are defined in pid_base; their action drives the climate page icon here
   - id: !extend pid_heat_embedded
     on_state:
-      - script.execute: pid_refresh_chip  # Action changed (heating/idle)
+      - script.execute: pid_refresh_icon  # Action changed (heating/idle)
 
   - id: !extend pid_cool_embedded
     on_state:
-      - script.execute: pid_refresh_chip  # Action changed (cooling/idle)
+      - script.execute: pid_refresh_icon  # Action changed (cooling/idle)
 
 output:
   # Both controllers feed the shared PWM cycle (pid_base), which turns the controller output (0..100 %)
@@ -196,14 +195,14 @@ output:
 
 script:
   ###################################################################################################
-  ##### Display: replaces the action source of the climate chip. The base takes action and mode #####
+  ##### Display: replaces the action source of the climate icon. The base takes action and mode #####
   ##### from the thermostat facade, which is always a heater and does not drive the relay. Here #####
   ##### they come from the operating mode and the action of the active controller instead;     #####
-  ##### the base's render_climate_chip draws the chip and the climate page icon.                #####
+  ##### the base's render_climate_icon draws the climate page icon.                             #####
   ###################################################################################################
-  - id: !remove update_climate_chip
+  - id: !remove update_climate_icon
 
-  - id: update_climate_chip
+  - id: update_climate_icon
     mode: single
     then:
       - lambda: |-
@@ -216,55 +215,33 @@ script:
           if (room_on && id(pid_boost_active)) {  // Boost: the valve is open regardless of the controller
             action = cooling ? nspanel_easy::CLIMATE_ACTION_COOLING : nspanel_easy::CLIMATE_ACTION_HEATING;
           }
-          render_climate_chip->execute(action, mode);  // Logs action and mode
+          render_climate_icon->execute(action, mode);  // Logs action and mode
 
-  # Refreshes the climate chip when the embedded thermostat is the panel's main climate entity
-  - id: pid_refresh_chip
+  # Refreshes the climate page icon when the embedded thermostat is the panel's main climate entity
+  - id: pid_refresh_icon
     mode: single
     then:
       - lambda: |-
-          if (id(is_embedded_thermostat)) update_climate_chip->execute();
+          if (id(is_embedded_thermostat)) update_climate_icon->execute();
 
-  # Refreshes chip and climate page after a change of the operating mode
+  # Refreshes the climate page after a change of the operating mode
   - id: pid_refresh_display
     mode: single
     then:
-      - script.execute: pid_refresh_chip
+      - script.execute: pid_refresh_icon
       - script.execute: pid_refresh_boost_ui
       - lambda: |-
           if (current_page_id == get_page_id("climate") and climate_embedded_visible) page_climate->execute();
 
   # Boost on the display: boost button on the climate page (button05, the dry mode button, unused by
-  # the heat-only facade), and optionally its own chip on the home page (pid_boost_chip) and the
-  # remaining time in a climate page value slot (pid_boost_value). Both slots are taken from the Blueprint.
+  # the heat-only facade), and optionally the remaining time in a climate page value slot
+  # (pid_boost_value), taken from the Blueprint.
   - id: pid_refresh_boost_ui
     mode: queued
     then:
       - lambda: |-
           const bool active = id(pid_boost_active);
           const uint16_t color = id(pid_cooling_mode) ? Colors::RGB565_BLUE : Colors::RGB565_DEEP_ORANGE;
-
-          // Home page chip
-          const uint8_t idx = nspanel_easy::find_chip_index("${pid_boost_chip}");
-          if (idx != UINT8_MAX && idx >= CHIP_IDX_USER) {
-            const char *icon = active ? Icons::MDI_ROCKET_LAUNCH : Icons::MDI_NONE;
-            ChipState &the_chip = chip_states[idx];
-            bool changed = false;
-            if (strcmp(the_chip.icon, icon) != 0) {
-              strncpy(the_chip.icon, icon, sizeof(the_chip.icon) - 1);
-              the_chip.icon[sizeof(the_chip.icon) - 1] = '\0';
-              changed = true;
-            }
-            if (the_chip.color != color) {
-              the_chip.color = color;
-              changed = true;
-            }
-            if (the_chip.visible != active) {
-              the_chip.visible = active;
-              changed = true;
-            }
-            if (changed) chip_render(idx);
-          }
 
           // Climate page
           if (current_page_id != get_page_id("climate")) return;
@@ -404,7 +381,7 @@ script:
                 } else {
                   id(pid_boost_end_time).publish_state("");
                 }
-            - script.execute: pid_refresh_chip
+            - script.execute: pid_refresh_icon
             - script.execute: pid_refresh_boost_ui
             - delay: !lambda "return static_cast<uint32_t>(id(pid_boost_duration).state * 60000.0f);"
             - script.execute: pid_boost_end
@@ -431,7 +408,7 @@ script:
           nspanel_easy::pid_pwm_cycle.force_level(
               level, id(pid_cooling_mode) ? nspanel_easy::PID_PWM_CHANNEL_COOL : nspanel_easy::PID_PWM_CHANNEL_HEAT);
           ESP_LOGI("${TAG_ADDON_CLIMATE_PID}", "Boost ended, valve back to controller (%.0f %%)", level * 100.0f);
-      - script.execute: pid_refresh_chip
+      - script.execute: pid_refresh_icon
       - script.execute: pid_refresh_boost_ui
 
   # Drives the valve relay from the shared PWM cycle (pid_base), when its output changes
@@ -452,27 +429,17 @@ script:
       - lambda: |-
           static_assert((${valve_relay} == 1) or (${valve_relay} == 2), "valve_relay must be 1 or 2");
 
-  # Claim the boost chip early in the boot sequence, before Home Assistant connects;
-  # the Blueprint can no longer write it
+  # Values from an earlier version, before Home Assistant connects
   - id: !extend boot_preparation
     then:
       - lambda: |-
           // Values stored as NAN by an earlier version: start from the seeds until Home Assistant reports
           if (std::isnan(id(pid_comfort_value))) id(pid_comfort_value) = (NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_comfort_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_comfort_temp}));
           if (std::isnan(id(pid_eco_value))) id(pid_eco_value) = (NSPANEL_EASY_HW_TEMPERATURE_IS_FAHRENHEIT ? ((${pid_eco_temp}) - 32.0f) * 5.0f / 9.0f : (${pid_eco_temp}));
-          const uint8_t idx = nspanel_easy::find_chip_index("${pid_boost_chip}");
-          if (idx == UINT8_MAX || idx < CHIP_IDX_USER) return;
-          chip_states[idx].subscribed = true;  // Blocks Blueprint pushes for this slot
-          chip_states[idx].visible = false;
-          chip_states[idx].icon[0] = '\0';
 
-  # Draw the boost chip once the display is up. Rendered unconditionally: after a restart of the
-  # ESP alone, the display may still show the chip from before, while the shadow state is "hidden"
+  # Draw the boost UI once the display is up
   - id: !extend boot_nextion
     then:
-      - lambda: |-
-          const uint8_t idx = nspanel_easy::find_chip_index("${pid_boost_chip}");
-          if (idx != UINT8_MAX && idx >= CHIP_IDX_USER) chip_render(idx);
       - script.execute: pid_refresh_boost_ui
 
   ###################################################################################################

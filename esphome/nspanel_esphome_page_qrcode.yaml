@@ -10,7 +10,6 @@
 substitutions:
   qrcode_initial_value: ''
   qrcode_title_initial_value: ''
-  qrcode_icon_color_initial_value: 'Colors::RGB565_GRAY_LIGHT'
   qrcode_restore_value: false
   qrcode_background_color: 65535
   qrcode_foreground_color: 0
@@ -60,7 +59,6 @@ api:
             if (qrcode.empty() and !id(qrcode_string).empty()) {
               ESP_LOGD("${TAG_PAGE_QRCODE}", "QR code empty");
               id(qrcode_string) = qrcode;
-              action_component_visibility->execute("home", "bt_qrcode", false);
               if (current_page_id == home_page_id) {
                 return;
               }
@@ -79,10 +77,6 @@ api:
               data_changed = true;
             }
 
-            if (data_changed) {
-              action_component_visibility->execute("home", "bt_qrcode", true);
-            }
-
             if (data_changed and current_page_id == qrcode_page_id) {
               page_qrcode->execute();
               return;  // Already on QR code page; navigation not needed
@@ -90,19 +84,6 @@ api:
 
             if (show) {
               goto_page->execute(qrcode_page_id);
-            }
-
-display:
-  - id: !extend disp1
-    on_touch:
-      then:
-        - lambda: |-
-            if (touch_event) return;  // Ignore the touch, so only the release will be used
-            if (page_id == get_page_id("home") and           // Page `home`
-                component_id == hmi::home::BT_QRCODE.id and  // QRcode button
-                !id(qrcode_string).empty()) {                // QRcode string is not empty
-              goto_page->execute(get_page_id("qrcode"));
-              return;
             }
 
 esphome:
@@ -114,11 +95,6 @@ globals:
     type: std::string
     restore_value: ${qrcode_restore_value}
     initial_value: 'Icons::MDI_QRCODE_SCAN'
-
-  - id: qrcode_icon_color
-    type: uint16_t
-    restore_value: ${qrcode_restore_value}
-    initial_value: '${qrcode_icon_color_initial_value}'
 
   - id: qrcode_string
     type: std::string
@@ -133,30 +109,14 @@ globals:
     initial_value: '${qrcode_title_initial_value}'
 
 script:
-  - id: !extend action_component_color
-    then:
-      - lambda: |-
-          if (page != "mem") return;
-          if (component == "qrcode_icon_color" and id(qrcode_icon_color) != color) {
-            id(qrcode_icon_color) = color;
-            disp1->set_component_foreground_color(hmi::home::BT_QRCODE.name, id(qrcode_icon_color));
-            return;
-          }
-
   - id: !extend action_component_text
     then:
       - lambda: |-
           if (page != "mem") return;
           if (component == "qrcode_icon" and txt != id(qrcode_icon)) {
             id(qrcode_icon) = txt.c_str();
-            disp1->set_component_text(hmi::home::BT_QRCODE.name, txt.c_str());
             return;
           }
-
-  - id: !extend boot
-    then:
-      - lambda: |-
-          disp1->set_component_font(hmi::home::BT_QRCODE.name, id(home_custom_buttons_font_id));
 
   - id: !extend page_change
     then:

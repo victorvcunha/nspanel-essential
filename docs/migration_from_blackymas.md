@@ -123,10 +123,6 @@ packages:
     files:
       - nspanel_esphome.yaml # Base package
       # Add-ons you may have enabled:
-      # - nspanel_esphome_addon_climate_heat.yaml
-      # - nspanel_esphome_addon_climate_cool.yaml
-      # - nspanel_esphome_addon_climate_dual.yaml
-      # - nspanel_esphome_addon_cover.yaml
 ```
 
 Change it to:
@@ -140,10 +136,6 @@ packages:
     files:
       - nspanel_esphome.yaml # Base package
       # Add-ons you may have enabled:
-      # - esphome/nspanel_esphome_addon_climate_heat.yaml
-      # - esphome/nspanel_esphome_addon_climate_cool.yaml
-      # - esphome/nspanel_esphome_addon_climate_dual.yaml
-      # - esphome/nspanel_esphome_addon_cover.yaml
 ```
 
 ### Summary of changes
@@ -156,7 +148,7 @@ packages:
 | `upload_tft` / `wake_up` API actions | Registered by default | Opt-in — add `include_action_upload_tft: true` and/or `include_action_wake_up: true` to your substitutions if needed |
 | `url` | `https://github.com/Blackymas/NSPanel_HA_Blueprint` | `https://github.com/edwardtfn/NSPanel-Easy` |
 | `ref` | `main` (or a specific version) | `latest` |
-| Add-on file paths | Root level (e.g. `nspanel_esphome_addon_climate_heat.yaml`) | Inside `esphome/` folder (e.g. `esphome/nspanel_esphome_addon_climate_heat.yaml`) |
+| Add-on file paths | Root level (e.g. `nspanel_esphome_addon_display_light.yaml`) | Inside `esphome/` folder (e.g. `esphome/nspanel_esphome_addon_display_light.yaml`) |
 | Base package | `nspanel_esphome.yaml` | `nspanel_esphome.yaml` *(no change)* |
 
 > [!IMPORTANT]
@@ -195,7 +187,6 @@ packages:
     refresh: 300s
     files:
       - nspanel_esphome.yaml # Base package
-      - esphome/nspanel_esphome_addon_climate_dual.yaml
 ```
 
 ## CJK language support
@@ -385,7 +376,7 @@ Double-check that:
 - The `ref` is `latest` (not a version tag from the old repository).
   After this first migration install, you'll be able to use version tags
   in the same format (e.g. `ref: v5.0.0`) once NSPanel Easy publishes releases.
-- Add-on files use the `esphome/` prefix (e.g. `esphome/nspanel_esphome_addon_climate_heat.yaml`)
+- Add-on files use the `esphome/` prefix (e.g. `esphome/nspanel_esphome_addon_display_light.yaml`)
 - The base package `nspanel_esphome.yaml` does **not** have the `esphome/` prefix
 
 ### My automation shows an error after changing the Blueprint path

@@ -73,7 +73,7 @@ name = "version"
 type = "variable"
 vscope = 1
 sta = 1
-txt = "2026.12.2"
+txt = "2026.12.3"
 txt_maxl = 12
 
 [[component]]

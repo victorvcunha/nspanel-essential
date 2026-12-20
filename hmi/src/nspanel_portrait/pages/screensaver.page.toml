@@ -151,7 +151,7 @@ vscope = 1
 sta = 0
 val = 0
 
-# Posição do bloco (0 a 11), trocada a cada minuto contra a marca na tela
+# Posição do bloco (0 a 8, na vertical), trocada a cada minuto contra a marca na tela
 [[component]]
 name = "pos"
 type = "variable"

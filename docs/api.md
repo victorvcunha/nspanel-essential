@@ -223,7 +223,7 @@ data:
 
 ### Protetor de tela (`screensaver`)
 
-O TFT desenha o bloco (relógio, data, temperatura e sensores) e o muda de lugar a cada minuto, entre 12 posições. Os
+O TFT desenha o bloco (relógio, data, temperatura e sensores) e o muda de lugar a cada minuto, só na vertical (9 posições). Os
 textos ficam em variáveis globais da página, que podem ser escritas de qualquer página; depois de mudar um texto, ponha
 `screensaver.redraw.val=1`.
 

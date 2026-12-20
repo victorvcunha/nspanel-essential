@@ -183,7 +183,7 @@ A barra colorida acima de cada botão indica o estado, e o rótulo (texto ou íc
 
 - **Protetor de tela:** entra depois do tempo sem uso definido nas entidades de brilho do painel e mostra o relógio, a
   data, a temperatura interna (a mesma do card 1 do resumo) e até 4 sensores escolhidos no blueprint, com nome e
-  estado. O bloco muda de lugar a cada minuto, para não marcar a tela. Sem o Home Assistant, os estados aparecem como
+  estado. As linhas dos sensores ocupam a largura toda, e o bloco desce um pouco a cada minuto (e volta ao alto depois de 9 posições), para não marcar a tela. Sem o Home Assistant, os estados aparecem como
   `--` e a temperatura passa a ser a do sensor do painel. Um toque acorda. Veja também
   [Screensaver](blueprint.md#screensaver).
 - **Configurações** (brilho e tempos): abre pela engrenagem no canto superior direito do resumo; o botão de voltar

@@ -386,6 +386,15 @@ fundo_paginas("151.png", [AR_PAINEL] + [c(x, y, w, h, 12) for x, y, w, h in AR_M
               + [c(*e) for e in AR_EXTRAS], AR_CIRCULOS)
 fundo_paginas("152.png", [AR_PAINEL] + [c(x, y, w, h, 12, LIGADO, CIANO, 2) for x, y, w, h in AR_MODOS]
               + [c(*e, 16, LIGADO, CIANO, 2) for e in AR_EXTRAS], AR_CIRCULOS)
+# 161 a 174: um card da fileira de modos do ar para cada quantidade de modos (1 a 7), normal e escolhido, desenhado
+# pelo firmware com `pic`: a fileira ocupa sempre a largura toda (304 px, 4 px entre os cards).
+AR_MODOS_LARG = [(304 - 4 * (k - 1)) // k for k in range(1, 8)]
+for k, larg in enumerate(AR_MODOS_LARG):
+    for sel in (0, 1):
+        nome = f"{161 + k * 2 + sel}.png"
+        fundo_paginas(nome, [c(0, 0, larg, 80, 12, LIGADO, CIANO, 2) if sel else c(0, 0, larg, 80, 12)])
+        caminho = os.path.join(SLOTS, nome)
+        Image.open(caminho).crop((0, 0, larg, 80)).save(caminho)
 
 # ------------------------------------------------------------------ outras páginas de detalhe, com os mesmos cards
 # 153: card grande no alto (aspirador e temporizador). 154 e 155 (só recortadas: normal e escolhido): o card do
@@ -439,7 +448,8 @@ for slot, desenho in {96: "vacuum_active", 98: "vacuum_docked", 100: "lawn_mower
     feitos[slot] = desenho
 for slot, ident in {153: "panel_top", 154: "cards_3x2", 155: "cards_3x2_selected", 156: "fan_modes",
                     157: "fan_modes_selected", 158: "media_background", 159: "volume_track",
-                    160: "volume_fill"}.items():
+                    160: "volume_fill", **{161 + k * 2 + s: f"climate_mode_card_{k + 1}{'_selected' if s else ''}"
+                                           for k in range(7) for s in (0, 1)}}.items():
     feitos[slot] = ident
 for slot, ident in {147: "cover_background", 148: "cover_presets_selected", 149: "cover_background_tilt",
                     150: "climate_background", 151: "climate_cards", 152: "climate_cards_selected"}.items():

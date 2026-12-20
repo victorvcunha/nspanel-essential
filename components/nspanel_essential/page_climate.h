@@ -45,8 +45,18 @@ namespace hmi::climate {
  */
 
 /// NSPanel Essential: the mode buttons crop their card from these pictures, as in the Guition panel
-constexpr uint8_t PICTURE_CARD = 151;                          ///< Card of a mode button
-constexpr uint8_t PICTURE_CARD_SELECTED = 152;                 ///< Card of the active mode (or preset): cyan border
+constexpr uint8_t PICTURE_BACKGROUND = 150;     ///< Background of the page
+constexpr uint8_t PICTURE_CARD = 151;           ///< Card of a mode button
+constexpr uint8_t PICTURE_CARD_SELECTED = 152;  ///< Card of the active mode (or preset): cyan border
+
+// NSPanel Essential: the mode row is drawn by the panel, its cards filling the row whatever their number
+constexpr uint16_t MODE_ROW_X = 8;                ///< Left of the mode row
+constexpr uint16_t MODE_ROW_Y = 234;              ///< Top of the mode row
+constexpr uint16_t MODE_ROW_W = 304;              ///< Width of the mode row
+constexpr uint16_t MODE_ROW_H = 80;               ///< Height of the mode row
+constexpr uint16_t MODE_ROW_GAP = 4;              ///< Space between the cards
+constexpr uint8_t MODE_ROW_ICON_FONT = 8;         ///< font-08
+constexpr uint8_t PICTURE_MODE_CARD_FIRST = 161;  ///< Card for 1 mode; then normal and selected for 1 to 7 modes
 constexpr HMIComponent PRESET_BUTTON = {"preset_button", 26};  ///< Preset mode button (3 chars max)
 constexpr HMIComponent FAN_BUTTON = {"fan_button", 27};        ///< Fan mode button (3 chars max)
 constexpr HMIComponent SWING_BUTTON = {"swing_button", 28};    ///< Swing mode button (3 chars max)
@@ -152,8 +162,9 @@ constexpr ClimateCustomPresetIcon climate_custom_preset_icons[] = {
  * Each button selects one HVAC mode. The button is shown only when the climate supports
  * that mode (the climate's `hvac_modes`), so the page matches the device.
  *
- * The buttons are also the seven slots of the row (see `ClimateSlot`): by default each mode
- * is on its own button, and the HMI shows each button with the icon of its mode.
+ * NSPanel Essential: the row is drawn by the panel (see climate_mode_buttons_render): the modes the
+ * climate has (then the presets shown as buttons), side by side and filling the row, so a missing mode
+ * leaves no gap. The components button01..07 stay hidden; the hotspot `modos_toque` reports the n-th card.
  */
 struct ClimateModeButton {
   const char *name;             ///< Component name, without page prefix (`vis` does not accept one)

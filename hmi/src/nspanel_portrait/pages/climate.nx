@@ -432,3 +432,35 @@ on fan_button.down:
 
 on swing_button.down:
   swing_button.pco=15966
+
+on modos_toque.down:
+  // NSPanel Essential: a fileira de modos é desenhada pelo firmware, com modos_n cards na largura toda.
+  // O card tocado sai da posição do toque (em ordem, da esquerda para a direita).
+  modos_slot.txt=""
+  if(modos_n.val>0)
+  {
+    sys0=tch0-8
+    if(sys0<0)
+    {
+      sys0=0
+    }
+    sys0=sys0*modos_n.val/304
+    if(sys0>=modos_n.val)
+    {
+      sys0=modos_n.val-1
+    }
+    sys0+=1
+    covx sys0,modos_slot.txt,0,0
+  }
+
+on modos_toque.up:
+  if(modos_slot.txt!="")
+  {
+    lastclick.txt="climate,slot,"+modos_slot.txt
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints lastclick.txt,0
+    printh 00
+    printh FF FF FF
+  }

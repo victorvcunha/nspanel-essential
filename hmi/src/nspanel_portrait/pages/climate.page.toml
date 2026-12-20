@@ -655,3 +655,25 @@ name = "button_font"
 type = "variable"
 vscope = 1
 val = 8
+
+[[component]]
+name = "modos_toque"
+type = "hotspot"
+sendkey = 3
+x = 8
+y = 234
+w = 304
+h = 80
+
+[[component]]
+name = "modos_n"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "modos_slot"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 4

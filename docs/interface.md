@@ -125,7 +125,9 @@ Como a página do ar do Guition, adaptada à tela em pé:
 - **Temperatura:** card com **−**, a temperatura alvo grande e **+**. Com faixa (aquecer e resfriar), as duas
   temperaturas uma sobre a outra: toque na que quer ajustar (fica destacada) e use o − e o +. Embaixo, os valores
   extras do blueprint (umidade, por exemplo).
-- **Modos:** uma fileira de cards só com o ícone; o modo atual fica com a borda ciano e o ícone na cor do modo.
+- **Modos:** uma fileira de cards só com o ícone; o modo atual fica com a borda ciano e o ícone na cor do modo. Só
+  aparecem os modos que o aparelho tem (e que estão em "Climate page - Modos exibidos", no blueprint), e os cards ocupam a
+  largura toda, sem buracos.
   Quando cabem, as predefinições (eco, conforto...) entram na mesma fileira, à direita.
 - **Extras:** predefinição e ventilação (abrem a lista para escolher), oscilação e os 2 botões configuráveis do
   blueprint, quando configurados. Com só dois modos de oscilação (parado e vertical, por exemplo), o toque alterna entre

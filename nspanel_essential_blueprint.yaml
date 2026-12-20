@@ -355,6 +355,30 @@ blueprint:
       description: Select what to display in the climate page.
       collapsed: true
       input:
+        climate_hvac_modes_shown:
+          name: Climate page - Modos exibidos
+          description: >-
+            NSPanel Essential: modos que aparecem na fileira da página do ar, entre os que o aparelho tem. Os
+            cards ocupam a largura toda, qualquer que seja a quantidade. Vazio: todos os modos do aparelho.
+          default: [auto, heat_cool, heat, cool, dry, fan_only, "off"]
+          selector:
+            select:
+              multiple: true
+              options:
+                - label: Automático (auto)
+                  value: auto
+                - label: Aquecer e resfriar (heat_cool)
+                  value: heat_cool
+                - label: Aquecer (heat)
+                  value: heat
+                - label: Resfriar (cool)
+                  value: cool
+                - label: Desumidificar (dry)
+                  value: dry
+                - label: Ventilar (fan_only)
+                  value: fan_only
+                - label: Desligar (off)
+                  value: "off"
         climate_button08:
           name: Climate page - Custom button 01 - Entity
           description: &description_button_entity >-
@@ -6126,6 +6150,10 @@ actions:
               {%- if valid -%}
                 {%- for name in snapshot_attributes.get(entity.split(".")[0], []) -%}
                   {%- set value = state_attr(entity, name) -%}
+                  {%- if name == "hvac_modes" and value is iterable and value is not string and snapshot_hvac_modes is defined
+                        and snapshot_hvac_modes is iterable and snapshot_hvac_modes is not string and snapshot_hvac_modes | count > 0 -%}
+                    {%- set value = value | select("in", snapshot_hvac_modes) | list -%}
+                  {%- endif -%}
                   {%- if value is not none -%}
                     {#- to_json refuses datetime objects (e.g. media_position_updated_at): sent as ISO 8601 text -#}
                     {%- set ns_attributes.values = dict(ns_attributes.values, **{name: value.isoformat() if value is datetime else value}) -%}
@@ -8081,6 +8109,8 @@ actions:
                                 - variables:
                                     # Entities shown on the page, by role
                                     snapshot_roles: '{{ {"main": climate_entity} }}'
+                                    # NSPanel Essential: only the HVAC modes chosen in "Climate page - Modos exibidos" (empty: all)
+                                    snapshot_hvac_modes: !input climate_hvac_modes_shown
                                     # Attributes each domain sends in a snapshot; plain lists, not templates
                                     snapshot_attributes:
                                       climate:

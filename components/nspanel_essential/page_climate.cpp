@@ -235,61 +235,64 @@ void climate_mode_buttons_render(const SnapshotEntity &entity) {
     preset_list[preset_count++] = static_cast<uint8_t>(idx);
   }  // for each preset
 
-  // Layout of the row. With a few presets, they are shown as buttons (#609): the modes from the left and
-  // the presets from the right, so each group stays together. Otherwise each mode is on its own button.
+  // Layout of the row. With a few presets, they are shown as buttons (#609), after the modes.
+  // NSPanel Essential: the cards are side by side, in this order, filling the row (no gap for a missing mode).
   climate_preset_buttons = presets_fit && preset_count > 0 && (mode_count + preset_count) <= CLIMATE_SLOTS;
+  uint8_t count = 0;
   for (uint8_t slot = 0; slot < CLIMATE_SLOTS; ++slot) {
     climate_slots[slot] = {ClimateSlotKind::NONE, 0};
   }  // for each slot
+  for (uint8_t idx = 0; idx < mode_count; ++idx) {
+    climate_slots[count++] = {ClimateSlotKind::MODE, mode_list[idx]};
+  }  // for each mode
   if (climate_preset_buttons) {
-    for (uint8_t idx = 0; idx < mode_count; ++idx) {
-      climate_slots[idx] = {ClimateSlotKind::MODE, mode_list[idx]};
-    }  // for each mode
     for (uint8_t idx = 0; idx < preset_count; ++idx) {
-      climate_slots[CLIMATE_SLOTS - preset_count + idx] = {ClimateSlotKind::PRESET, preset_list[idx]};
+      climate_slots[count++] = {ClimateSlotKind::PRESET, preset_list[idx]};
     }  // for each preset
-  } else {
-    for (uint8_t idx = 0; idx < mode_count; ++idx) {
-      climate_slots[mode_list[idx]] = {ClimateSlotKind::MODE, mode_list[idx]};
-    }  // for each mode
   }  // if (presets as buttons)
 
-  if (nextion_display == nullptr) {
+  if (nextion_display == nullptr || current_page_id != get_page_id("climate")) {
     return;
-  }  // if (no display)
-  for (uint8_t slot = 0; slot < CLIMATE_SLOTS; ++slot) {
-    const ClimateModeButton &button = CLIMATE_MODE_BUTTONS[slot];  // The component of the slot
+  }  // if (no display, or another page)
+  using namespace hmi::climate;
+  nextion_display->send_command_printf("modos_n.val=%u", count);
+  // Clears the row with the page's background, then draws each card and its icon
+  nextion_display->send_command_printf("picq %u,%u,%u,%u,%u", MODE_ROW_X, MODE_ROW_Y, MODE_ROW_W, MODE_ROW_H,
+                                       PICTURE_BACKGROUND);
+  if (count == 0) {
+    return;
+  }  // if (nothing to show)
+  const uint16_t width = (MODE_ROW_W - MODE_ROW_GAP * (count - 1)) / count;
+  const uint16_t used = width * count + MODE_ROW_GAP * (count - 1);
+  for (uint8_t slot = 0; slot < count; ++slot) {
     const ClimateSlot &entry = climate_slots[slot];
+    const char *icon = nullptr;
+    bool active = false;
+    char color[24];
     if (entry.kind == ClimateSlotKind::MODE) {
       const ClimateModeButton &mode = CLIMATE_MODE_BUTTONS[entry.index];
-      nextion_display->set_component_text(button.name, mode.icon);
-      const bool active = entity.state == mode.hvac_mode;
-      nextion_display->set_component_font_color(button.font_color_path,
-                                                active ? mode.color_active : mode.color_inactive);
-      nextion_display->send_command_printf("%s.picc=%u", button.font_color_path,
-                                           active ? hmi::climate::PICTURE_CARD_SELECTED : hmi::climate::PICTURE_CARD);
-      nextion_display->show_component(button.name);
-    } else if (entry.kind == ClimateSlotKind::PRESET) {
-      const std::string &preset = climate_preset_modes[entry.index];
-      nextion_display->set_component_text(button.name, climate_preset_icon(preset));
-      const optional<uint16_t> mode_color = climate_mode_active_color(entity.state);
-      if (preset == climate_preset_mode && mode_color.has_value()) {
-        // The active preset in the color of the active mode, so it stands out like it (#876)
-        nextion_display->set_component_font_color(button.font_color_path, mode_color.value());
-      } else {
-        // Theme colors from the display, so the button follows the light and dark themes
-        nextion_display->send_command_printf(
-            "%s.pco=%s", button.font_color_path,
-            (preset == climate_preset_mode) ? "color_pco_main" : "color_pco_secondary");
-      }  // if (active preset with a known mode)
-      nextion_display->send_command_printf(
-          "%s.picc=%u", button.font_color_path,
-          (preset == climate_preset_mode) ? hmi::climate::PICTURE_CARD_SELECTED : hmi::climate::PICTURE_CARD);
-      nextion_display->show_component(button.name);
+      icon = mode.icon;
+      active = entity.state == mode.hvac_mode;
+      snprintf(color, sizeof(color), "%u", active ? mode.color_active : mode.color_inactive);
     } else {
-      nextion_display->hide_component(button.name);
-    }  // if (mode, preset or not used)
-  }  // for each slot
+      const std::string &preset = climate_preset_modes[entry.index];
+      icon = climate_preset_icon(preset);
+      active = preset == climate_preset_mode;
+      const optional<uint16_t> mode_color = climate_mode_active_color(entity.state);
+      if (active && mode_color.has_value()) {
+        // The active preset in the color of the active mode, so it stands out like it (#876)
+        snprintf(color, sizeof(color), "%u", mode_color.value());
+      } else {
+        snprintf(color, sizeof(color), "%s", active ? "color_pco_main" : "color_pco_secondary");
+      }  // if (active preset with a known mode)
+    }  // if (mode or preset)
+    const uint16_t x = MODE_ROW_X + (MODE_ROW_W - used) / 2 + slot * (width + MODE_ROW_GAP);
+    nextion_display->send_command_printf("pic %u,%u,%u", x, MODE_ROW_Y,
+                                         PICTURE_MODE_CARD_FIRST + (count - 1) * 2 + (active ? 1 : 0));
+    // xstr x,y,w,h,font,pco,bco,xcenter,ycenter,sta (3: no background),"text"
+    nextion_display->send_command_printf("xstr %u,%u,%u,%u,%u,%s,0,1,1,3,\"%s\"", x, MODE_ROW_Y, width, MODE_ROW_H,
+                                         MODE_ROW_ICON_FONT, color, icon);
+  }  // for each card
 }
 
 void climate_presets_render(const SnapshotEntity &entity) {

@@ -85,6 +85,9 @@ indicar unidade diferente.
 
 Botões personalizados (entidade, ícone, cor e ação de toque longo) e valores (sensores) mostrados nessas páginas de detalhe.
 
+**Climate page - Modos exibidos:** os modos que aparecem na fileira da página do ar, entre os que o aparelho tem (vazio:
+todos). Vale para todos os aparelhos abertos neste painel. Os cards se ajustam para ocupar a largura toda.
+
 Uma entidade climática com até cinco presets mostra os presets como botões, ao lado dos modos.
 Com mais presets, a página tem um botão que abre a lista. Com modos de ventilação, aparece também o botão do ventilador.
 

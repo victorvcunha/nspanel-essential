@@ -201,6 +201,11 @@ def ar():
                  "click_comp", "click_timer", "active_slider", "is_temp_range", "timer1", "timer2", "temp_number1",
                  "temp_number2", "temp_unit", "temp_low_max", "temp_high_min", "temp_gap", "button_font"):
         igual(nome)
+    # Fileira de modos desenhada pelo firmware (cards da largura certa para a quantidade de modos, imagens
+    # 161 a 174): uma área de toque só, que descobre o card pela posição do toque
+    comp(name="modos_toque", type="hotspot", sendkey=3, x=8, y=234, w=304, h=80)
+    comp(name="modos_n", type="variable", sta=0, val=0)
+    comp(name="modos_slot", type="variable", sta=1, txt="", txt_maxl=4)
     gravar("climate")
 
 

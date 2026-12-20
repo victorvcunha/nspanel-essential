@@ -787,7 +787,7 @@ blueprint:
         hw_buttons_bar_color_off:
           name: Hardware Buttons - Bar color when `Off`
           description: "Choose a color for the button's bars when the controlled entity is `Off`."
-          default: [44, 44, 44]
+          default: [126, 139, 163]
           selector: *color_selector
         hw_button_bar_left_always_show:
           name: Hardware Buttons - Left - Always Show Bar

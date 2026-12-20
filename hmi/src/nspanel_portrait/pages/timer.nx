@@ -1,19 +1,20 @@
+// Página do temporizador: card com a contagem e a duração, e os botões embaixo. Cancelar e Concluir só aparecem com o
+// temporizador em andamento ou pausado.
 on timer.load:
   if(api==0)
   {
     page home_page_id
   }
-  // Background
-  timer.pic=pic_background_main
-  button_back.font=button_back_font
-  button_back.pco=color_pco_navigation
-  // Default: idle state
-  vis bt_cancel_pic,0
-  vis bt_cancel_icon,0
+  vis cancel_card,0
+  vis cancel_icon,0
+  vis cancel_text,0
   vis bt_cancel_hs,0
-  vis bt_finish_pic,0
-  vis bt_finish_icon,0
+  vis finish_card,0
+  vis finish_icon,0
+  vis finish_text,0
   vis bt_finish_hs,0
+  page_label.pco=color_pco_main
+  button_back.pco=color_pco_navigation
   dim=brightness
   sendme
 
@@ -35,13 +36,13 @@ on tick.timer:
     sys1=sys2/60
     sys2=sys2%60
     covx sys0,va0.txt,0,0
-    countdown.txt=va0.txt+time_sep.txt
+    countdown.txt=va0.txt+":"
     if(sys1<10)
     {
       countdown.txt+="0"
     }
     covx sys1,va0.txt,0,0
-    countdown.txt+=va0.txt+time_sep.txt
+    countdown.txt+=va0.txt+":"
     if(sys2<10)
     {
       countdown.txt+="0"
@@ -56,7 +57,7 @@ on tick.timer:
       sys1=remaining.val/60
       sys2=remaining.val%60
       covx sys1,va0.txt,0,0
-      countdown.txt=va0.txt+time_sep.txt
+      countdown.txt=va0.txt+":"
       if(sys2<10)
       {
         countdown.txt+="0"
@@ -74,16 +75,14 @@ on tick.timer:
   {
     tick.en=0
     timer_state.val=0
-    bt_play_icon.txt=icon_play.txt
-    vis bt_cancel_pic,0
-    vis bt_cancel_icon,0
-    vis bt_cancel_hs,0
-    vis bt_finish_pic,0
-    vis bt_finish_icon,0
-    vis bt_finish_hs,0
+    refresh_bts.en=1
   }
 
+on bt_play_hs.down:
+  play_icon.pco=color_pco_highlight
+
 on bt_play_hs.up:
+  play_icon.pco=color_pco_secondary
   printh 92
   prints "localevent",0
   printh 00
@@ -97,7 +96,11 @@ on bt_play_hs.up:
   printh 00
   printh FF FF FF
 
+on bt_cancel_hs.down:
+  cancel_icon.pco=color_pco_highlight
+
 on bt_cancel_hs.up:
+  cancel_icon.pco=color_pco_secondary
   printh 92
   prints "localevent",0
   printh 00
@@ -105,7 +108,11 @@ on bt_cancel_hs.up:
   printh 00
   printh FF FF FF
 
+on bt_finish_hs.down:
+  finish_icon.pco=color_pco_highlight
+
 on bt_finish_hs.up:
+  finish_icon.pco=color_pco_secondary
   printh 92
   prints "localevent",0
   printh 00
@@ -117,25 +124,35 @@ on refresh_bts.timer:
   refresh_bts.en=0
   if(timer_state.val==1)  // Active
   {
-    bt_play_icon.txt=icon_pause.txt
+    play_icon.txt=""
+    play_text.txt="Pausar"
+  }else if(timer_state.val==2)  // Paused
+  {
+    play_icon.txt=""
+    play_text.txt="Retomar"
   }else
   {
-    bt_play_icon.txt=icon_play.txt
+    play_icon.txt=""
+    play_text.txt="Iniciar"
   }
   if(timer_state.val>0)  // Active or paused
   {
-    vis bt_cancel_pic,1
-    vis bt_cancel_icon,1
+    vis cancel_card,1
+    vis cancel_icon,1
+    vis cancel_text,1
     vis bt_cancel_hs,1
-    vis bt_finish_pic,1
-    vis bt_finish_icon,1
+    vis finish_card,1
+    vis finish_icon,1
+    vis finish_text,1
     vis bt_finish_hs,1
-  }else // Idle
+  }else  // Idle
   {
-    vis bt_cancel_pic,0
-    vis bt_cancel_icon,0
+    vis cancel_card,0
+    vis cancel_icon,0
+    vis cancel_text,0
     vis bt_cancel_hs,0
-    vis bt_finish_pic,0
-    vis bt_finish_icon,0
+    vis finish_card,0
+    vis finish_icon,0
+    vis finish_text,0
     vis bt_finish_hs,0
   }

@@ -7,145 +7,132 @@ y = 0
 w = 320
 h = 480
 sta = 2
-bco = "#000000"
-pic = "picture-0000"
+bco = "#0b1426"
+pic = "picture-0158"
 
 [[component]]
 name = "page_label"
 type = "text"
-sendkey = 3
-x = 48
-y = 8
-w = 213
+x = 46
+y = 6
+w = 160
 h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0158"
 pco = "#e6ecf5"
 xcen = 0
-txt = "Media Player"
+txt = ""
 txt_maxl = 100
 
 [[component]]
 name = "icon_state"
 type = "text"
-sendkey = 3
-x = 12
+x = 10
 y = 8
-w = 30
-h = 30
+w = 35
+h = 35
 sta = 0
-font = "SarasaGothicSC-Regular"
-bco = "#000000"
-picc = "picture-0000"
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0158"
 pco = "#e6ecf5"
-txt = ""
+xcen = 1
+txt = ""
+txt_maxl = 3
 
 [[component]]
 name = "button_back"
 type = "button"
-sendkey = 1
+sendkey = 3
 x = 260
 y = 0
 w = 60
-h = 47
+h = 48
 sta = 0
 style = 0
 font = "font-08"
-picc = "picture-0000"
-bco = "#000000"
-picc2 = "picture-0000"
-bco2 = "#000000"
+picc = "picture-0158"
+bco = "#0b1426"
+picc2 = "picture-0158"
+bco2 = "#0b1426"
 pco = "#8e9bb3"
-txt = ""
+txt = "\ue158"
 txt_maxl = 3
 
 [[component]]
-name = "vol_slider"
-type = "slider"
-sendkey = 3
-x = 75
-y = 373
-w = 170
-h = 25
-wid = 5
-bco = "#16233d"
-bco1 = "#3bc9f5"
-pco = "#3bc9f5"
-val = 0
-
-[[component]]
-name = "vol_text"
+name = "media_state"
 type = "text"
-sendkey = 3
-x = 75
-y = 342
-w = 170
-h = 30
+x = 46
+y = 36
+w = 160
+h = 18
 sta = 0
-picc = "picture-0000"
-pco = "#e6ecf5"
-ycen = 2
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#7e8ba3"
+xcen = 0
 txt = ""
-txt_maxl = 5
+txt_maxl = 30
 
 [[component]]
-name = "bt_vol_down"
+name = "bt_on_off"
 type = "text"
 sendkey = 3
-x = 0
-y = 370
-w = 65
-h = 35
+x = 210
+y = 0
+w = 50
+h = 48
 sta = 0
 font = "font-08"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-txt = ""
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#7e8ba3"
+xcen = 1
+txt = "\ue424"
 txt_maxl = 3
 
 [[component]]
-name = "bt_vol_up"
+name = "track"
 type = "text"
-sendkey = 3
-x = 255
-y = 370
-w = 65
-h = 35
+x = 18
+y = 64
+w = 284
+h = 62
 sta = 0
-font = "font-08"
-bco = "#000000"
-picc = "picture-0000"
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0158"
 pco = "#e6ecf5"
-txt = ""
-txt_maxl = 3
+xcen = 1
+txt = ""
+txt_maxl = 255
 
 [[component]]
-name = "bt_mute"
+name = "artist"
 type = "text"
-sendkey = 3
-x = 0
-y = 430
-w = 65
-h = 35
+x = 18
+y = 128
+w = 284
+h = 44
 sta = 0
-font = "font-08"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-txt = ""
-txt_maxl = 3
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#8e9bb3"
+xcen = 1
+txt = ""
+txt_maxl = 150
 
 [[component]]
 name = "time_progress"
 type = "progress-bar"
-sendkey = 3
-x = 15
-y = 303
-w = 290
-h = 10
+x = 18
+y = 180
+w = 284
+h = 6
 val = 0
 bco = "#2a3a5c"
 pco = "#3bc9f5"
@@ -153,140 +140,233 @@ pco = "#3bc9f5"
 [[component]]
 name = "time_current"
 type = "text"
-sendkey = 3
-x = 17
-y = 271
-w = 60
-h = 30
+x = 18
+y = 190
+w = 90
+h = 20
 sta = 0
-picc = "picture-0000"
-pco = "#e6ecf5"
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#8e9bb3"
 xcen = 0
-ycen = 2
 txt = ""
+txt_maxl = 10
 
 [[component]]
 name = "time_total"
 type = "text"
-sendkey = 3
-x = 243
-y = 271
-w = 60
-h = 30
+x = 212
+y = 190
+w = 90
+h = 20
 sta = 0
-picc = "picture-0000"
-pco = "#e6ecf5"
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#8e9bb3"
 xcen = 2
-ycen = 2
 txt = ""
-
-[[component]]
-name = "track"
-type = "text"
-sendkey = 3
-x = 15
-y = 46
-w = 290
-h = 130
-sta = 0
-font = "font-04"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-xcen = 0
-ycen = 2
-txt = ""
-txt_maxl = 255
-
-[[component]]
-name = "artist"
-type = "text"
-sendkey = 3
-x = 15
-y = 181
-w = 290
-h = 80
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-xcen = 0
-ycen = 0
-txt = ""
-txt_maxl = 150
+txt_maxl = 10
 
 [[component]]
 name = "bt_prev"
 type = "text"
 sendkey = 3
-x = 78
-y = 255
-w = 50
-h = 50
+x = 18
+y = 228
+w = 60
+h = 60
 sta = 0
 font = "font-08"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0158"
 pco = "#e6ecf5"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "bt_play_pause"
-type = "text"
-sendkey = 3
-x = 135
-y = 255
-w = 50
-h = 50
-sta = 0
-font = "font-08"
-picc = "picture-0000"
-pco = "#e6ecf5"
-txt = ""
+xcen = 1
+txt = "\ue4ad"
 txt_maxl = 3
 
 [[component]]
 name = "bt_next"
 type = "text"
 sendkey = 3
-x = 192
-y = 255
-w = 50
-h = 50
+x = 174
+y = 228
+w = 60
+h = 60
 sta = 0
 font = "font-08"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0158"
 pco = "#e6ecf5"
-txt = ""
+xcen = 1
+txt = "\ue4ac"
 txt_maxl = 3
 
 [[component]]
-name = "bt_on_off"
+name = "bt_stop"
 type = "text"
 sendkey = 3
-x = 255
-y = 430
-w = 65
-h = 35
+x = 244
+y = 228
+w = 60
+h = 60
 sta = 0
 font = "font-08"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\ue4da"
+txt_maxl = 3
+
+[[component]]
+name = "bt_play_pause"
+type = "text"
+sendkey = 3
+x = 88
+y = 220
+w = 76
+h = 76
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#0b1426"
+xcen = 1
+txt = "\ue409"
+txt_maxl = 3
+
+[[component]]
+name = "bt_mute"
+type = "text"
+sendkey = 3
+x = 14
+y = 318
+w = 48
+h = 40
+sta = 0
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue57f"
+txt_maxl = 3
+
+[[component]]
+name = "cap_vol"
+type = "text"
+x = 66
+y = 324
+w = 120
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#b8c4d8"
+xcen = 0
+txt = "Volume"
+txt_maxl = 10
+
+[[component]]
+name = "vol_text"
+type = "text"
+x = 212
+y = 324
+w = 90
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#e6ecf5"
+xcen = 2
+txt = "0%"
+txt_maxl = 6
+
+[[component]]
+name = "bt_vol_down"
+type = "text"
+sendkey = 3
+x = 12
+y = 366
+w = 50
+h = 52
+sta = 0
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\ue75d"
+txt_maxl = 3
+
+[[component]]
+name = "vol_slider"
+type = "slider"
+sendkey = 3
+x = 66
+y = 370
+w = 188
+h = 44
+mode = 0
+sta = 2
+psta = 0
+pic = "picture-0159"
+pic1 = "picture-0160"
+pco = "#f5e6c8"
+wid = 0
+hig = 0
+val = 0
+minval = 0
+maxval = 100
+
+[[component]]
+name = "bt_vol_up"
+type = "text"
+sendkey = 3
+x = 258
+y = 366
+w = 50
+h = 52
+sta = 0
+font = "font-08"
+bco = "#0b1426"
+picc = "picture-0158"
+pco = "#e6ecf5"
+xcen = 1
+txt = "\ue75c"
+txt_maxl = 3
+
+[[component]]
+name = "vol_vazio"
+type = "text"
+x = 8
+y = 312
+w = 304
+h = 124
+sta = 0
+font = "font-00"
+bco = "#0b1426"
 picc = "picture-0000"
 pco = "#e6ecf5"
-txt = ""
-txt_maxl = 3
+xcen = 1
+txt = ""
+txt_maxl = 1
 
 [[component]]
 name = "lastclick"
 type = "variable"
 sta = 1
 txt = ""
-txt_maxl = 255
+txt_maxl = 60
 
 [[component]]
 name = "timer0"
 type = "timer"
-tim = 1000
+tim = 400
 en = 0
 
 [[component]]
@@ -294,16 +374,15 @@ name = "va0"
 type = "variable"
 sta = 1
 txt = ""
+txt_maxl = 20
 
 [[component]]
 name = "is_muted"
 type = "variable"
 
 [[component]]
-name = "prg_timer"
-type = "timer"
-tim = 1000
-en = 0
+name = "vol_step"
+type = "variable"
 
 [[component]]
 name = "prg_current"
@@ -312,3 +391,9 @@ type = "variable"
 [[component]]
 name = "prg_total"
 type = "variable"
+
+[[component]]
+name = "prg_timer"
+type = "timer"
+tim = 1000
+en = 0

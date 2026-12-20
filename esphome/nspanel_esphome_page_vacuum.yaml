@@ -36,21 +36,21 @@ display:
             const bool is_mower = (entity.substr(0, entity.find('.')) == "lawn_mower");
 
             switch (component_id) {
-              case 8:  // bt_start_pause — Blueprint resolves state and calls correct action
+              case 16:  // bt_start_pause — Blueprint resolves state and calls correct action
                 fire_ha_event("action_call", {
                   {"action", is_mower ? "_lawn_mower_start_pause_toggle_" : "_vacuum_start_pause_toggle_"},
                   {"entity", entity.c_str()}
                 });
                 break;
 
-              case 9:  // bt_stop — vacuum only; hidden for mower via Blueprint
+              case 17:  // bt_stop — vacuum only; hidden for mower via Blueprint
                 fire_ha_event("action_call", {
                   {"action", "vacuum.stop"},
                   {"entity", entity.c_str()}
                 });
                 break;
 
-              case 10:  // bt_return
+              case 18:  // bt_return
                 fire_ha_event("action_call", {
                   {"action", is_mower ? "lawn_mower.dock" : "vacuum.return_to_base"},
                   {"entity", entity.c_str()}
@@ -86,22 +86,26 @@ script:
           blueprint_setting_received();
           details_render_title(*entity);
           const VacuumView view = vacuum_view(*entity, entity_snapshot.find("battery"));
-          constexpr int32_t GREY_WHITE = 59164;  // nextion.color.grey_white
+          const char *unit_space = entity_snapshot.compact_unit_display ? "" : " ";
 
           disp1->set_component_text("state_label", view.state_label.c_str());
           disp1->send_command_printf("vacuum_pic.pic=%d", vacuum_picture(view));
-          action_icon->execute("vacuum", "bt_start_pause", view.running ? Icons::MDI_PAUSE : Icons::MDI_PLAY,
-                               GREY_WHITE, view.start_pause, false, true);
-          action_icon->execute("vacuum", "bt_stop", Icons::MDI_STOP, GREY_WHITE, view.stop, false, true);
-          action_icon->execute("vacuum", "bt_return", Icons::MDI_HOME_IMPORT_OUTLINE, GREY_WHITE,
-                               view.return_home && !view.docked, false, true);
-          const bool has_battery = view.battery >= 0;
-          action_icon->execute("vacuum", "battery_icon", vacuum_battery_icon(has_battery ? view.battery : 0),
-                               GREY_WHITE, has_battery, false, true);
-          if (has_battery) {
-            disp1->set_component_text_printf("battery_value", "%d%%", view.battery);
-          }  // if (has_battery)
-          disp1->send_command_printf("vis battery_value,%d", has_battery ? 1 : 0);
+          disp1->set_component_text("start_icon", view.running ? Icons::MDI_PAUSE : Icons::MDI_PLAY);
+          disp1->set_component_text("start_text", view.running ? "Pausar" : "Iniciar");
+          auto card_visible = [&](const char *card, const char *touch_area, bool visible) {
+            for (const char *part : {"card", "icon", "text"}) {
+              disp1->send_command_printf("vis %s_%s,%d", card, part, visible ? 1 : 0);
+            }  // for each part of the card
+            disp1->send_command_printf("vis %s,%d", touch_area, visible ? 1 : 0);
+          };
+          card_visible("start", "bt_start_pause", view.start_pause);
+          card_visible("stop", "bt_stop", view.stop);
+          card_visible("return", "bt_return", view.return_home && !view.docked);
+          if (view.battery >= 0) {
+            disp1->send_command_printf("battery_value.txt=\"Bateria %d%s%%\"", view.battery, unit_space);
+          } else {
+            disp1->send_command("battery_value.txt=\"\"");
+          }  // if (battery)
 
   - id: !extend reset_globals
     then:

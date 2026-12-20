@@ -1,55 +1,103 @@
+// Página de mídia, como a da Guition: card com a música, o progresso e os botões, e card do volume. O que o aparelho não
+// tem fica apagado e sem toque (firmware). vol_step=1: só aumenta e diminui o volume (TV), sem o slider.
 on media_player.load:
   if(api==0)
   {
     page home_page_id
   }
-  // Page background
-  media_player.pic=pic_background_main
-  // Top header text components — named because button_back (id 3)
-  // sits between them and the volume range, breaking the sequence.
-  page_label.picc=pic_background_main
+  vis vol_vazio,0
+  media_state.txt=""
   page_label.pco=color_pco_main
-  icon_state.picc=pic_background_main
-  icon_state.pco=color_pco_main
-  // Volume row text components (ids 5..8) — vol_slider (id 4) is
-  // intentionally skipped; its colors are managed at design time.
-  for(sys0=5;sys0<=8;sys0++)
-  {
-    b[sys0].picc=pic_background_main
-    b[sys0].pco=color_pco_main
-  }
-  // Track / artist / playback controls (ids 10..17) — time_progress
-  // (id 9) is intentionally skipped; its color is managed by the
-  // ESPHome runtime which sets active blue or theme-aware dim per
-  // playback state.
-  for(sys0=10;sys0<=17;sys0++)
-  {
-    b[sys0].picc=pic_background_main
-    b[sys0].pco=color_pco_main
-  }
-  // Variables and timers (ids 18+) have no visual representation
-  // and are skipped.
-  button_back.font=button_back_font
   button_back.pco=color_pco_navigation
-  button_back.picc2=pic_background_main
   dim=brightness
   sendme
 
 on button_back.down:
   page back_page_id
 
+on bt_prev.down:
+  bt_prev.pco=color_pco_highlight
+
+on bt_prev.up:
+  bt_prev.pco=color_pco_main
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "media_player,media_previous_track",0
+  printh 00
+  printh FF FF FF
+
+on bt_next.down:
+  bt_next.pco=color_pco_highlight
+
+on bt_next.up:
+  bt_next.pco=color_pco_main
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "media_player,media_next_track",0
+  printh 00
+  printh FF FF FF
+
+on bt_stop.down:
+  bt_stop.pco=color_pco_highlight
+
+on bt_stop.up:
+  bt_stop.pco=color_pco_main
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "media_player,media_stop",0
+  printh 00
+  printh FF FF FF
+
+on bt_play_pause.down:
+  bt_play_pause.pco=WHITE
+
+on bt_play_pause.up:
+  bt_play_pause.pco=2212
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "media_player,media_play_pause",0
+  printh 00
+  printh FF FF FF
+
+on bt_on_off.down:
+  bt_on_off.pco=color_pco_highlight
+
+on bt_on_off.up:
+  printh 92
+  prints "localevent",0
+  printh 00
+  prints "media_player,toggle",0
+  printh 00
+  printh FF FF FF
+
+// ------------------------------------------------------------------ volume
+on vol_slider.slide:
+  covx vol_slider.val,va0.txt,0,0
+  vol_text.txt=va0.txt+"%"
+
 on vol_slider.up:
   covx vol_slider.val,va0.txt,0,0
   vol_text.txt=va0.txt+"%"
   timer0.en=1
 
-on vol_slider.slide:
-  covx vol_slider.val,va0.txt,0,0
-  vol_text.txt=va0.txt+"%"
-  timer0.en=1
+on bt_vol_down.down:
+  bt_vol_down.pco=color_pco_highlight
 
 on bt_vol_down.up:
-  if(vol_slider.val>0)
+  bt_vol_down.pco=color_pco_main
+  if(vol_step.val==1)
+  {
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "media_player,volume_down",0
+    printh 00
+    printh FF FF FF
+  }else if(vol_slider.val>0)
   {
     vol_slider.val--
     covx vol_slider.val,va0.txt,0,0
@@ -57,8 +105,20 @@ on bt_vol_down.up:
     timer0.en=1
   }
 
+on bt_vol_up.down:
+  bt_vol_up.pco=color_pco_highlight
+
 on bt_vol_up.up:
-  if(vol_slider.val<100)
+  bt_vol_up.pco=color_pco_main
+  if(vol_step.val==1)
+  {
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints "media_player,volume_up",0
+    printh 00
+    printh FF FF FF
+  }else if(vol_slider.val<100)
   {
     vol_slider.val++
     covx vol_slider.val,va0.txt,0,0
@@ -69,12 +129,11 @@ on bt_vol_up.up:
 on bt_mute.up:
   if(is_muted.val==0)
   {
-    va0.txt="true"
+    lastclick.txt="media_player,volume_mute,true"
   }else
   {
-    va0.txt="false"
+    lastclick.txt="media_player,volume_mute,false"
   }
-  lastclick.txt="media_player,volume_mute,"+va0.txt
   printh 92
   prints "localevent",0
   printh 00
@@ -82,42 +141,9 @@ on bt_mute.up:
   printh 00
   printh FF FF FF
 
-on bt_prev.up:
-  printh 92
-  prints "localevent",0
-  printh 00
-  prints "media_player,media_previous_track",0
-  printh 00
-  printh FF FF FF
-
-on bt_play_pause.up:
-  printh 92
-  prints "localevent",0
-  printh 00
-  prints "media_player,media_play_pause",0
-  printh 00
-  printh FF FF FF
-
-on bt_next.up:
-  printh 92
-  prints "localevent",0
-  printh 00
-  prints "media_player,media_next_track",0
-  printh 00
-  printh FF FF FF
-
-on bt_on_off.up:
-  printh 92
-  prints "localevent",0
-  printh 00
-  prints "media_player,toggle",0
-  printh 00
-  printh FF FF FF
-
 on timer0.timer:
   timer0.en=0
   covx vol_slider.val,va0.txt,0,0
-  vol_text.txt=va0.txt+"%"
   lastclick.txt="media_player,volume_set,"+va0.txt
   printh 92
   prints "localevent",0
@@ -126,6 +152,7 @@ on timer0.timer:
   printh 00
   printh FF FF FF
 
+// ------------------------------------------------------------------ progresso
 on prg_timer.timer:
   if(prg_current.val<prg_total.val&&prg_total.val>0)
   {

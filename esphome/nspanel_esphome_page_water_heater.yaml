@@ -135,10 +135,10 @@ script:
             disp1->set_component_text("target", water_heater_value_text(view.target, view.temp_step, suffix, dec_sep, "")
                                                     .c_str());
             disp1->set_component_value("slider", std::lround(((10 * view.target) - view.temp_offset) / view.temp_step));
-            disp1->set_component_text("target_icon", view.icon);
+          } else {
+            disp1->set_component_text("target", "--");
           }  // if (target)
-          disp1->set_component_visibility("slider", has_target);
-          disp1->set_component_visibility("target_icon", has_target);
+          disp1->set_component_text("target_icon", view.icon);
           disp1->set_component_visibility("decrease_temp", has_target);
           disp1->set_component_visibility("increase_temp", has_target);
 

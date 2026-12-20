@@ -7,20 +7,19 @@ y = 0
 w = 320
 h = 480
 sta = 2
-bco = "#000000"
+bco = "#0b1426"
 pic = "picture-0000"
 
 [[component]]
 name = "page_label"
 type = "text"
-sendkey = 3
 x = 46
 y = 8
-w = 204
+w = 212
 h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
+bco = "#0b1426"
 picc = "picture-0000"
 pco = "#e6ecf5"
 xcen = 0
@@ -30,17 +29,18 @@ txt_maxl = 100
 [[component]]
 name = "icon_state"
 type = "text"
-sendkey = 3
 x = 10
 y = 8
 w = 35
 h = 35
 sta = 0
 font = "font-08"
-bco = "#000000"
+bco = "#0b1426"
 picc = "picture-0000"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
+txt_maxl = 3
 
 [[component]]
 name = "button_back"
@@ -54,12 +54,69 @@ sta = 0
 style = 0
 font = "font-08"
 picc = "picture-0000"
-bco = "#000000"
+bco = "#0b1426"
 picc2 = "picture-0000"
-bco2 = "#000000"
+bco2 = "#0b1426"
 pco = "#8e9bb3"
-txt = ""
+txt = "\ue158"
 txt_maxl = 3
+
+[[component]]
+name = "card"
+type = "text"
+x = 86
+y = 56
+w = 148
+h = 348
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0140"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "state_icon"
+type = "text"
+x = 120
+y = 176
+w = 80
+h = 80
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0140"
+pco = "#7e8ba3"
+xcen = 1
+txt = "\ue424"
+txt_maxl = 3
+
+[[component]]
+name = "state_text"
+type = "text"
+x = 92
+y = 270
+w = 136
+h = 30
+sta = 0
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0140"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 20
+
+[[component]]
+name = "touch_area"
+type = "hotspot"
+sendkey = 3
+x = 86
+y = 56
+w = 148
+h = 348
 
 [[component]]
 name = "state"
@@ -67,71 +124,7 @@ type = "variable"
 val = -1
 
 [[component]]
-name = "color_on"
-type = "variable"
-val = 15483
-
-[[component]]
-name = "color_off"
-type = "variable"
-val = 16904
-
-[[component]]
-name = "color_thumb"
-type = "variable"
-val = 63390
-
-[[component]]
-name = "color_pending"
-type = "variable"
-val = 33840
-
-[[component]]
-name = "cx"
-type = "variable"
-
-[[component]]
-name = "cy"
-type = "variable"
-
-[[component]]
-name = "touch_area"
-type = "hotspot"
-x = 90
-y = 170
-w = 140
-h = 60
-
-[[component]]
 name = "render"
 type = "timer"
 tim = 50
 en = 0
-
-[[component]]
-name = "fill_x"
-type = "variable"
-
-[[component]]
-name = "fill_y"
-type = "variable"
-
-[[component]]
-name = "fill_w"
-type = "variable"
-
-[[component]]
-name = "fill_h"
-type = "variable"
-
-[[component]]
-name = "right_x"
-type = "variable"
-
-[[component]]
-name = "thumb_r"
-type = "variable"
-
-[[component]]
-name = "pill_r"
-type = "variable"

@@ -50,6 +50,10 @@ constexpr uint8_t WATER_HEATER_MODE_BUTTONS_COUNT = sizeof(WATER_HEATER_MODE_BUT
 /// @brief Font color of a supported mode that is not active, as on the climate page.
 constexpr uint16_t WATER_HEATER_MODE_INACTIVE_COLOR = Colors::GUITION_ICON_OFF;  // NSPanel Essential: Guition palette
 
+/// @brief Pictures the mode cards are cropped from, the same as on the climate page.
+constexpr uint8_t WATER_HEATER_PICTURE_CARD = 151;           ///< Card of a mode
+constexpr uint8_t WATER_HEATER_PICTURE_CARD_SELECTED = 152;  ///< Card of the active mode: cyan border
+
 /// @brief What the page shows: the slider and the values next to it.
 struct WaterHeaterView {
   bool humidifier{false};             ///< A humidifier: humidity instead of temperature

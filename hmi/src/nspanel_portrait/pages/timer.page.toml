@@ -7,21 +7,20 @@ y = 0
 w = 320
 h = 480
 sta = 2
-bco = "#000000"
-pic = "picture-0000"
+bco = "#0b1426"
+pic = "picture-0153"
 
 [[component]]
 name = "page_label"
 type = "text"
-sendkey = 3
 x = 46
 y = 8
-w = 204
+w = 212
 h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0153"
 pco = "#e6ecf5"
 xcen = 0
 txt = ""
@@ -30,17 +29,18 @@ txt_maxl = 100
 [[component]]
 name = "icon_state"
 type = "text"
-sendkey = 3
 x = 10
 y = 8
 w = 35
 h = 35
 sta = 0
 font = "font-08"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0153"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
+txt_maxl = 3
 
 [[component]]
 name = "button_back"
@@ -53,17 +53,221 @@ h = 48
 sta = 0
 style = 0
 font = "font-08"
-picc = "picture-0000"
-bco = "#000000"
-picc2 = "picture-0000"
-bco2 = "#000000"
+picc = "picture-0153"
+bco = "#0b1426"
+picc2 = "picture-0153"
+bco2 = "#0b1426"
 pco = "#8e9bb3"
-txt = ""
+txt = "\ue158"
 txt_maxl = 3
+
+[[component]]
+name = "countdown"
+type = "text"
+x = 14
+y = 80
+w = 292
+h = 160
+sta = 0
+font = "font-06"
+bco = "#0b1426"
+picc = "picture-0153"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 16
+
+[[component]]
+name = "duration_label"
+type = "text"
+x = 14
+y = 256
+w = 292
+h = 30
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0153"
+pco = "#8e9bb3"
+xcen = 1
+txt = ""
+txt_maxl = 30
+
+[[component]]
+name = "play_card"
+type = "text"
+x = 8
+y = 318
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "play_icon"
+type = "text"
+x = 30
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue409"
+txt_maxl = 3
+
+[[component]]
+name = "play_text"
+type = "text"
+x = 12
+y = 383
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Iniciar"
+txt_maxl = 30
+
+[[component]]
+name = "cancel_card"
+type = "text"
+x = 112
+y = 318
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "cancel_icon"
+type = "text"
+x = 134
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue155"
+txt_maxl = 3
+
+[[component]]
+name = "cancel_text"
+type = "text"
+x = 116
+y = 383
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Cancelar"
+txt_maxl = 30
+
+[[component]]
+name = "finish_card"
+type = "text"
+x = 216
+y = 318
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "finish_icon"
+type = "text"
+x = 238
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue12b"
+txt_maxl = 3
+
+[[component]]
+name = "finish_text"
+type = "text"
+x = 220
+y = 383
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Concluir"
+txt_maxl = 30
+
+[[component]]
+name = "bt_play_hs"
+type = "hotspot"
+sendkey = 3
+x = 8
+y = 318
+w = 96
+h = 106
+
+[[component]]
+name = "bt_cancel_hs"
+type = "hotspot"
+sendkey = 3
+x = 112
+y = 318
+w = 96
+h = 106
+
+[[component]]
+name = "bt_finish_hs"
+type = "hotspot"
+sendkey = 3
+x = 216
+y = 318
+w = 96
+h = 106
 
 [[component]]
 name = "remaining"
 type = "variable"
+val = 0
 
 [[component]]
 name = "timer_state"
@@ -73,158 +277,20 @@ val = -2
 [[component]]
 name = "dur_secs"
 type = "variable"
-
-[[component]]
-name = "time_sep"
-type = "variable"
-sta = 1
-txt = "\r\n"
-txt_maxl = 2
+val = 0
 
 [[component]]
 name = "va0"
 type = "variable"
 sta = 1
 txt = ""
+txt_maxl = 20
 
 [[component]]
 name = "tick"
 type = "timer"
 tim = 1000
 en = 0
-
-[[component]]
-name = "countdown"
-type = "text"
-x = 10
-y = 70
-w = 300
-h = 240
-sta = 0
-font = "font-06"
-picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
-txt_maxl = 16
-
-[[component]]
-name = "duration_label"
-type = "text"
-x = 10
-y = 311
-w = 300
-h = 30
-sta = 0
-picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
-
-[[component]]
-name = "bt_play_pic"
-type = "picture"
-x = 35
-y = 368
-w = 60
-h = 60
-pic = "picture-0085"
-
-[[component]]
-name = "bt_cancel_pic"
-type = "picture"
-x = 130
-y = 368
-w = 60
-h = 60
-pic = "picture-0086"
-
-[[component]]
-name = "bt_finish_pic"
-type = "picture"
-x = 225
-y = 368
-w = 60
-h = 60
-pic = "picture-0087"
-
-[[component]]
-name = "bt_play_icon"
-type = "text"
-x = 40
-y = 373
-w = 50
-h = 50
-font = "font-10"
-bco = "#16233d"
-pco = "#e6ecf5"
-txt = ""
-txt_maxl = 4
-
-[[component]]
-name = "bt_cancel_icon"
-type = "text"
-x = 135
-y = 373
-w = 50
-h = 50
-font = "font-10"
-bco = "#16233d"
-pco = "#e6ecf5"
-txt = ""
-txt_maxl = 4
-
-[[component]]
-name = "bt_finish_icon"
-type = "text"
-x = 230
-y = 373
-w = 50
-h = 50
-font = "font-10"
-bco = "#16233d"
-pco = "#e6ecf5"
-txt = ""
-txt_maxl = 4
-
-[[component]]
-name = "bt_play_hs"
-type = "hotspot"
-sendkey = 3
-x = 30
-y = 363
-w = 70
-h = 70
-
-[[component]]
-name = "bt_cancel_hs"
-type = "hotspot"
-sendkey = 3
-x = 125
-y = 363
-w = 70
-h = 70
-
-[[component]]
-name = "bt_finish_hs"
-type = "hotspot"
-sendkey = 3
-x = 220
-y = 363
-w = 70
-h = 70
-
-[[component]]
-name = "icon_play"
-type = "variable"
-sta = 1
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "icon_pause"
-type = "variable"
-sta = 1
-txt = ""
-txt_maxl = 3
 
 [[component]]
 name = "refresh_bts"

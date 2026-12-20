@@ -81,17 +81,13 @@ disposição original.
 Abrem pelo toque longo num botão, pelo toque num card do resumo ou pela ação `entity_details_show`.
 Há páginas para luz, ar-condicionado e termostato, persiana, ventilador, mídia, aspirador, aquecedor de água,
 alarme, temporizador, seleção (`select`/`input_select`), botão e interruptor.
-Os controles são os originais, com as cores do painel Guition:
+Todas seguem o painel Guition: cabeçalho com ícone, nome e **X**, e os controles em cards.
 
-- **Fundo e textos:** fundo `#0B1426`, texto principal `#E6ECF5`, secundário `#B8C4D8`, navegação (X) `#8E9BB3`.
-- **Barras (sliders):** a parte vazia é um card (`#16233D` com borda `#2A3A5C`); a parte cheia é ciano `#3BC9F5`
-  (posição da persiana, velocidade do ventilador, brilho da tela, progresso e volume da mídia) ou âmbar `#FFC94D`
-  (brilho da luz). As lâminas da persiana aparecem como listras.
-- **Temperatura (ar e aquecedor de água):** a barra vai do ciano (frio) ao âmbar (quente).
-- **Modos:** do ventilador e do alarme, como os botões: card normal ou ligado (`#1B2D4D` com borda ciano). No
-  alarme, o modo atual tem o ícone âmbar e o tocado, borda âmbar. Nos modos do ar, o ativo mantém a cor do modo
-  (laranja para aquecer, azul para resfriar...) e os outros ficam em `#7E8BA3`.
-- **Listas e teclado:** seleção, confirmação e teclado numérico usam os mesmos cards.
+- **Cores:** fundo `#0B1426`, texto principal `#E6ECF5`, secundário `#B8C4D8`, navegação (X) `#8E9BB3`.
+- **Cards:** `#16233D` com borda `#2A3A5C`; ligado ou escolhido, `#1B2D4D` com borda ciano `#3BC9F5` e, na maioria das
+  páginas, o ícone âmbar `#FFC94D`.
+- **Barras (sliders):** trilho `#2A3A5C` e preenchimento creme `#F5E6C8`.
+- **Listas e teclado:** seleção, confirmação e teclado numérico usam as mesmas cores.
 
 ### Luz
 
@@ -134,6 +130,47 @@ Como a página do ar do Guition, adaptada à tela em pé:
 - **Extras:** predefinição e ventilação (abrem a lista para escolher), oscilação e os 2 botões configuráveis do
   blueprint, quando configurados. Com só dois modos de oscilação (parado e vertical, por exemplo), o toque alterna entre
   eles; com mais, abre a lista. A oscilação ligada fica com a borda ciano.
+
+### Aquecedor de água e umidificador
+
+Usam a página do ar, com um alvo só (temperatura ou umidade) e o valor atual embaixo do nome. Os modos ficam na fileira
+de cards e o liga/desliga embaixo dela.
+
+### Ventilador
+
+- **À esquerda:** ligar/desligar, oscilação e modo (o toque abre a lista). Só aparecem os que o ventilador tem.
+- **Velocidade:** card à direita com o slider vertical e, no rodapé, 0%, 25%, 50%, 75% e 100%. O ventilador ajusta para
+  a velocidade mais próxima que ele tem.
+- **Até 3 velocidades, ou só modos (até 5):** uma coluna de botões no lugar do slider.
+
+### Mídia
+
+Como a página de mídia do Guition:
+
+- **Cabeçalho:** ícone, nome, estado (Tocando, Pausado...) e o liga/desliga.
+- **Música:** título, artista, progresso e os botões anterior, tocar/pausar, próxima e parar. O que não está disponível
+  fica apagado e sem toque.
+- **Volume:** mudo, slider e os botões de diminuir e aumentar. Nos aparelhos que só aumentam e diminuem (a maioria das
+  TVs), ficam só os dois botões.
+
+### Aspirador e cortador de grama
+
+Estado e desenho num card grande, bateria embaixo do nome e os botões Iniciar/Pausar, Parar e Base (escondido quando ele já
+está na base).
+
+### Temporizador
+
+Contagem e duração num card grande; embaixo, Iniciar/Pausar/Retomar e, com ele em andamento ou pausado, Cancelar e
+Concluir.
+
+### Alarme
+
+O estado num card no alto e os modos em duas fileiras de cards; o atual tem a borda ciano. Só aparecem os modos que o
+alarme tem. Se ele pede código numérico, o toque abre o teclado.
+
+### Interruptor e botão
+
+Um card alto no centro, com o ícone e o estado. Tocar no card liga e desliga, ou aciona o botão.
 
 ## Botões físicos
 

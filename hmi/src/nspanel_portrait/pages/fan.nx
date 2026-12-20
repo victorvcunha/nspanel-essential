@@ -1,169 +1,82 @@
+// Página do ventilador, como a da persiana: ligar, oscilação e modo à esquerda e o card da velocidade à direita, com
+// as posições predefinidas no rodapé. Com até 3 velocidades, ou só com modos, os botões mode_bt1 a mode_bt5 no lugar
+// do slider. O firmware mostra o que o ventilador tem (IDs dos toques em page_fan.h).
 on fan.load:
   if(api==0)
   {
     page home_page_id
   }
-  // Optional fan controls hidden by default
+  vis sub_pre,0
+  vis sub_pos,0
+  vis sub_txt,0
+  vis osc_card,0
+  vis osc_icon,0
+  vis osc_text,0
   vis bt_oscillate,0
+  vis mode_card,0
+  vis mode_icon,0
+  vis mode_text,0
   vis mode_button,0
+  vis pnl_vel,0
   vis fan_value,0
+  vis cap_vel,0
   vis fanslider,0
-  vis button_up,0
-  vis button_down,0
+  vis pre0,0
+  vis pre1,0
+  vis pre2,0
+  vis pre3,0
+  vis pre4,0
   vis mode_bt1,0
   vis mode_bt2,0
   vis mode_bt3,0
   vis mode_bt4,0
   vis mode_bt5,0
+  page_label.pco=color_pco_main
+  button_back.pco=color_pco_navigation
   dim=brightness
   sendme
 
-on fanslider.up:
-  sys0=100*fanslider.val/fanslider.maxval
-  covx sys0,va0.txt,0,0
-  fan_value.txt=va0.txt
-  fan_value.txt+=boot.units_sep.txt
-  fan_value.txt+="%"
-  if(fanslider.val>fanslider.minval)
-  {
-    button_down.pco=48699
-  }else
-  {
-    button_down.pco=10699
-  }
-  if(fanslider.val<fanslider.maxval)
-  {
-    button_up.pco=48699
-  }else
-  {
-    button_up.pco=10699
-  }
-  timer0.en=1
+on button_back.down:
+  page back_page_id
 
-on fanslider.slide:
-  sys0=100*fanslider.val/fanslider.maxval
-  covx sys0,va0.txt,0,0
-  fan_value.txt=va0.txt
-  fan_value.txt+=boot.units_sep.txt
-  fan_value.txt+="%"
-  if(fanslider.val>fanslider.minval)
+// ------------------------------------------------------------------ velocidade
+on sub_txt.down:
+  // Mostra a velocidade do slider (em %, o ventilador pode ter só algumas) e a posição predefinida igual a ela
+  sys0=100*fanslider.val
+  sys1=fanslider.maxval/2  // à parte: a Nextion calcula da esquerda para a direita, sem precedência
+  sys0+=sys1
+  pos.val=sys0/fanslider.maxval
+  covx pos.val,va0.txt,0,0
+  fan_value.txt=va0.txt+boot.units_sep.txt+"%"
+  click sub_pre,1
+
+on sub_pre.down:
+  // Borda ciano na posição predefinida igual à velocidade (pos)
+  pre0.picc=@pic(picture-0147)
+  pre1.picc=@pic(picture-0147)
+  pre2.picc=@pic(picture-0147)
+  pre3.picc=@pic(picture-0147)
+  pre4.picc=@pic(picture-0147)
+  if(pos.val==0)
   {
-    button_down.pco=48699
-  }else
+    pre0.picc=@pic(picture-0148)
+  }else if(pos.val==25)
   {
-    button_down.pco=10699
-  }
-  if(fanslider.val<fanslider.maxval)
+    pre1.picc=@pic(picture-0148)
+  }else if(pos.val==50)
   {
-    button_up.pco=48699
-  }else
+    pre2.picc=@pic(picture-0148)
+  }else if(pos.val==75)
   {
-    button_up.pco=10699
+    pre3.picc=@pic(picture-0148)
+  }else if(pos.val==100)
+  {
+    pre4.picc=@pic(picture-0148)
   }
 
-on swipe.down:
-  swipestore.en=1 // Start swipestore timer
-
-on swipe.up:
-  swipestore.en=0
-  // Touch has ended, x
-  if(tch0==0)
-  {
-    swipec=swipex-tch2
-    // From Left to Right
-    if(swipec>swipedx)
-    {
-      //page
-    }
-    // Right to Left
-    swipec2=0-swipedx
-    if(swipec<swipec2)
-    {
-      //page
-    }
-  }
-  // Touch has ended, y
-  if(tch1==0)
-  {
-    swipec=swipey-tch3
-    // From Up to Down
-    if(swipec>100)
-    {
-      //page
-    }
-    // Down to Up
-    swipec2=0-swipedy
-    if(swipec<-100)
-    {
-      //page
-    }
-  }
-
-on swipestore.timer:
-  swipex=tch0
-  swipey=tch1
-
-on button_up.down:
-  if(fanslider.val<fanslider.maxval)
-  {
-    fanslider.val++
-    sys0=100*fanslider.val/fanslider.maxval
-    covx sys0,va0.txt,0,0
-    fan_value.txt=va0.txt
-    fan_value.txt+=boot.units_sep.txt
-    fan_value.txt+="%"
-  }
-  if(fanslider.val>fanslider.minval)
-  {
-    button_down.pco=48699
-  }else
-  {
-    button_down.pco=10699
-  }
-  if(fanslider.val<fanslider.maxval)
-  {
-    button_up.pco=48699
-  }else
-  {
-    button_up.pco=10699
-  }
-
-on button_up.up:
-  timer0.en=1
-
-on button_down.down:
-  if(fanslider.val>fanslider.minval)
-  {
-    fanslider.val--
-    sys0=100*fanslider.val/fanslider.maxval
-    covx sys0,va0.txt,0,0
-    fan_value.txt=va0.txt
-    fan_value.txt+=boot.units_sep.txt
-    fan_value.txt+="%"
-  }
-  if(fanslider.val>fanslider.minval)
-  {
-    button_down.pco=48699
-  }else
-  {
-    button_down.pco=10699
-  }
-  if(fanslider.val<fanslider.maxval)
-  {
-    button_up.pco=48699
-  }else
-  {
-    button_up.pco=10699
-  }
-
-on button_down.up:
-  timer0.en=1
-
-on timer0.timer:
-  timer0.en=0
-  sys0=100*fanslider.val/fanslider.maxval
-  covx sys0,va0.txt,0,0
-  fan_value.txt=va0.txt+"%"
+on sub_pos.down:
+  // Manda a velocidade pos.val, em %
+  covx pos.val,va0.txt,0,0
   fansetting.txt="fan,percentage,"+va0.txt
   printh 92
   prints "localevent",0
@@ -172,74 +85,92 @@ on timer0.timer:
   printh 00
   printh FF FF FF
 
-on button_back.down:
-  page back_page_id
+on fanslider.slide:
+  click sub_txt,1
 
-on bt_oscillate.up:
-  bt_oscillate.pco=color_pco_highlight
+on fanslider.up:
+  click sub_txt,1
+  timer0.en=1
 
-on power_button.up:
-  power_button.pco=15966
+on timer0.timer:
+  timer0.en=0
+  click sub_txt,1
+  click sub_pos,1
+
+on pre0.down:
+  timer0.en=0
+  pos.val=0
+  sys0=pos.val*fanslider.maxval
+  sys0+=50
+  fanslider.val=sys0/100
+  fan_value.txt="0"+boot.units_sep.txt+"%"
+  click sub_pre,1
+  click sub_pos,1
+
+on pre1.down:
+  timer0.en=0
+  pos.val=25
+  sys0=pos.val*fanslider.maxval
+  sys0+=50
+  fanslider.val=sys0/100
+  fan_value.txt="25"+boot.units_sep.txt+"%"
+  click sub_pre,1
+  click sub_pos,1
+
+on pre2.down:
+  timer0.en=0
+  pos.val=50
+  sys0=pos.val*fanslider.maxval
+  sys0+=50
+  fanslider.val=sys0/100
+  fan_value.txt="50"+boot.units_sep.txt+"%"
+  click sub_pre,1
+  click sub_pos,1
+
+on pre3.down:
+  timer0.en=0
+  pos.val=75
+  sys0=pos.val*fanslider.maxval
+  sys0+=50
+  fanslider.val=sys0/100
+  fan_value.txt="75"+boot.units_sep.txt+"%"
+  click sub_pre,1
+  click sub_pos,1
+
+on pre4.down:
+  timer0.en=0
+  pos.val=100
+  sys0=pos.val*fanslider.maxval
+  sys0+=50
+  fanslider.val=sys0/100
+  fan_value.txt="100"+boot.units_sep.txt+"%"
+  click sub_pre,1
+  click sub_pos,1
+
+// ------------------------------------------------------------------ toques: o firmware faz a ação ao soltar
+on power_button.down:
+  power_icon.pco=color_pco_highlight
+
+on bt_oscillate.down:
+  osc_icon.pco=color_pco_highlight
 
 on mode_button.down:
-  mode_button.pco=15966
+  mode_icon.pco=color_pco_highlight
 
-on mode_bt1.up:
-  if(mode_bt1.val==0)
-  {
-    // Was already the confirmed button: restore it; nothing is pending
-    mode_bt1.val=1
-  }else
-  {
-    // Background stays on the confirmed state; the glyph marks the pending request
-    mode_bt1.val=0
-    mode_bt1.pco=color_pco_highlight
-  }
+on mode_button.up:
+  mode_icon.pco=color_pco_secondary
 
-on mode_bt2.up:
-  if(mode_bt2.val==0)
-  {
-    // Was already the confirmed button: restore it; nothing is pending
-    mode_bt2.val=1
-  }else
-  {
-    // Background stays on the confirmed state; the glyph marks the pending request
-    mode_bt2.val=0
-    mode_bt2.pco=color_pco_highlight
-  }
+on mode_bt1.down:
+  mode_bt1.pco=color_pco_highlight
 
-on mode_bt3.up:
-  if(mode_bt3.val==0)
-  {
-    // Was already the confirmed button: restore it; nothing is pending
-    mode_bt3.val=1
-  }else
-  {
-    // Background stays on the confirmed state; the glyph marks the pending request
-    mode_bt3.val=0
-    mode_bt3.pco=color_pco_highlight
-  }
+on mode_bt2.down:
+  mode_bt2.pco=color_pco_highlight
 
-on mode_bt4.up:
-  if(mode_bt4.val==0)
-  {
-    // Was already the confirmed button: restore it; nothing is pending
-    mode_bt4.val=1
-  }else
-  {
-    // Background stays on the confirmed state; the glyph marks the pending request
-    mode_bt4.val=0
-    mode_bt4.pco=color_pco_highlight
-  }
+on mode_bt3.down:
+  mode_bt3.pco=color_pco_highlight
 
-on mode_bt5.up:
-  if(mode_bt5.val==0)
-  {
-    // Was already the confirmed button: restore it; nothing is pending
-    mode_bt5.val=1
-  }else
-  {
-    // Background stays on the confirmed state; the glyph marks the pending request
-    mode_bt5.val=0
-    mode_bt5.pco=color_pco_highlight
-  }
+on mode_bt4.down:
+  mode_bt4.pco=color_pco_highlight
+
+on mode_bt5.down:
+  mode_bt5.pco=color_pco_highlight

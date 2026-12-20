@@ -7,21 +7,20 @@ y = 0
 w = 320
 h = 480
 sta = 2
-bco = "#000000"
-pic = "picture-0000"
+bco = "#0b1426"
+pic = "picture-0153"
 
 [[component]]
 name = "page_label"
 type = "text"
-sendkey = 3
 x = 46
-y = 8
-w = 204
+y = 6
+w = 212
 h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0153"
 pco = "#e6ecf5"
 xcen = 0
 txt = ""
@@ -30,17 +29,18 @@ txt_maxl = 100
 [[component]]
 name = "icon_state"
 type = "text"
-sendkey = 3
 x = 10
 y = 8
 w = 35
 h = 35
 sta = 0
 font = "font-08"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0153"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
+txt_maxl = 3
 
 [[component]]
 name = "button_back"
@@ -53,109 +53,222 @@ h = 48
 sta = 0
 style = 0
 font = "font-08"
-picc = "picture-0000"
-bco = "#000000"
-picc2 = "picture-0000"
-bco2 = "#000000"
+picc = "picture-0153"
+bco = "#0b1426"
+picc2 = "picture-0153"
+bco2 = "#0b1426"
 pco = "#8e9bb3"
-txt = ""
+txt = "\ue158"
 txt_maxl = 3
+
+[[component]]
+name = "battery_value"
+type = "text"
+x = 46
+y = 36
+w = 160
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0153"
+pco = "#7e8ba3"
+xcen = 0
+txt = ""
+txt_maxl = 30
+
+[[component]]
+name = "state_label"
+type = "text"
+x = 18
+y = 66
+w = 284
+h = 30
+sta = 0
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0153"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 30
 
 [[component]]
 name = "vacuum_pic"
 type = "picture"
 x = 80
-y = 100
+y = 116
 w = 160
 h = 160
+pic = "picture-0098"
 
 [[component]]
-name = "battery_icon"
+name = "start_card"
 type = "text"
-x = 225
-y = 364
-w = 35
-h = 35
+x = 8
+y = 318
+w = 96
+h = 106
 sta = 0
-font = "font-08"
-bco = "#000000"
-picc = "picture-0000"
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "start_icon"
+type = "text"
+x = 30
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
 pco = "#b8c4d8"
-txt = ""
+xcen = 1
+txt = "\ue409"
+txt_maxl = 3
 
 [[component]]
-name = "battery_value"
+name = "start_text"
 type = "text"
-sendkey = 3
-x = 260
-y = 364
-w = 60
-h = 30
+x = 12
+y = 383
+w = 88
+h = 28
 sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-xcen = 0
-txt = ""
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Iniciar"
+txt_maxl = 30
 
 [[component]]
-name = "state_label"
+name = "stop_card"
 type = "text"
-sendkey = 3
-x = 80
-y = 67
-w = 160
-h = 30
+x = 112
+y = 318
+w = 96
+h = 106
 sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
 pco = "#e6ecf5"
-ycen = 2
+xcen = 1
 txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "stop_icon"
+type = "text"
+x = 134
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue4da"
+txt_maxl = 3
+
+[[component]]
+name = "stop_text"
+type = "text"
+x = 116
+y = 383
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Parar"
+txt_maxl = 30
+
+[[component]]
+name = "return_card"
+type = "text"
+x = 216
+y = 318
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "return_icon"
+type = "text"
+x = 238
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\uef9b"
+txt_maxl = 3
+
+[[component]]
+name = "return_text"
+type = "text"
+x = 220
+y = 383
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Base"
+txt_maxl = 30
 
 [[component]]
 name = "bt_start_pause"
-type = "text"
+type = "hotspot"
 sendkey = 3
-x = 65
-y = 275
-w = 60
-h = 60
-sta = 0
-font = "font-10"
-picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
-txt_maxl = 3
+x = 8
+y = 318
+w = 96
+h = 106
 
 [[component]]
 name = "bt_stop"
-type = "text"
+type = "hotspot"
 sendkey = 3
-x = 130
-y = 275
-w = 60
-h = 60
-sta = 0
-font = "font-10"
-picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
-txt_maxl = 3
+x = 112
+y = 318
+w = 96
+h = 106
 
 [[component]]
 name = "bt_return"
-type = "text"
+type = "hotspot"
 sendkey = 3
-x = 195
-y = 275
-w = 60
-h = 60
-sta = 0
-font = "font-10"
-picc = "picture-0000"
-pco = "#b8c4d8"
-txt = ""
-txt_maxl = 3
+x = 216
+y = 318
+w = 96
+h = 106

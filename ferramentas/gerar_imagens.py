@@ -192,26 +192,12 @@ def barra_clima(nome):
 
 
 pecas = {
-    # sliders verticais: vazio = card com borda; cheio = ciano (âmbar no brilho da luz)
-    "cover_slider_inactive": peca("persiana_off.png", 83, 233, 18, CARD, BORDA),
-    "cover_slider_active": peca("persiana_on.png", 83, 233, 18, CIANO),
-    "cover_tilt_slider_inactive": peca("lamina_off.png", 83, 233, 18, CARD, BORDA, listras=(BORDA, 14)),
-    "cover_tilt_slider_active": peca("lamina_on.png", 83, 233, 18, CARD, CIANO, 1, listras=(CIANO, 14)),
-    "fan_slider_inactive": peca("ventilador_off.png", 83, 233, 18, CARD, BORDA),
-    "fan_slider_active": peca("ventilador_on.png", 83, 233, 18, CIANO),
-    "light_slider_level_inactive": peca("luz_off.png", 85, 235, 18, CARD, BORDA),
-    "light_slider_level_active": peca("luz_on.png", 85, 235, 18, AMBAR),
-    # modos do ventilador: como os botões (ligado = fundo azul e borda ciano)
-    **{f"fan_mode_{n}_inactive": peca("modo_off.png", 150, 40, 20, CARD, BORDA) for n in range(1, 6)},
-    **{f"fan_mode_{n}_active": peca("modo_on.png", 150, 40, 20, LIGADO, BORDA_LIG, 2) for n in range(1, 6)},
     # configurações: barras de brilho e botões de ação
     "settings_brightness_slider_inactive": peca("brilho_off.png", 40, 250, 20, CARD, BORDA),
     "settings_brightness_slider_active": peca("brilho_on.png", 40, 250, 20, CIANO),
     "settings_button_action_reboot": peca("acao.png", 60, 60, 12, CARD, BORDA),
     "climate_background": barra_clima("clima.png"),
 }
-for ident in ("cover_slider_pair_inactive", "cover_slider_pair_active"):
-    pecas[ident] = pecas[ident.replace("_pair", "")]
 pecas["settings_dim_slider_inactive"] = pecas["settings_brightness_slider_inactive"]
 pecas["settings_dim_slider_active"] = pecas["settings_brightness_slider_active"]
 for ident in ("sleep", "theme", "status"):
@@ -229,13 +215,13 @@ feitos = compor(SLOTS, fundo, {
     "buttons_pages_background_inactive_dark": [f"{x},{y}" for x, y in BOTOES],
     "buttons_pages_background_active_dark": [f"{x},{y}" for x, y in BOTOES],
 })
-# alarme: os quadros dos modos são copiados direto para o .tft (sem composição), então levam o fundo nos cantos.
-# 42 = modo disponível, 43 = modo atual, 44 = tocado, 45 = inicial
-for slot, (cor, borda, larg) in {42: (CARD, BORDA, 1), 43: (LIGADO, BORDA_LIG, 2),
-                                 44: (LIGADO, AMBAR, 2), 45: (CARD, BORDA, 1)}.items():
-    Image.open(peca(f"alarme_{slot}.png", 100, 100, 16, cor, borda, larg, fundo_cor=FUNDO)).convert("RGB").save(
-        os.path.join(SLOTS, f"{slot}.png"))
-    feitos[slot] = f"alarm_tile_{slot}"
+# Slots sem uso (tema claro e peças das páginas antigas): o ID é a posição na lista, então o slot continua existindo,
+# mas com uma imagem de 1 x 1, para abrir espaço na memória da tela (16 MB).
+SEM_USO = [17, *range(19, 30), 32, *range(39, 46), *range(48, 65), *range(67, 81), *range(88, 95), 97, 99, 101,
+           *range(103, 134), 135]
+for slot in SEM_USO:
+    Image.new("RGB", (1, 1), FUNDO).save(os.path.join(SLOTS, f"{slot}.png"))
+    feitos[slot] = "sem uso (1 x 1)"
 tela("imagens_hmi/136.png", TILES, tam=(TILE_W, TILE_H), extras=[CONFIG])
 # resumo com todos os cards destacados (o .tft recorta só o card que precisa), como na Guition:
 # 137 = ativo (borda ciano), 138 = alerta (borda âmbar)
@@ -255,17 +241,18 @@ LUZ_DOT_CORES = ["#FF9A3C", "#FFB46B", "#FFC687", "#FFE4C4", "#FFF2E6", "#DDE8FF
 LUZ_BRANCO = "#FFF2E6"
 
 
-def luz_fundo(nome, paineis, borda_dot=BORDA, larg_dot=2):
+def luz_fundo(nome, paineis, borda_dot=BORDA, larg_dot=2, ligado=False):
     sup = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     ctx = cairo.Context(sup)
     ctx.set_source_rgb(*rgb(FUNDO))
     ctx.paint()
     for x, y in paineis:
-        caixa(ctx, x + 0.5, y + 0.5, LUZ_PAINEL[0] - 1, LUZ_PAINEL[1] - 1, 16)
-        ctx.set_source_rgb(*rgb(CARD))
+        b = 1 if ligado else 0.5
+        caixa(ctx, x + b, y + b, LUZ_PAINEL[0] - 2 * b, LUZ_PAINEL[1] - 2 * b, 16)
+        ctx.set_source_rgb(*rgb(LIGADO if ligado else CARD))
         ctx.fill_preserve()
-        ctx.set_line_width(1)
-        ctx.set_source_rgb(*rgb(BORDA))
+        ctx.set_line_width(2 * b)
+        ctx.set_source_rgb(*rgb(CIANO if ligado else BORDA))
         ctx.stroke()
     for (x, y), cor in zip(LUZ_DOTS, LUZ_DOT_CORES):
         b = larg_dot / 2
@@ -306,7 +293,8 @@ def matiz(ctx, w, h):
 
 luz_fundo("139.png", LUZ_PAINEIS_COR)                                # luz com cor (o brilho à direita)
 luz_fundo("140.png", LUZ_PAINEL_CENTRO)                              # luz sem cor (o brilho no centro)
-luz_fundo("141.png", LUZ_PAINEIS_COR, borda_dot=CIANO, larg_dot=4)  # bolinhas escolhidas (recortadas)
+# só recortada: bolinhas escolhidas e, no centro, o card ligado do interruptor e do botão (o desligado sai da 140)
+luz_fundo("141.png", LUZ_PAINEL_CENTRO, borda_dot=CIANO, larg_dot=4, ligado=True)
 luz_barra("142.png", lambda ctx, w, h: ctx.set_source_rgb(*rgb(BORDA)))      # trilho do brilho
 luz_barra("143.png", lambda ctx, w, h: ctx.set_source_rgb(*rgb("#F5E6C8")))  # brilho preenchido
 luz_barra("144.png", matiz)                                                  # cor (matiz)
@@ -382,7 +370,9 @@ PE_PAINEL = c(164, 56, 148, 348)
 PE_PRESETS = [(8 + n * 62, 422, 56, 40) for n in range(5)]
 PRESET_COR = "#24375C"
 fundo_paginas("147.png", PE_BOTOES + [PE_PAINEL] + [c(x, y, w, h, 20, PRESET_COR, BORDA, 2) for x, y, w, h in PE_PRESETS])
-fundo_paginas("148.png", PE_BOTOES + [PE_PAINEL] + [c(x, y, w, h, 20, PRESET_COR, CIANO, 4) for x, y, w, h in PE_PRESETS])
+# 148 só é recortada: posições escolhidas e os cards da esquerda ligados (página do ventilador)
+PE_BOTOES_LIG = [c(8, 56 + n * 120, 148, 108, 16, LIGADO, CIANO, 2) for n in range(3)]
+fundo_paginas("148.png", PE_BOTOES_LIG + [PE_PAINEL] + [c(x, y, w, h, 20, PRESET_COR, CIANO, 4) for x, y, w, h in PE_PRESETS])
 fundo_paginas("149.png", [c(8, 56, 148, 348), PE_PAINEL] + [c(8 + n * 104, 422, 96, 40, 20) for n in range(3)])
 # Ar: card da temperatura (- alvo +), os modos (7 cards) e os botões extras (predefinição, ventilação, oscilação e
 # os 2 do blueprint). 150 é o fundo da página; 151 e 152 só são recortados (cards normais e os escolhidos: o modo
@@ -396,6 +386,61 @@ fundo_paginas("151.png", [AR_PAINEL] + [c(x, y, w, h, 12) for x, y, w, h in AR_M
               + [c(*e) for e in AR_EXTRAS], AR_CIRCULOS)
 fundo_paginas("152.png", [AR_PAINEL] + [c(x, y, w, h, 12, LIGADO, CIANO, 2) for x, y, w, h in AR_MODOS]
               + [c(*e, 16, LIGADO, CIANO, 2) for e in AR_EXTRAS], AR_CIRCULOS)
+
+# ------------------------------------------------------------------ outras páginas de detalhe, com os mesmos cards
+# 153: card grande no alto (aspirador e temporizador). 154 e 155 (só recortadas: normal e escolhido): o card do
+# estado do alarme e duas fileiras de 3 cards (a de baixo também serve ao aspirador e ao temporizador).
+# 156 e 157 (só recortadas): a coluna de 5 botões do ventilador (velocidades ou modos); a 156 traz também o
+# botão de tocar desabilitado da mídia. 158: mídia. 159 e 160: slider do volume.
+CARDS_3X2 = [(8 + n * 104, y, 96, 106) for y in (198, 318) for n in range(3)]
+VENT_MODOS = [(164, 56 + n * 72, 148, 60) for n in range(5)]
+MIDIA_PLAY = (88, 220, 76)
+MIDIA_BOTOES = [(18, 228, 60), (174, 228, 60), (244, 228, 60)]   # anterior, próxima, parar
+fundo_paginas("153.png", [c(8, 56, 304, 250)])
+fundo_paginas("154.png", [c(8, 56, 304, 130)] + [c(*e) for e in CARDS_3X2])
+fundo_paginas("155.png", [c(8, 56, 304, 130)] + [c(*e, 16, LIGADO, CIANO, 2) for e in CARDS_3X2])
+
+
+def redondo(x, y, d, cor, borda=None):
+    return (x, y, d, d, d / 2, cor, borda or cor, 1)
+
+
+x, y, d = MIDIA_PLAY
+fundo_paginas("156.png", [(x - 4, y - 4, d + 4, d + 8, 1, CARD, CARD, 1), redondo(x, y, d, BORDA)]
+              + [c(*e, 14) for e in VENT_MODOS])
+fundo_paginas("157.png", [c(*e, 14, LIGADO, CIANO, 2) for e in VENT_MODOS])
+fundo_paginas("158.png", [c(8, 56, 304, 248), c(8, 312, 304, 124), redondo(x, y, d, CIANO)]
+              + [redondo(*e, LIGADO, BORDA) for e in MIDIA_BOTOES])
+
+
+def barra_volume(nome, cor):
+    """Slider horizontal do volume (188 x 44, raio 18), sobre o card."""
+    sup = cairo.ImageSurface(cairo.FORMAT_RGB24, 188, 44)
+    ctx = cairo.Context(sup)
+    ctx.set_source_rgb(*rgb(CARD))
+    ctx.paint()
+    caixa(ctx, 0, 0, 188, 44, 18)
+    ctx.set_source_rgb(*rgb(cor))
+    ctx.fill()
+    caminho = os.path.join(SLOTS, nome)
+    sup.write_to_png(caminho)
+    Image.open(caminho).convert("RGB").save(caminho)
+
+
+barra_volume("159.png", BORDA)
+barra_volume("160.png", "#F5E6C8")
+# aspirador e cortador: os desenhos ficam dentro do card, então levam a cor dele no fundo
+for slot, desenho in {96: "vacuum_active", 98: "vacuum_docked", 100: "lawn_mower_active",
+                      102: "lawn_mower_docked"}.items():
+    fig = Image.open(os.path.join(RAIZ, "hmi", "dev", "pics", "vacuum", desenho + ".png")).convert("RGBA")
+    base = Image.new("RGBA", fig.size, CARD)
+    base.alpha_composite(fig)
+    base.convert("RGB").save(os.path.join(SLOTS, f"{slot}.png"))
+    feitos[slot] = desenho
+for slot, ident in {153: "panel_top", 154: "cards_3x2", 155: "cards_3x2_selected", 156: "fan_modes",
+                    157: "fan_modes_selected", 158: "media_background", 159: "volume_track",
+                    160: "volume_fill"}.items():
+    feitos[slot] = ident
 for slot, ident in {147: "cover_background", 148: "cover_presets_selected", 149: "cover_background_tilt",
                     150: "climate_background", 151: "climate_cards", 152: "climate_cards_selected"}.items():
     feitos[slot] = ident

@@ -1,15 +1,12 @@
+// Página do botão: um card no centro com o ícone da entidade. Tocar nele aciona.
+// state (do firmware): 0 pronto, -1 indisponível; 1 = tocado, volta a 0 pelo Home Assistant ou depois de 1,5 s.
 on button.load:
   if(api==0)
   {
     page home_page_id
   }
-  // set background image and fg color to all components
-  button.pic=pic_background_main
-  icon_state.picc=pic_background_main
-  page_label.picc=pic_background_main
-  button_back.font=button_back_font
+  page_label.pco=color_pco_main
   button_back.pco=color_pco_navigation
-  button_back.picc2=pic_background_main
   dim=brightness
   sendme
 
@@ -19,11 +16,9 @@ on button_back.down:
 on touch_area.down:
   if(state.val==0)
   {
-    // Draw pressed color immediately (local, no UART)
     state.val=1
-    cirs cx.val,cy.val,inner_r.val,color_pressed.val
-    xstr icon_x.val,icon_y.val,inner_d.val,inner_d.val,@font(font-10),WHITE,color_pressed.val,1,1,3,icon.txt
-    // Send event to ESPHome
+    render.en=1
+    solta.en=1
     printh 92
     prints "localevent",0
     printh 00
@@ -32,39 +27,39 @@ on touch_area.down:
     printh FF FF FF
   }
 
+on solta.timer:
+  solta.en=0
+  if(state.val==1)
+  {
+    state.val=0
+    render.en=1
+  }
+
 on render.timer:
-  // Self-disable first
   render.en=0
-  // Derive center from touch_area position
-  sys0=touch_area.w/2
-  sys1=touch_area.h/2
-  cx.val=touch_area.x+sys0
-  cy.val=touch_area.y+sys1
-  // Pre-compute radii and icon coordinates
-  outer_r.val=sys0
-  inner_r.val=outer_r.val-4
-  inner_d.val=inner_r.val*2
-  icon_x.val=cx.val-inner_r.val
-  icon_y.val=cy.val-inner_r.val
-  // Resolve fill color
-  if(state.val==0)
+  state_icon.txt=icon.txt
+  if(state.val==1)
   {
-    sys0=color_idle.val
-  }else if(state.val==1)
+    card.picc=@pic(picture-0141)
+    state_icon.picc=@pic(picture-0141)
+    state_text.picc=@pic(picture-0141)
+    state_icon.pco=color_pco_highlight
+    state_text.pco=color_pco_main
+    state_text.txt="Pressionado"
+  }else if(state.val==0)
   {
-    sys0=color_pressed.val
+    card.picc=@pic(picture-0140)
+    state_icon.picc=@pic(picture-0140)
+    state_text.picc=@pic(picture-0140)
+    state_icon.pco=color_pco_main
+    state_text.pco=color_pco_secondary
+    state_text.txt="Pressionar"
   }else
   {
-    sys0=color_unavail.val
+    card.picc=@pic(picture-0140)
+    state_icon.picc=@pic(picture-0140)
+    state_text.picc=@pic(picture-0140)
+    state_icon.pco=color_pco_unsupported
+    state_text.pco=31828
+    state_text.txt="Indisponível"
   }
-  // Draw ring
-  cirs cx.val,cy.val,outer_r.val,color_ring.val
-  cirs cx.val,cy.val,outer_r.val-1,color_ring.val
-  cirs cx.val,cy.val,outer_r.val-2,color_ring.val
-  cirs cx.val,cy.val,outer_r.val-3,color_ring.val
-  // Draw inner fill
-  cirs cx.val,cy.val,inner_r.val,sys0
-  // Draw icon
-  xstr icon_x.val,icon_y.val,inner_d.val,inner_d.val,@font(font-10),WHITE,sys0,1,1,3,icon.txt
-  // Ensure touch_area in the front
-  ref touch_area

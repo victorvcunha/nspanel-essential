@@ -7,35 +7,19 @@ y = 0
 w = 320
 h = 480
 sta = 2
-bco = "#000000"
+bco = "#0b1426"
 pic = "picture-0000"
-
-[[component]]
-name = "fan_value"
-type = "text"
-sendkey = 3
-x = 119
-y = 118
-w = 83
-h = 20
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#e6ecf5"
-txt = ""
 
 [[component]]
 name = "page_label"
 type = "text"
-sendkey = 3
 x = 46
 y = 8
-w = 204
+w = 212
 h = 30
 sta = 0
 font = "font-02"
-bco = "#000000"
+bco = "#0b1426"
 picc = "picture-0000"
 pco = "#e6ecf5"
 xcen = 0
@@ -43,106 +27,20 @@ txt = ""
 txt_maxl = 100
 
 [[component]]
-name = "fanslider"
-type = "slider"
-vscope = 1
-sendkey = 3
-x = 119
-y = 143
-w = 85
-h = 235
-mode = 1
-sta = 2
-psta = 1
-pic = "picture-0039"
-pic1 = "picture-0040"
-pic2 = "picture-0018"
-val = 0
-maxval = 4
-
-[[component]]
-name = "swipe"
-type = "touch-capture"
-
-[[component]]
-name = "swipestore"
-type = "timer"
-tim = 50
-en = 0
-
-[[component]]
 name = "icon_state"
 type = "text"
-sendkey = 3
 x = 10
 y = 8
 w = 35
 h = 35
 sta = 0
 font = "font-08"
-bco = "#000000"
+bco = "#0b1426"
 picc = "picture-0000"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
-
-[[component]]
-name = "fansetting"
-type = "variable"
-sta = 1
-txt = ""
-txt_maxl = 255
-
-[[component]]
-name = "va0"
-type = "variable"
-sta = 1
-txt = ""
-
-[[component]]
-name = "button_up"
-type = "button"
-sendkey = 3
-x = 244
-y = 123
-w = 60
-h = 60
-sta = 0
-style = 0
-font = "font-10"
-picc = "picture-0000"
-bco = "#000000"
-picc2 = "picture-0000"
-bco2 = "#000000"
-pco = "#b8c4d8"
-pco2 = "#7e8ba3"
-txt = ""
 txt_maxl = 3
-
-[[component]]
-name = "button_down"
-type = "button"
-sendkey = 3
-x = 244
-y = 302
-w = 60
-h = 60
-sta = 0
-style = 0
-font = "font-10"
-picc = "picture-0000"
-bco = "#000000"
-picc2 = "picture-0000"
-bco2 = "#000000"
-pco = "#7e8ba3"
-pco2 = "#7e8ba3"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "timer0"
-type = "timer"
-tim = 1000
-en = 0
 
 [[component]]
 name = "button_back"
@@ -156,151 +54,469 @@ sta = 0
 style = 0
 font = "font-08"
 picc = "picture-0000"
-bco = "#000000"
+bco = "#0b1426"
 picc2 = "picture-0000"
-bco2 = "#000000"
+bco2 = "#0b1426"
 pco = "#8e9bb3"
-txt = ""
+txt = "\ue158"
 txt_maxl = 3
 
 [[component]]
-name = "bt_oscillate"
+name = "power_card"
 type = "text"
-sendkey = 3
-x = 15
-y = 120
-w = 60
-h = 60
+x = 8
+y = 56
+w = 148
+h = 108
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "power_icon"
+type = "text"
+x = 56
+y = 68
+w = 52
+h = 52
 sta = 0
 font = "font-10"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0147"
 pco = "#b8c4d8"
-txt = ""
+xcen = 1
+txt = "\ue424"
 txt_maxl = 3
 
 [[component]]
-name = "power_button"
+name = "power_text"
 type = "text"
-sendkey = 3
-x = 15
-y = 395
-w = 60
-h = 60
+x = 12
+y = 122
+w = 140
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Ligar"
+txt_maxl = 30
+
+[[component]]
+name = "osc_card"
+type = "text"
+x = 8
+y = 176
+w = 148
+h = 108
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "osc_icon"
+type = "text"
+x = 56
+y = 188
+w = 52
+h = 52
 sta = 0
 font = "font-10"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0147"
 pco = "#b8c4d8"
-txt = ""
+xcen = 1
+txt = "\ue069"
 txt_maxl = 3
 
 [[component]]
-name = "mode_button"
+name = "osc_text"
 type = "text"
-sendkey = 3
-x = 15
-y = 200
-w = 60
-h = 60
+x = 12
+y = 242
+w = 140
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Oscila\u00e7\u00e3o"
+txt_maxl = 30
+
+[[component]]
+name = "mode_card"
+type = "text"
+x = 8
+y = 296
+w = 148
+h = 108
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "mode_icon"
+type = "text"
+x = 56
+y = 308
+w = 52
+h = 52
 sta = 0
 font = "font-10"
-bco = "#000000"
-picc = "picture-0000"
+bco = "#0b1426"
+picc = "picture-0147"
 pco = "#b8c4d8"
-txt = ""
+xcen = 1
+txt = "\uf541"
 txt_maxl = 3
+
+[[component]]
+name = "mode_text"
+type = "text"
+x = 12
+y = 362
+w = 140
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Modo"
+txt_maxl = 30
+
+[[component]]
+name = "pnl_vel"
+type = "text"
+x = 164
+y = 56
+w = 148
+h = 348
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "fan_value"
+type = "text"
+x = 170
+y = 64
+w = 136
+h = 30
+sta = 0
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 10
+
+[[component]]
+name = "cap_vel"
+type = "text"
+x = 170
+y = 94
+w = 136
+h = 18
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#7e8ba3"
+xcen = 1
+txt = "Velocidade"
+txt_maxl = 12
+
+[[component]]
+name = "fanslider"
+type = "slider"
+sendkey = 3
+x = 192
+y = 118
+w = 92
+h = 280
+mode = 1
+sta = 2
+psta = 0
+pic = "picture-0142"
+pic1 = "picture-0143"
+pco = "#f5e6c8"
+wid = 0
+hig = 0
+val = 0
+minval = 0
+maxval = 100
+
+[[component]]
+name = "pre0"
+type = "text"
+sendkey = 3
+x = 8
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "0%"
+txt_maxl = 5
+
+[[component]]
+name = "pre1"
+type = "text"
+sendkey = 3
+x = 70
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "25%"
+txt_maxl = 5
+
+[[component]]
+name = "pre2"
+type = "text"
+sendkey = 3
+x = 132
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "50%"
+txt_maxl = 5
+
+[[component]]
+name = "pre3"
+type = "text"
+sendkey = 3
+x = 194
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "75%"
+txt_maxl = 5
+
+[[component]]
+name = "pre4"
+type = "text"
+sendkey = 3
+x = 256
+y = 422
+w = 56
+h = 40
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0147"
+pco = "#e6ecf5"
+xcen = 1
+txt = "100%"
+txt_maxl = 5
 
 [[component]]
 name = "mode_bt1"
-type = "dual-state-button"
-sendkey = 1
-x = 100
-y = 143
-w = 150
-h = 40
-sta = 2
-font = "font-02"
-pic = "picture-0116"
-pic2 = "picture-0114"
+type = "text"
+sendkey = 3
+x = 164
+y = 56
+w = 148
+h = 60
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0156"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
 txt_maxl = 20
 
 [[component]]
 name = "mode_bt2"
-type = "dual-state-button"
-sendkey = 1
-x = 100
-y = 192
-w = 150
-h = 40
-sta = 2
-font = "font-02"
-pic = "picture-0120"
-pic2 = "picture-0118"
+type = "text"
+sendkey = 3
+x = 164
+y = 128
+w = 148
+h = 60
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0156"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
 txt_maxl = 20
 
 [[component]]
 name = "mode_bt3"
-type = "dual-state-button"
-sendkey = 1
-x = 100
-y = 241
-w = 150
-h = 40
-sta = 2
-font = "font-02"
-pic = "picture-0124"
-pic2 = "picture-0122"
+type = "text"
+sendkey = 3
+x = 164
+y = 200
+w = 148
+h = 60
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0156"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
 txt_maxl = 20
 
 [[component]]
 name = "mode_bt4"
-type = "dual-state-button"
-sendkey = 1
-x = 100
-y = 290
-w = 150
-h = 40
-sta = 2
-font = "font-02"
-pic = "picture-0128"
-pic2 = "picture-0126"
+type = "text"
+sendkey = 3
+x = 164
+y = 272
+w = 148
+h = 60
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0156"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
 txt_maxl = 20
 
 [[component]]
 name = "mode_bt5"
-type = "dual-state-button"
-sendkey = 1
-x = 100
-y = 339
-w = 150
-h = 40
-sta = 2
-font = "font-02"
-pic = "picture-0132"
-pic2 = "picture-0130"
+type = "text"
+sendkey = 3
+x = 164
+y = 344
+w = 148
+h = 60
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0156"
 pco = "#e6ecf5"
+xcen = 1
 txt = ""
 txt_maxl = 20
 
 [[component]]
-name = "mode_label"
-type = "text"
-x = 2
-y = 262
-w = 95
-h = 20
-sta = 0
-font = "font-02"
-bco = "#000000"
-picc = "picture-0000"
-pco = "#b8c4d8"
+name = "power_button"
+type = "hotspot"
+sendkey = 3
+x = 8
+y = 56
+w = 148
+h = 108
+
+[[component]]
+name = "bt_oscillate"
+type = "hotspot"
+sendkey = 3
+x = 8
+y = 176
+w = 148
+h = 108
+
+[[component]]
+name = "mode_button"
+type = "hotspot"
+sendkey = 3
+x = 8
+y = 296
+w = 148
+h = 108
+
+[[component]]
+name = "sub_pre"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "sub_pos"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "sub_txt"
+type = "hotspot"
+sendkey = 3
+x = 0
+y = 0
+w = 2
+h = 2
+
+[[component]]
+name = "pos"
+type = "variable"
+
+[[component]]
+name = "fansetting"
+type = "variable"
+sta = 1
 txt = ""
-txt_maxl = 40
+txt_maxl = 60
+
+[[component]]
+name = "va0"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 20
+
+[[component]]
+name = "timer0"
+type = "timer"
+tim = 400
+en = 0

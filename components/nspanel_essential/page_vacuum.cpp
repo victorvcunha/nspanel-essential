@@ -4,11 +4,8 @@
 
 #include "page_vacuum.h"
 
-#include <cctype>
 #include <cmath>
 #include <cstdlib>
-
-#include "all_icons.h"
 
 namespace esphome::nspanel_essential {
 
@@ -55,26 +52,23 @@ VacuumView vacuum_view(const SnapshotEntity &entity, const SnapshotEntity *batte
     view.battery = static_cast<int>(level + 0.5f);
   }
 
-  // As Python's str.capitalize(): first character upper case, the rest lower case
-  view.state_label = state;
-  for (size_t idx = 0; idx < view.state_label.size(); ++idx) {
-    const unsigned char character = static_cast<unsigned char>(view.state_label[idx]);
-    view.state_label[idx] = static_cast<char>(idx == 0 ? toupper(character) : tolower(character));
-  }  // for each character
-  return view;
-}
-
-const char *vacuum_battery_icon(int level) {
-  if (level >= 95) {
-    return Icons::MDI_BATTERY;
-  }
-  static const char *const LEVELS[] = {
-      Icons::MDI_BATTERY_10, Icons::MDI_BATTERY_20, Icons::MDI_BATTERY_30, Icons::MDI_BATTERY_40, Icons::MDI_BATTERY_50,
-      Icons::MDI_BATTERY_60, Icons::MDI_BATTERY_70, Icons::MDI_BATTERY_80, Icons::MDI_BATTERY_90,
+  // State in Portuguese; a state that is not standard is shown as it came
+  static constexpr struct {
+    const char *state;
+    const char *label;
+  } LABELS[] = {
+      {"cleaning", "Limpando"}, {"mowing", "Cortando"},          {"returning", "Voltando à base"},
+      {"docked", "Na base"},    {"paused", "Pausado"},           {"idle", "Parado"},
+      {"error", "Com erro"},    {"unavailable", "Indisponível"}, {"unknown", "Indisponível"},
   };
-  // 85 to 94 is battery-90, 75 to 84 battery-80, ... below 15 battery-10
-  const int step = (level + 5) / 10;  // 15 -> 2 (battery-20), 14 -> 1 (battery-10)
-  return LEVELS[step < 1 ? 0 : (step > 9 ? 8 : step - 1)];
+  view.state_label = state;
+  for (const auto &entry : LABELS) {
+    if (state == entry.state) {
+      view.state_label = entry.label;
+      break;
+    }  // if (standard state)
+  }  // for each standard state
+  return view;
 }
 
 int vacuum_picture(const VacuumView &view) {

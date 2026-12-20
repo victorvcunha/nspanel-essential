@@ -44,8 +44,6 @@ substitutions:
 | `require_disarm_before_rearm` | `false` | Com o alarme armado, esconde os outros modos: é preciso desarmar antes. Veja [Alarme](alarm.md). |
 | `page_entities_value_font_large_max_len` | `8` | Maior valor (em caracteres; estreitos como `i`, `l`, `.` contam meio) mostrado com a fonte grande nos cards do resumo; maiores usam uma fonte menor. |
 | `page_entities_value_font_medium_max_len` | `12` | Maior valor mostrado com a fonte média; maiores usam a menor. Não pode ser menor que o anterior. |
-| `page_button_color_idle`, `_pressed`, `_unavail`, `_ring` | `16904`, `15483`, `10565`, `21162` | Cores RGB565 do botão na página de detalhe de botões (`button`). |
-| `page_switch_color_off`, `_on`, `_pending`, `_thumb` | `16904`, `15483`, `33840`, `63390` | Cores RGB565 da chave na página de detalhe de interruptores (`switch`). |
 | `wakeup_with_button_press` | `false` | Um toque num botão físico acorda a tela do protetor de tela. |
 | `wakeup_with_button_press_dimmed` | `false` | Acordada pelo botão físico, a tela fica no brilho reduzido. |
 <!-- markdownlint-enable MD013 -->

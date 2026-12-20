@@ -1,25 +1,45 @@
+// Página do alarme: card com o estado e os modos em duas fileiras de 3 cards (o atual com a borda ciano). O firmware
+// mostra os modos que o alarme tem; a área de toque some quando o modo não pode ser acionado.
 on alarm.load:
-  dim=brightness
   if(api==0)
   {
     page home_page_id
-  }else
-  {
-    vis bt_home,0
-    vis bt_away,0
-    vis bt_night,0
-    vis bt_vacat,0
-    vis bt_bypass,0
   }
-  button_back.font=button_back_font
+  vis bt_home_card,0
+  vis bt_home_icon,0
+  vis bt_home_text,0
+  vis bt_home,0
+  vis bt_away_card,0
+  vis bt_away_icon,0
+  vis bt_away_text,0
+  vis bt_away,0
+  vis bt_night_card,0
+  vis bt_night_icon,0
+  vis bt_night_text,0
+  vis bt_night,0
+  vis bt_vacat_card,0
+  vis bt_vacat_icon,0
+  vis bt_vacat_text,0
+  vis bt_vacat,0
+  vis bt_bypass_card,0
+  vis bt_bypass_icon,0
+  vis bt_bypass_text,0
+  vis bt_bypass,0
+  vis bt_disarm_card,0
+  vis bt_disarm_icon,0
+  vis bt_disarm_text,0
+  vis bt_disarm,0
+  page_label.pco=color_pco_main
+  button_back.pco=color_pco_navigation
+  dim=brightness
   sendme
 
+on button_back.down:
+  page back_page_id
+
 on bt_home.down:
-  bt_home_pic.pic=@pic(picture-0044)
-  bt_home_text.bco=6505
-  bt_home_text.pco=65097
-  bt_home_icon.bco=6505
-  bt_home_icon.pco=65097
+  bt_home_icon.pco=color_pco_highlight
+  bt_home_text.pco=color_pco_highlight
 
 on bt_home.up:
   lastclick.txt="alarm,home,"+code_format.txt+","+code_arm_req.txt+","+bt_home_text.txt
@@ -31,11 +51,8 @@ on bt_home.up:
   printh FF FF FF
 
 on bt_away.down:
-  bt_away_pic.pic=@pic(picture-0044)
-  bt_away_text.bco=6505
-  bt_away_text.pco=65097
-  bt_away_icon.bco=6505
-  bt_away_icon.pco=65097
+  bt_away_icon.pco=color_pco_highlight
+  bt_away_text.pco=color_pco_highlight
 
 on bt_away.up:
   lastclick.txt="alarm,away,"+code_format.txt+","+code_arm_req.txt+","+bt_away_text.txt
@@ -47,11 +64,8 @@ on bt_away.up:
   printh FF FF FF
 
 on bt_night.down:
-  bt_night_pic.pic=@pic(picture-0044)
-  bt_night_text.bco=6505
-  bt_night_text.pco=65097
-  bt_night_icon.bco=6505
-  bt_night_icon.pco=65097
+  bt_night_icon.pco=color_pco_highlight
+  bt_night_text.pco=color_pco_highlight
 
 on bt_night.up:
   lastclick.txt="alarm,night,"+code_format.txt+","+code_arm_req.txt+","+bt_night_text.txt
@@ -63,11 +77,8 @@ on bt_night.up:
   printh FF FF FF
 
 on bt_vacat.down:
-  bt_vacat_pic.pic=@pic(picture-0044)
-  bt_vacat_text.bco=6505
-  bt_vacat_text.pco=65097
-  bt_vacat_icon.bco=6505
-  bt_vacat_icon.pco=65097
+  bt_vacat_icon.pco=color_pco_highlight
+  bt_vacat_text.pco=color_pco_highlight
 
 on bt_vacat.up:
   lastclick.txt="alarm,vacation,"+code_format.txt+","+code_arm_req.txt+","+bt_vacat_text.txt
@@ -79,11 +90,8 @@ on bt_vacat.up:
   printh FF FF FF
 
 on bt_bypass.down:
-  bt_bypass_pic.pic=@pic(picture-0044)
-  bt_bypass_text.bco=6505
-  bt_bypass_text.pco=65097
-  bt_bypass_icon.bco=6505
-  bt_bypass_icon.pco=65097
+  bt_bypass_icon.pco=color_pco_highlight
+  bt_bypass_text.pco=color_pco_highlight
 
 on bt_bypass.up:
   lastclick.txt="alarm,bypass,"+code_format.txt+","+code_arm_req.txt+","+bt_bypass_text.txt
@@ -95,11 +103,8 @@ on bt_bypass.up:
   printh FF FF FF
 
 on bt_disarm.down:
-  bt_disarm_pic.pic=@pic(picture-0044)
-  bt_disarm_text.bco=6505
-  bt_disarm_text.pco=65097
-  bt_disarm_icon.bco=6505
-  bt_disarm_icon.pco=65097
+  bt_disarm_icon.pco=color_pco_highlight
+  bt_disarm_text.pco=color_pco_highlight
 
 on bt_disarm.up:
   lastclick.txt="alarm,disarm,"+code_format.txt+","+code_arm_req.txt+","+bt_disarm_text.txt
@@ -109,6 +114,3 @@ on bt_disarm.up:
   prints lastclick.txt,0
   printh 00
   printh FF FF FF
-
-on button_back.down:
-  page back_page_id

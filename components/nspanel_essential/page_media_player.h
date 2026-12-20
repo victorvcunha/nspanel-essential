@@ -47,6 +47,14 @@ struct MediaPlayerView {
  */
 MediaPlayerView media_player_view(const SnapshotEntity &entity, int64_t now);
 
+/**
+ * @brief State shown under the title, in Portuguese.
+ *
+ * @param state State of the media player.
+ * @return The text; the state itself when it is not a standard one.
+ */
+std::string media_player_state_label(const std::string &state);
+
 }  // namespace esphome::nspanel_essential
 
 #endif  // NSPANEL_ESSENTIAL_PAGE_MEDIA_PLAYER

@@ -51,10 +51,7 @@ macro theme_apply:
   pic_background_main=0
   // buttons pages
   pic_button_off=46 // Background picture for non-pressed buttons on buttonpageXX
-  // climate, cover and light pages: their own pictures, set in the pages (Guition layout)
-  // fan page
-  fan.fanslider.pic=@pic(picture-0039)
-  fan.fanslider.pic1=@pic(picture-0040)
+  // details pages: their own pictures, set in the pages (Guition layout)
 
 macro format_tenths:
   // Formats a value in tenths as text, with one decimal only when the step is not a whole number

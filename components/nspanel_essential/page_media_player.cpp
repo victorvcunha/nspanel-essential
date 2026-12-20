@@ -83,6 +83,25 @@ MediaPlayerView media_player_view(const SnapshotEntity &entity, int64_t now) {
   return view;
 }
 
+std::string media_player_state_label(const std::string &state) {
+  static constexpr struct {
+    const char *state;
+    const char *label;
+  } LABELS[] = {
+      {"off", "Desligado"},        {"on", "Ligado"},
+      {"idle", "Parado"},          {"playing", "Tocando"},
+      {"paused", "Pausado"},       {"standby", "Em espera"},
+      {"buffering", "Carregando"}, {"unavailable", "Indisponível"},
+      {"unknown", "Indisponível"},
+  };
+  for (const auto &entry : LABELS) {
+    if (state == entry.state) {
+      return entry.label;
+    }  // if (standard state)
+  }  // for each standard state
+  return state;
+}
+
 }  // namespace esphome::nspanel_essential
 
 #endif  // NSPANEL_ESSENTIAL_PAGE_MEDIA_PLAYER

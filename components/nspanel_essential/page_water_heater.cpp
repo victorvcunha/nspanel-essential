@@ -147,11 +147,15 @@ std::string water_heater_value_text(float value, int32_t temp_step, const std::s
  *
  * @param button The button.
  * @param icon Its icon.
- * @param color Its font color.
+ * @param active Whether it is the current mode (cyan border).
+ * @param color Its font color when active.
  */
-static void water_heater_button_draw(const WaterHeaterModeButton &button, const char *icon, uint16_t color) {
+static void water_heater_button_draw(const WaterHeaterModeButton &button, const char *icon, bool active,
+                                     uint16_t color) {
   nextion_display->set_component_text(button.name, icon);
-  nextion_display->set_component_font_color(button.name, color);
+  nextion_display->send_command_printf("%s.picc=%u", button.name,
+                                       active ? WATER_HEATER_PICTURE_CARD_SELECTED : WATER_HEATER_PICTURE_CARD);
+  nextion_display->set_component_font_color(button.name, active ? color : WATER_HEATER_MODE_INACTIVE_COLOR);
   nextion_display->show_component(button.name);
 }
 
@@ -178,10 +182,10 @@ void water_heater_buttons_render(const SnapshotEntity &entity) {
       const std::string &mode = humidifier_modes[idx];
       const char *icon = humidifier_mode_icon(mode);
       water_heater_button_draw(button, (icon != nullptr) ? icon : Icons::MDI_TUNE,
-                               (humidifier_on && mode == current_mode) ? color : WATER_HEATER_MODE_INACTIVE_COLOR);
+                               humidifier_on && mode == current_mode, color);
     }  // for each mode button
     water_heater_button_draw(WATER_HEATER_MODE_BUTTONS[WATER_HEATER_MODE_BUTTONS_COUNT - 1], Icons::MDI_POWER,
-                             humidifier_on ? color : WATER_HEATER_MODE_INACTIVE_COLOR);
+                             humidifier_on, color);
     return;
   }  // if (humidifier)
 
@@ -193,8 +197,7 @@ void water_heater_buttons_render(const SnapshotEntity &entity) {
       nextion_display->hide_component(button.name);
       continue;
     }  // if (not supported)
-    water_heater_button_draw(button, button.icon,
-                             (operation_mode == button.mode) ? button.color_active : WATER_HEATER_MODE_INACTIVE_COLOR);
+    water_heater_button_draw(button, button.icon, operation_mode == button.mode, button.color_active);
   }  // for each mode button
 }
 

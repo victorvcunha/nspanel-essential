@@ -6,37 +6,450 @@ x = 0
 y = 0
 w = 320
 h = 480
+sta = 2
 bco = "#0b1426"
-pic = "picture-0033"
+pic = "picture-0000"
 
 [[component]]
 name = "page_label"
 type = "text"
-sendkey = 3
-x = 48
+x = 46
 y = 8
-w = 207
+w = 212
 h = 30
+sta = 0
 font = "font-02"
 bco = "#0b1426"
+picc = "picture-0000"
 pco = "#e6ecf5"
 xcen = 0
-txt = "Alarm Control Panel"
+txt = ""
 txt_maxl = 100
 
 [[component]]
 name = "icon_state"
 type = "text"
-sendkey = 3
-x = 12
+x = 10
 y = 8
 w = 35
 h = 35
+sta = 0
 font = "font-08"
 bco = "#0b1426"
-picc = "picture-0041"
+picc = "picture-0000"
 pco = "#e6ecf5"
-txt = ""
+xcen = 1
+txt = ""
+txt_maxl = 3
+
+[[component]]
+name = "button_back"
+type = "button"
+sendkey = 3
+x = 260
+y = 0
+w = 60
+h = 48
+sta = 0
+style = 0
+font = "font-08"
+picc = "picture-0000"
+bco = "#0b1426"
+picc2 = "picture-0000"
+bco2 = "#0b1426"
+pco = "#8e9bb3"
+txt = "\ue158"
+txt_maxl = 3
+
+[[component]]
+name = "pnl_estado"
+type = "text"
+x = 8
+y = 56
+w = 304
+h = 130
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "state_icon"
+type = "text"
+x = 124
+y = 66
+w = 72
+h = 66
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 3
+
+[[component]]
+name = "state_label"
+type = "text"
+x = 18
+y = 138
+w = 284
+h = 34
+sta = 0
+font = "font-02"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 30
+
+[[component]]
+name = "bt_home_card"
+type = "text"
+x = 8
+y = 198
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "bt_home_icon"
+type = "text"
+x = 30
+y = 209
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue689"
+txt_maxl = 3
+
+[[component]]
+name = "bt_home_text"
+type = "text"
+x = 12
+y = 263
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Em casa"
+txt_maxl = 30
+
+[[component]]
+name = "bt_away_card"
+type = "text"
+x = 112
+y = 198
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "bt_away_icon"
+type = "text"
+x = 134
+y = 209
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue99c"
+txt_maxl = 3
+
+[[component]]
+name = "bt_away_text"
+type = "text"
+x = 116
+y = 263
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Ausente"
+txt_maxl = 30
+
+[[component]]
+name = "bt_night_card"
+type = "text"
+x = 216
+y = 198
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "bt_night_icon"
+type = "text"
+x = 238
+y = 209
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\uf827"
+txt_maxl = 3
+
+[[component]]
+name = "bt_night_text"
+type = "text"
+x = 220
+y = 263
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Noturno"
+txt_maxl = 30
+
+[[component]]
+name = "bt_vacat_card"
+type = "text"
+x = 8
+y = 318
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "bt_vacat_icon"
+type = "text"
+x = 30
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue6ba"
+txt_maxl = 3
+
+[[component]]
+name = "bt_vacat_text"
+type = "text"
+x = 12
+y = 383
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "F\u00e9rias"
+txt_maxl = 30
+
+[[component]]
+name = "bt_bypass_card"
+type = "text"
+x = 112
+y = 318
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "bt_bypass_icon"
+type = "text"
+x = 134
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue77f"
+txt_maxl = 3
+
+[[component]]
+name = "bt_bypass_text"
+type = "text"
+x = 116
+y = 383
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Desvio"
+txt_maxl = 30
+
+[[component]]
+name = "bt_disarm_card"
+type = "text"
+x = 216
+y = 318
+w = 96
+h = 106
+sta = 0
+font = "font-00"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#e6ecf5"
+xcen = 1
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "bt_disarm_icon"
+type = "text"
+x = 238
+y = 329
+w = 52
+h = 52
+sta = 0
+font = "font-10"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "\ue99d"
+txt_maxl = 3
+
+[[component]]
+name = "bt_disarm_text"
+type = "text"
+x = 220
+y = 383
+w = 88
+h = 28
+sta = 0
+font = "font-01"
+bco = "#0b1426"
+picc = "picture-0154"
+pco = "#b8c4d8"
+xcen = 1
+txt = "Desarmar"
+txt_maxl = 30
+
+[[component]]
+name = "bt_home"
+type = "hotspot"
+sendkey = 3
+x = 8
+y = 198
+w = 96
+h = 106
+
+[[component]]
+name = "bt_away"
+type = "hotspot"
+sendkey = 3
+x = 112
+y = 198
+w = 96
+h = 106
+
+[[component]]
+name = "bt_night"
+type = "hotspot"
+sendkey = 3
+x = 216
+y = 198
+w = 96
+h = 106
+
+[[component]]
+name = "bt_vacat"
+type = "hotspot"
+sendkey = 3
+x = 8
+y = 318
+w = 96
+h = 106
+
+[[component]]
+name = "bt_bypass"
+type = "hotspot"
+sendkey = 3
+x = 112
+y = 318
+w = 96
+h = 106
+
+[[component]]
+name = "bt_disarm"
+type = "hotspot"
+sendkey = 3
+x = 216
+y = 318
+w = 96
+h = 106
 
 [[component]]
 name = "lastclick"
@@ -44,324 +457,6 @@ type = "variable"
 sta = 1
 txt = ""
 txt_maxl = 255
-
-[[component]]
-name = "bt_home_pic"
-type = "picture"
-x = 40
-y = 90
-w = 100
-h = 100
-groupid0 = -876163633
-groupid1 = 1377933511
-pic = "picture-0045"
-
-[[component]]
-name = "bt_home_text"
-type = "text"
-x = 49
-y = 141
-w = 82
-h = 40
-groupid0 = -876163633
-groupid1 = 1377933511
-bco = "#16233d"
-pco = "#7e8ba3"
-ycen = 2
-txt = "Home"
-txt_maxl = 22
-
-[[component]]
-name = "bt_away_pic"
-type = "picture"
-x = 180
-y = 90
-w = 100
-h = 100
-groupid0 = -112891390
-groupid1 = -1825784054
-pic = "picture-0045"
-
-[[component]]
-name = "bt_away_text"
-type = "text"
-x = 189
-y = 141
-w = 82
-h = 40
-groupid0 = -112891390
-groupid1 = -1825784054
-bco = "#16233d"
-pco = "#7e8ba3"
-ycen = 2
-txt = "Away"
-txt_maxl = 22
-
-[[component]]
-name = "bt_night_pic"
-type = "picture"
-x = 40
-y = 227
-w = 100
-h = 100
-groupid0 = 1981576128
-groupid1 = -528070456
-pic = "picture-0045"
-
-[[component]]
-name = "bt_night_text"
-type = "text"
-x = 49
-y = 277
-w = 82
-h = 40
-groupid0 = 1981576128
-groupid1 = -528070456
-bco = "#16233d"
-pco = "#7e8ba3"
-ycen = 2
-txt = "Night"
-txt_maxl = 22
-
-[[component]]
-name = "bt_vacat_pic"
-type = "picture"
-x = 180
-y = 227
-w = 100
-h = 100
-groupid0 = -800810804
-groupid1 = 1207066068
-pic = "picture-0045"
-
-[[component]]
-name = "bt_vacat_text"
-type = "text"
-x = 189
-y = 277
-w = 82
-h = 40
-groupid0 = -800810804
-groupid1 = 1207066068
-bco = "#16233d"
-pco = "#7e8ba3"
-ycen = 2
-txt = "Vacation"
-txt_maxl = 22
-
-[[component]]
-name = "bt_bypass_pic"
-type = "picture"
-x = 40
-y = 363
-w = 100
-h = 100
-groupid0 = -1178901345
-groupid1 = 1366436279
-pic = "picture-0045"
-
-[[component]]
-name = "bt_bypass_text"
-type = "text"
-x = 49
-y = 413
-w = 82
-h = 40
-groupid0 = -1178901345
-groupid1 = 1366436279
-bco = "#16233d"
-pco = "#7e8ba3"
-ycen = 2
-txt = "Bypass"
-txt_maxl = 22
-
-[[component]]
-name = "bt_disarm_pic"
-type = "picture"
-x = 180
-y = 363
-w = 100
-h = 100
-groupid0 = 588891642
-groupid1 = 199430946
-pic = "picture-0045"
-
-[[component]]
-name = "bt_disarm_text"
-type = "text"
-x = 189
-y = 413
-w = 82
-h = 40
-groupid0 = 588891642
-groupid1 = 199430946
-bco = "#16233d"
-pco = "#7e8ba3"
-ycen = 2
-txt = "Disarm"
-txt_maxl = 22
-
-[[component]]
-name = "bt_home_icon"
-type = "text"
-x = 46
-y = 100
-w = 35
-h = 35
-groupid0 = -876163633
-groupid1 = 1377933511
-font = "font-08"
-bco = "#16233d"
-picc = "picture-0041"
-pco = "#7e8ba3"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "bt_away_icon"
-type = "text"
-x = 186
-y = 100
-w = 35
-h = 35
-groupid0 = -112891390
-groupid1 = -1825784054
-font = "font-08"
-bco = "#16233d"
-picc = "picture-0041"
-pco = "#7e8ba3"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "bt_night_icon"
-type = "text"
-x = 46
-y = 237
-w = 35
-h = 35
-groupid0 = 1981576128
-groupid1 = -528070456
-font = "font-08"
-bco = "#16233d"
-picc = "picture-0041"
-pco = "#7e8ba3"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "bt_vacat_icon"
-type = "text"
-x = 186
-y = 237
-w = 35
-h = 35
-groupid0 = -800810804
-groupid1 = 1207066068
-font = "font-08"
-bco = "#16233d"
-picc = "picture-0041"
-pco = "#7e8ba3"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "bt_bypass_icon"
-type = "text"
-x = 46
-y = 373
-w = 35
-h = 35
-groupid0 = -1178901345
-groupid1 = 1366436279
-font = "font-08"
-bco = "#16233d"
-picc = "picture-0041"
-pco = "#7e8ba3"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "bt_disarm_icon"
-type = "text"
-x = 186
-y = 373
-w = 35
-h = 35
-groupid0 = 588891642
-groupid1 = 199430946
-font = "font-08"
-bco = "#16233d"
-picc = "picture-0041"
-pco = "#7e8ba3"
-txt = ""
-txt_maxl = 3
-
-[[component]]
-name = "bt_home"
-type = "hotspot"
-sendkey = 3
-x = 40
-y = 90
-w = 100
-h = 100
-groupid0 = -876163633
-groupid1 = 1377933511
-
-[[component]]
-name = "bt_away"
-type = "hotspot"
-sendkey = 3
-x = 180
-y = 90
-w = 100
-h = 100
-groupid0 = -112891390
-groupid1 = -1825784054
-
-[[component]]
-name = "bt_night"
-type = "hotspot"
-sendkey = 3
-x = 40
-y = 227
-w = 100
-h = 100
-groupid0 = 1981576128
-groupid1 = -528070456
-
-[[component]]
-name = "bt_vacat"
-type = "hotspot"
-sendkey = 3
-x = 180
-y = 227
-w = 100
-h = 100
-groupid0 = -800810804
-groupid1 = 1207066068
-
-[[component]]
-name = "bt_bypass"
-type = "hotspot"
-sendkey = 3
-x = 40
-y = 363
-w = 100
-h = 100
-groupid0 = -1178901345
-groupid1 = 1366436279
-
-[[component]]
-name = "bt_disarm"
-type = "hotspot"
-sendkey = 3
-x = 180
-y = 363
-w = 100
-h = 100
-groupid0 = 588891642
-groupid1 = 199430946
 
 [[component]]
 name = "code_format"
@@ -383,19 +478,3 @@ type = "variable"
 sta = 1
 txt = ""
 txt_maxl = 1
-
-[[component]]
-name = "button_back"
-type = "button"
-sendkey = 3
-x = 260
-y = 33
-w = 60
-h = 40
-style = 0
-font = "font-08"
-bco = "#0b1426"
-bco2 = "#0b1426"
-pco = "#8e9bb3"
-txt = ""
-txt_maxl = 3

@@ -25,7 +25,7 @@ struct VacuumView {
   bool stop{false};         ///< Stop button available (vacuums only)
   bool return_home{false};  ///< Return button available (hidden while docked)
   int battery{-1};          ///< Battery level, rounded half up; -1 when unknown
-  std::string state_label;  ///< State, first letter upper case and the rest lower case
+  std::string state_label;  ///< State, in Portuguese
 };
 
 /**
@@ -40,14 +40,6 @@ struct VacuumView {
  * @return What the page shows.
  */
 VacuumView vacuum_view(const SnapshotEntity &entity, const SnapshotEntity *battery);
-
-/**
- * @brief Battery icon for a level: mdi:battery-10 to mdi:battery, in steps of 10%.
- *
- * @param level Battery level, 0 to 100.
- * @return The icon codepoint.
- */
-const char *vacuum_battery_icon(int level);
 
 /**
  * @brief Picture of the page for the state (dark theme).

@@ -63,33 +63,22 @@ script:
                    " pos=%" PRIi32 " features=%" PRIu32, entity->entity_id.c_str(), entity->state.c_str(),
                    YESNO(view.muted), view.volume, view.duration, view.position, view.supported_features);
 
-          // Bail out for dead entities. HA can transiently report these right after
-          // startup, after an integration reload, or when a backing service dies.
-          // Reasoning about features for such entities produces a hollowed-out UI,
-          // so hide every actionable control, stop the progress timer, and return.
-          if (view.unavailable) {
-            ESP_LOGD("${TAG_PAGE_MEDIA_PLAYER}", "Entity %s is %s; hiding controls", entity->entity_id.c_str(),
-                     entity->state.c_str());
-            disp1->set_component_text("track", "");
-            disp1->set_component_text("artist", "");
-            disp1->set_component_visibility("bt_on_off", false);
-            disp1->set_component_visibility("bt_play_pause", false);
-            disp1->set_component_visibility("bt_prev", false);
-            disp1->set_component_visibility("bt_next", false);
-            disp1->set_component_visibility("bt_mute", false);
-            disp1->set_component_visibility("vol_slider", false);
-            disp1->set_component_visibility("vol_text", false);
-            disp1->set_component_visibility("bt_vol_down", false);
-            disp1->set_component_visibility("bt_vol_up", false);
-            disp1->set_component_visibility("time_current", false);
-            disp1->set_component_visibility("time_total", false);
-            disp1->set_component_visibility("time_progress", false);
-            disp1->send_command_printf("prg_timer.en=0");
-            return;
-          }  // if (view.unavailable)
+          disp1->set_component_text("media_state", media_player_state_label(entity->state).c_str());
+
+          // NSPanel Essential: as on the Guition, the buttons stay on the page; the ones the player cannot use
+          // now are dimmed and ignore the touch
+          constexpr uint16_t DISABLED = 17071;  // #46557A
+          auto enable_button = [&](const char *button, bool enabled, uint16_t color) {
+            disp1->send_command_printf("%s.pco=%u", button, enabled ? color : DISABLED);
+            disp1->send_command_printf("tsw %s,%d", button, enabled ? 1 : 0);
+          };
+          constexpr int PICTURE_PLAY = 158;           // Cyan button
+          constexpr int PICTURE_PLAY_DISABLED = 156;  // Grey button
 
           // Feature flags, cached once for readability and to avoid repeated masking.
-          const uint32_t supported_features = view.supported_features;
+          // HA can transiently report a dead entity right after startup, after an integration reload or
+          // when a backing service dies: without features, every control is disabled.
+          const uint32_t supported_features = view.unavailable ? 0 : view.supported_features;
           const bool has_turn_on = (supported_features & ${MEDIA_PLAYER_FEATURE_TURN_ON}) != 0;
           const bool has_turn_off = (supported_features & ${MEDIA_PLAYER_FEATURE_TURN_OFF}) != 0;
           const bool has_play = (supported_features & ${MEDIA_PLAYER_FEATURE_PLAY}) != 0;
@@ -100,11 +89,12 @@ script:
           const bool has_next = (supported_features & ${MEDIA_PLAYER_FEATURE_NEXT_TRACK}) != 0;
           const bool has_mute = (supported_features & ${MEDIA_PLAYER_FEATURE_VOLUME_MUTE}) != 0;
           const bool has_vol_set = (supported_features & ${MEDIA_PLAYER_FEATURE_VOLUME_SET}) != 0;
+          const bool has_vol_step = (supported_features & ${MEDIA_PLAYER_FEATURE_VOLUME_STEP}) != 0;
 
-          // Media title and artist, with the width limits of the portrait display;
+          // Media title and artist, with the width limits of the card;
           // wrapText handles per-locale byte widths for multi-byte scripts.
-          disp1->set_component_text("track", wrapText(view.title, 16, ${LANG_BYTES_PER_CHAR}).c_str());
-          disp1->set_component_text("artist", wrapText(view.artist, 26, ${LANG_BYTES_PER_CHAR}).c_str());
+          disp1->set_component_text("track", wrapText(view.title, 24, ${LANG_BYTES_PER_CHAR}).c_str());
+          disp1->set_component_text("artist", wrapText(view.artist, 32, ${LANG_BYTES_PER_CHAR}).c_str());
 
           // Button - ON/OFF. The HMI touch event fires "media_player,toggle", which
           // HA accepts for any entity exposing on/off/play/pause/stop. Show the
@@ -113,7 +103,8 @@ script:
           // for the motivating report.
           const bool show_on_off = has_turn_on || has_turn_off || has_play || has_play_m || has_pause || has_stop;
           if (show_on_off) {
-            disp1->set_component_foreground_color("bt_on_off", view.off ? ${COLOR_WHITE} : ${COLOR_BLUE_INDIGO});
+            disp1->set_component_foreground_color("bt_on_off",
+                                                  view.off ? Colors::GUITION_ICON_OFF : Colors::GUITION_ICON_ON);
           }  // if (show_on_off)
           disp1->set_component_visibility("bt_on_off", show_on_off);
 
@@ -121,8 +112,7 @@ script:
           // Show "play" when not currently playing and either PLAY or PLAY_MEDIA is
           // supported (standard resume/start path). Show "pause" when playing and
           // PAUSE is supported. When paused but only PAUSE is exposed (no PLAY), the
-          // button would be non-functional for resume, so it is hidden to avoid a
-          // dead control.
+          // button would be non-functional for resume, so it is disabled.
           const bool show_play = !view.playing && !view.off && (has_play || has_play_m);
           const bool show_pause = view.playing && has_pause;
           if (show_play) {
@@ -130,13 +120,16 @@ script:
           } else if (show_pause) {
             disp1->set_component_text("bt_play_pause", Icons::MDI_PAUSE);
           }  // if (show_play) else if (show_pause)
-          disp1->set_component_visibility("bt_play_pause", show_play || show_pause);
+          const bool show_play_pause = show_play || show_pause;
+          disp1->send_command_printf("bt_play_pause.picc=%d", show_play_pause ? PICTURE_PLAY : PICTURE_PLAY_DISABLED);
+          enable_button("bt_play_pause", show_play_pause, Colors::GUITION_BACKGROUND);
 
-          // Previous / Next track. Visible whenever the feature is supported and
+          // Previous / Next track. Enabled whenever the feature is supported and
           // the entity is not off (idle players legitimately allow pre-playlist
           // skipping).
-          disp1->set_component_visibility("bt_prev", has_prev && !view.off);
-          disp1->set_component_visibility("bt_next", has_next && !view.off);
+          enable_button("bt_prev", has_prev && !view.off, Colors::GUITION_TEXT);
+          enable_button("bt_next", has_next && !view.off, Colors::GUITION_TEXT);
+          enable_button("bt_stop", has_stop && !view.off, Colors::GUITION_TEXT);
 
           // Button - Mute/Unmute.
           if (has_mute) {
@@ -145,18 +138,9 @@ script:
           }  // if (has_mute)
           disp1->set_component_visibility("bt_mute", has_mute);
 
-          // Volume set / step controls.
-          // The HMI bt_vol_down / bt_vol_up buttons do not call the HA
-          // volume_down / volume_up services. They locally nudge vol_slider
-          // by one and schedule timer0, which then sends
-          // "media_player,volume_set,<val>". That means both buttons are
-          // functionally slider nudgers and only require VOLUME_SET to work;
-          // VOLUME_STEP is irrelevant to them. Many common players (Sonos,
-          // Spotify, some Chromecast targets) expose VOLUME_SET without
-          // VOLUME_STEP, so gating bt_vol_down / bt_vol_up on has_vol_step
-          // hid working controls. Tie their visibility to has_vol_set, the
-          // same flag that governs vol_slider and vol_text, so the whole
-          // volume row appears and hides as a unit.
+          // Volume. With VOLUME_SET, the slider and the - and + buttons, which nudge it and send volume_set (Sonos
+          // lacks VOLUME_STEP, see #202). Without it but with VOLUME_STEP (most TVs), only the - and + buttons,
+          // which call volume_down and volume_up (vol_step=1). With neither, the card is covered.
           if (has_vol_set && last_volume_level != view.volume) {
             last_volume_level = view.volume;
             disp1->set_component_text_printf("vol_text", "%" PRIi32 "%%", view.volume);
@@ -164,10 +148,12 @@ script:
           }  // if (volume changed)
           disp1->set_component_visibility("vol_slider", has_vol_set);
           disp1->set_component_visibility("vol_text", has_vol_set);
-          // HMI buttons call volume_set (slider nudgers), not volume_up/down.
-          // Gate on VOLUME_SET, not VOLUME_STEP (Sonos lacks VOLUME_STEP). See #202.
-          disp1->set_component_visibility("bt_vol_down", has_vol_set);
-          disp1->set_component_visibility("bt_vol_up", has_vol_set);
+          const bool has_volume = has_vol_set || has_vol_step;
+          disp1->set_component_value("vol_step", has_vol_set ? 0 : 1);
+          disp1->set_component_visibility("cap_vol", has_volume);
+          disp1->set_component_visibility("bt_vol_down", has_volume);
+          disp1->set_component_visibility("bt_vol_up", has_volume);
+          disp1->set_component_visibility("vol_vazio", !has_volume && !has_mute);
 
           // Media progress bar.
           // "duration > 0" is the cue that a finite track is loaded

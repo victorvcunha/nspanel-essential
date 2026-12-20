@@ -19,6 +19,18 @@ namespace esphome::nspanel_essential {
 /// @brief Mode buttons on the fan page (mode_bt1 to mode_bt5), for speeds or preset modes.
 static constexpr int FAN_MODE_BUTTONS = 5;
 
+/// @brief IDs of the touch areas on the page (position in fan.page.toml).
+static constexpr int FAN_MODE_BT1_ID = 22;     ///< mode_bt1; mode_bt5 is 26
+static constexpr int FAN_POWER_ID = 27;        ///< power_button
+static constexpr int FAN_OSCILLATE_ID = 28;    ///< bt_oscillate
+static constexpr int FAN_MODE_PICKER_ID = 29;  ///< mode_button
+
+/// @brief Pictures the cards are cropped from.
+static constexpr int FAN_PICTURE_CARD = 147;     ///< Cards on the left and the speed card
+static constexpr int FAN_PICTURE_CARD_ON = 148;  ///< Cards on the left, switched on
+static constexpr int FAN_PICTURE_MODE = 156;     ///< Speed or mode button
+static constexpr int FAN_PICTURE_MODE_ON = 157;  ///< Speed or mode button, active
+
 /// @brief What a fan lets the page adjust, as the Blueprint worked it out.
 struct FanFeatures {
   int percentage{0};               ///< Speed in percent; 0 while the fan is off

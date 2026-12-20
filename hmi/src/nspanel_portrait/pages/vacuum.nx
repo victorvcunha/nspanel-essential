@@ -1,38 +1,25 @@
+// Página do aspirador e do cortador de grama: card com o estado e o desenho, e os botões embaixo. O firmware mostra os
+// botões que o aparelho tem e faz a ação ao soltar (IDs dos toques: 16 a 18).
 on vacuum.load:
   if(api==0)
   {
     page home_page_id
   }
-  // Background and header
-  vacuum.pic=pic_background_main
-  icon_state.picc=pic_background_main
-  icon_state.pco=color_pco_main
-  page_label.picc=pic_background_main
+  vis start_card,0
+  vis start_icon,0
+  vis start_text,0
+  vis bt_start_pause,0
+  vis stop_card,0
+  vis stop_icon,0
+  vis stop_text,0
+  vis bt_stop,0
+  vis return_card,0
+  vis return_icon,0
+  vis return_text,0
+  vis bt_return,0
+  battery_value.txt=""
   page_label.pco=color_pco_main
-  button_back.font=button_back_font
   button_back.pco=color_pco_navigation
-  button_back.picc=pic_background_main
-  button_back.picc2=pic_background_main
-  // State label
-  state_label.picc=pic_background_main
-  state_label.pco=color_pco_main
-  // Vacuum picture (default: docked dark slot)
-  vacuum_pic.pic=@pic(picture-0098)
-  // Action buttons
-  bt_start_pause.picc=pic_background_main
-  bt_start_pause.pco=color_pco_secondary
-  bt_stop.picc=pic_background_main
-  bt_stop.pco=color_pco_secondary
-  bt_return.picc=pic_background_main
-  bt_return.pco=color_pco_secondary
-  // Battery
-  battery_icon.picc=pic_background_main
-  battery_icon.pco=color_pco_main
-  battery_value.picc=pic_background_main
-  battery_value.pco=color_pco_main
-  // Battery: hidden until Blueprint confirms BATTERY feature
-  vis battery_icon,0
-  vis battery_value,0
   dim=brightness
   sendme
 
@@ -40,10 +27,19 @@ on button_back.down:
   page back_page_id
 
 on bt_start_pause.down:
-  bt_start_pause.pco=color_pco_highlight
+  start_icon.pco=color_pco_highlight
+
+on bt_start_pause.up:
+  start_icon.pco=color_pco_secondary
 
 on bt_stop.down:
-  bt_stop.pco=color_pco_highlight
+  stop_icon.pco=color_pco_highlight
+
+on bt_stop.up:
+  stop_icon.pco=color_pco_secondary
 
 on bt_return.down:
-  bt_return.pco=color_pco_highlight
+  return_icon.pco=color_pco_highlight
+
+on bt_return.up:
+  return_icon.pco=color_pco_secondary

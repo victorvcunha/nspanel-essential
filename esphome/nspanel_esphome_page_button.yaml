@@ -7,10 +7,6 @@
 #####################################################################################################
 ---
 substitutions:
-  page_button_color_idle: 16904
-  page_button_color_pressed: 15483
-  page_button_color_unavail: 10565
-  page_button_color_ring: 21162
   TAG_PAGE_BUTTON: nspanel.page.button
 
 esphome:
@@ -58,21 +54,6 @@ script:
             {"entity", detailed_entity->state.c_str()}
           });
 
-  - id: !extend page_change
-    then:
-      - lambda: |-
-          if (new_page_id == get_page_id("button"))
-            page_button->execute();
-
-  - id: page_button
-    mode: single
-    then:
-      - lambda: |-
-          disp1->set_component_value("color_idle", ${page_button_color_idle});
-          disp1->set_component_value("color_pressed", ${page_button_color_pressed});
-          disp1->set_component_value("color_unavail", ${page_button_color_unavail});
-          disp1->set_component_value("color_ring", ${page_button_color_ring});
-
   # Renders the button page from the Blueprint's entity snapshot (#636): title and icon, then the state,
   # as the Blueprint wrote them
   - id: !extend entity_snapshot_received
@@ -103,8 +84,4 @@ script:
           if (new_page_id == get_page_id("button")) {
             display_entity_keep = true;
           }
-
-  - id: !extend stop_page_constructors
-    then:
-      - lambda: page_button->stop();
 ...

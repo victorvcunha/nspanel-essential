@@ -122,7 +122,26 @@ script:
           disp1->send_command_printf("screensaver_bco=%" PRIu16, id(screensaver_background_color));
           disp1->send_command_printf("screensaver_pco=%" PRIu16, id(screensaver_display_time_color));
           disp1->send_command_printf("brightness_sleep=%i", int(display_sleep_brightness->state));
+          screensaver_send();  // NSPanel Essential: texts of the block (temperature and sensor lines)
           page_screensaver_apply_settings->execute();
+
+  # NSPanel Essential: name and unit of a sensor line, from the Blueprint (component `screensaver_lineN`,
+  # txt_list [name, unit]). The state comes from the subscription `ssN` of the page "screensaver".
+  - id: !extend action_component_text_list
+    then:
+      - lambda: |-
+          if (page != "mem" || component.rfind("screensaver_line", 0) != 0 || component.size() != 17) return;
+          const uint8_t line = static_cast<uint8_t>(component[16] - '0');
+          screensaver_line(line, txt_list.size() > 0 ? txt_list[0] : "", txt_list.size() > 1 ? txt_list[1] : "");
+
+  # NSPanel Essential: without Home Assistant the states show "--", and the temperature falls back to the panel's
+  - id: !extend api_stale_changed
+    then:
+      - lambda: |-
+          #if defined(NSPANEL_ESSENTIAL_PAGE_ENTITIES) && defined(NSPANEL_ESSENTIAL_SUBSCRIBE)
+          resumo_cards_send();
+          #endif  // NSPANEL_ESSENTIAL_PAGE_ENTITIES && NSPANEL_ESSENTIAL_SUBSCRIBE
+          screensaver_send();
 
   - id: !extend page_change
     then:

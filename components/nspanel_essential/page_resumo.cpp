@@ -20,6 +20,10 @@
 #include "pages.h"
 #include "text.h"
 
+#ifdef NSPANEL_ESSENTIAL_PAGE_SCREENSAVER
+#include "page_screensaver.h"
+#endif  // NSPANEL_ESSENTIAL_PAGE_SCREENSAVER
+
 namespace esphome::nspanel_essential {
 
 static const char *const TAG = "nspanel.page.resumo";
@@ -139,8 +143,8 @@ static void resumo_format_temp(float value, char *out, size_t size) {
 }
 
 void resumo_cards_send() {
-  if (nextion_display == nullptr || current_page_id != get_page_id("entitypage01")) {
-    return;  // Written again when the summary opens
+  if (nextion_display == nullptr) {
+    return;
   }
   char text[16];
 
@@ -157,6 +161,13 @@ void resumo_cards_send() {
     strncpy(text, RESUMO_SEM_VALOR, sizeof(text));
   } else {
     resumo_format_temp(interna, text, sizeof(text));
+  }
+#ifdef NSPANEL_ESSENTIAL_PAGE_SCREENSAVER
+  // The screensaver shows the same temperature, from any page
+  screensaver_temp(std::isnan(interna) ? "" : text);
+#endif  // NSPANEL_ESSENTIAL_PAGE_SCREENSAVER
+  if (current_page_id != get_page_id("entitypage01")) {
+    return;  // Written again when the summary opens
   }
   nextion_display->set_component_text("value01_icon", Icons::MDI_THERMOMETER);
   nextion_display->set_component_text("value01_label", RESUMO_TEMP_INTERNA);

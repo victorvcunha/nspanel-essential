@@ -221,6 +221,19 @@ data:
 | `card01` a `card08` | Áreas de toque. Mandam o evento `button_click` (`entitypage01`, `cardNN`) quando o card não abre os detalhes. |
 | `destaque` | Variável com o destaque dos 8 cards: 2 bits por card (0 normal, 1 ativo, 2 alerta), card 1 nos bits mais baixos. |
 
+### Protetor de tela (`screensaver`)
+
+O TFT desenha o bloco (relógio, data, temperatura e sensores) e o muda de lugar a cada minuto, entre 12 posições. Os
+textos ficam em variáveis globais da página, que podem ser escritas de qualquer página; depois de mudar um texto, ponha
+`screensaver.redraw.val=1`.
+
+| Componente | O que é |
+| --- | --- |
+| `temp` | Temperatura interna, a mesma do card 1 do resumo. Vazia: a linha não aparece. |
+| `n1` a `n4` | Nome de cada linha de sensor (do blueprint). |
+| `v1` a `v4` | Estado de cada linha, escrito pelo firmware a partir das assinaturas `ss1` a `ss4`. Linha com nome e estado vazios não aparece. |
+| `redraw` | Pedido de redesenho do bloco. |
+
 ### Páginas de botões (`buttonpage01` a `buttonpage04`)
 
 Os botões `button01` a `button08` de cada página são desenhados pelo firmware a partir de `buttons_setup` e das assinaturas.

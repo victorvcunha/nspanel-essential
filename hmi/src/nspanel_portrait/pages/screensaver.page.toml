@@ -69,3 +69,108 @@ name = "relogio_tm"
 type = "timer"
 tim = 1000
 en = 0
+
+# NSPanel Essential: textos escritos pelo firmware (globais, para valer em qualquer página)
+[[component]]
+name = "temp"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 16
+
+[[component]]
+name = "n1"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 24
+
+[[component]]
+name = "n2"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 24
+
+[[component]]
+name = "n3"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 24
+
+[[component]]
+name = "n4"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 24
+
+[[component]]
+name = "v1"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 24
+
+[[component]]
+name = "v2"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 24
+
+[[component]]
+name = "v3"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 24
+
+[[component]]
+name = "v4"
+type = "variable"
+vscope = 1
+sta = 1
+txt = ""
+txt_maxl = 24
+
+# Pedido de redesenho (o firmware põe 1 depois de mudar um texto)
+[[component]]
+name = "redraw"
+type = "variable"
+vscope = 1
+sta = 0
+val = 0
+
+# Posição do bloco (0 a 11), trocada a cada minuto contra a marca na tela
+[[component]]
+name = "pos"
+type = "variable"
+vscope = 1
+sta = 0
+val = 0
+
+# Hora desenhada por último
+[[component]]
+name = "hora"
+type = "variable"
+sta = 1
+txt = ""
+txt_maxl = 12
+
+# Ícone da temperatura (mdi:thermometer, font-08)
+[[component]]
+name = "icone"
+type = "variable"
+sta = 1
+txt = "\ue50e"
+txt_maxl = 4

@@ -15,10 +15,12 @@ on screensaver.load:
     dim=15
   }else
   {
-    // NSPanel Essential: relógio e data, copiados da página boot (o firmware atualiza os globais de lá)
-    text.font=6
-    text.txt=boot.time.txt
-    data.txt=boot.date.txt
+    // NSPanel Essential: o bloco (relógio, data, temperatura e sensores) é desenhado pelo relogio_tm,
+    // depois que a página aparece, e muda de lugar a cada minuto
+    vis text,0
+    vis data,0
+    hora.txt=""
+    relogio_tm.tim=50
     relogio_tm.en=1
   }
   sendme
@@ -78,16 +80,81 @@ on data.up:
   page wakeup_page_id
 
 on relogio_tm.timer:
+  // NSPanel Essential: o bloco tem 260x288 e fica em 12 posições (4 colunas e 3 linhas). A cada minuto ele
+  // é apagado e desenhado na posição seguinte, para não marcar a tela. Os textos vêm da página boot (hora e
+  // data) e das globais escritas pelo firmware (temp, n1..n4 e v1..v4, com redraw=1 a cada mudança).
+  if(relogio_tm.tim!=1000)
+  {
+    relogio_tm.tim=1000
+  }
   if(esphome==1)
   {
-    if(text.txt!=boot.time.txt)
+    if(hora.txt!=boot.time.txt)
     {
-      text.font=6
-      text.txt=boot.time.txt
+      if(hora.txt!="")
+      {
+        sys0=pos.val%4*20
+        sys1=pos.val/4*65+10
+        fill sys0,sys1,260,288,screensaver_bco
+        pos.val++
+        if(pos.val>11)
+        {
+          pos.val=0
+        }
+      }
+      hora.txt=boot.time.txt
+      redraw.val=1
     }
-    if(data.txt!=boot.date.txt)
+    if(redraw.val!=0)
     {
-      data.txt=boot.date.txt
+      redraw.val=0
+      sys0=pos.val%4*20
+      sys1=pos.val/4*65+10
+      // xstr x,y,w,h,fonte,pco,bco,xcen,ycen,sta,texto (sta 1: fundo sólido; 3: sem fundo)
+      xstr sys0,sys1,260,76,6,screensaver_pco,screensaver_bco,1,1,1,boot.time.txt
+      sys1+=76
+      xstr sys0,sys1,260,30,2,screensaver_pco,screensaver_bco,1,1,1,boot.date.txt
+      sys1+=36
+      // Temperatura e linhas dos sensores: só as que têm texto, uma embaixo da outra
+      if(temp.txt!="")
+      {
+        sys2=sys0+112
+        xstr sys0,sys1,104,44,8,screensaver_pco,screensaver_bco,2,1,1,icone.txt
+        xstr sys2,sys1,148,44,4,screensaver_pco,screensaver_bco,0,1,1,temp.txt
+        sys1+=48
+      }
+      // O nome à esquerda (mais escuro) e o estado à direita, por cima
+      if(n1.txt!=""||v1.txt!="")
+      {
+        xstr sys0,sys1,260,32,2,23409,screensaver_bco,0,1,1,n1.txt
+        xstr sys0,sys1,260,32,2,screensaver_pco,screensaver_bco,2,1,3,v1.txt
+        sys1+=32
+      }
+      if(n2.txt!=""||v2.txt!="")
+      {
+        xstr sys0,sys1,260,32,2,23409,screensaver_bco,0,1,1,n2.txt
+        xstr sys0,sys1,260,32,2,screensaver_pco,screensaver_bco,2,1,3,v2.txt
+        sys1+=32
+      }
+      if(n3.txt!=""||v3.txt!="")
+      {
+        xstr sys0,sys1,260,32,2,23409,screensaver_bco,0,1,1,n3.txt
+        xstr sys0,sys1,260,32,2,screensaver_pco,screensaver_bco,2,1,3,v3.txt
+        sys1+=32
+      }
+      if(n4.txt!=""||v4.txt!="")
+      {
+        xstr sys0,sys1,260,32,2,23409,screensaver_bco,0,1,1,n4.txt
+        xstr sys0,sys1,260,32,2,screensaver_pco,screensaver_bco,2,1,3,v4.txt
+        sys1+=32
+      }
+      // Apaga o resto do bloco (uma linha que saiu)
+      sys2=pos.val/4*65+298
+      sys2-=sys1
+      if(sys2>0)
+      {
+        fill sys0,sys1,260,sys2,screensaver_bco
+      }
     }
   }
 
@@ -115,6 +182,7 @@ on apply_settings.timer:
   {
     data.pco=screensaver_pco
   }
+  redraw.val=1  // A troca do fundo apaga o bloco
 
 on boot_wait.timer:
   // Runs only after power on, until ESPHome connects (esphome=1) and takes over.

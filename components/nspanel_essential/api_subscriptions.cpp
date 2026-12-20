@@ -33,8 +33,9 @@
 #endif  // NSPANEL_ESSENTIAL_PAGE_BUTTONS
 #ifdef NSPANEL_ESSENTIAL_PAGE_CLIMATE
 #include "page_climate.h"
-#endif                    // NSPANEL_ESSENTIAL_PAGE_CLIMATE
-#include "page_resumo.h"  // Guards itself
+#endif                         // NSPANEL_ESSENTIAL_PAGE_CLIMATE
+#include "page_resumo.h"       // Guards itself
+#include "page_screensaver.h"  // Guards itself
 
 namespace esphome::nspanel_essential {
 
@@ -518,8 +519,8 @@ SubRenderFn sub_resolve_renderer(const char *page) {
       {"calibration", &temp_reference_render},
 #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE
 #ifdef NSPANEL_ESSENTIAL_PAGE_BUTTONS
-      {"buttonpage01", &buttons_sub_render},   {"buttonpage02", &buttons_sub_render},
-      {"buttonpage03", &buttons_sub_render},   {"buttonpage04", &buttons_sub_render},
+      {"buttonpage01", &buttons_sub_render},    {"buttonpage02", &buttons_sub_render},
+      {"buttonpage03", &buttons_sub_render},    {"buttonpage04", &buttons_sub_render},
 #endif  // NSPANEL_ESSENTIAL_PAGE_BUTTONS
 #ifdef NSPANEL_ESSENTIAL_PAGE_CLIMATE
       {"climate", &climate_sub_render},  // Custom buttons
@@ -527,6 +528,9 @@ SubRenderFn sub_resolve_renderer(const char *page) {
 #ifdef NSPANEL_ESSENTIAL_PAGE_ENTITIES
       {"entitypage01", &resumo_sub_render},  // NSPanel Essential: summary cards
 #endif                                       // NSPANEL_ESSENTIAL_PAGE_ENTITIES
+#ifdef NSPANEL_ESSENTIAL_PAGE_SCREENSAVER
+      {"screensaver", &screensaver_sub_render},  // NSPanel Essential: sensor lines
+#endif                                           // NSPANEL_ESSENTIAL_PAGE_SCREENSAVER
   };
   for (const PageEntry &entry : PAGES) {
     if (strcmp(page, entry.page) == 0) {

@@ -164,8 +164,12 @@ Para cada linha 3 a 8:
 
 ## Screensaver
 
-- **Clock color** e **Background color:** cores do relógio e da data e do fundo do protetor de tela.
-  O relógio aparece sempre; os tamanhos de fonte são fixos.
+- **Clock color** e **Background color:** cores do relógio, da data, da temperatura e dos estados, e do fundo do
+  protetor de tela. Os nomes dos sensores ficam num tom mais escuro; os tamanhos de fonte são fixos.
+- **Protetor de tela, linha 1 a 4 - Sensor e Nome:** até 4 entidades mostradas embaixo do relógio, com o nome à esquerda
+  e o estado à direita. Números levam a unidade da entidade; portas, janelas, presença, fechaduras e outros estados
+  comuns aparecem em português. Sem nome, vale o nome da entidade. Mudar as entidades reinicia o painel.
+- A temperatura interna é a mesma do card 1 do resumo ([Resumo, card 1 - Temperatura interna](#resumo-card-1---temperatura-interna)).
 - **Wake-up sensors:** sensores binários (presença, porta...) que acordam o painel quando ficam `On`.
   O painel fica aceso enquanto algum estiver `On`. Sem o Home Assistant, os sensores são ignorados.
 

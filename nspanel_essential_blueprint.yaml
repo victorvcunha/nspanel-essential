@@ -3989,6 +3989,66 @@ blueprint:
           description: "Background color to be used while sleeping (screensaver)."
           default: [0, 0, 0]
           selector: *color_selector
+        screensaver_sensor01:
+          name: Protetor de tela, linha 1 - Sensor
+          description: >-
+            NSPanel Essential: entidade da linha 1 do protetor de tela, com o nome à esquerda e o estado à
+            direita (números com a unidade; portas, presença etc. em português). Vazio: a linha não aparece.
+            Mudar a entidade reinicia o painel.
+          default: *selector_entity_single_default_empty
+          selector:
+            entity: {}
+        screensaver_sensor01_name:
+          name: Protetor de tela, linha 1 - Nome
+          description: Nome mostrado na linha 1. Vazio, o nome da entidade.
+          default: ""
+          selector:
+            text: {}
+        screensaver_sensor02:
+          name: Protetor de tela, linha 2 - Sensor
+          description: >-
+            NSPanel Essential: entidade da linha 2 do protetor de tela, com o nome à esquerda e o estado à
+            direita (números com a unidade; portas, presença etc. em português). Vazio: a linha não aparece.
+            Mudar a entidade reinicia o painel.
+          default: *selector_entity_single_default_empty
+          selector:
+            entity: {}
+        screensaver_sensor02_name:
+          name: Protetor de tela, linha 2 - Nome
+          description: Nome mostrado na linha 2. Vazio, o nome da entidade.
+          default: ""
+          selector:
+            text: {}
+        screensaver_sensor03:
+          name: Protetor de tela, linha 3 - Sensor
+          description: >-
+            NSPanel Essential: entidade da linha 3 do protetor de tela, com o nome à esquerda e o estado à
+            direita (números com a unidade; portas, presença etc. em português). Vazio: a linha não aparece.
+            Mudar a entidade reinicia o painel.
+          default: *selector_entity_single_default_empty
+          selector:
+            entity: {}
+        screensaver_sensor03_name:
+          name: Protetor de tela, linha 3 - Nome
+          description: Nome mostrado na linha 3. Vazio, o nome da entidade.
+          default: ""
+          selector:
+            text: {}
+        screensaver_sensor04:
+          name: Protetor de tela, linha 4 - Sensor
+          description: >-
+            NSPanel Essential: entidade da linha 4 do protetor de tela, com o nome à esquerda e o estado à
+            direita (números com a unidade; portas, presença etc. em português). Vazio: a linha não aparece.
+            Mudar a entidade reinicia o painel.
+          default: *selector_entity_single_default_empty
+          selector:
+            entity: {}
+        screensaver_sensor04_name:
+          name: Protetor de tela, linha 4 - Nome
+          description: Nome mostrado na linha 4. Vazio, o nome da entidade.
+          default: ""
+          selector:
+            text: {}
         wake_up_sensors:
           name: Wake-up sensors
           description: >-
@@ -6191,6 +6251,10 @@ actions:
                                 {%- endif -%}
                           - variables:
                               wake_up_sensors_tmp: !input wake_up_sensors
+                              screensaver_sensor01_tmp: !input screensaver_sensor01
+                              screensaver_sensor02_tmp: !input screensaver_sensor02
+                              screensaver_sensor03_tmp: !input screensaver_sensor03
+                              screensaver_sensor04_tmp: !input screensaver_sensor04
                           # Climate page custom buttons, drawn by the panel from their subscriptions; also read by their clicks
                           - &climate_custom_buttons_variables
                             variables:
@@ -6216,6 +6280,16 @@ actions:
                                 {%- set sensors = [wake_up_sensors_tmp] if wake_up_sensors_tmp is string else wake_up_sensors_tmp -%}
                                 {%- for sensor in sensors | default([], true) -%}
                                   {%- set ns.wakeup = ns.wakeup + [{"entity": sensor, "component": "sensor%02d" | format(loop.index)}] -%}
+                                {%- endfor -%}
+                                {#- NSPanel Essential: the sensor lines of the screensaver -#}
+                                {%- set ns_ss = namespace(items=[]) -%}
+                                {%- for e in [screensaver_sensor01_tmp, screensaver_sensor02_tmp,
+                                              screensaver_sensor03_tmp, screensaver_sensor04_tmp] -%}
+                                  {%- set e = e[0] if e is list and e | count > 0 else e -%}
+                                  {%- if e is string and "." in e -%}
+                                    {%- set ns_ss.items = ns_ss.items + [{"entity": e, "page": "screensaver",
+                                          "component": "ss" ~ loop.index}] -%}
+                                  {%- endif -%}
                                 {%- endfor -%}
                                 {#- Reference for the panel's temperature sensor, for its calibration.
                                     A climate entity's attribute is not re-sent when it disappears, so its state tells when it is unavailable -#}
@@ -6301,6 +6375,7 @@ actions:
                                     + ns_cards.items
                                     + (climate_custom_buttons | map("combine", {"page": "climate"}) | list)
                                     + (ns.wakeup | map("combine", {"page": "wakeup"}) | list)
+                                    + ns_ss.items
                                     + calibration
                                   )
                                   | selectattr("entity", "defined")
@@ -6775,6 +6850,89 @@ actions:
                               page: mem
                               id: screensaver_pco
                               color: !input screensaver_display_time_font_color
+                            continue_on_error: true
+                          - *delay_boot
+
+                          # NSPanel Essential: name and unit of each sensor line (the state comes from the subscriptions)
+                          - variables:
+                              screensaver_sensor01: !input screensaver_sensor01
+                              screensaver_sensor01_name: !input screensaver_sensor01_name
+                              screensaver_sensor02: !input screensaver_sensor02
+                              screensaver_sensor02_name: !input screensaver_sensor02_name
+                              screensaver_sensor03: !input screensaver_sensor03
+                              screensaver_sensor03_name: !input screensaver_sensor03_name
+                              screensaver_sensor04: !input screensaver_sensor04
+                              screensaver_sensor04_name: !input screensaver_sensor04_name
+
+                          - action: 'esphome.{{ action_prefix }}_component_text_list'
+                            data:
+                              page: mem
+                              id: screensaver_line1
+                              txt_list: >-
+                                {%- set e = screensaver_sensor01[0] if screensaver_sensor01 is list and screensaver_sensor01 | count > 0
+                                            else screensaver_sensor01 -%}
+                                {%- if e is string and "." in e -%}
+                                  {%- set nome = screensaver_sensor01_name if screensaver_sensor01_name is string
+                                                 and screensaver_sensor01_name | trim | length > 0
+                                                 else state_attr(e, "friendly_name") | default(e, true) -%}
+                                  {{ [nome | trim, state_attr(e, "unit_of_measurement") | default("", true)] }}
+                                {%- else -%}
+                                  {{ ["", ""] }}
+                                {%- endif -%}
+                            continue_on_error: true
+                          - *delay_boot
+
+                          - action: 'esphome.{{ action_prefix }}_component_text_list'
+                            data:
+                              page: mem
+                              id: screensaver_line2
+                              txt_list: >-
+                                {%- set e = screensaver_sensor02[0] if screensaver_sensor02 is list and screensaver_sensor02 | count > 0
+                                            else screensaver_sensor02 -%}
+                                {%- if e is string and "." in e -%}
+                                  {%- set nome = screensaver_sensor02_name if screensaver_sensor02_name is string
+                                                 and screensaver_sensor02_name | trim | length > 0
+                                                 else state_attr(e, "friendly_name") | default(e, true) -%}
+                                  {{ [nome | trim, state_attr(e, "unit_of_measurement") | default("", true)] }}
+                                {%- else -%}
+                                  {{ ["", ""] }}
+                                {%- endif -%}
+                            continue_on_error: true
+                          - *delay_boot
+
+                          - action: 'esphome.{{ action_prefix }}_component_text_list'
+                            data:
+                              page: mem
+                              id: screensaver_line3
+                              txt_list: >-
+                                {%- set e = screensaver_sensor03[0] if screensaver_sensor03 is list and screensaver_sensor03 | count > 0
+                                            else screensaver_sensor03 -%}
+                                {%- if e is string and "." in e -%}
+                                  {%- set nome = screensaver_sensor03_name if screensaver_sensor03_name is string
+                                                 and screensaver_sensor03_name | trim | length > 0
+                                                 else state_attr(e, "friendly_name") | default(e, true) -%}
+                                  {{ [nome | trim, state_attr(e, "unit_of_measurement") | default("", true)] }}
+                                {%- else -%}
+                                  {{ ["", ""] }}
+                                {%- endif -%}
+                            continue_on_error: true
+                          - *delay_boot
+
+                          - action: 'esphome.{{ action_prefix }}_component_text_list'
+                            data:
+                              page: mem
+                              id: screensaver_line4
+                              txt_list: >-
+                                {%- set e = screensaver_sensor04[0] if screensaver_sensor04 is list and screensaver_sensor04 | count > 0
+                                            else screensaver_sensor04 -%}
+                                {%- if e is string and "." in e -%}
+                                  {%- set nome = screensaver_sensor04_name if screensaver_sensor04_name is string
+                                                 and screensaver_sensor04_name | trim | length > 0
+                                                 else state_attr(e, "friendly_name") | default(e, true) -%}
+                                  {{ [nome | trim, state_attr(e, "unit_of_measurement") | default("", true)] }}
+                                {%- else -%}
+                                  {{ ["", ""] }}
+                                {%- endif -%}
                             continue_on_error: true
                           - *delay_boot
 

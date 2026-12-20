@@ -295,6 +295,74 @@ void climate_mode_buttons_render(const SnapshotEntity &entity) {
   }  // for each card
 }
 
+/// @brief NSPanel Essential: a button of the extras row (preset, fan, swing and the 2 custom buttons).
+struct ClimateExtra {
+  bool shown{false};     ///< The climate has it (or the custom button is configured)
+  std::string icon;      ///< Icon, UTF-8
+  std::string color;     ///< Font color: a number, or a TFT variable such as color_pco_secondary
+  bool selected{false};  ///< Drawn with the selected card (cyan border)
+};
+
+/// @brief The extras, in the order of the row; their codes for the TFT are CLIMATE_EXTRA_CODES.
+static ClimateExtra climate_extras[5];
+static constexpr uint8_t CLIMATE_EXTRA_CODES[5] = {1, 2, 3, 8, 9};  ///< preset, fan, swing, button08, button09
+enum : uint8_t { EXTRA_PRESET = 0, EXTRA_FAN, EXTRA_SWING, EXTRA_BUTTON08, EXTRA_BUTTON09 };
+
+void climate_extras_reset() {
+  for (ClimateExtra &extra : climate_extras) {
+    extra = ClimateExtra{};
+  }  // for each extra
+}
+
+/**
+ * @brief Draw the extras row: the buttons the climate has, side by side, filling the row (like the mode row).
+ *
+ * The components preset_button, fan_button, swing_button, button08 and button09 stay hidden. The TFT gets
+ * `extras_n` and, for each card from the left, `exN` = the code of its button; its hotspot `extras_toque`
+ * clicks the custom buttons (short and long press stay in the TFT) and reports `climate,extra,<code>` for the others.
+ */
+static void climate_extras_draw() {
+  if (nextion_display == nullptr || current_page_id != get_page_id("climate")) {
+    return;
+  }  // if (no display, or another page)
+  using namespace hmi::climate;
+  uint8_t order[5];
+  uint8_t count = 0;
+  for (uint8_t idx = 0; idx < 5; ++idx) {
+    if (climate_extras[idx].shown) {
+      order[count++] = idx;
+    }  // if (shown)
+  }  // for each extra
+  nextion_display->send_command_printf("extras_n.val=%u", count);
+  nextion_display->send_command_printf("picq %u,%u,%u,%u,%u", MODE_ROW_X, EXTRA_ROW_Y, MODE_ROW_W, MODE_ROW_H,
+                                       PICTURE_BACKGROUND);
+  if (count == 0) {
+    return;
+  }  // if (nothing to show)
+  const uint16_t width = (MODE_ROW_W - MODE_ROW_GAP * (count - 1)) / count;
+  const uint16_t used = width * count + MODE_ROW_GAP * (count - 1);
+  for (uint8_t slot = 0; slot < count; ++slot) {
+    const ClimateExtra &extra = climate_extras[order[slot]];
+    const uint16_t x = MODE_ROW_X + (MODE_ROW_W - used) / 2 + slot * (width + MODE_ROW_GAP);
+    nextion_display->send_command_printf("ex%u.val=%u", slot + 1, CLIMATE_EXTRA_CODES[order[slot]]);
+    nextion_display->send_command_printf("pic %u,%u,%u", x, EXTRA_ROW_Y,
+                                         PICTURE_MODE_CARD_FIRST + (count - 1) * 2 + (extra.selected ? 1 : 0));
+    nextion_display->send_command_printf("xstr %u,%u,%u,%u,%u,%s,0,1,1,3,\"%s\"", x, EXTRA_ROW_Y, width, MODE_ROW_H,
+                                         MODE_ROW_ICON_FONT, extra.color.c_str(), extra.icon.c_str());
+  }  // for each card
+}
+
+/// @brief Set an extra and draw the row again.
+static void climate_extra_set(uint8_t idx, bool shown, const char *icon = "", const std::string &color = "",
+                              bool selected = false) {
+  ClimateExtra &extra = climate_extras[idx];
+  extra.shown = shown;
+  extra.icon = (icon != nullptr) ? icon : "";
+  extra.color = color.empty() ? "color_pco_secondary" : color;
+  extra.selected = selected;
+  climate_extras_draw();
+}
+
 void climate_presets_render(const SnapshotEntity &entity) {
   climate_presets_update(entity);
   if (nextion_display == nullptr) {
@@ -302,25 +370,18 @@ void climate_presets_render(const SnapshotEntity &entity) {
   }  // if (no display)
   if (climate_preset_modes.empty() || climate_preset_buttons) {
     // No presets, or shown as buttons in the mode row (see climate_mode_buttons_render)
-    nextion_display->hide_component(hmi::climate::PRESET_BUTTON.name);
+    climate_extra_set(EXTRA_PRESET, false);
     return;
   }  // if (no preset picker)
 
   // Standard and known custom presets (e.g. frost) get their own icon; none or another custom preset, the generic one
   const bool active = !climate_preset_mode.empty() && !climate_preset_is_none(climate_preset_mode);
   const char *icon = climate_preset_icon(climate_preset_mode);
-  nextion_display->set_component_text(hmi::climate::PRESET_BUTTON.name, icon);
   const optional<uint16_t> mode_color = climate_mode_active_color(entity.state);
-  if (active && mode_color.has_value()) {
-    // An active preset in the color of the active mode, as on the preset buttons (#876)
-    nextion_display->send_command_printf("climate.%s.pco=%" PRIu16, hmi::climate::PRESET_BUTTON.name,
-                                         mode_color.value());
-  } else {
-    // Theme colors from the display, so the button follows the light and dark themes
-    nextion_display->send_command_printf("climate.%s.pco=%s", hmi::climate::PRESET_BUTTON.name,
-                                         active ? "color_pco_main" : "color_pco_secondary");
-  }  // if (active preset with a known mode)
-  nextion_display->show_component(hmi::climate::PRESET_BUTTON.name);
+  // An active preset in the color of the active mode, as on the preset buttons (#876); otherwise theme colors
+  const std::string color = (active && mode_color.has_value()) ? std::to_string(mode_color.value())
+                                                               : (active ? "color_pco_main" : "color_pco_secondary");
+  climate_extra_set(EXTRA_PRESET, true, icon, color);
 }
 
 bool climate_presets_to_picker(const std::string &entity_id) {
@@ -357,7 +418,7 @@ void climate_fan_modes_render(const SnapshotEntity &entity) {
     return;
   }  // if (no display)
   if (!supported) {
-    nextion_display->hide_component(hmi::climate::FAN_BUTTON.name);
+    climate_extra_set(EXTRA_FAN, false);
     return;
   }  // if (no fan modes)
 
@@ -379,10 +440,7 @@ void climate_fan_modes_render(const SnapshotEntity &entity) {
       break;
     }  // if (common fan mode)
   }  // for each common fan mode
-  nextion_display->set_component_text(hmi::climate::FAN_BUTTON.name, icon);
-  // Theme color from the display, so the button follows the light and dark themes
-  nextion_display->send_command_printf("climate.%s.pco=color_pco_secondary", hmi::climate::FAN_BUTTON.name);
-  nextion_display->show_component(hmi::climate::FAN_BUTTON.name);
+  climate_extra_set(EXTRA_FAN, true, icon, "color_pco_secondary");
 }
 
 bool climate_fan_modes_to_picker(const std::string &entity_id) {
@@ -419,17 +477,12 @@ void climate_swing_modes_render(const SnapshotEntity &entity) {
     return;
   }  // if (no display)
   if (!supported) {
-    nextion_display->hide_component(hmi::climate::SWING_BUTTON.name);
+    climate_extra_set(EXTRA_SWING, false);
     return;
   }  // if (no swing modes)
   const bool swinging = !climate_swing_mode.empty() && !str_equals_case_insensitive(climate_swing_mode, "off");
-  nextion_display->set_component_text(hmi::climate::SWING_BUTTON.name,
-                                      swinging ? Icons::MDI_ARROW_OSCILLATING : Icons::MDI_ARROW_OSCILLATING_OFF);
-  nextion_display->send_command_printf("climate.%s.pco=%s", hmi::climate::SWING_BUTTON.name,
-                                       swinging ? "color_pco_main" : "color_pco_secondary");
-  nextion_display->send_command_printf("climate.%s.picc=%u", hmi::climate::SWING_BUTTON.name,
-                                       swinging ? hmi::climate::PICTURE_CARD_SELECTED : hmi::climate::PICTURE_CARD);
-  nextion_display->show_component(hmi::climate::SWING_BUTTON.name);
+  climate_extra_set(EXTRA_SWING, true, swinging ? Icons::MDI_ARROW_OSCILLATING : Icons::MDI_ARROW_OSCILLATING_OFF,
+                    swinging ? "color_pco_main" : "color_pco_secondary", swinging);
 }
 
 std::string climate_swing_mode_toggle() {
@@ -490,10 +543,9 @@ void climate_sub_render(const SubBinding &binding, const SubRuntime &rt, const c
   }  // if (still no icon)
   const bool available = !api_stale && rt.last_state != SUB_STATE_UNAVAILABLE;
   ESP_LOGV(TAG, "%s: icon_color=%" PRIu16 " available=%s", binding.component, color, YESNO(available));
-#ifdef NSPANEL_ESSENTIAL_PAGE_BUTTONS
-  // Drawn as the other buttons, so every button surface follows the same rules; only while the page is shown
-  button_draw(get_page_id("climate"), binding.component, false, icon, color, "", "", "", false, true, available);
-#endif  // NSPANEL_ESSENTIAL_PAGE_BUTTONS
+  // NSPanel Essential: drawn in the extras row, dimmed while unavailable
+  climate_extra_set(binding.component[7] == '8' ? EXTRA_BUTTON08 : EXTRA_BUTTON09, true, icon,
+                    std::to_string(available ? color : Colors::GUITION_ICON_OFF));
 }
 #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
 

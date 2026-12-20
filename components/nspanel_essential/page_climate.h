@@ -50,12 +50,13 @@ constexpr uint8_t PICTURE_CARD = 151;           ///< Card of a mode button
 constexpr uint8_t PICTURE_CARD_SELECTED = 152;  ///< Card of the active mode (or preset): cyan border
 
 // NSPanel Essential: the mode row is drawn by the panel, its cards filling the row whatever their number
-constexpr uint16_t MODE_ROW_X = 8;                ///< Left of the mode row
-constexpr uint16_t MODE_ROW_Y = 234;              ///< Top of the mode row
-constexpr uint16_t MODE_ROW_W = 304;              ///< Width of the mode row
-constexpr uint16_t MODE_ROW_H = 80;               ///< Height of the mode row
-constexpr uint16_t MODE_ROW_GAP = 4;              ///< Space between the cards
-constexpr uint8_t MODE_ROW_ICON_FONT = 8;         ///< font-08
+constexpr uint16_t MODE_ROW_X = 8;         ///< Left of the mode row
+constexpr uint16_t MODE_ROW_Y = 234;       ///< Top of the mode row
+constexpr uint16_t MODE_ROW_W = 304;       ///< Width of the mode row
+constexpr uint16_t MODE_ROW_H = 80;        ///< Height of the mode row
+constexpr uint16_t MODE_ROW_GAP = 4;       ///< Space between the cards
+constexpr uint16_t EXTRA_ROW_Y = 322;      ///< Top of the extras row (preset, fan, swing, custom buttons), drawn alike
+constexpr uint8_t MODE_ROW_ICON_FONT = 8;  ///< font-08
 constexpr uint8_t PICTURE_MODE_CARD_FIRST = 161;  ///< Card for 1 mode; then normal and selected for 1 to 7 modes
 constexpr HMIComponent PRESET_BUTTON = {"preset_button", 26};  ///< Preset mode button (3 chars max)
 constexpr HMIComponent FAN_BUTTON = {"fan_button", 27};        ///< Fan mode button (3 chars max)
@@ -319,6 +320,9 @@ bool climate_presets_as_buttons();
  * @param entity The climate, from the snapshot.
  */
 void climate_presets_render(const SnapshotEntity &entity);
+
+/// @brief NSPanel Essential: forget the extras row (preset, fan, swing, custom buttons), e.g. when the page opens.
+void climate_extras_reset();
 
 /**
  * @brief Fill the picker with the presets of the Home Assistant climate shown on the page.

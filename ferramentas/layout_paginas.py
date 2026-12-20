@@ -206,6 +206,13 @@ def ar():
     comp(name="modos_toque", type="hotspot", sendkey=3, x=8, y=234, w=304, h=80)
     comp(name="modos_n", type="variable", sta=0, val=0)
     comp(name="modos_slot", type="variable", sta=1, txt="", txt_maxl=4)
+    # Fileira de baixo (predefinição, ventilação, oscilação e os 2 botões do blueprint), desenhada do mesmo
+    # jeito: extras_n cards e, da esquerda para a direita, exN = código do botão (1, 2, 3, 8 ou 9)
+    comp(name="extras_toque", type="hotspot", sendkey=3, x=8, y=322, w=304, h=80)
+    comp(name="extras_n", type="variable", sta=0, val=0)
+    for n in range(1, 6):
+        comp(name=f"ex{n}", type="variable", sta=0, val=0)
+    comp(name="ex_sel", type="variable", sta=0, val=0)
     gravar("climate")
 
 

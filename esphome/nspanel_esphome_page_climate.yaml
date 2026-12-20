@@ -145,6 +145,13 @@ script:
               }  // if (mode or preset)
               return;
             }  // if (slot)
+            if (key == "extra") {
+              // NSPanel Essential: a card of the extras row (the custom buttons are clicked by the TFT itself)
+              if (value == "1") climate_preset_open->execute();
+              else if (value == "2") climate_fan_mode_open->execute();
+              else if (value == "3") climate_swing_mode_open->execute();
+              return;
+            }  // if (extra)
             change_climate_state->execute(key.c_str(), value.c_str());
           }
 
@@ -195,6 +202,7 @@ script:
     then:
       - lambda: |-
           if (new_page_id != get_page_id("climate")) return;
+          climate_extras_reset();  // NSPanel Essential: drawn again from the snapshot and the subscriptions
           #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
           sub_render_page("climate");  // Custom buttons, from their subscriptions
           #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE

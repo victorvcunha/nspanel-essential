@@ -464,3 +464,65 @@ on modos_toque.up:
     printh 00
     printh FF FF FF
   }
+
+on extras_toque.down:
+  // NSPanel Essential: a fileira de baixo é desenhada pelo firmware, com extras_n cards na largura toda;
+  // exN diz qual botão está no N-ésimo card (1 predefinição, 2 ventilação, 3 oscilação, 8 e 9 do blueprint)
+  ex_sel.val=0
+  if(extras_n.val>0)
+  {
+    sys0=tch0-8
+    if(sys0<0)
+    {
+      sys0=0
+    }
+    sys0=sys0*extras_n.val/304
+    if(sys0>=extras_n.val)
+    {
+      sys0=extras_n.val-1
+    }
+    if(sys0==0)
+    {
+      ex_sel.val=ex1.val
+    }else if(sys0==1)
+    {
+      ex_sel.val=ex2.val
+    }else if(sys0==2)
+    {
+      ex_sel.val=ex3.val
+    }else if(sys0==3)
+    {
+      ex_sel.val=ex4.val
+    }else
+    {
+      ex_sel.val=ex5.val
+    }
+    // Os botões do blueprint têm o toque curto e o longo no próprio TFT
+    if(ex_sel.val==8)
+    {
+      click button08,1
+    }else if(ex_sel.val==9)
+    {
+      click button09,1
+    }
+  }
+
+on extras_toque.up:
+  if(ex_sel.val==8)
+  {
+    click button08,0
+  }else if(ex_sel.val==9)
+  {
+    click button09,0
+  }else if(ex_sel.val>0)
+  {
+    covx ex_sel.val,modos_slot.txt,0,0
+    lastclick.txt="climate,extra,"+modos_slot.txt
+    printh 92
+    prints "localevent",0
+    printh 00
+    prints lastclick.txt,0
+    printh 00
+    printh FF FF FF
+  }
+  ex_sel.val=0

@@ -677,3 +677,54 @@ type = "variable"
 sta = 1
 txt = ""
 txt_maxl = 4
+
+[[component]]
+name = "extras_toque"
+type = "hotspot"
+sendkey = 3
+x = 8
+y = 322
+w = 304
+h = 80
+
+[[component]]
+name = "extras_n"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "ex1"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "ex2"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "ex3"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "ex4"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "ex5"
+type = "variable"
+sta = 0
+val = 0
+
+[[component]]
+name = "ex_sel"
+type = "variable"
+sta = 0
+val = 0

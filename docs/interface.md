@@ -127,7 +127,8 @@ Como a página do ar do Guition, adaptada à tela em pé:
   extras do blueprint (umidade, por exemplo).
 - **Modos:** uma fileira de cards só com o ícone; o modo atual fica com a borda ciano e o ícone na cor do modo. Só
   aparecem os modos que o aparelho tem (e que estão em "Climate page - Modos exibidos", no blueprint), e os cards ocupam a
-  largura toda, sem buracos.
+  largura toda, sem buracos. A fileira de baixo (predefinição, ventilação, oscilação e os 2 botões do blueprint) faz o
+  mesmo: só os botões que o aparelho tem, na largura toda.
   Quando cabem, as predefinições (eco, conforto...) entram na mesma fileira, à direita.
 - **Extras:** predefinição e ventilação (abrem a lista para escolher), oscilação e os 2 botões configuráveis do
   blueprint, quando configurados. Com só dois modos de oscilação (parado e vertical, por exemplo), o toque alterna entre

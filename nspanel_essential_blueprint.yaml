@@ -6,7 +6,7 @@
 ##################################################################################################
 ---
 blueprint:
-  name: NSPanel Essential Configuration (v2026.12.3)
+  name: NSPanel Essential Configuration (v2026.12.4)
   author: Victor (https://github.com/victorvcunha), a partir do NSPanel Essential de Edward Firmo
   description: >
     # NSPanel Essential Configuration via Blueprint
@@ -4551,7 +4551,7 @@ trigger_variables:
 variables:
   # Blueprint version will be following release version defined automatically when merging to main
   # There's no need to change it here
-  blueprint_version: 2026.12.3
+  blueprint_version: 2026.12.4
 
   # Minimum ESPHome firmware version required by this Blueprint (the Blueprint -> ESPHome contract).
   # Set it to 'next' when a change makes the Blueprint depend on a newer firmware, e.g. a new API

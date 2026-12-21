@@ -193,6 +193,25 @@ on entitypage01.load:
   button_back.picc2=136
   button_back.pco=color_pco_navigation
   page_index.pco=color_pco_navigation
+  // NSPanel Essential: cards largos escondidos até o largo_tm decidir
+  lg2.val=-1
+  lg3.val=-1
+  lg4.val=-1
+  vis largo2bg,0
+  vis largo2_icon,0
+  vis largo2_label,0
+  vis largo2_value,0
+  vis largo2,0
+  vis largo3bg,0
+  vis largo3_icon,0
+  vis largo3_label,0
+  vis largo3_value,0
+  vis largo3,0
+  vis largo4bg,0
+  vis largo4_icon,0
+  vis largo4_label,0
+  vis largo4_value,0
+  vis largo4,0
   dim=brightness
   sendme
 
@@ -651,4 +670,467 @@ on config.up:
   {
     // toque (não deslize): abre as configurações da tela
     page settings
+  }
+
+on largo_tm.timer:
+  // NSPanel Essential: um card configurado (com nome ou valor) sozinho na linha passa para os componentes largoN,
+  // na linha toda; os dois cards da linha ficam escondidos e o conteúdo é copiado aqui
+  // cards 3 e 4
+  sys1=0
+  if(value03_label.txt!=""||value03.txt!="")
+  {
+    sys1+=1
+  }
+  if(value04_label.txt!=""||value04.txt!="")
+  {
+    sys1+=2
+  }
+  sys2=0
+  if(sys1==1)
+  {
+    sys2=3
+  }else if(sys1==2)
+  {
+    sys2=4
+  }
+  if(lg2.val!=sys2)
+  {
+    lg2.val=sys2
+    if(sys2==0)
+    {
+      vis largo2bg,0
+      vis largo2_icon,0
+      vis largo2_label,0
+      vis largo2_value,0
+      vis largo2,0
+    vis card03bg,1
+    vis value03_icon,1
+    vis value03_label,1
+    vis value03,1
+    vis card03,1
+    vis card04bg,1
+    vis value04_icon,1
+    vis value04_label,1
+    vis value04,1
+    vis card04,1
+    }else
+    {
+    vis card03bg,0
+    vis value03_icon,0
+    vis value03_label,0
+    vis value03,0
+    vis card03,0
+    vis card04bg,0
+    vis value04_icon,0
+    vis value04_label,0
+    vis value04,0
+    vis card04,0
+      largo2bg.picc=0
+      vis largo2bg,1
+      vis largo2_icon,1
+      vis largo2_label,1
+      vis largo2_value,1
+      vis largo2,1
+    }
+  }
+  if(lg2.val==3)
+  {
+    sys3=card03bg.picc+41
+    if(largo2bg.picc!=sys3)
+    {
+      largo2bg.picc=sys3
+      largo2_icon.picc=sys3
+      largo2_label.picc=sys3
+      largo2_value.picc=sys3
+    }
+    if(largo2_icon.txt!=value03_icon.txt)
+    {
+      largo2_icon.txt=value03_icon.txt
+    }
+    if(largo2_icon.pco!=value03_icon.pco)
+    {
+      largo2_icon.pco=value03_icon.pco
+    }
+    if(largo2_label.txt!=value03_label.txt)
+    {
+      largo2_label.txt=value03_label.txt
+    }
+    if(largo2_label.pco!=value03_label.pco)
+    {
+      largo2_label.pco=value03_label.pco
+    }
+    if(largo2_value.font!=value03.font)
+    {
+      largo2_value.font=value03.font
+    }
+    if(largo2_value.txt!=value03.txt)
+    {
+      largo2_value.txt=value03.txt
+    }
+    if(largo2_value.pco!=value03.pco)
+    {
+      largo2_value.pco=value03.pco
+    }
+  }else if(lg2.val==4)
+  {
+    sys3=card04bg.picc+41
+    if(largo2bg.picc!=sys3)
+    {
+      largo2bg.picc=sys3
+      largo2_icon.picc=sys3
+      largo2_label.picc=sys3
+      largo2_value.picc=sys3
+    }
+    if(largo2_icon.txt!=value04_icon.txt)
+    {
+      largo2_icon.txt=value04_icon.txt
+    }
+    if(largo2_icon.pco!=value04_icon.pco)
+    {
+      largo2_icon.pco=value04_icon.pco
+    }
+    if(largo2_label.txt!=value04_label.txt)
+    {
+      largo2_label.txt=value04_label.txt
+    }
+    if(largo2_label.pco!=value04_label.pco)
+    {
+      largo2_label.pco=value04_label.pco
+    }
+    if(largo2_value.font!=value04.font)
+    {
+      largo2_value.font=value04.font
+    }
+    if(largo2_value.txt!=value04.txt)
+    {
+      largo2_value.txt=value04.txt
+    }
+    if(largo2_value.pco!=value04.pco)
+    {
+      largo2_value.pco=value04.pco
+    }
+  }
+  // cards 5 e 6
+  sys1=0
+  if(value05_label.txt!=""||value05.txt!="")
+  {
+    sys1+=1
+  }
+  if(value06_label.txt!=""||value06.txt!="")
+  {
+    sys1+=2
+  }
+  sys2=0
+  if(sys1==1)
+  {
+    sys2=5
+  }else if(sys1==2)
+  {
+    sys2=6
+  }
+  if(lg3.val!=sys2)
+  {
+    lg3.val=sys2
+    if(sys2==0)
+    {
+      vis largo3bg,0
+      vis largo3_icon,0
+      vis largo3_label,0
+      vis largo3_value,0
+      vis largo3,0
+    vis card05bg,1
+    vis value05_icon,1
+    vis value05_label,1
+    vis value05,1
+    vis card05,1
+    vis card06bg,1
+    vis value06_icon,1
+    vis value06_label,1
+    vis value06,1
+    vis card06,1
+    }else
+    {
+    vis card05bg,0
+    vis value05_icon,0
+    vis value05_label,0
+    vis value05,0
+    vis card05,0
+    vis card06bg,0
+    vis value06_icon,0
+    vis value06_label,0
+    vis value06,0
+    vis card06,0
+      largo3bg.picc=0
+      vis largo3bg,1
+      vis largo3_icon,1
+      vis largo3_label,1
+      vis largo3_value,1
+      vis largo3,1
+    }
+  }
+  if(lg3.val==5)
+  {
+    sys3=card05bg.picc+41
+    if(largo3bg.picc!=sys3)
+    {
+      largo3bg.picc=sys3
+      largo3_icon.picc=sys3
+      largo3_label.picc=sys3
+      largo3_value.picc=sys3
+    }
+    if(largo3_icon.txt!=value05_icon.txt)
+    {
+      largo3_icon.txt=value05_icon.txt
+    }
+    if(largo3_icon.pco!=value05_icon.pco)
+    {
+      largo3_icon.pco=value05_icon.pco
+    }
+    if(largo3_label.txt!=value05_label.txt)
+    {
+      largo3_label.txt=value05_label.txt
+    }
+    if(largo3_label.pco!=value05_label.pco)
+    {
+      largo3_label.pco=value05_label.pco
+    }
+    if(largo3_value.font!=value05.font)
+    {
+      largo3_value.font=value05.font
+    }
+    if(largo3_value.txt!=value05.txt)
+    {
+      largo3_value.txt=value05.txt
+    }
+    if(largo3_value.pco!=value05.pco)
+    {
+      largo3_value.pco=value05.pco
+    }
+  }else if(lg3.val==6)
+  {
+    sys3=card06bg.picc+41
+    if(largo3bg.picc!=sys3)
+    {
+      largo3bg.picc=sys3
+      largo3_icon.picc=sys3
+      largo3_label.picc=sys3
+      largo3_value.picc=sys3
+    }
+    if(largo3_icon.txt!=value06_icon.txt)
+    {
+      largo3_icon.txt=value06_icon.txt
+    }
+    if(largo3_icon.pco!=value06_icon.pco)
+    {
+      largo3_icon.pco=value06_icon.pco
+    }
+    if(largo3_label.txt!=value06_label.txt)
+    {
+      largo3_label.txt=value06_label.txt
+    }
+    if(largo3_label.pco!=value06_label.pco)
+    {
+      largo3_label.pco=value06_label.pco
+    }
+    if(largo3_value.font!=value06.font)
+    {
+      largo3_value.font=value06.font
+    }
+    if(largo3_value.txt!=value06.txt)
+    {
+      largo3_value.txt=value06.txt
+    }
+    if(largo3_value.pco!=value06.pco)
+    {
+      largo3_value.pco=value06.pco
+    }
+  }
+  // cards 7 e 8
+  sys1=0
+  if(value07_label.txt!=""||value07.txt!="")
+  {
+    sys1+=1
+  }
+  if(value08_label.txt!=""||value08.txt!="")
+  {
+    sys1+=2
+  }
+  sys2=0
+  if(sys1==1)
+  {
+    sys2=7
+  }else if(sys1==2)
+  {
+    sys2=8
+  }
+  if(lg4.val!=sys2)
+  {
+    lg4.val=sys2
+    if(sys2==0)
+    {
+      vis largo4bg,0
+      vis largo4_icon,0
+      vis largo4_label,0
+      vis largo4_value,0
+      vis largo4,0
+    vis card07bg,1
+    vis value07_icon,1
+    vis value07_label,1
+    vis value07,1
+    vis card07,1
+    vis card08bg,1
+    vis value08_icon,1
+    vis value08_label,1
+    vis value08,1
+    vis card08,1
+    }else
+    {
+    vis card07bg,0
+    vis value07_icon,0
+    vis value07_label,0
+    vis value07,0
+    vis card07,0
+    vis card08bg,0
+    vis value08_icon,0
+    vis value08_label,0
+    vis value08,0
+    vis card08,0
+      largo4bg.picc=0
+      vis largo4bg,1
+      vis largo4_icon,1
+      vis largo4_label,1
+      vis largo4_value,1
+      vis largo4,1
+    }
+  }
+  if(lg4.val==7)
+  {
+    sys3=card07bg.picc+41
+    if(largo4bg.picc!=sys3)
+    {
+      largo4bg.picc=sys3
+      largo4_icon.picc=sys3
+      largo4_label.picc=sys3
+      largo4_value.picc=sys3
+    }
+    if(largo4_icon.txt!=value07_icon.txt)
+    {
+      largo4_icon.txt=value07_icon.txt
+    }
+    if(largo4_icon.pco!=value07_icon.pco)
+    {
+      largo4_icon.pco=value07_icon.pco
+    }
+    if(largo4_label.txt!=value07_label.txt)
+    {
+      largo4_label.txt=value07_label.txt
+    }
+    if(largo4_label.pco!=value07_label.pco)
+    {
+      largo4_label.pco=value07_label.pco
+    }
+    if(largo4_value.font!=value07.font)
+    {
+      largo4_value.font=value07.font
+    }
+    if(largo4_value.txt!=value07.txt)
+    {
+      largo4_value.txt=value07.txt
+    }
+    if(largo4_value.pco!=value07.pco)
+    {
+      largo4_value.pco=value07.pco
+    }
+  }else if(lg4.val==8)
+  {
+    sys3=card08bg.picc+41
+    if(largo4bg.picc!=sys3)
+    {
+      largo4bg.picc=sys3
+      largo4_icon.picc=sys3
+      largo4_label.picc=sys3
+      largo4_value.picc=sys3
+    }
+    if(largo4_icon.txt!=value08_icon.txt)
+    {
+      largo4_icon.txt=value08_icon.txt
+    }
+    if(largo4_icon.pco!=value08_icon.pco)
+    {
+      largo4_icon.pco=value08_icon.pco
+    }
+    if(largo4_label.txt!=value08_label.txt)
+    {
+      largo4_label.txt=value08_label.txt
+    }
+    if(largo4_label.pco!=value08_label.pco)
+    {
+      largo4_label.pco=value08_label.pco
+    }
+    if(largo4_value.font!=value08.font)
+    {
+      largo4_value.font=value08.font
+    }
+    if(largo4_value.txt!=value08.txt)
+    {
+      largo4_value.txt=value08.txt
+    }
+    if(largo4_value.pco!=value08.pco)
+    {
+      largo4_value.pco=value08.pco
+    }
+  }
+
+on largo2.down:
+  if(lg2.val==3)
+  {
+    click card03,1
+  }else
+  {
+    click card04,1
+  }
+
+on largo2.up:
+  if(lg2.val==3)
+  {
+    click card03,0
+  }else
+  {
+    click card04,0
+  }
+
+on largo3.down:
+  if(lg3.val==5)
+  {
+    click card05,1
+  }else
+  {
+    click card06,1
+  }
+
+on largo3.up:
+  if(lg3.val==5)
+  {
+    click card05,0
+  }else
+  {
+    click card06,0
+  }
+
+on largo4.down:
+  if(lg4.val==7)
+  {
+    click card07,1
+  }else
+  {
+    click card08,1
+  }
+
+on largo4.up:
+  if(lg4.val==7)
+  {
+    click card07,0
+  }else
+  {
+    click card08,0
   }

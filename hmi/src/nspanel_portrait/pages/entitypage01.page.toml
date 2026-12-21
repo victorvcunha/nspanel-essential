@@ -755,3 +755,259 @@ x = 165
 y = 359
 w = 145
 h = 90
+
+# NSPanel Essential: card sozinho na linha (cards 3 a 8), na linha toda (o largo_tm copia o conteúdo do card)
+[[component]]
+name = "largo2bg"
+type = "text"
+x = 10
+y = 161
+w = 300
+h = 90
+sta = 0
+font = "font-00"
+picc = "picture-0177"
+pco = "#ffffff"
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "largo2_icon"
+type = "text"
+x = 18
+y = 171
+w = 32
+h = 30
+font = "SarasaGothicSC-Regular"
+sta = 0
+bco = "#000000"
+pco = "#cecfce"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 5
+xcen = 1
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo2_label"
+type = "text"
+x = 54
+y = 171
+w = 246
+h = 30
+font = "font-01"
+sta = 0
+bco = "#000000"
+pco = "#8e9bb3"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 60
+xcen = 0
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo2_value"
+type = "text"
+x = 18
+y = 205
+w = 284
+h = 34
+font = "font-03"
+sta = 0
+bco = "#000000"
+pco = "#cecfce"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 30
+xcen = 0
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo2"
+type = "hotspot"
+sendkey = 3
+x = 10
+y = 161
+w = 300
+h = 90
+
+[[component]]
+name = "largo3bg"
+type = "text"
+x = 10
+y = 260
+w = 300
+h = 90
+sta = 0
+font = "font-00"
+picc = "picture-0177"
+pco = "#ffffff"
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "largo3_icon"
+type = "text"
+x = 18
+y = 270
+w = 32
+h = 30
+font = "SarasaGothicSC-Regular"
+sta = 0
+bco = "#000000"
+pco = "#cecfce"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 5
+xcen = 1
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo3_label"
+type = "text"
+x = 54
+y = 270
+w = 246
+h = 30
+font = "font-01"
+sta = 0
+bco = "#000000"
+pco = "#8e9bb3"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 60
+xcen = 0
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo3_value"
+type = "text"
+x = 18
+y = 304
+w = 284
+h = 34
+font = "font-03"
+sta = 0
+bco = "#000000"
+pco = "#cecfce"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 30
+xcen = 0
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo3"
+type = "hotspot"
+sendkey = 3
+x = 10
+y = 260
+w = 300
+h = 90
+
+[[component]]
+name = "largo4bg"
+type = "text"
+x = 10
+y = 359
+w = 300
+h = 90
+sta = 0
+font = "font-00"
+picc = "picture-0177"
+pco = "#ffffff"
+txt = ""
+txt_maxl = 1
+
+[[component]]
+name = "largo4_icon"
+type = "text"
+x = 18
+y = 369
+w = 32
+h = 30
+font = "SarasaGothicSC-Regular"
+sta = 0
+bco = "#000000"
+pco = "#cecfce"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 5
+xcen = 1
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo4_label"
+type = "text"
+x = 54
+y = 369
+w = 246
+h = 30
+font = "font-01"
+sta = 0
+bco = "#000000"
+pco = "#8e9bb3"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 60
+xcen = 0
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo4_value"
+type = "text"
+x = 18
+y = 403
+w = 284
+h = 34
+font = "font-03"
+sta = 0
+bco = "#000000"
+pco = "#cecfce"
+picc = "picture-0177"
+txt = ""
+txt_maxl = 30
+xcen = 0
+ycen = 1
+isbr = 0
+
+[[component]]
+name = "largo4"
+type = "hotspot"
+sendkey = 3
+x = 10
+y = 359
+w = 300
+h = 90
+
+[[component]]
+name = "lg2"
+type = "variable"
+sta = 0
+val = -1
+
+[[component]]
+name = "lg3"
+type = "variable"
+sta = 0
+val = -1
+
+[[component]]
+name = "lg4"
+type = "variable"
+sta = 0
+val = -1
+
+[[component]]
+name = "largo_tm"
+type = "timer"
+tim = 150
+en = 1

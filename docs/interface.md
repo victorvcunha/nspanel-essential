@@ -19,6 +19,7 @@ fundo `#1B2D4D` com borda ciano `#3BC9F5` e ícone âmbar `#FFC94D`.
 ## Páginas de botões
 
 São até 4 páginas (`buttonpage01` a `buttonpage04`), cada uma com uma grade 2×4 de cards (8 botões).
+Um botão sozinho na linha (o outro sem entidade) ocupa a linha toda.
 Uma página sem nenhum botão configurado no blueprint é pulada.
 
 Cada card mostra o ícone no alto, o estado logo abaixo e, embaixo, duas linhas: o nome da entidade e a área.
@@ -41,7 +42,8 @@ Para escolher outra, use a substitution `home_page` (veja [Substituições](subs
 ## Resumo
 
 O resumo (`entitypage01`) mostra no alto o relógio e, no canto superior direito, o botão de engrenagem que abre as
-configurações da tela. Embaixo ficam 8 cards em grade 2×4.
+configurações da tela. Embaixo ficam 8 cards em grade 2×4. Nos cards 3 a 8, um card sozinho na linha (o outro sem
+entidade) ocupa a linha toda.
 
 | Card | Mostra | Toque |
 | :-: | :- | :- |

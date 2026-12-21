@@ -18,7 +18,157 @@ on buttonpage02.load:
   // Visual Guition: sem título e sem o X
   vis page_label,0
   vis button_back,0
-  // Set up button slots from bitmask
+  // NSPanel Essential: um botão sozinho na linha usa os componentes largoN, na linha toda; o largo_tm copia
+  // para eles o que o firmware escreve no botão (que fica escondido)
+  sys1=is_buttonpage02&1
+      sys2=is_buttonpage02&2
+      lg1.val=0
+      if(sys1>0&&sys2==0)
+      {
+        lg1.val=1
+      }else if(sys1==0&&sys2>0)
+      {
+        lg1.val=2
+      }
+      if(lg1.val==1)
+      {
+        vis button01pic,0
+    vis button01text,0
+    vis button01icon,0
+    vis button01bri,0
+    vis button01area,0
+    vis button01,0
+    largo_tm.en=1
+      }else if(lg1.val==2)
+      {
+        vis button02pic,0
+    vis button02text,0
+    vis button02icon,0
+    vis button02bri,0
+    vis button02area,0
+    vis button02,0
+    largo_tm.en=1
+      }else
+      {
+        vis largo1pic,0
+        vis largo1text,0
+        vis largo1icon,0
+        vis largo1bri,0
+        vis largo1area,0
+        vis largo1,0
+      }
+      sys1=is_buttonpage02&4
+      sys2=is_buttonpage02&8
+      lg2.val=0
+      if(sys1>0&&sys2==0)
+      {
+        lg2.val=3
+      }else if(sys1==0&&sys2>0)
+      {
+        lg2.val=4
+      }
+      if(lg2.val==3)
+      {
+        vis button03pic,0
+    vis button03text,0
+    vis button03icon,0
+    vis button03bri,0
+    vis button03area,0
+    vis button03,0
+    largo_tm.en=1
+      }else if(lg2.val==4)
+      {
+        vis button04pic,0
+    vis button04text,0
+    vis button04icon,0
+    vis button04bri,0
+    vis button04area,0
+    vis button04,0
+    largo_tm.en=1
+      }else
+      {
+        vis largo2pic,0
+        vis largo2text,0
+        vis largo2icon,0
+        vis largo2bri,0
+        vis largo2area,0
+        vis largo2,0
+      }
+      sys1=is_buttonpage02&16
+      sys2=is_buttonpage02&32
+      lg3.val=0
+      if(sys1>0&&sys2==0)
+      {
+        lg3.val=5
+      }else if(sys1==0&&sys2>0)
+      {
+        lg3.val=6
+      }
+      if(lg3.val==5)
+      {
+        vis button05pic,0
+    vis button05text,0
+    vis button05icon,0
+    vis button05bri,0
+    vis button05area,0
+    vis button05,0
+    largo_tm.en=1
+      }else if(lg3.val==6)
+      {
+        vis button06pic,0
+    vis button06text,0
+    vis button06icon,0
+    vis button06bri,0
+    vis button06area,0
+    vis button06,0
+    largo_tm.en=1
+      }else
+      {
+        vis largo3pic,0
+        vis largo3text,0
+        vis largo3icon,0
+        vis largo3bri,0
+        vis largo3area,0
+        vis largo3,0
+      }
+      sys1=is_buttonpage02&64
+      sys2=is_buttonpage02&128
+      lg4.val=0
+      if(sys1>0&&sys2==0)
+      {
+        lg4.val=7
+      }else if(sys1==0&&sys2>0)
+      {
+        lg4.val=8
+      }
+      if(lg4.val==7)
+      {
+        vis button07pic,0
+    vis button07text,0
+    vis button07icon,0
+    vis button07bri,0
+    vis button07area,0
+    vis button07,0
+    largo_tm.en=1
+      }else if(lg4.val==8)
+      {
+        vis button08pic,0
+    vis button08text,0
+    vis button08icon,0
+    vis button08bri,0
+    vis button08area,0
+    vis button08,0
+    largo_tm.en=1
+      }else
+      {
+        vis largo4pic,0
+        vis largo4text,0
+        vis largo4icon,0
+        vis largo4bri,0
+        vis largo4area,0
+        vis largo4,0
+      }
+      // Set up button slots from bitmask
   for(sys0=0;sys0<8;sys0++)
   {
     sys1=1<<sys0
@@ -483,4 +633,378 @@ on button08.up:
       printh 00
       printh FF FF FF
     }
+  }
+
+on largo_tm.timer:
+  if(lg1.val==1)
+  {
+    if(button01pic.picc!=47)  // 47: ligado (BUTTON_PIC_PRESSED)
+    {
+      sys1=175
+    }else
+    {
+      sys1=176
+    }
+    if(largo1pic.picc!=sys1)
+    {
+      largo1pic.picc=sys1
+      largo1text.picc=sys1
+      largo1icon.picc=sys1
+      largo1bri.picc=sys1
+      largo1area.picc=sys1
+    }
+    if(largo1text.txt!=button01text.txt)
+    {
+      largo1text.txt=button01text.txt
+    }
+    if(largo1icon.txt!=button01icon.txt)
+    {
+      largo1icon.txt=button01icon.txt
+    }
+    if(largo1icon.pco!=button01icon.pco)
+    {
+      largo1icon.pco=button01icon.pco
+    }
+    if(largo1bri.txt!=button01bri.txt)
+    {
+      largo1bri.txt=button01bri.txt
+    }
+    if(largo1area.txt!=button01area.txt)
+    {
+      largo1area.txt=button01area.txt
+    }
+  }else if(lg1.val==2)
+  {
+    if(button02pic.picc!=47)  // 47: ligado (BUTTON_PIC_PRESSED)
+    {
+      sys1=175
+    }else
+    {
+      sys1=176
+    }
+    if(largo1pic.picc!=sys1)
+    {
+      largo1pic.picc=sys1
+      largo1text.picc=sys1
+      largo1icon.picc=sys1
+      largo1bri.picc=sys1
+      largo1area.picc=sys1
+    }
+    if(largo1text.txt!=button02text.txt)
+    {
+      largo1text.txt=button02text.txt
+    }
+    if(largo1icon.txt!=button02icon.txt)
+    {
+      largo1icon.txt=button02icon.txt
+    }
+    if(largo1icon.pco!=button02icon.pco)
+    {
+      largo1icon.pco=button02icon.pco
+    }
+    if(largo1bri.txt!=button02bri.txt)
+    {
+      largo1bri.txt=button02bri.txt
+    }
+    if(largo1area.txt!=button02area.txt)
+    {
+      largo1area.txt=button02area.txt
+    }
+  }
+  if(lg2.val==3)
+  {
+    if(button03pic.picc!=47)  // 47: ligado (BUTTON_PIC_PRESSED)
+    {
+      sys1=175
+    }else
+    {
+      sys1=176
+    }
+    if(largo2pic.picc!=sys1)
+    {
+      largo2pic.picc=sys1
+      largo2text.picc=sys1
+      largo2icon.picc=sys1
+      largo2bri.picc=sys1
+      largo2area.picc=sys1
+    }
+    if(largo2text.txt!=button03text.txt)
+    {
+      largo2text.txt=button03text.txt
+    }
+    if(largo2icon.txt!=button03icon.txt)
+    {
+      largo2icon.txt=button03icon.txt
+    }
+    if(largo2icon.pco!=button03icon.pco)
+    {
+      largo2icon.pco=button03icon.pco
+    }
+    if(largo2bri.txt!=button03bri.txt)
+    {
+      largo2bri.txt=button03bri.txt
+    }
+    if(largo2area.txt!=button03area.txt)
+    {
+      largo2area.txt=button03area.txt
+    }
+  }else if(lg2.val==4)
+  {
+    if(button04pic.picc!=47)  // 47: ligado (BUTTON_PIC_PRESSED)
+    {
+      sys1=175
+    }else
+    {
+      sys1=176
+    }
+    if(largo2pic.picc!=sys1)
+    {
+      largo2pic.picc=sys1
+      largo2text.picc=sys1
+      largo2icon.picc=sys1
+      largo2bri.picc=sys1
+      largo2area.picc=sys1
+    }
+    if(largo2text.txt!=button04text.txt)
+    {
+      largo2text.txt=button04text.txt
+    }
+    if(largo2icon.txt!=button04icon.txt)
+    {
+      largo2icon.txt=button04icon.txt
+    }
+    if(largo2icon.pco!=button04icon.pco)
+    {
+      largo2icon.pco=button04icon.pco
+    }
+    if(largo2bri.txt!=button04bri.txt)
+    {
+      largo2bri.txt=button04bri.txt
+    }
+    if(largo2area.txt!=button04area.txt)
+    {
+      largo2area.txt=button04area.txt
+    }
+  }
+  if(lg3.val==5)
+  {
+    if(button05pic.picc!=47)  // 47: ligado (BUTTON_PIC_PRESSED)
+    {
+      sys1=175
+    }else
+    {
+      sys1=176
+    }
+    if(largo3pic.picc!=sys1)
+    {
+      largo3pic.picc=sys1
+      largo3text.picc=sys1
+      largo3icon.picc=sys1
+      largo3bri.picc=sys1
+      largo3area.picc=sys1
+    }
+    if(largo3text.txt!=button05text.txt)
+    {
+      largo3text.txt=button05text.txt
+    }
+    if(largo3icon.txt!=button05icon.txt)
+    {
+      largo3icon.txt=button05icon.txt
+    }
+    if(largo3icon.pco!=button05icon.pco)
+    {
+      largo3icon.pco=button05icon.pco
+    }
+    if(largo3bri.txt!=button05bri.txt)
+    {
+      largo3bri.txt=button05bri.txt
+    }
+    if(largo3area.txt!=button05area.txt)
+    {
+      largo3area.txt=button05area.txt
+    }
+  }else if(lg3.val==6)
+  {
+    if(button06pic.picc!=47)  // 47: ligado (BUTTON_PIC_PRESSED)
+    {
+      sys1=175
+    }else
+    {
+      sys1=176
+    }
+    if(largo3pic.picc!=sys1)
+    {
+      largo3pic.picc=sys1
+      largo3text.picc=sys1
+      largo3icon.picc=sys1
+      largo3bri.picc=sys1
+      largo3area.picc=sys1
+    }
+    if(largo3text.txt!=button06text.txt)
+    {
+      largo3text.txt=button06text.txt
+    }
+    if(largo3icon.txt!=button06icon.txt)
+    {
+      largo3icon.txt=button06icon.txt
+    }
+    if(largo3icon.pco!=button06icon.pco)
+    {
+      largo3icon.pco=button06icon.pco
+    }
+    if(largo3bri.txt!=button06bri.txt)
+    {
+      largo3bri.txt=button06bri.txt
+    }
+    if(largo3area.txt!=button06area.txt)
+    {
+      largo3area.txt=button06area.txt
+    }
+  }
+  if(lg4.val==7)
+  {
+    if(button07pic.picc!=47)  // 47: ligado (BUTTON_PIC_PRESSED)
+    {
+      sys1=175
+    }else
+    {
+      sys1=176
+    }
+    if(largo4pic.picc!=sys1)
+    {
+      largo4pic.picc=sys1
+      largo4text.picc=sys1
+      largo4icon.picc=sys1
+      largo4bri.picc=sys1
+      largo4area.picc=sys1
+    }
+    if(largo4text.txt!=button07text.txt)
+    {
+      largo4text.txt=button07text.txt
+    }
+    if(largo4icon.txt!=button07icon.txt)
+    {
+      largo4icon.txt=button07icon.txt
+    }
+    if(largo4icon.pco!=button07icon.pco)
+    {
+      largo4icon.pco=button07icon.pco
+    }
+    if(largo4bri.txt!=button07bri.txt)
+    {
+      largo4bri.txt=button07bri.txt
+    }
+    if(largo4area.txt!=button07area.txt)
+    {
+      largo4area.txt=button07area.txt
+    }
+  }else if(lg4.val==8)
+  {
+    if(button08pic.picc!=47)  // 47: ligado (BUTTON_PIC_PRESSED)
+    {
+      sys1=175
+    }else
+    {
+      sys1=176
+    }
+    if(largo4pic.picc!=sys1)
+    {
+      largo4pic.picc=sys1
+      largo4text.picc=sys1
+      largo4icon.picc=sys1
+      largo4bri.picc=sys1
+      largo4area.picc=sys1
+    }
+    if(largo4text.txt!=button08text.txt)
+    {
+      largo4text.txt=button08text.txt
+    }
+    if(largo4icon.txt!=button08icon.txt)
+    {
+      largo4icon.txt=button08icon.txt
+    }
+    if(largo4icon.pco!=button08icon.pco)
+    {
+      largo4icon.pco=button08icon.pco
+    }
+    if(largo4bri.txt!=button08bri.txt)
+    {
+      largo4bri.txt=button08bri.txt
+    }
+    if(largo4area.txt!=button08area.txt)
+    {
+      largo4area.txt=button08area.txt
+    }
+  }
+
+on largo1.down:
+  if(lg1.val==1)
+  {
+    click button01,1
+  }else
+  {
+    click button02,1
+  }
+
+on largo1.up:
+  if(lg1.val==1)
+  {
+    click button01,0
+  }else
+  {
+    click button02,0
+  }
+
+on largo2.down:
+  if(lg2.val==3)
+  {
+    click button03,1
+  }else
+  {
+    click button04,1
+  }
+
+on largo2.up:
+  if(lg2.val==3)
+  {
+    click button03,0
+  }else
+  {
+    click button04,0
+  }
+
+on largo3.down:
+  if(lg3.val==5)
+  {
+    click button05,1
+  }else
+  {
+    click button06,1
+  }
+
+on largo3.up:
+  if(lg3.val==5)
+  {
+    click button05,0
+  }else
+  {
+    click button06,0
+  }
+
+on largo4.down:
+  if(lg4.val==7)
+  {
+    click button07,1
+  }else
+  {
+    click button08,1
+  }
+
+on largo4.up:
+  if(lg4.val==7)
+  {
+    click button07,0
+  }else
+  {
+    click button08,0
   }

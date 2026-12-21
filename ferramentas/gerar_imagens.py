@@ -458,6 +458,31 @@ for slot, ident in {146: "light_hue_marker", 139: "light_background_color", 140:
                     142: "light_brightness_track", 143: "light_brightness_fill", 144: "light_hue", 145: "light_white"}.items():
     feitos[slot] = ident
 
+# 175 a 179: cards largos (a linha toda), para o botão ou o card sozinho na linha. Saem das imagens dos cards
+# normais (46 e 47 dos botões; 136 a 138 do resumo): a ponta esquerda do card da esquerda, a direita do card da
+# direita e, no meio, uma coluna do centro repetida.
+def alargar(origem, destino, linhas, ponta=40):
+    im = Image.open(os.path.join(SLOTS, origem)).convert("RGB")
+    novo = im.copy()
+    for y, h in linhas:
+        esq = im.crop((10, y, 10 + ponta, y + h))
+        dir_ = im.crop((310 - ponta, y, 310, y + h))
+        meio = im.crop((80, y, 81, y + h))
+        novo.paste(esq, (10, y))
+        for x in range(10 + ponta, 310 - ponta):
+            novo.paste(meio, (x, y))
+        novo.paste(dir_, (310 - ponta, y))
+    novo.save(os.path.join(SLOTS, destino))
+
+
+LINHAS_BOTOES = [(4 + n * 110, 100) for n in range(4)]
+LINHAS_RESUMO = [(62 + n * 99, 90) for n in range(4)]
+for origem, destino, linhas, ident in ((46, 175, LINHAS_BOTOES, "button_wide"), (47, 176, LINHAS_BOTOES, "button_wide_pressed"),
+                                       (136, 177, LINHAS_RESUMO, "summary_wide"), (137, 178, LINHAS_RESUMO, "summary_wide_active"),
+                                       (138, 179, LINHAS_RESUMO, "summary_wide_alert")):
+    alargar(f"{origem}.png", f"{destino}.png", linhas)
+    feitos[destino] = ident
+
 with open(os.path.join(SLOTS, "LEIA-ME.txt"), "w") as f:
     f.write("Cada arquivo N.png substitui a imagem de ID N no Nextion Editor (Picture > Replace).\n")
     f.write("136.png e uma imagem NOVA (Add): fundo da pagina de resumo (entitypage01).\n\n")

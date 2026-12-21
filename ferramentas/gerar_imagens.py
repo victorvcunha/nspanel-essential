@@ -23,7 +23,7 @@ OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(AQUI, 
 os.makedirs(OUT, exist_ok=True)
 W, H = 320, 480
 
-FUNDO = "#0B1426"
+FUNDO = "#000000"
 CARD = "#16233D"
 BORDA = "#2A3A5C"
 LIGADO = "#1B2D4D"        # igual ao card "checked" da Guition

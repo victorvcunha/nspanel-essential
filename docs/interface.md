@@ -1,7 +1,7 @@
 # Interface
 
 Como a tela do NSPanel Essential se organiza e como navegar nela.
-O visual segue o painel Guition: fundo `#0B1426`, cards `#16233D` com borda `#2A3A5C` e, quando ligados,
+O visual segue o painel Guition: fundo preto `#000000`, cards `#16233D` com borda `#2A3A5C` e, quando ligados,
 fundo `#1B2D4D` com borda ciano `#3BC9F5` e ícone âmbar `#FFC94D`.
 
 ## Mapa das páginas
@@ -85,7 +85,7 @@ Há páginas para luz, ar-condicionado e termostato, persiana, ventilador, mídi
 alarme, temporizador, seleção (`select`/`input_select`), botão e interruptor.
 Todas seguem o painel Guition: cabeçalho com ícone, nome e **X**, e os controles em cards.
 
-- **Cores:** fundo `#0B1426`, texto principal `#E6ECF5`, secundário `#B8C4D8`, navegação (X) `#8E9BB3`.
+- **Cores:** fundo preto `#000000`, texto principal `#E6ECF5`, secundário `#B8C4D8`, navegação (X) `#8E9BB3`.
 - **Cards:** `#16233D` com borda `#2A3A5C`; ligado ou escolhido, `#1B2D4D` com borda ciano `#3BC9F5` e, na maioria das
   páginas, o ícone âmbar `#FFC94D`.
 - **Barras (sliders):** trilho `#2A3A5C` e preenchimento creme `#F5E6C8`.

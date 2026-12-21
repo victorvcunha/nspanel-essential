@@ -174,7 +174,7 @@ As cores do visual do NSPanel Essential:
 
 | Cor | Uso | Valor |
 | ----- | ----- | ----- |
-| `#0B1426` | Fundo | `2212` |
+| `#000000` | Fundo | `0` |
 | `#16233D` | Card | `4359` |
 | `#E6ECF5` | Texto | `59262` |
 | `#3BC9F5` | Ciano (ligado) | `15966` |

@@ -55,7 +55,7 @@ on bt_play_pause.down:
   bt_play_pause.pco=WHITE
 
 on bt_play_pause.up:
-  bt_play_pause.pco=2212
+  bt_play_pause.pco=0
   printh 92
   prints "localevent",0
   printh 00

@@ -19,7 +19,7 @@ out = []
 def pagina(nome, pic):
     out.clear()
     out.append(f'[page]\nname = "{nome}"\ntype = "page"\nsendkey = 3\nx = 0\ny = 0\nw = 320\nh = 480\n'
-               f'sta = 2\nbco = "#0b1426"\npic = "{pic}"\n')
+               f'sta = 2\nbco = "#000000"\npic = "{pic}"\n')
 
 
 def gravar(nome):
@@ -40,7 +40,7 @@ def texto(name, x, y, w, h, font, picc="picture-0000", pco="#e6ecf5", txt="", se
     kv = dict(name=name, type="text")
     if sendkey is not None:
         kv["sendkey"] = sendkey
-    kv.update(x=x, y=y, w=w, h=h, sta=0, font=font, bco="#0b1426", picc=picc, pco=pco, xcen=xcen, txt=txt)
+    kv.update(x=x, y=y, w=w, h=h, sta=0, font=font, bco="#000000", picc=picc, pco=pco, xcen=xcen, txt=txt)
     if maxl is not None:
         kv["txt_maxl"] = maxl
     comp(**kv)
@@ -72,7 +72,7 @@ def luz():
     texto("effect_button", 2, 0, 44, 48, "font-08", pco="#b8c4d8", txt="\ue673", sendkey=3, maxl=3)  # 3
     texto("power_button", 210, 0, 50, 48, "font-08", pco="#7e8ba3", txt="\ue424", sendkey=3, maxl=3)  # 4
     comp(name="button_back", type="button", sendkey=3, x=260, y=0, w=60, h=48, sta=0, style=0, font="font-08",
-         picc="picture-0000", bco="#0b1426", picc2="picture-0000", bco2="#0b1426", pco="#8e9bb3", txt="\ue158",
+         picc="picture-0000", bco="#000000", picc2="picture-0000", bco2="#000000", pco="#8e9bb3", txt="\ue158",
          txt_maxl=3)                                                                       # 5
     # 6-8: os cards
     texto("pnl_cor", 8, 56, 148, 348, "font-00", picc=COR)                                 # 6
@@ -120,7 +120,7 @@ def persiana():
     texto("page_label", 46, 6, 212, 30, "font-02", picc=A, xcen=0, maxl=100)                 # 1
     texto("icon_state", 10, 8, 35, 35, "font-08", picc=A)                                     # 2
     comp(name="button_back", type="button", sendkey=3, x=260, y=0, w=60, h=48, sta=0, style=0, font="font-08",
-         picc=A, bco="#0b1426", picc2=A, bco2="#0b1426", pco="#8e9bb3", txt="\ue158", txt_maxl=3)  # 3
+         picc=A, bco="#000000", picc2=A, bco2="#000000", pco="#8e9bb3", txt="\ue158", txt_maxl=3)  # 3
     texto("battery_value", 46, 36, 210, 18, "font-00", picc=A, pco="#7e8ba3", xcen=0, maxl=20)   # 4
     texto("battery_icon", 0, 0, 2, 2, "font-00", picc=A, maxl=3)                              # 5 (sem uso)
     # sem inclinação: botões à esquerda
@@ -171,7 +171,7 @@ def ar():
     texto("page_label", 46, 6, 212, 30, "font-02", picc=F, xcen=0, maxl=100)                 # 1
     texto("target_icon", 10, 8, 35, 35, ICON_FONT, picc=F, sendkey=3)                        # 2
     comp(name="button_back", type="button", sendkey=3, x=260, y=0, w=60, h=48, sta=0, style=0, font="font-08",
-         picc=F, bco="#0b1426", picc2=F, bco2="#0b1426", pco="#8e9bb3", txt="\ue158", txt_maxl=3)  # 3
+         picc=F, bco="#000000", picc2=F, bco2="#000000", pco="#8e9bb3", txt="\ue158", txt_maxl=3)  # 3
     texto("cur_label", 46, 36, 66, 18, "font-00", picc=F, pco="#7e8ba3", xcen=0, txt="Ambiente", maxl=12)  # 4
     texto("current_temp", 112, 36, 146, 18, "font-00", picc=F, pco="#b8c4d8", xcen=0, maxl=20)  # 5
     # card da temperatura: - alvo +
@@ -222,7 +222,7 @@ def cabecalho(p, largura=212, icone="icon_state", sub=None, fonte_icone="font-08
     texto("page_label", 46, 6 if sub else 8, largura, 30, "font-02", picc=p, xcen=0, maxl=100)
     texto(icone, 10, 8, 35, 35, fonte_icone, picc=p, maxl=3)
     comp(name="button_back", type="button", sendkey=3, x=260, y=0, w=60, h=48, sta=0, style=0, font="font-08",
-         picc=p, bco="#0b1426", picc2=p, bco2="#0b1426", pco="#8e9bb3", txt="\ue158", txt_maxl=3)
+         picc=p, bco="#000000", picc2=p, bco2="#000000", pco="#8e9bb3", txt="\ue158", txt_maxl=3)
     if sub:
         texto(sub, 46, 36, 160, 18, "font-00", picc=p, pco="#7e8ba3", xcen=0, maxl=30)
 
@@ -287,7 +287,7 @@ def midia():
     texto("time_total", 212, 190, 90, 20, "font-00", picc=M, pco="#8e9bb3", xcen=2, maxl=10)   # 10
     for nome, x, icone in (("bt_prev", 18, "\ue4ad"), ("bt_next", 174, "\ue4ac"), ("bt_stop", 244, "\ue4da")):
         texto(nome, x, 228, 60, 60, "font-08", picc=M, txt=icone, sendkey=3, maxl=3)           # 11-13
-    texto("bt_play_pause", 88, 220, 76, 76, "font-10", picc=M, pco="#0b1426", txt="\ue409", sendkey=3, maxl=3)  # 14
+    texto("bt_play_pause", 88, 220, 76, 76, "font-10", picc=M, pco="#000000", txt="\ue409", sendkey=3, maxl=3)  # 14
     texto("bt_mute", 14, 318, 48, 40, "font-08", picc=M, pco="#b8c4d8", txt="\ue57f", sendkey=3, maxl=3)  # 15
     texto("cap_vol", 66, 324, 120, 28, "font-01", picc=M, pco="#b8c4d8", xcen=0, txt="Volume", maxl=10)  # 16
     texto("vol_text", 212, 324, 90, 28, "font-01", picc=M, xcen=2, txt="0%", maxl=6)           # 17
@@ -397,8 +397,8 @@ def aquecedor():
         texto(f"button0{n + 1}", font="font-08", picc=C, pco="#7e8ba3", txt=orig[f"button0{n + 1}"]["txt"],
               sendkey=3, maxl=3, **pos)
     # só guarda o valor: a página não mostra o slider
-    comp(name="slider", type="slider", sendkey=3, x=8, y=440, w=304, h=25, sta=1, psta=0, bco="#0b1426",
-         pco="#0b1426", val=200, maxval=400)                                                  # 25
+    comp(name="slider", type="slider", sendkey=3, x=8, y=440, w=304, h=25, sta=1, psta=0, bco="#000000",
+         pco="#000000", val=200, maxval=400)                                                  # 25
     comp(name="climatesetting", type="variable", sta=1, txt="", txt_maxl=50)
     comp(name="temp_unit", type="variable", sta=1, txt="°", txt_maxl=10)
     comp(name="lastclick", type="variable", sta=1, txt="", txt_maxl=60)

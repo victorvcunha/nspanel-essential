@@ -7,7 +7,7 @@ hide:
 # NSPanel Essential
 
 Firmware ESPHome, interface (`.tft`) e blueprint do Home Assistant para o **Sonoff NSPanel US em pé**, com um visual escuro de cards
-(fundo `#0B1426`, cards azul-marinho, destaque ciano e âmbar).
+(fundo preto, cards azul-marinho, destaque ciano e âmbar).
 
 É um fork independente do [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy), enxugado: só o NSPanel US em pé, só o tema escuro,
 4 páginas de botões e uma página de resumo, sem Home, chips, Utilities e notificações.

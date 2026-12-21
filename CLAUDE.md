@@ -8,7 +8,7 @@ Fork independente do NSPanel Easy (edwardtfn/NSPanel-Easy, licença MIT), a part
 - Hardware: só **Sonoff NSPanel US em pé** (`nspanel_portrait`, Nextion NX4832F035, rotação 180°). Remover EU, paisagem, blank e o tema claro.
 - Idioma da interface e da documentação: português.
 - Visual: igual ao painel Guition ESP32-4848S040C_I (LVGL) do quarto principal.
-  - Fundo `#0B1426`.
+  - Fundo preto `#000000` (no Guition é `#0B1426`).
   - Cards `#16233D` com borda `#2A3A5C`; ligado `#1B2D4D` com borda ciano `#3BC9F5`.
   - Ícone ligado âmbar `#FFC94D`, desligado `#7E8BA3`; texto `#E6ECF5`, secundário `#8E9BB3`/`#B8C4D8`; alerta `#FFB020`.
 

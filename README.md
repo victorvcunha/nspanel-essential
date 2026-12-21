@@ -1,7 +1,7 @@
 # NSPanel Essential
 
 Firmware ESPHome, interface Nextion e blueprint do Home Assistant para o **Sonoff NSPanel US em pé** (Nextion NX4832F035), com um visual
-escuro de cards: fundo `#0B1426`, cards azul-marinho, destaque ciano e ícones âmbar.
+escuro de cards: fundo preto, cards azul-marinho, destaque ciano e ícones âmbar.
 
 - **4 páginas de botões** em grade 2×4, trocadas com um deslize.
 - **Resumo** (puxe de cima para baixo): relógio, temperatura interna, tempo e 6 cards que acendem conforme as entidades.

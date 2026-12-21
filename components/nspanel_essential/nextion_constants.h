@@ -88,7 +88,7 @@ constexpr uint16_t RGB565_YELLOW = 65024;         ///< Warning/pending state (RG
 constexpr uint16_t RGB565_YELLOW_GOLDEN = 64992;  ///< Golden yellow (RGB565: 0xFDE0)
 
 // NSPanel Essential: the palette of the Guition panel
-constexpr uint16_t GUITION_BACKGROUND = 2212;       ///< Page background (#0B1426)
+constexpr uint16_t GUITION_BACKGROUND = 0;          ///< Page background (#000000)
 constexpr uint16_t GUITION_CARD = 4359;             ///< Card (#16233D)
 constexpr uint16_t GUITION_CARD_ON = 6505;          ///< Card switched on (#1B2D4D)
 constexpr uint16_t GUITION_BORDER = 10699;          ///< Card border (#2A3A5C)

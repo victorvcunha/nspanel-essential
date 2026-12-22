@@ -1,0 +1,83 @@
+---
+name: Validate Integration
+
+# A integração do Home Assistant (custom_components/nspanel_essential), instalada pelo HACS:
+# hassfest (validação oficial de integrações), a validação do HACS e a versão igual à do firmware.
+
+# yamllint disable-line rule:truthy
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'custom_components/**'
+      - 'hacs.json'
+      - 'versioning/version.yaml'
+      - '.github/workflows/validate_integration.yml'
+  pull_request:
+    paths:
+      - 'custom_components/**'
+      - 'hacs.json'
+      - 'versioning/version.yaml'
+      - '.github/workflows/validate_integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+          # The brand icons live in the home-assistant/brands repository, which only takes integrations in HACS' default list
+          ignore: brands
+
+  version:
+    name: Version and blueprint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: The integration has the firmware version
+        run: |
+          firmware="$(sed -n 's/^version: //p' versioning/version.yaml)"
+          integration="$(python3 -c 'import json; print(json.load(open("custom_components/nspanel_essential/manifest.json"))["version"])')"
+          echo "firmware ${firmware}, integration ${integration}"
+          [ "${firmware}" = "${integration}" ] || { echo "::error::manifest.json ${integration} != version.yaml ${firmware}"; exit 1; }
+
+      - name: The integration's blueprint is the one of that release
+        run: |
+          name="$(sed -n 's/^  name: //p' custom_components/nspanel_essential/blueprints/nspanel_essential_blueprint.yaml)"
+          version="$(sed -n 's/^version: //p' versioning/version.yaml)"
+          echo "${name}"
+          [ "${name}" = "NSPanel Essential Configuration (v${version})" ] || {
+            echo "::error::the blueprint copy is not the one of v${version}: the release workflow copies it"; exit 1; }
+
+      - name: Compile
+        run: python3 -m py_compile custom_components/nspanel_essential/*.py
+
+  all-checks-passed:
+    name: Validate Integration / All checks passed
+    runs-on: ubuntu-latest
+    needs: [hassfest, hacs, version]
+    if: always()
+    steps:
+      - name: Check result
+        run: |
+          for r in "${{ needs.hassfest.result }}" "${{ needs.hacs.result }}" "${{ needs.version.result }}"; do
+            case "${r}" in
+              success|skipped) ;;
+              *) exit 1 ;;
+            esac
+          done
+...

@@ -1,0 +1,14 @@
+{
+  "domain": "nspanel_essential",
+  "name": "NSPanel Essential",
+  "codeowners": ["@victorvcunha"],
+  "config_flow": true,
+  "dependencies": ["automation", "persistent_notification"],
+  "documentation": "https://github.com/victorvcunha/nspanel-essential/blob/main/docs/install.md",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/victorvcunha/nspanel-essential/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "2026.12.7"
+}

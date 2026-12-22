@@ -50,6 +50,11 @@ and press **Update TFT display**.
 
 ### Update the blueprint
 
+With the integration, HACS shows the new version: update **NSPanel Essential** in HACS and restart Home Assistant.
+After the restart, the integration installs the new blueprint, reloads the automations and shows a notification.
+
+Without the integration:
+
 1. In **Settings** > **Automations & scenes** > **Blueprints**, find **NSPanel Essential Configuration**.
 2. In the three-dot menu, choose **Re-import blueprint** and confirm.
    ![Re-import blueprint](pics/ha_blueprint_dashboard_reimport.png)
@@ -68,7 +73,8 @@ Each release has the `v<version>` tag; the `latest` tag always points to the new
   install. `ref: main` takes the most recent code, not yet released (at your own risk).
 - **TFT:** follows the firmware's version on its own: the firmware downloads the `.tft` of the same tag.
   If it does not write it on its own, press **Update TFT display**.
-- **Blueprint:** edit the file `/config/blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml` and paste the
+- **Blueprint:** with the integration, in HACS, open **NSPanel Essential**, choose **Redownload** in the three-dot menu, pick
+  the version and restart Home Assistant. Without it, edit the file `/config/blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml` and paste the
   contents of `nspanel_essential_blueprint.yaml` from the tag you want (on GitHub, open the file at the tag and use
   **Copy raw file**). Then, in **Developer tools** > **YAML**, reload the automations.
 

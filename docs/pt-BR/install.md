@@ -14,10 +14,13 @@ A instalação tem três partes, que precisam estar sempre na mesma versão:
 
 1. **Firmware** (ESPHome), instalado pelo ESPHome Device Builder.
 2. **Interface** (arquivo `.tft` da tela Nextion), que o próprio firmware baixa e grava na tela.
-3. **Blueprint** do Home Assistant, que envia as configurações ao painel.
+3. **Blueprint** do Home Assistant, que envia as configurações ao painel. A **integração** NSPanel Essential, instalada pelo
+   HACS, instala o blueprint e o atualiza a cada versão.
 
 ## O que é preciso
 
+- [HACS](https://hacs.xyz/) (a loja da comunidade do Home Assistant), para instalar a integração. Sem ele, dá para importar
+  o blueprint à mão (veja abaixo).
 - Home Assistant com o **ESPHome Device Builder** (o add-on ESPHome) na versão mínima indicada em
   [Compatibilidade de versões](version_compatibility.md).
 - Para a primeira gravação: um adaptador USB-serial TTL de **3,3 V**, fios jumper e uma chave de fenda.
@@ -118,21 +121,38 @@ Sem isso o blueprint não consegue conversar com o painel.
 
 ![Permitir ações do Home Assistant](../pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
 
-## 5. Importar o blueprint e criar a automação
+## 5. Instalar a integração e criar a automação
 
-1. Importe o blueprint:
+1. Instale a integração pelo HACS:
 
    <!-- markdownlint-disable MD013 -->
-   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+   [![Abrir o repositório no HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=victorvcunha&repository=nspanel-essential&category=integration)
    <!-- markdownlint-enable MD013 -->
 
-   Ou, em **Configurações** > **Automações e cenas** > **Blueprints** > **Importar blueprint**, use o endereço
-   `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
-2. Abra o blueprint **NSPanel Essential Configuration** e crie uma automação.
-3. Escolha o painel em **NSPanel device**, o idioma em **Language** (Localization), preencha as páginas de botões e o
+   Ou, no HACS, abra o menu de três pontos, escolha **Repositórios personalizados**, cole
+   `https://github.com/victorvcunha/nspanel-essential`, escolha o tipo **Integração**, clique em **Adicionar**, procure
+   **NSPanel Essential** e clique em **Baixar**.
+2. Reinicie o Home Assistant (**Configurações** > **Sistema** > botão de energia > **Reiniciar o Home Assistant**).
+3. Em **Configurações** > **Dispositivos e serviços** > **Adicionar integração**, procure **NSPanel Essential** e escolha.
+   Ela é adicionada na hora, sem perguntas. Uma notificação avisa que foi instalada, e o blueprint
+   **NSPanel Essential Configuration** aparece em **Configurações** > **Automações e cenas** > **Blueprints**.
+4. Abra o blueprint **NSPanel Essential Configuration** e crie uma automação.
+5. Escolha o painel em **NSPanel device**, o idioma em **Language** (Localization), preencha as páginas de botões e o
    resumo e salve.
 
 Todas as opções estão em [Blueprint](blueprint.md). As páginas e gestos da tela estão em [Interface](interface.md).
+
+A integração só cuida do blueprint. O firmware continua sendo instalado pelo ESPHome Device Builder, e o painel continua
+baixando o `.tft` da release do GitHub.
+
+**Sem o HACS:** importe o blueprint à mão e atualize com **Reimportar blueprint** a cada versão:
+
+<!-- markdownlint-disable MD013 -->
+[![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+<!-- markdownlint-enable MD013 -->
+
+Ou, em **Configurações** > **Automações e cenas** > **Blueprints** > **Importar blueprint**, use o endereço
+`https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
 
 > [!IMPORTANT]
 > Crie **uma automação por painel** e nunca use o mesmo painel em duas automações.

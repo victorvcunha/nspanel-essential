@@ -39,7 +39,7 @@ jobs:
 
       - name: flake8 Lint
         if: github.event_name != 'pull_request' || steps.changed.outputs.any_changed == 'true'
-        run: flake8 --max-line-length=200 components/nspanel_essential
+        run: flake8 --max-line-length=200 components/nspanel_essential custom_components/nspanel_essential
 
   # ===========================================================================
   # Gate — required status check for branch protection

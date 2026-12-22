@@ -4,7 +4,8 @@ name: Release
 # NSPanel Essential: cria uma versão a partir da main, só manualmente.
 #
 # - Versão CalVer YYYY.M.seq: a informada, ou a próxima do mês (maior que a atual).
-# - Grava a versão no firmware (versioning/version.yaml), no blueprint e na fonte do TFT.
+# - Grava a versão no firmware (versioning/version.yaml), no blueprint, na integração (manifest.json, com uma
+#   cópia do blueprint, que é o que o HACS instala) e na fonte do TFT.
 # - Compila o HMI e o TFT com a versão nova e faz o commit na main.
 # - Cria a tag v<versão>, move a tag latest (usada pelo source_url do blueprint) e
 #   publica a release com o .tft e o blueprint.
@@ -92,6 +93,11 @@ jobs:
           sed -i "s/^  min_blueprint_version: next$/  min_blueprint_version: ${VERSION}/; s/^  min_tft_version: next$/  min_tft_version: ${VERSION}/" \
             esphome/nspanel_esphome_version.yaml
           python3 .github/scripts/set_tft_version.py "${VERSION}"
+          # The integration ships the blueprint of the release and has the same version
+          INTEGRATION=custom_components/nspanel_essential
+          cp "${BLUEPRINT}" "${INTEGRATION}/blueprints/nspanel_essential_blueprint.yaml"
+          sed -i "s/^  \"version\": .*/  \"version\": \"${VERSION}\"/" "${INTEGRATION}/manifest.json"
+          grep -qx "  \"version\": \"${VERSION}\"" "${INTEGRATION}/manifest.json"
 
       - name: Build HMI and TFT
         run: bash hmi/dev/scripts/hmi_build.sh
@@ -103,7 +109,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add versioning/version.yaml nspanel_essential_blueprint.yaml esphome/nspanel_esphome_version.yaml \
-            hmi/src 'hmi/*.hmi' 'hmi/*.tft'
+            custom_components/nspanel_essential hmi/src 'hmi/*.hmi' 'hmi/*.tft'
           git commit -m "Release v${VERSION} [skip ci]"
           git tag "v${VERSION}"
           git tag -f latest

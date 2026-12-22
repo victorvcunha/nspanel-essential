@@ -114,7 +114,9 @@ Problemas: [Problemas na gravação do TFT](tft_upload.md).
 
 O blueprint do NSPanel Essential é um arquivo novo no Home Assistant, ao lado do antigo.
 
-1. Importe o blueprint deste repositório:
+1. Instale a integração NSPanel Essential pelo HACS, que instala o blueprint e o mantém atualizado (veja
+   [Instalação](install.md#5-instalar-a-integração-e-criar-a-automação), passos 1 a 3). Sem o HACS, importe o blueprint à
+   mão:
 
    <!-- markdownlint-disable MD013 -->
    [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)

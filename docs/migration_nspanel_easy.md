@@ -115,7 +115,9 @@ Problems: [TFT upload issues](tft_upload.md).
 
 The NSPanel Essential blueprint is a new file in Home Assistant, next to the old one.
 
-1. Import this repository's blueprint:
+1. Install the NSPanel Essential integration from HACS, which installs the blueprint and keeps it up to date (see
+   [Installation](install.md#5-install-the-integration-and-create-the-automation), steps 1 to 3). Without HACS, import the
+   blueprint by hand:
 
    <!-- markdownlint-disable MD013 -->
    [![Import the blueprint into Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)

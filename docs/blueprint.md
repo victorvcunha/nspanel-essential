@@ -4,7 +4,7 @@
 
 The **NSPanel Essential Configuration** blueprint is the Home Assistant automation that configures the panel:
 what each button does, what the summary shows, the hardware buttons, the weather and the climate.
-How to import it and create the automation is in [Installation](install.md#5-import-the-blueprint-and-create-the-automation).
+How to install it and create the automation is in [Installation](install.md#5-install-the-integration-and-create-the-automation).
 
 This guide follows the order of the blueprint's sections and uses the option names as they appear there.
 

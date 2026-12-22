@@ -8,7 +8,8 @@ dark card look: black background, navy cards, cyan highlights and amber icons.
 - **4 button pages** in a 2×4 grid, switched with a swipe.
 - **Summary** (pull down from the top): clock, indoor temperature, weather and 6 cards that light up with their entities.
 - **Everything local:** the panel follows the entities on its own, with no automation running on every change. The relays work without Wi-Fi.
-- Configured with a Home Assistant blueprint, no programming needed.
+- Configured with a Home Assistant blueprint, no programming needed. The NSPanel Essential integration, installed from HACS,
+  installs the blueprint and keeps it up to date.
 - Interface in **English or Portuguese**, chosen in the blueprint.
 
 ## Getting started
@@ -18,12 +19,13 @@ dark card look: black background, navy cards, cyan highlights and amber icons.
 - [All the documentation](docs/README.md)
 
 <!-- markdownlint-disable MD013 -->
-[![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+[![Open the repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=victorvcunha&repository=nspanel-essential&category=integration)
 <!-- markdownlint-enable MD013 -->
 
 ## Versions
 
 Versions are published in [Releases](https://github.com/victorvcunha/nspanel-essential/releases), each with the `.tft` and the blueprint.
+HACS shows each new version of the integration.
 Firmware, `.tft` and blueprint must be on the same version: see
 [Update NSPanel Essential](docs/howto.md#update-nspanel-essential).
 

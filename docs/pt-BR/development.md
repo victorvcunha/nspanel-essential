@@ -13,6 +13,7 @@ Como o projeto está organizado e como compilar, testar e publicar.
 | `hmi/src/nspanel_portrait/` | Fonte da interface da tela, em texto (formato do nxwright): páginas, imagens, fontes. |
 | `hmi/nspanel_portrait.hmi`, `hmi/nspanel_portrait.tft` | Projeto e `.tft` gerados pela CI a partir da fonte. Não edite à mão. |
 | `nspanel_essential_blueprint.yaml` | Blueprint do Home Assistant. |
+| `custom_components/nspanel_essential/`, `hacs.json` | Integração do Home Assistant, instalada pelo HACS: instala o blueprint e o mantém na versão dela. |
 | `ferramentas/` | Scripts de apoio (abaixo). |
 | `prebuilt/` | YAML do firmware pré-compilado. |
 | `docs/` | A documentação em inglês; `docs/pt-BR/` tem a versão em português. |
@@ -81,7 +82,9 @@ shellcheck, validação do blueprint e do Python.
 1. Em **Actions** > **Release** > **Run workflow**, informe a versão (`AAAA.M.seq`, por exemplo `2026.12.2`) ou deixe vazio para a
    próxima do mês.
 2. O workflow grava a versão no firmware, no `.tft` e no blueprint, compila o `.tft`, cria a tag `v<versão>`, move a tag `latest` e publica
-   a release com o `nspanel_portrait.tft` e o blueprint.
+   a release com o `nspanel_portrait.tft` e o blueprint. Também grava a versão no `manifest.json` da integração e copia o
+   blueprint para `custom_components/nspanel_essential/blueprints/`, que é o que o HACS instala (a cópia na `main` é a da última
+   release).
 
 Os painéis com `ref: latest` pegam o firmware novo na próxima instalação; o `.tft` vem de
 `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/v<versão>/hmi/nspanel_portrait.tft`, e o blueprint do `latest`.

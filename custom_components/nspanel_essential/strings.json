@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NSPanel Essential",
+        "description": "Installs the \"NSPanel Essential Configuration\" blueprint and keeps it up to date. Then create one automation from the blueprint for each panel."
+      }
+    },
+    "abort": {
+      "already_configured": "NSPanel Essential is already installed.",
+      "single_instance_allowed": "NSPanel Essential is already installed."
+    }
+  }
+}

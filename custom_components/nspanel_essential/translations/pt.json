@@ -1,0 +1,14 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NSPanel Essential",
+        "description": "Instala o blueprint \"NSPanel Essential Configuration\" e o mantém atualizado. Depois, crie uma automação a partir do blueprint para cada painel."
+      }
+    },
+    "abort": {
+      "already_configured": "O NSPanel Essential já está instalado.",
+      "single_instance_allowed": "O NSPanel Essential já está instalado."
+    }
+  }
+}

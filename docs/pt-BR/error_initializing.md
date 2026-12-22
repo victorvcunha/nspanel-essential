@@ -52,7 +52,7 @@ completas, pede de novo algumas vezes; quando desiste, segue com o que tem e o l
 <!-- markdownlint-disable MD013 -->
 | Causa provável | O que fazer |
 | :-- | :-- |
-| Blueprint antigo ou não instalado. | [Importe](install.md#5-importar-o-blueprint-e-criar-a-automação) ou [reimporte](howto.md#atualizar-o-blueprint) o blueprint. |
+| Blueprint antigo ou não instalado. | [Instale a integração](install.md#5-instalar-a-integração-e-criar-a-automação) ou [atualize](howto.md#atualizar-o-blueprint) o blueprint. |
 | Nenhuma automação criada com o blueprint. | Crie a automação em **Configurações** > **Automações e cenas** > **Blueprints** > **NSPanel Essential Configuration**. |
 | O painel não está escolhido na automação. | Abra a automação e confira o campo **NSPanel device**. |
 | O painel não aparece em **NSPanel device**. | O painel precisa estar com o firmware do NSPanel Essential (ou do NSPanel Easy) e integrado ao Home Assistant. |

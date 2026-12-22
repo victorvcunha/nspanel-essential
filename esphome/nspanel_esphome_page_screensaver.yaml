@@ -69,6 +69,10 @@ number:
             timer_sleep->execute();
 
 script:
+  - id: !extend localization_language_update
+    then:
+      - lambda: screensaver_send();  # Texts in the new language
+
   - id: !extend action_component_color
     then:
       - lambda: |-

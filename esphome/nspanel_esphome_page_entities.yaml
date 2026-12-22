@@ -23,6 +23,13 @@ esphome:
     - -D NSPANEL_ESSENTIAL_PAGE_ENTITIES
 
 script:
+  - id: !extend localization_language_update
+    then:
+      - lambda: |-
+          #ifdef NSPANEL_ESSENTIAL_SUBSCRIBE
+          resumo_cards_send();  // Texts in the new language
+          #endif  // NSPANEL_ESSENTIAL_SUBSCRIBE
+
   - id: !extend action_component_text
     then:
       - lambda: |-

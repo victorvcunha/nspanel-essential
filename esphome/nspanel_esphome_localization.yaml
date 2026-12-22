@@ -120,14 +120,12 @@ script:
     then:  # There's nothing here. It is expanded by other packages
 
   # A new language: the texts written by the firmware and the labels of the TFT (which follow `boot.lang`) are drawn
-  # again. Pages that need an entity cannot be reloaded on their own, so the panel goes back to its home page.
+  # again (the packages with texts of their own extend this script). Pages that need an entity cannot be reloaded on
+  # their own, so the panel goes back to its home page.
   - id: localization_language_update
     mode: restart
     then:
       - lambda: |-
-          refresh_datetime->execute();
-          resumo_cards_send();
-          screensaver_send();
           if (current_page_id == get_page_id("boot")) return;
           if (current_page_id == home_page_id) {
             disp1->send_command("page dp");

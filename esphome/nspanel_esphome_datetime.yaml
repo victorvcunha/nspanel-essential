@@ -42,6 +42,10 @@ esphome:
     - -D NSPANEL_ESSENTIAL_DATETIME
 
 script:
+  - id: !extend localization_language_update
+    then:
+      - lambda: refresh_datetime->execute();  # Texts in the new language
+
   - id: new_minute
     mode: restart
     then:

@@ -166,7 +166,7 @@ esphome:
             id(ota_std).set_auth_password("A nova senha do Wi-Fi");
 ```
 
-Se o painel perder o Wi-Fi, só resta gravar pelo cabo (veja [Instalação](install.md#2-primeira-gravação-pelo-cabo)).
+Se o painel perder o Wi-Fi, só resta gravar pelo cabo (veja [Instalação](install.md#3-primeira-gravação-pelo-cabo)).
 
 ## Tirar os eventos do painel do recorder
 

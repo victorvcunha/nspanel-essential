@@ -15,18 +15,62 @@ The installation has three parts, which must always be on the same version:
 1. **Firmware** (ESPHome), installed by the ESPHome Device Builder.
 2. **Interface** (the `.tft` file of the Nextion screen), which the firmware itself downloads and writes to the screen.
 3. Home Assistant **blueprint**, which sends the settings to the panel. The NSPanel Essential **integration**, installed from
-   HACS, installs the blueprint and updates it with each version.
+   HACS, installs the blueprint, updates it with each version and creates the panels' files in ESPHome.
 
 ## What you need
 
-- [HACS](https://hacs.xyz/) (the Home Assistant community store), to install the integration. Without it, the blueprint can
-  be imported by hand (see below).
+- [HACS](https://hacs.xyz/) (the Home Assistant community store), to install the integration. Without it, the device is
+  created and the blueprint imported by hand (see below).
 - Home Assistant with the **ESPHome Device Builder** (the ESPHome add-on) at the minimum version listed in
   [Version compatibility](version_compatibility.md).
 - For the first flash: a **3.3 V** USB-serial TTL adapter, jumper wires and a screwdriver.
   After that, every update is done over the network (OTA).
 
-## 1. Create the device in ESPHome
+## 1. Install the integration
+
+1. Install the integration from HACS:
+
+   <!-- markdownlint-disable MD013 -->
+   [![Open the repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=victorvcunha&repository=nspanel-essential&category=integration)
+   <!-- markdownlint-enable MD013 -->
+
+   Or, in HACS, open the three-dot menu, choose **Custom repositories**, paste `https://github.com/victorvcunha/nspanel-essential`,
+   choose the type **Integration**, click **Add**, then search for **NSPanel Essential** and click **Download**.
+2. Restart Home Assistant (**Settings** > **System** > power button > **Restart Home Assistant**).
+3. In **Settings** > **Devices & services** > **Add integration**, search for **NSPanel Essential** and pick it. It is added
+   right away, with no questions. A notification says it was installed, and the **NSPanel Essential Configuration** blueprint
+   shows up in **Settings** > **Automations & scenes** > **Blueprints**.
+
+The integration takes care of the blueprint and creates the panels' files in ESPHome. The firmware is still installed from
+the ESPHome Device Builder and the panel still downloads the `.tft` from the GitHub release.
+
+**Without HACS:** create the device by hand (see the next step), and import the blueprint and update it with
+**Re-import blueprint** on each version:
+
+<!-- markdownlint-disable MD013 -->
+[![Import the blueprint into Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+<!-- markdownlint-enable MD013 -->
+
+Or, in **Settings** > **Automations & scenes** > **Blueprints** > **Import blueprint**, use the address
+`https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
+
+## 2. Create the device in ESPHome
+
+1. In **Settings** > **Devices & services**, open **NSPanel Essential** and click **Add panel**.
+2. Give the **Device name** (lowercase letters, numbers, hyphens and underscores, like `nspanel_living_room`) and the
+   **Name in Home Assistant**, and click **Submit**.
+
+The integration creates `/config/esphome/<device name>.yaml`, which shows up in the ESPHome Device Builder. It comes with:
+
+- an API key of its own, which also encrypts OTA (`api_encryption_key` and `ota_encryption: true`);
+- the Wi-Fi from the ESPHome secrets (`wifi_ssid` and `wifi_password`, which the Device Builder creates the first time it is
+  used; check them in **Secrets**);
+- the temperature unit of Home Assistant (`temp_units`) and the remote package with `ref: latest`.
+
+If a file with that name already exists, nothing is overwritten. Removing the panel from the integration's page does not delete
+the file.
+
+### By hand
 
 1. In the ESPHome Device Builder, click **+ New Device**, give the panel a name, choose **ESP32** and click **Skip**.
    ![New device](pics/ha_esphome_dashboard_new_device_01.png)
@@ -65,13 +109,15 @@ The installation has three parts, which must always be on the same version:
 
 4. Click **Save**.
 
+### Options
+
 More options are in [Substitutions](substitutions.md) and [Customization](customization.md).
 To pin a version instead of always following the latest, change `ref: latest` to `ref: v2026.12.1`
 (see [Use another version](howto.md#use-another-version)).
 
 The language of the screen (English or Portuguese) is chosen later, in the blueprint.
 
-## 2. First flash (by cable)
+## 3. First flash (by cable)
 
 > [!CAUTION]
 > **Disconnect the panel from power before opening it.** Working on the device open and wired to the wall can cause an electric shock.
@@ -97,7 +143,7 @@ If you want to keep a copy of the Sonoff stock firmware (the only way to go back
 4. Open [ESPHome Web](https://web.esphome.io/), click **Connect**, choose the adapter's port and install the downloaded file.
 5. Put the panel back together and power it on.
 
-## 3. First boot and interface upload
+## 4. First boot and interface upload
 
 In the first minutes, the log shows `[W][nextion]: Not connected` several times. That is normal:
 the firmware is looking for the screen's serial speed (the Sonoff firmware uses another one).
@@ -110,48 +156,26 @@ If the upload does not start on its own, go to the device page in Home Assistant
 (**Settings** > **Devices & services** > **ESPHome**) and press **Update TFT display**.
 Problems here: [TFT upload issues](tft_upload.md).
 
-## 4. Add it to Home Assistant
+## 5. Add it to Home Assistant
 
 Home Assistant usually discovers the panel on its own and shows a notification. If it does not,
 add it through the [ESPHome integration](https://my.home-assistant.io/redirect/config_flow_start/?domain=esphome)
-with the panel's name or IP.
+with the panel's name or IP. When Home Assistant asks for the encryption key, use the panel's `api_encryption_key`
+(in its file, in the ESPHome Device Builder).
 
 On the device page, under **Configure**, turn on **Allow the device to perform Home Assistant actions**.
 Without it the blueprint cannot talk to the panel.
 
 ![Allow Home Assistant actions](pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
 
-## 5. Install the integration and create the automation
+## 6. Create the automation
 
-1. Install the integration from HACS:
-
-   <!-- markdownlint-disable MD013 -->
-   [![Open the repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=victorvcunha&repository=nspanel-essential&category=integration)
-   <!-- markdownlint-enable MD013 -->
-
-   Or, in HACS, open the three-dot menu, choose **Custom repositories**, paste `https://github.com/victorvcunha/nspanel-essential`,
-   choose the type **Integration**, click **Add**, then search for **NSPanel Essential** and click **Download**.
-2. Restart Home Assistant (**Settings** > **System** > power button > **Restart Home Assistant**).
-3. In **Settings** > **Devices & services** > **Add integration**, search for **NSPanel Essential** and pick it. It is added
-   right away, with no questions. A notification says it was installed, and the **NSPanel Essential Configuration** blueprint
-   shows up in **Settings** > **Automations & scenes** > **Blueprints**.
-4. Open the **NSPanel Essential Configuration** blueprint and create an automation.
-5. Choose the panel in **NSPanel device**, choose the **Language** in Localization, fill in the button pages and the summary,
+1. Open the **NSPanel Essential Configuration** blueprint (**Settings** > **Automations & scenes** > **Blueprints**) and
+   create an automation.
+2. Choose the panel in **NSPanel device**, choose the **Language** in Localization, fill in the button pages and the summary,
    and save.
 
 Every option is in [Blueprint](blueprint.md). The pages and gestures of the screen are in [Interface](interface.md).
-
-The integration only takes care of the blueprint. The firmware is still installed from the ESPHome Device Builder and the panel
-still downloads the `.tft` from the GitHub release.
-
-**Without HACS:** import the blueprint by hand and update it with **Re-import blueprint** on each version:
-
-<!-- markdownlint-disable MD013 -->
-[![Import the blueprint into Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
-<!-- markdownlint-enable MD013 -->
-
-Or, in **Settings** > **Automations & scenes** > **Blueprints** > **Import blueprint**, use the address
-`https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
 
 > [!IMPORTANT]
 > Create **one automation per panel** and never use the same panel in two automations.

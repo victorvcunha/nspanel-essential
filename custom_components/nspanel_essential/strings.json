@@ -10,5 +10,37 @@
       "already_configured": "NSPanel Essential is already installed.",
       "single_instance_allowed": "NSPanel Essential is already installed."
     }
+  },
+  "config_subentries": {
+    "panel": {
+      "entry_type": "Panel",
+      "initiate_flow": {
+        "user": "Add panel"
+      },
+      "step": {
+        "user": {
+          "title": "Add panel",
+          "description": "Creates the panel's file in the ESPHome Device Builder, with its own API key and the Wi-Fi from the ESPHome secrets (`wifi_ssid` and `wifi_password`).",
+          "data": {
+            "device_name": "Device name",
+            "friendly_name": "Name in Home Assistant"
+          },
+          "data_description": {
+            "device_name": "The panel's name in ESPHome: lowercase letters, numbers, hyphens and underscores (for example `nspanel_living_room`).",
+            "friendly_name": "The name the device gets in Home Assistant. Empty uses the device name."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Use lowercase letters, numbers, hyphens and underscores (up to 31 characters), starting and ending with a letter or number.",
+        "already_exists": "There is already a file with this name in the ESPHome Device Builder."
+      },
+      "abort": {
+        "already_configured": "This panel was already added."
+      },
+      "create_entry": {
+        "default": "The panel `{name}` is in the ESPHome Device Builder. Flash it the first time by cable (Install > Manual download, then ESPHome Web), add it to Home Assistant and create an automation from the \"NSPanel Essential Configuration\" blueprint."
+      }
+    }
   }
 }

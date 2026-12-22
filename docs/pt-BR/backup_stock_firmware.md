@@ -25,7 +25,7 @@ preciso também o `.tft` original, que este projeto não distribui.
 
 ## Fazer o backup
 
-Use a mesma ligação pelo adaptador USB-serial da primeira gravação, com `IO0` no `GND` (veja [Instalação](install.md#2-primeira-gravação-pelo-cabo)).
+Use a mesma ligação pelo adaptador USB-serial da primeira gravação, com `IO0` no `GND` (veja [Instalação](install.md#3-primeira-gravação-pelo-cabo)).
 
 1. Instale o `esptool` (precisa do [Python](https://www.python.org/downloads/)):
 

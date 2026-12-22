@@ -25,7 +25,7 @@ everything, you also need the original `.tft`, which this project does not distr
 
 ## Make the backup
 
-Use the same USB-serial adapter wiring as the first flash, with `IO0` to `GND` (see [Installation](install.md#2-first-flash-by-cable)).
+Use the same USB-serial adapter wiring as the first flash, with `IO0` to `GND` (see [Installation](install.md#3-first-flash-by-cable)).
 
 1. Install `esptool` (it needs [Python](https://www.python.org/downloads/)):
 

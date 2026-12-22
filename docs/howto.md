@@ -167,7 +167,7 @@ esphome:
             id(ota_std).set_auth_password("The new Wi-Fi password");
 ```
 
-If the panel loses Wi-Fi, the only way left is flashing by cable (see [Installation](install.md#2-first-flash-by-cable)).
+If the panel loses Wi-Fi, the only way left is flashing by cable (see [Installation](install.md#3-first-flash-by-cable)).
 
 ## Keep the panel's events out of the recorder
 

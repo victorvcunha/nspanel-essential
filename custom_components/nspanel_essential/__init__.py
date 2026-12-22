@@ -3,6 +3,7 @@
 - After Home Assistant starts, copies the blueprint to blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml
   (the same path as an import from GitHub) and reloads the automations when it changed.
 - Shows a notification when the integration is installed or updated, reminding to update the panels' firmware.
+- "Add panel", on the integration's page, creates the panel's file in the ESPHome Device Builder (config_flow.py).
 
 The firmware comes from the ESPHome Device Builder and the .tft from the GitHub release, as before.
 """
@@ -24,14 +25,16 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 MESSAGES = {
     "pt": {
         "installed": "NSPanel Essential {version} instalado. O blueprint \"NSPanel Essential Configuration\" está em "
-                     "Configurações > Automações e cenas > Blueprints: crie uma automação por painel.",
+                     "Configurações > Automações e cenas > Blueprints: crie uma automação por painel. Para criar o "
+                     "arquivo de um painel novo no ESPHome, use \"Adicionar painel\" na página da integração.",
         "updated": "NSPanel Essential atualizado para {version}, com o blueprint novo. Atualize agora o firmware de "
                    "cada painel no ESPHome Device Builder (\"Clean Build Files\" e depois \"Install\" > "
                    "\"Wirelessly\"); o painel grava o .tft novo sozinho em seguida.",
     },
     "en": {
         "installed": "NSPanel Essential {version} installed. The \"NSPanel Essential Configuration\" blueprint is in "
-                     "Settings > Automations & scenes > Blueprints: create one automation per panel.",
+                     "Settings > Automations & scenes > Blueprints: create one automation per panel. To create a new "
+                     "panel's file in ESPHome, use \"Add panel\" on the integration's page.",
         "updated": "NSPanel Essential updated to {version}, with the new blueprint. Now update each panel's firmware in "
                    "the ESPHome Device Builder (\"Clean Build Files\", then \"Install\" > \"Wirelessly\"); the panel "
                    "writes the new .tft on its own afterwards.",

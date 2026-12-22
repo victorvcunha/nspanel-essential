@@ -53,7 +53,7 @@ do not arrive complete, it asks again a few times; when it gives up, it goes on 
 <!-- markdownlint-disable MD013 -->
 | Likely cause | What to do |
 | :-- | :-- |
-| Old or missing blueprint. | [Install the integration](install.md#5-install-the-integration-and-create-the-automation) or [update](howto.md#update-the-blueprint) the blueprint. |
+| Old or missing blueprint. | [Install the integration](install.md#1-install-the-integration) or [update](howto.md#update-the-blueprint) the blueprint. |
 | No automation created with the blueprint. | Create the automation in **Settings** > **Automations & scenes** > **Blueprints** > **NSPanel Essential Configuration**. |
 | The panel is not chosen in the automation. | Open the automation and check the **NSPanel device** field. |
 | The panel does not show in **NSPanel device**. | The panel must run the NSPanel Essential (or NSPanel Easy) firmware and be added to Home Assistant. |

@@ -4,7 +4,8 @@
 
 O blueprint **NSPanel Essential Configuration** é a automação do Home Assistant que configura o painel:
 o que cada botão faz, o que o resumo mostra, os botões físicos, o tempo e o clima.
-Como instalar e criar a automação está em [Instalação](install.md#5-instalar-a-integração-e-criar-a-automação).
+Como instalar está em [Instalação](install.md#1-instalar-a-integração), e como criar a automação, em
+[Criar a automação](install.md#6-criar-a-automação).
 
 Os nomes das opções no Home Assistant estão em inglês, porque o Home Assistant não traduz blueprints. Este guia segue a
 ordem das seções do blueprint e usa os nomes como aparecem lá.

@@ -10,5 +10,37 @@
       "already_configured": "O NSPanel Essential já está instalado.",
       "single_instance_allowed": "O NSPanel Essential já está instalado."
     }
+  },
+  "config_subentries": {
+    "panel": {
+      "entry_type": "Painel",
+      "initiate_flow": {
+        "user": "Adicionar painel"
+      },
+      "step": {
+        "user": {
+          "title": "Adicionar painel",
+          "description": "Cria o arquivo do painel no ESPHome Device Builder, com uma chave da API própria e o Wi-Fi dos segredos do ESPHome (`wifi_ssid` e `wifi_password`).",
+          "data": {
+            "device_name": "Nome do dispositivo",
+            "friendly_name": "Nome no Home Assistant"
+          },
+          "data_description": {
+            "device_name": "O nome do painel no ESPHome: letras minúsculas, números, hífens e sublinhados (por exemplo `nspanel_sala`).",
+            "friendly_name": "O nome que o dispositivo recebe no Home Assistant. Vazio usa o nome do dispositivo."
+          }
+        }
+      },
+      "error": {
+        "invalid_name": "Use letras minúsculas, números, hífens e sublinhados (até 31 caracteres), começando e terminando com letra ou número.",
+        "already_exists": "Já existe um arquivo com este nome no ESPHome Device Builder."
+      },
+      "abort": {
+        "already_configured": "Este painel já foi adicionado."
+      },
+      "create_entry": {
+        "default": "O painel `{name}` está no ESPHome Device Builder. Grave a primeira vez pelo cabo (Install > Manual download e depois o ESPHome Web), adicione-o ao Home Assistant e crie uma automação a partir do blueprint \"NSPanel Essential Configuration\"."
+      }
+    }
   }
 }

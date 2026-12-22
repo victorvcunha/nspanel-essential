@@ -8,6 +8,10 @@ da semana, rótulos das páginas, estados (Ligado, Aberta, Tocando...), condiç�
 ## Escolher o idioma
 
 O idioma é escolhido no blueprint: **Language**, na seção Localization (veja [Blueprint](blueprint.md#localization)).
+O padrão, **Home Assistant language**, usa o português quando o Home Assistant está em português e o inglês nos outros casos.
+Ele depende da integração NSPanel Essential, que grava o idioma do Home Assistant no blueprint que instala (um blueprint
+importado fica em inglês); depois de trocar o idioma do Home Assistant, reinicie-o. As notificações do blueprint seguem o
+mesmo idioma.
 
 - O painel guarda a escolha: depois de um reinício, ou sem o Home Assistant, a tela continua no mesmo idioma.
 - Trocar o idioma redesenha os textos e leva o painel de volta à página principal.

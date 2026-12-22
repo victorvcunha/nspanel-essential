@@ -172,8 +172,8 @@ Sem isso o blueprint não consegue conversar com o painel.
 
 1. Abra o blueprint **NSPanel Essential Configuration** (**Configurações** > **Automações e cenas** > **Blueprints**) e
    crie uma automação.
-2. Escolha o painel em **NSPanel device**, o idioma em **Language** (Localization), preencha as páginas de botões e o
-   resumo e salve.
+2. Escolha o painel em **NSPanel device**, preencha as páginas de botões e o resumo e salve. O **Language**, em
+   Localization, segue o idioma do Home Assistant por padrão.
 
 Todas as opções estão em [Blueprint](blueprint.md). As páginas e gestos da tela estão em [Interface](interface.md).
 

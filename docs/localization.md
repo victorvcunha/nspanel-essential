@@ -8,6 +8,10 @@ weekdays, page labels, states (On, Open, Playing...), weather conditions and the
 ## Choosing the language
 
 The language is chosen in the blueprint: **Language**, in the Localization section (see [Blueprint](blueprint.md#localization)).
+The default, **Home Assistant language**, uses Portuguese when Home Assistant is in Portuguese and English otherwise. It needs
+the NSPanel Essential integration, which writes the Home Assistant language into the blueprint it installs (an imported
+blueprint stays in English); after changing the Home Assistant language, restart it. The blueprint's notifications follow the
+same language.
 
 - The panel keeps the choice: after a restart, or without Home Assistant, the screen stays in the same language.
 - Changing the language redraws the texts and takes the panel back to its home page.

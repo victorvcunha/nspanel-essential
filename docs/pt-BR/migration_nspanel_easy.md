@@ -28,8 +28,8 @@ NSPanel Easy não tinha: é a única peça nova no Home Assistant.
 **Visual.** Tema escuro no estilo do painel Guition: fundo preto, cards azul-marinho com borda e destaque ciano quando
 ligados. O tema claro não existe mais.
 
-**Idioma.** Só inglês e português, escolhido no blueprint (**Language**, em Localization) e guardado no painel. A
-substitution `language` saiu (veja [Idioma](localization.md)).
+**Idioma.** Só inglês e português, escolhido no blueprint (**Language**, em Localization; por padrão, o idioma do Home
+Assistant) e guardado no painel. A substitution `language` saiu (veja [Idioma](localization.md)).
 
 **Páginas.** Ficam:
 
@@ -139,8 +139,8 @@ O blueprint do NSPanel Essential é um arquivo novo no Home Assistant, ao lado d
        # ... suas configurações continuam aqui
    ```
 
-4. Salve e volte ao editor visual para revisar as configurações (veja abaixo). Em Localization, escolha o idioma em
-   **Language**: até lá, o painel fica em inglês.
+4. Salve e volte ao editor visual para revisar as configurações (veja abaixo). Em Localization, o **Language** segue o idioma
+   do Home Assistant por padrão; escolha inglês ou português ali para fixar.
 5. Repita os passos 3 e 4 para cada painel. Quando nenhuma automação usar mais o blueprint antigo, apague-o em
    **Configurações** > **Automações e cenas** > **Blueprints**.
 
@@ -163,7 +163,7 @@ clima, protetor de tela, versões e configurações avançadas.
 | Home page - Outdoor Temperature Sensor | **Summary, card 2 - Outdoor temperature** (mesmo valor). Sem ela, usa a temperatura da entidade de tempo. |
 | Entities page 01, entidades 01 e 02 | Saíram: os cards 1 e 2 do resumo são fixos. Mova o que estava nelas para as entidades 03 a 08. |
 | Entities page 01, entidades 03 a 08 | Continuam: são os cards 3 a 8 do resumo. Ganharam **Highlight**, **Tap opens details** e **Tap action**. |
-| Localization (idioma do firmware) | **Language**, em Localization: inglês ou português. |
+| Localization (idioma do firmware) | **Language**, em Localization: idioma do Home Assistant, inglês ou português. |
 | Button page, Button N - Label | **Name (line 1)**, 1ª linha do card. Vazio usa o nome da entidade sem a área. Ganhou a **Area (line 2)**. |
 | Home page (valores, botões, relés, cores), Chips, Utilities, Notifications, Entities pages 02 a 04, QR code, títulos das páginas, tamanhos de fonte e de ícone, `sun_zone` | Saíram. |
 <!-- markdownlint-enable MD013 -->

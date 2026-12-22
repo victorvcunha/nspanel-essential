@@ -25,8 +25,9 @@ The panel this automation configures. The list shows the NSPanel Essential ESPHo
 
 ## Localization
 
-- **Language:** the language of the screen, English or Portuguese (see [Language](localization.md)). It is saved on the panel;
-  changing it takes the panel back to its home page.
+- **Language:** the language of the screen and of the blueprint's notifications: **Home Assistant language** (the default),
+  English or Portuguese (see [Language](localization.md)). It is saved on the panel; changing it takes the panel back to its
+  home page.
 - **Date Format** and **Time Format:** how the date and time show on the summary and on the forecast pages.
 - **Temperature Unit:** must be the same as the firmware's `temp_units` substitution.
 - **System settings - Decimal Separator:** the decimal separator of numbers.

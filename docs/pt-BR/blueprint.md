@@ -26,8 +26,8 @@ O painel que esta automação configura. A lista mostra os dispositivos ESPHome 
 
 ## Localization
 
-- **Language:** o idioma da tela, inglês ou português (veja [Idioma](localization.md)). Fica salvo no painel; trocar
-  leva o painel de volta à página principal.
+- **Language:** o idioma da tela e das notificações do blueprint: **Home Assistant language** (o padrão), inglês ou
+  português (veja [Idioma](localization.md)). Fica salvo no painel; trocar leva o painel de volta à página principal.
 - **Date Format** e **Time Format:** como a data e a hora aparecem no resumo e nas páginas de previsão.
 - **Temperature Unit:** precisa ser a mesma da substitution `temp_units` do firmware.
 - **System settings - Decimal Separator:** separador decimal dos números.

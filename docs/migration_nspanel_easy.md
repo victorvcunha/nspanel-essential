@@ -28,8 +28,8 @@ date. NSPanel Easy did not have it: it is the only new piece in Home Assistant.
 **Look.** A dark theme in the style of the Guition panel: black background, navy cards with a border and a cyan highlight
 when on. The light theme no longer exists.
 
-**Language.** English and Portuguese only, chosen in the blueprint (**Language**, in Localization) and kept on the panel. The
-`language` substitution is gone (see [Language](localization.md)).
+**Language.** English and Portuguese only, chosen in the blueprint (**Language**, in Localization; by default, the Home
+Assistant language) and kept on the panel. The `language` substitution is gone (see [Language](localization.md)).
 
 **Pages.** These stay:
 
@@ -139,8 +139,8 @@ The NSPanel Essential blueprint is a new file in Home Assistant, next to the old
        # ... your settings stay here
    ```
 
-4. Save and go back to the visual editor to review the settings (see below). In Localization, choose the **Language**:
-   until then, the panel shows English.
+4. Save and go back to the visual editor to review the settings (see below). **Language**, in Localization, follows the
+   Home Assistant language by default; choose English or Portuguese there to fix it.
 5. Repeat steps 3 and 4 for each panel. When no automation uses the old blueprint anymore, delete it in
    **Settings** > **Automations & scenes** > **Blueprints**.
 
@@ -163,7 +163,7 @@ climate, screensaver, versions and advanced settings.
 | Home page - Outdoor Temperature Sensor | **Summary, card 2 - Outdoor temperature** (same value). Without it, the weather entity's temperature is used. |
 | Entities page 01, entities 01 and 02 | Removed: cards 1 and 2 of the summary are fixed. Move what was in them to entities 03 to 08. |
 | Entities page 01, entities 03 to 08 | Kept: they are cards 3 to 8 of the summary. They gained **Highlight**, **Tap opens details** and **Tap action**. |
-| Localization (firmware language) | **Language**, in Localization: English or Portuguese. |
+| Localization (firmware language) | **Language**, in Localization: Home Assistant language, English or Portuguese. |
 | Button page, Button N - Label | **Name (line 1)**, the first line of the card. Empty uses the entity's name without the area. **Area (line 2)** was added. |
 | Home page (values, buttons, relays, colors), Chips, Utilities, Notifications, Entities pages 02 to 04, QR code, page titles, font and icon sizes, `sun_zone` | Removed. |
 <!-- markdownlint-enable MD013 -->

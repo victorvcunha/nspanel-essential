@@ -1,7 +1,8 @@
 """NSPanel Essential: installs the blueprint and keeps it on the integration's version.
 
 - After Home Assistant starts, copies the blueprint to blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml
-  (the same path as an import from GitHub) and reloads the automations when it changed.
+  (the same path as an import from GitHub), with the HA language written in it for its "Home Assistant language"
+  option, and reloads the automations when it changed (also when the HA language changed).
 - Shows a notification when the integration is installed or updated, reminding to update the panels' firmware.
 - "Add panel", on the integration's page, creates the panel's file in the ESPHome Device Builder (config_flow.py).
 
@@ -59,7 +60,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def _sync(hass: HomeAssistant) -> None:
     version = str((await async_get_integration(hass, DOMAIN)).version)
     destination = hass.config.path(*blueprint_files.DESTINATION)
-    changed = await hass.async_add_executor_job(blueprint_files.install_blueprint, destination)
+    changed = await hass.async_add_executor_job(blueprint_files.install_blueprint, destination,
+                                                hass.config.language)
 
     store = Store(hass, 1, DOMAIN)
     previous = (await store.async_load() or {}).get("version")

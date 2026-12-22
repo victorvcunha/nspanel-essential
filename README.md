@@ -1,37 +1,44 @@
 # NSPanel Essential
 
-Firmware ESPHome, interface Nextion e blueprint do Home Assistant para o **Sonoff NSPanel US em pé** (Nextion NX4832F035), com um visual
-escuro de cards: fundo preto, cards azul-marinho, destaque ciano e ícones âmbar.
+**English** · [Português](README.pt-BR.md)
 
-- **4 páginas de botões** em grade 2×4, trocadas com um deslize.
-- **Resumo** (puxe de cima para baixo): relógio, temperatura interna, tempo e 6 cards que acendem conforme as entidades.
-- **Tudo local:** o painel acompanha as entidades sozinho, sem rodar automação a cada mudança. Os relés funcionam sem Wi-Fi.
-- Configurado por um blueprint do Home Assistant, sem programar.
+ESPHome firmware, Nextion interface and Home Assistant blueprint for the **Sonoff NSPanel US in portrait** (Nextion NX4832F035), with a
+dark card look: black background, navy cards, cyan highlights and amber icons.
 
-## Começar
+- **4 button pages** in a 2×4 grid, switched with a swipe.
+- **Summary** (pull down from the top): clock, indoor temperature, weather and 6 cards that light up with their entities.
+- **Everything local:** the panel follows the entities on its own, with no automation running on every change. The relays work without Wi-Fi.
+- Configured with a Home Assistant blueprint, no programming needed.
+- Interface in **English or Portuguese**, chosen in the blueprint.
 
-- [Instalação](docs/install.md)
-- [Trocar do NSPanel Easy para o NSPanel Essential](docs/migracao_nspanel_easy.md)
-- [Toda a documentação](docs/README.md)
+## Getting started
 
-[![Importar o blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+- [Installation](docs/install.md)
+- [Moving from NSPanel Easy to NSPanel Essential](docs/migration_nspanel_easy.md)
+- [All the documentation](docs/README.md)
 
-## Versões
+<!-- markdownlint-disable MD013 -->
+[![Import the blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+<!-- markdownlint-enable MD013 -->
 
-As versões saem em [Releases](https://github.com/victorvcunha/nspanel-essential/releases), cada uma com o `.tft` e o blueprint.
-Firmware, `.tft` e blueprint precisam estar na mesma versão: veja
-[Atualizar o NSPanel Essential](docs/howto.md#atualizar-o-nspanel-essential).
+## Versions
 
-## Roteiro
+Versions are published in [Releases](https://github.com/victorvcunha/nspanel-essential/releases), each with the `.tft` and the blueprint.
+Firmware, `.tft` and blueprint must be on the same version: see
+[Update NSPanel Essential](docs/howto.md#update-nspanel-essential).
 
-1. ~~Fork e base: mudanças direto na fonte, GitHub Actions gerando o `.tft` e o firmware.~~
-2. ~~Enxugar: só o NSPanel US em pé e o tema escuro; sem Home, chips, Entities pages 02–04, Utilities, notificações e os addons cover e
-   climate heat/cool/dual.~~
-3. ~~Firmware: cor do botão ligado, rótulos dos botões físicos, página principal configurável, resumo nativo, releases próprias.~~
-4. Blueprint simplificado, com as ações dos cards incorporadas.
-5. Visual Guition nas páginas de detalhe e de previsão do tempo.
+## What changed from NSPanel Easy
 
-## Origem e licença
+- Only the NSPanel US in portrait and the dark theme; no Home, chips, Entities pages 02 to 04, Utilities, notifications or the cover,
+  climate and PID add-ons.
+- The look of the Guition panel on every page, with a black background.
+- A native summary (the panel follows the entities), a screensaver with sensors, a configurable home page and hardware button labels on
+  any page.
+- A single blueprint, with the card actions, and the interface in English or Portuguese.
 
-Fork independente do [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy) de Edward Firmo, a partir da versão v2026.12.0; não
-acompanha mais o projeto original. Licença MIT: veja [LICENSE](LICENSE), com o aviso de copyright original mantido.
+See the [migration guide](docs/migration_nspanel_easy.md).
+
+## Origin and license
+
+An independent fork of [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy) by Edward Firmo, from version v2026.12.0; it no longer
+follows the original project. MIT license: see [LICENSE](LICENSE), with the original copyright notice kept.

@@ -1,37 +1,39 @@
-# NSPanel Essential: documentação
+# NSPanel Essential: documentation
 
-Firmware ESPHome, interface e blueprint do Home Assistant para o Sonoff NSPanel US em pé. Visão geral no
-[README principal](../README.md).
+**English** · [Português](pt-BR/README.md)
 
-## Começar
+ESPHome firmware, interface and Home Assistant blueprint for the Sonoff NSPanel US in portrait. Overview in the
+[main README](../README.md).
 
-- [Instalação](install.md): primeira gravação, firmware, `.tft` e blueprint.
-- [Trocar do NSPanel Easy](migracao_nspanel_easy.md): para quem já usa o NSPanel Easy.
-- [Backup do firmware original](backup_stock_firmware.md): antes da primeira gravação.
+## Getting started
 
-## Configurar
+- [Installation](install.md): first flash, firmware, `.tft` and blueprint.
+- [Moving from NSPanel Easy](migration_nspanel_easy.md): for those who already use NSPanel Easy.
+- [Back up the stock firmware](backup_stock_firmware.md): before the first flash.
 
-- [Blueprint](blueprint.md): todas as opções do blueprint.
-- [Interface](interface.md): páginas, gestos e cards do resumo.
-- [Substitutions](substitutions.md): opções do YAML do painel.
-- [Idioma](localization.md), [Rede](network.md), [Personalização](customization.md), [Pinos](pins_customization.md),
-  [UART da tela](hw_uart.md).
+## Configuration
 
-## Addons
+- [Blueprint](blueprint.md): every option of the blueprint.
+- [Interface](interface.md): pages, gestures and summary cards.
+- [Substitutions](substitutions.md): options in the panel's YAML.
+- [Language](localization.md), [Network](network.md), [Customization](customization.md), [Pins](pins_customization.md),
+  [Display UART](hw_uart.md).
 
-- [Gravação do TFT](addon_upload_tft.md), [Proxy Bluetooth](addon_bluetooth_proxy.md),
-  [Luz da tela](addon_display_light.md), [ESPectre](addon_espectre.md).
+## Add-ons
 
-## Guias e referência
+- [TFT upload](addon_upload_tft.md), [Bluetooth proxy](addon_bluetooth_proxy.md),
+  [Display light](addon_display_light.md), [ESPectre](addon_espectre.md).
 
-- [Como fazer](howto.md), [Alarme](alarm.md).
-- [API](api.md), [Assinaturas da API](api_subscribe.md), [Área das páginas](page_canvas.md), [Ícones](icons/cheatsheet.html).
+## Guides and reference
 
-## Problemas
+- [How-to](howto.md), [Alarm](alarm.md).
+- [API](api.md), [API subscriptions](api_subscribe.md), [Page canvas](page_canvas.md), [Icons](icons/cheatsheet.html).
 
-- [Partida](error_initializing.md), [Compilação](error_compiling.md), [Gravação do TFT](tft_upload.md),
-  [Compatibilidade](version_compatibility.md).
+## Troubleshooting
 
-## Projeto
+- [Startup](error_initializing.md), [Compiling](error_compiling.md), [TFT upload](tft_upload.md),
+  [Compatibility](version_compatibility.md).
 
-- [Desenvolvimento](desenvolvimento.md): estrutura, compilação, ferramentas e releases.
+## Project
+
+- [Development](development.md): structure, building, tools and releases.

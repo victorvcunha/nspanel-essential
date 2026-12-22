@@ -1,45 +1,47 @@
-# Personalização
+# Customization
 
-O YAML do painel aceita qualquer recurso do ESPHome. A maioria dos componentes deste projeto tem um `id`, que pode ser
-usado com `!extend` para acrescentar ou trocar comportamento, e `!remove` para tirar.
-Veja os [tipos de configuração do ESPHome](https://esphome.io/guides/configuration-types.html).
+**English** · [Português](pt-BR/customization.md)
+
+The panel's YAML accepts any ESPHome feature. Most components of this project have an `id`, which can be used with
+`!extend` to add or change behavior, and `!remove` to take it away.
+See the [ESPHome configuration types](https://esphome.io/guides/configuration-types.html).
 
 > [!IMPORTANT]
-> Personalizações são por sua conta. Acompanhe o uso de memória: perto do limite, o painel fica instável ou não aceita
-> as próximas atualizações.
+> Customizations are your own responsibility. Keep an eye on memory use: near the limit, the panel becomes unstable or refuses
+> the next updates.
 
-Exemplos:
+Examples:
 
-- [Criptografia da API](#criptografia-da-api)
-- [Criptografia do OTA](#criptografia-do-ota) e [senha do OTA](#senha-do-ota)
-- [Servidor web](#servidor-web)
-- [Sem o Home Assistant](#sem-o-home-assistant)
-- [Servidor de hora (SNTP)](#servidor-de-hora-sntp) e [fuso horário](#fuso-horário)
-- [Sensor de tela acesa](#sensor-de-tela-acesa) e [brilho atual](#brilho-atual)
-- [Botões de dormir e acordar](#botões-de-dormir-e-acordar) e [acordar pelos botões físicos](#acordar-pelos-botões-físicos)
-- [Sono profundo](#sono-profundo)
-- [Ações agendadas](#ações-agendadas)
-- [Scripts dos botões físicos](#scripts-dos-botões-físicos), [toque duplo](#toque-duplo-nos-botões-físicos) e
-  [botão de pulso](#botão-de-pulso)
-- [Relés: modo local](#expor-o-modo-local-dos-relés), [intertravamento](#intertravamento-dos-relés) e
-  [paralelo (three-way)](#relés-como-paralelo-three-way)
-- [Reiniciar segurando o botão](#reiniciar-segurando-o-botão)
-- [Reduzir o uso da flash](#reduzir-o-uso-da-flash), [compilar em máquinas fracas](#compilar-em-máquinas-fracas) e
-  [tabela de partições pelo OTA](#tabela-de-partições-pelo-ota)
+- [API encryption](#api-encryption)
+- [OTA encryption](#ota-encryption) and [OTA password](#ota-password)
+- [Web server](#web-server)
+- [Without Home Assistant](#without-home-assistant)
+- [Time server (SNTP)](#time-server-sntp) and [time zone](#time-zone)
+- [Screen on sensor](#screen-on-sensor) and [current brightness](#current-brightness)
+- [Sleep and wake-up buttons](#sleep-and-wake-up-buttons) and [wake up with the hardware buttons](#wake-up-with-the-hardware-buttons)
+- [Deep sleep](#deep-sleep)
+- [Scheduled actions](#scheduled-actions)
+- [Hardware button scripts](#hardware-button-scripts), [double press](#double-press-on-the-hardware-buttons) and
+  [momentary button](#momentary-button)
+- [Relays: local mode](#expose-the-relays-local-mode), [interlock](#relay-interlock) and
+  [three-way](#relays-as-a-three-way-switch)
+- [Restart by holding a button](#restart-by-holding-a-button)
+- [Reduce flash use](#reduce-flash-use), [compile on weak machines](#compile-on-weak-machines) and
+  [partition table over OTA](#partition-table-over-ota)
 
-As configurações de rede (Wi-Fi, IP fixo, DNS, reinício sem conexão) estão em [Rede](network.md).
+The network settings (Wi-Fi, static IP, DNS, restart without connection) are in [Network](network.md).
 
-## Como personalizar
+## How to customize
 
-Ponha as personalizações na área marcada (ou no fim do YAML):
+Put the customizations in the marked area (or at the end of the YAML):
 
 ```yaml
 substitutions:
-  device_name: "nspanel_sala"
+  device_name: "nspanel_living_room"
   # ...
 
 ##### My customization - Start #####
-# Log mais detalhado (só para diagnóstico)
+# More detailed log (for diagnostics only)
 logger:
   level: VERBOSE
 ##### My customization - End #####
@@ -53,7 +55,7 @@ packages:
       - nspanel_esphome.yaml
 ```
 
-Para tirar uma configuração padrão:
+To remove a default setting:
 
 ```yaml
 ota:
@@ -62,74 +64,74 @@ ota:
 ```
 
 > [!IMPORTANT]
-> Tirar componentes pode impedir o painel de conversar com o blueprint ou de receber OTA, e aí só resta gravar pelo cabo.
+> Removing components can stop the panel from talking to the blueprint or receiving OTA, and then flashing by cable is the only way left.
 
-## Memória
+## Memory
 
-Depois de compilar, o ESPHome mostra o uso estático:
+After compiling, ESPHome shows the static use:
 
 ```log
 RAM:   [=         ]  10.5% (used 34484 bytes from 327680 bytes)
 Flash: [=======   ]  67.5% (used 1239253 bytes from 1835008 bytes)
 ```
 
-Além disso, o firmware usa memória dinâmica enquanto roda, que o ESPHome não confere.
-**Mantenha a RAM estática abaixo de 20 % e a flash abaixo de 75 %.** Faltando memória, o painel reinicia sozinho ou nem parte
-(tela preta), e só volta gravando pelo cabo um firmware mais leve.
+On top of that, the firmware uses dynamic memory while it runs, which ESPHome does not check.
+**Keep the static RAM below 20 % and the flash below 75 %.** Short on memory, the panel restarts on its own or does not even boot
+(black screen), and only comes back by flashing a lighter firmware by cable.
 
-- Cuidado com componentes pesados, como o `bluetooth_proxy`.
-- Compile com **Manual download** antes de instalar, para ver o uso sem arriscar o OTA.
-- Perto do limite da flash, veja [Reduzir o uso da flash](#reduzir-o-uso-da-flash).
+- Be careful with heavy components, like `bluetooth_proxy`.
+- Compile with **Manual download** before installing, to see the use without risking OTA.
+- Near the flash limit, see [Reduce flash use](#reduce-flash-use).
 
-## Criptografia da API
+## API encryption
 
-Criptografa a comunicação com o Home Assistant. Muito recomendada, principalmente com [alarme](alarm.md).
+Encrypts the communication with Home Assistant. Highly recommended, above all with an [alarm](alarm.md).
 
 ```yaml
 substitutions:
-  api_encryption_key: !secret api_encryption_key_painel_1
+  api_encryption_key: !secret api_encryption_key_panel_1
 ```
 
-Use uma chave por painel. Uma chave nova pode ser gerada na página da [API nativa do ESPHome](https://esphome.io/components/api/#configuration-variables).
+Use one key per panel. A new key can be generated on the [ESPHome native API](https://esphome.io/components/api/#configuration-variables) page.
 
 > [!IMPORTANT]
-> Mudar a criptografia pode quebrar a conexão: aí é preciso remover o painel da integração ESPHome e adicionar de novo.
+> Changing the encryption can break the connection: then the panel must be removed from the ESPHome integration and added again.
 
-## Criptografia do OTA
+## OTA encryption
 
-Criptografa o OTA com a mesma chave da API: protege a imagem do firmware (que contém a senha do Wi-Fi e a chave) e autentica
-quem manda a atualização, sem precisar de senha. Exige a criptografia da API.
+Encrypts OTA with the same key as the API: it protects the firmware image (which contains the Wi-Fi password and the key) and
+authenticates who sends the update, with no password needed. It requires API encryption.
 
 ```yaml
 substitutions:
-  api_encryption_key: !secret api_encryption_key_painel_1
+  api_encryption_key: !secret api_encryption_key_panel_1
   ota_encryption: true
 ```
 
 > [!IMPORTANT]
-> Depois disso o painel recusa OTA sem a chave. Perdida a chave, só gravando pelo cabo.
+> From then on the panel refuses OTA without the key. If the key is lost, only flashing by cable is left.
 
-Como chegar lá:
+How to get there:
 
-- **Painel novo, gravado pelo cabo:** ponha as linhas acima antes da primeira gravação.
-- **Painel com `ota_password` vazio:** o firmware atual precisa oferecer a criptografia (o log mostra
-  `Encryption: offered, plaintext accepted`). Se não mostrar, instale uma vez com `ota_encryption: false` e depois com `true`.
-- **Painel com senha de OTA:** ponha `ota_encryption: true` e mantenha o `ota_password` atual por uma instalação; depois
-  deixe `ota_password` vazio.
+- **New panel, flashed by cable:** add the lines above before the first flash.
+- **Panel with an empty `ota_password`:** the current firmware must offer encryption (the log shows
+  `Encryption: offered, plaintext accepted`). If it does not, install once with `ota_encryption: false` and then with `true`.
+- **Panel with an OTA password:** set `ota_encryption: true` and keep the current `ota_password` for one install; then
+  leave `ota_password` empty.
 
-Ao final, o log mostra `Encryption: required`.
+At the end, the log shows `Encryption: required`.
 
-### Senha do OTA
+### OTA password
 
-Prefira a criptografia. Para usar só senha:
+Prefer encryption. To use a password only:
 
 ```yaml
 substitutions:
   ota_password: !secret ota_password
 ```
 
-Para trocar uma senha existente, mantenha a atual em `ota_password`, instale uma vez com este trecho e depois apague o trecho e
-ponha a senha nova em `ota_password` (não funciona com `ota_encryption`):
+To change an existing password, keep the current one in `ota_password`, install once with this snippet, then delete the snippet
+and put the new password in `ota_password` (it does not work with `ota_encryption`):
 
 ```yaml
 esphome:
@@ -137,10 +139,10 @@ esphome:
     - priority: 601.0
       then:
         - lambda: |-
-            id(ota_std).set_auth_password("Senha nova");
+            id(ota_std).set_auth_password("New password");
 ```
 
-## Servidor web
+## Web server
 
 ```yaml
 web_server:
@@ -149,43 +151,43 @@ web_server:
     password: !secret web_server_password
 ```
 
-Usa bastante memória.
+It uses a lot of memory.
 
-## Sem o Home Assistant
+## Without Home Assistant
 
-Sem o Home Assistant, o painel não abre páginas que dependem dele: volta para a página principal (e acorda nela, se a página de
-acordar depender do Home Assistant). Funcionam sem ele as páginas de botões (com os estados guardados), o resumo (o card 1 passa a
-mostrar o sensor do painel) e as configurações.
+Without Home Assistant, the panel does not open pages that depend on it: it goes back to the home page (and wakes up there, if the
+wake-up page depends on Home Assistant). These work without it: the button pages (with the stored states), the summary (card 1
+switches to the panel's sensor) and the settings.
 
-Depois de um reinício sem o Home Assistant, o painel espera cerca de um minuto e termina a partida com as configurações guardadas.
-Quando o Home Assistant volta, ele pede as configurações ao blueprint de novo.
+After a restart without Home Assistant, the panel waits about a minute and finishes booting with the stored settings.
+When Home Assistant comes back, it asks the blueprint for the settings again.
 
-Para tocar um som quando algo é recusado por falta do Home Assistant:
+To play a sound when something is refused because Home Assistant is missing:
 
 ```yaml
 substitutions:
   page_unavailable_sound: true
-  tone_page_unavailable: "unavailable:d=16,o=5,b=160:a5,e5"  # Opcional
+  tone_page_unavailable: "unavailable:d=16,o=5,b=160:a5,e5"  # Optional
 ```
 
-## Servidor de hora (SNTP)
+## Time server (SNTP)
 
-Por padrão a hora vem do Home Assistant; sem ela (por exemplo depois de uma queda de energia com o Home Assistant fora),
-o relógio mostra `--:--`. Servidores de hora só precisam do Wi-Fi e trazem a hora antes do Home Assistant:
+By default the time comes from Home Assistant; without it (for example after a power cut with Home Assistant down),
+the clock shows `--:--`. Time servers only need Wi-Fi and bring the time before Home Assistant:
 
 ```yaml
 substitutions:
-  # O roteador e, de reserva, o NTP Pool
+  # The router and, as a backup, the NTP Pool
   sntp_servers: "192.168.0.1;0.pool.ntp.org;1.pool.ntp.org"
 ```
 
-Prefira um servidor na sua rede (muitos roteadores têm). Servidores públicos estão na internet (veja [Rede](network.md#internet)).
-Até o Home Assistant conectar, a hora usa o fuso detectado na compilação; se for outro, veja [Fuso horário](#fuso-horário).
+Prefer a server on your network (many routers have one). Public servers are on the internet (see [Network](network.md#internet)).
+Until Home Assistant connects, the time uses the time zone detected at build time; if yours is different, see [Time zone](#time-zone).
 
 > [!IMPORTANT]
-> Se você trocou o `time_provider` para `platform: sntp`, troque por `sntp_servers`. Os dois juntos falham na compilação.
+> If you changed `time_provider` to `platform: sntp`, replace it with `sntp_servers`. Both together fail to compile.
 
-## Fuso horário
+## Time zone
 
 ```yaml
 time:
@@ -193,7 +195,7 @@ time:
     timezone: "America/Sao_Paulo"
 ```
 
-## Sensor de tela acesa
+## Screen on sensor
 
 ```yaml
 binary_sensor:
@@ -204,7 +206,7 @@ binary_sensor:
       return (current_page_id != get_page_id("screensaver"));
 ```
 
-## Brilho atual
+## Current brightness
 
 ```yaml
 sensor:
@@ -220,7 +222,7 @@ sensor:
     disabled_by_default: false
 ```
 
-## Botões de dormir e acordar
+## Sleep and wake-up buttons
 
 ```yaml
 button:
@@ -242,26 +244,26 @@ button:
             reset_timer: true
 ```
 
-## Acordar pelos botões físicos
+## Wake up with the hardware buttons
 
-Por padrão, um toque num botão físico com a tela apagada só manda o evento ao Home Assistant. Para acordar a tela também:
+By default, a press on a hardware button with the screen off only sends the event to Home Assistant. To also wake the screen up:
 
 ```yaml
 substitutions:
   wakeup_with_button_press: true
-  wakeup_with_button_press_dimmed: true  # Opcional: acorda no brilho reduzido
+  wakeup_with_button_press_dimmed: true  # Optional: wakes up at the dimmed brightness
 ```
 
-Funciona no próprio painel, sem a ação `wake_up`. Com o brilho reduzido, um toque na tela volta ao brilho normal.
+It works on the panel itself, without the `wake_up` action. At the dimmed brightness, a touch on the screen goes back to the normal brightness.
 
-## Sono profundo
+## Deep sleep
 
-O painel dorme 7 horas a partir das 23h (tela apagada e sem Wi-Fi); o botão esquerdo acorda:
+The panel sleeps for 7 hours from 11 pm (screen off and no Wi-Fi); the left button wakes it up:
 
 ```yaml
 deep_sleep:
   wakeup_pin:
-    number: 14  # 14 é o botão esquerdo, 27 o direito
+    number: 14  # 14 is the left button, 27 the right one
     allow_other_uses: true
   wakeup_pin_mode: INVERT_WAKEUP
 
@@ -281,9 +283,9 @@ time:
               sleep_duration: 7h
 ```
 
-## Ações agendadas
+## Scheduled actions
 
-Agendamentos no próprio painel funcionam sem Wi-Fi e sem o Home Assistant:
+Schedules on the panel itself work without Wi-Fi and without Home Assistant:
 
 ```yaml
 time:
@@ -301,11 +303,11 @@ time:
           - switch.turn_off: relay_1
 ```
 
-## Scripts dos botões físicos
+## Hardware button scripts
 
-Cada evento dos botões físicos tem um script que pode ser estendido:
+Each event of the hardware buttons has a script that can be extended:
 `button_left_press_short`, `button_left_press_long`, `button_left_press_double`, `button_left_release`
-e os mesmos com `right`. Exemplo: controlar uma persiana Shelly direto quando o Home Assistant está fora:
+and the same with `right`. Example: controlling a Shelly cover directly when Home Assistant is down:
 
 ```yaml
 http_request:
@@ -331,32 +333,32 @@ script:
                 url: http://192.168.1.100/roller/0?go=stop
 ```
 
-## Toque duplo nos botões físicos
+## Double press on the hardware buttons
 
-Cada botão físico pode mandar o toque duplo como evento próprio:
+Each hardware button can send the double press as an event of its own:
 
-| Gesto | `command` do evento `button_click` | Quando |
+| Gesture | `command` of the `button_click` event | When |
 | --- | --- | --- |
-| Toque | `short_click` | Um toque, solto antes de outro começar |
-| Toque duplo | `double_click` | Dois toques seguidos |
-| Segurar | `long_click` | Com o botão segurado por 0,8 s |
+| Press | `short_click` | One press, released before another starts |
+| Double press | `double_click` | Two presses in a row |
+| Hold | `long_click` | With the button held for 0.8 s |
 
-O blueprint tem uma ação para cada gesto. O toque duplo é ligado por botão:
+The blueprint has an action for each gesture. The double press is turned on per button:
 
 ```yaml
 substitutions:
   hw_button_left_double_click: true
   # hw_button_right_double_click: true
-  multi_click_press: 500ms  # Opcional: toque mais longo que ainda conta como toque
-  multi_click_gap: 300ms    # Opcional: intervalo entre os dois toques
+  multi_click_press: 500ms  # Optional: longest press that still counts as a press
+  multi_click_gap: 300ms    # Optional: gap between the two presses
 ```
 
-**O custo:** com a opção, todo toque simples naquele botão atrasa `multi_click_gap` (0,35 s), porque o painel espera um possível
-segundo toque. `multi_click_press` precisa ficar abaixo dos 0,8 s do segurar.
+**The cost:** with the option, every single press on that button is delayed by `multi_click_gap` (0.35 s), because the panel waits
+for a possible second press. `multi_click_press` must stay below the 0.8 s of the hold.
 
-## Botão de pulso
+## Momentary button
 
-O relé fica ligado só enquanto o botão está apertado:
+The relay stays on only while the button is pressed:
 
 ```yaml
 binary_sensor:
@@ -371,10 +373,10 @@ binary_sensor:
         - switch.turn_off: relay_1
 ```
 
-## Expor o modo local dos relés
+## Expose the relays' local mode
 
-Cria interruptores no Home Assistant para ligar e desligar o controle local de cada relé (útil, por exemplo, para cortar a
-energia de uma lâmpada inteligente quando a energia está cara):
+Creates switches in Home Assistant to turn the local control of each relay on and off (useful, for example, to cut the
+power of a smart bulb when energy is expensive):
 
 ```yaml
 switch:
@@ -392,10 +394,10 @@ switch:
             id(hardware_settings).relay1_local = x;
 ```
 
-## Intertravamento dos relés
+## Relay interlock
 
-Impede os dois relés de ficarem ligados juntos (por exemplo num motor de persiana). Leia antes as
-[observações do ESPHome](https://esphome.io/components/switch/gpio.html#interlocking).
+Keeps both relays from being on at the same time (for example on a cover motor). Read the
+[ESPHome notes](https://esphome.io/components/switch/gpio.html#interlocking) first.
 
 ```yaml
 switch:
@@ -407,10 +409,10 @@ switch:
     interlock_wait_time: 500ms
 ```
 
-## Relés como paralelo (three-way)
+## Relays as a three-way switch
 
-Os dois relés viram uma chave de duas posições (SPDT), como num interruptor paralelo (three-way): o painel substitui o interruptor
-ligado à fase, e a luz continua funcionando nas duas pontas sem Wi-Fi e sem o Home Assistant. Os relés ficam sempre em estados opostos.
+The two relays become a two-position switch (SPDT), like a three-way switch: the panel replaces the switch wired to the line,
+and the light keeps working from both ends without Wi-Fi and without Home Assistant. The relays are always in opposite states.
 
 ```yaml
 switch:
@@ -428,18 +430,18 @@ switch:
             global_preferences->sync();
 ```
 
-Ponha os relés em controle local no blueprint para os botões funcionarem sem o Home Assistant.
-`global_preferences->sync()` grava o estado na hora, o que gasta a flash se os relés mudarem muitas vezes por minuto.
+Set the relays to local control in the blueprint for the buttons to work without Home Assistant.
+`global_preferences->sync()` stores the state right away, which wears the flash if the relays change many times a minute.
 
 > [!WARNING]
-> Isso muda o comportamento, não a ligação elétrica: confira a instalação com um eletricista.
-> Não use com nada que precise dos dois relés desligados ao mesmo tempo (como motores).
+> This changes the behavior, not the wiring: have an electrician check the installation.
+> Do not use it with anything that needs both relays off at the same time (like motors).
 
-## Reiniciar segurando o botão
+## Restart by holding a button
 
 ```yaml
 binary_sensor:
-  # Segurar o esquerdo por 15 s reinicia a tela
+  # Holding the left one for 15 s restarts the screen
   - id: !extend left_button
     on_multi_click:
       - timing:
@@ -451,7 +453,7 @@ binary_sensor:
           - switch.turn_on: screen_power
           - delay: 2s
           - lambda: disp1->soft_reset();
-  # Segurar o direito por 15 s reinicia o painel
+  # Holding the right one for 15 s restarts the panel
   - id: !extend right_button
     on_multi_click:
       - timing:
@@ -461,9 +463,9 @@ binary_sensor:
           - button.press: restart_nspanel
 ```
 
-## Reduzir o uso da flash
+## Reduce flash use
 
-Economiza cerca de 55 kB, ao custo de logs de travamento menos detalhados:
+Saves about 55 kB, at the cost of less detailed crash logs:
 
 ```yaml
 esp32:
@@ -472,11 +474,11 @@ esp32:
       assertion_level: SILENT
 ```
 
-Não use `assertion_level: DISABLE`.
+Do not use `assertion_level: DISABLE`.
 
-## Compilar em máquinas fracas
+## Compile on weak machines
 
-Em máquinas com pouca memória (Raspberry Pi 3, menos de 2 GB):
+On machines with little memory (Raspberry Pi 3, under 2 GB):
 
 ```yaml
 esphome:
@@ -485,19 +487,19 @@ esphome:
 
 ## Framework
 
-O projeto usa o `esp-idf`, que gasta menos memória. O `arduino` não é mais suportado.
-Trocar de framework muda a tabela de partições, então exige gravar pelo cabo.
+The project uses `esp-idf`, which uses less memory. `arduino` is no longer supported.
+Changing the framework changes the partition table, so it requires flashing by cable.
 
-## Tabela de partições pelo OTA
+## Partition table over OTA
 
-Painéis instalados há muito tempo, ou vindos do Tasmota, podem ter uma tabela de partições antiga, com a NVS pequena (20 KB em vez de 448 KB).
-Desde o ESPHome 2026.5 dá para atualizar a tabela pelo OTA, sem abrir o painel.
+Panels installed a long time ago, or coming from Tasmota, may have an old partition table, with a small NVS (20 KB instead of 448 KB).
+Since ESPHome 2026.5 the table can be updated over OTA, without opening the panel.
 
 > [!CAUTION]
-> Mantenha o painel ligado durante a atualização (menos de 15 s). Se a energia cair, só volta pelo cabo.
-> **Tudo o que está guardado no painel é apagado** (calibração, brilho, estado dos relés); o blueprint manda as páginas de novo.
+> Keep the panel powered during the update (under 15 s). If power fails, it only comes back by cable.
+> **Everything stored on the panel is erased** (calibration, brightness, relay states); the blueprint sends the pages again.
 
-1. Libere a atualização e instale o firmware:
+1. Allow the update and install the firmware:
 
    ```yaml
    ota:
@@ -505,15 +507,15 @@ Desde o ESPHome 2026.5 dá para atualizar a tabela pelo OTA, sem abrir o painel.
        allow_partition_access: true
    ```
 
-2. Pela linha de comando do ESPHome:
+2. From the ESPHome command line:
 
    ```bash
-   esphome compile seu-painel.yaml
-   esphome upload --partition-table seu-painel.yaml
+   esphome compile your-panel.yaml
+   esphome upload --partition-table your-panel.yaml
    ```
 
-3. Tire o `allow_partition_access` e instale de novo.
+3. Remove `allow_partition_access` and install again.
 
-No add-on do ESPHome no Home Assistant, os comandos rodam dentro do container
-(`docker exec -it -w /config/esphome $(docker ps -q -f name=esphome) bash`, por um terminal com o modo de proteção desligado).
-Mais detalhes na [documentação do ESPHome](https://esphome.io/components/ota/esphome/).
+With the ESPHome add-on in Home Assistant, the commands run inside the container
+(`docker exec -it -w /config/esphome $(docker ps -q -f name=esphome) bash`, from a terminal with protection mode off).
+More details in the [ESPHome documentation](https://esphome.io/components/ota/esphome/).

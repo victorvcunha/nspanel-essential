@@ -1,145 +1,147 @@
 # API
 
-Ações que o firmware registra no Home Assistant, para usar em automações e scripts.
+**English** · [Português](pt-BR/api.md)
 
-## Nome das ações
+Actions the firmware registers in Home Assistant, to use in automations and scripts.
 
-Os exemplos usam `esphome.<painel>_<ação>`. O nome real vem do nome do dispositivo ESPHome em minúsculas, com espaços trocados
-por `_`. Versões novas do Home Assistant usam o `friendly_name` (`"Interruptor da Sala"` → `interruptor_da_sala`); versões antigas
-usavam o `name`. Confira em **Ferramentas de desenvolvedor** > **Ações**, procurando pelo nome do painel.
+## Action names
+
+The examples use `esphome.<panel>_<action>`. The real name comes from the ESPHome device name in lowercase, with spaces replaced
+by `_`. Newer Home Assistant versions use the `friendly_name` (`"Living Room Switch"` → `living_room_switch`); older versions
+used the `name`. Check it in **Developer tools** > **Actions**, searching for the panel's name.
 
 > [!IMPORTANT]
-> As ações não validam os parâmetros. Valores errados (por exemplo uma cor que não seja uma lista de três inteiros de 0 a 255)
-> podem travar o firmware e reiniciar o painel.
+> The actions do not validate their parameters. Wrong values (for example a color that is not a list of three integers from 0 to 255)
+> can crash the firmware and restart the panel.
 
-## Lista
+## List
 
 <!-- markdownlint-disable MD013 -->
-| Ação | O que faz |
+| Action | What it does |
 | --- | --- |
-| [`api_subscribe`, `api_subscribe_end`](#assinaturas-api_subscribe-api_subscribe_end) | Vincula entidades a componentes da tela, que o painel atualiza sozinho. |
-| [`api_subscribe_icon_names`](api_subscribe.md#api_subscribe_icon_names) | Manda um bloco de nomes de ícones MDI pedido pelo painel. |
-| [`buttons_setup`](api_subscribe.md#páginas-de-botões) | Manda as configurações de uma página de botões. |
-| [`component_color`](#cor-de-um-componente-component_color) | Muda a cor do texto de um componente. |
-| [`component_text_list`](#texto-de-um-componente-component_text_list) | Muda o texto de um componente, ou manda comandos para a tela. |
-| [`component_val`](#valor-de-um-componente-component_val) | Muda o valor numérico de um componente. |
-| [`components_visibility`](#mostrar-ou-esconder-componentes-components_visibility) | Mostra ou esconde componentes. |
-| [`entity_details_show`](#abrir-os-detalhes-de-uma-entidade-entity_details_show) | Abre a página de detalhe de uma entidade. |
-| [`entity_snapshot`](#estado-de-uma-página-de-detalhe-entity_snapshot) | Manda o estado das entidades de uma página de detalhe (uso do blueprint). |
-| [`icon`](#ícone-icon) | Muda o ícone, a cor e a visibilidade de um componente de ícone. |
-| [`page_alarm`](#página-do-alarme-page_alarm) | Atualiza a página do alarme. |
-| [`rtttl_play`](#tocar-um-som-rtttl_play) | Toca uma melodia RTTTL. |
-| [`upload_tft`](#gravar-um-tft-upload_tft) | Grava um `.tft` de uma URL. Precisa ser ligada. |
-| [`wake_up`](#acordar-wake_up) | Acorda a tela. Precisa ser ligada. |
+| [`api_subscribe`, `api_subscribe_end`](#subscriptions-api_subscribe-api_subscribe_end) | Binds entities to screen components, which the panel updates on its own. |
+| [`api_subscribe_icon_names`](api_subscribe.md#api_subscribe_icon_names) | Sends a block of MDI icon names the panel asked for. |
+| [`buttons_setup`](api_subscribe.md#button-pages) | Sends the settings of a button page. |
+| [`component_color`](#color-of-a-component-component_color) | Changes the text color of a component. |
+| [`component_text_list`](#text-of-a-component-component_text_list) | Changes the text of a component, or sends commands to the screen. |
+| [`component_val`](#value-of-a-component-component_val) | Changes the numeric value of a component. |
+| [`components_visibility`](#show-or-hide-components-components_visibility) | Shows or hides components. |
+| [`entity_details_show`](#open-the-details-of-an-entity-entity_details_show) | Opens the details page of an entity. |
+| [`entity_snapshot`](#state-of-a-details-page-entity_snapshot) | Sends the state of the entities of a details page (used by the blueprint). |
+| [`icon`](#icon-icon) | Changes the icon, color and visibility of an icon component. |
+| [`page_alarm`](#alarm-page-page_alarm) | Updates the alarm page. |
+| [`rtttl_play`](#play-a-sound-rtttl_play) | Plays an RTTTL tune. |
+| [`upload_tft`](#upload-a-tft-upload_tft) | Writes a `.tft` from a URL. Must be turned on. |
+| [`wake_up`](#wake-up-wake_up) | Wakes the screen up. Must be turned on. |
 <!-- markdownlint-enable MD013 -->
 
-O NSPanel Essential não tem as ações `notification_show`, `notification_clear`, `utilities_group_refresh` e `hw_button_state`
-do NSPanel Easy.
+NSPanel Essential does not have the NSPanel Easy actions `notification_show`, `notification_clear`, `utilities_group_refresh` and
+`hw_button_state`.
 
-### Assinaturas: `api_subscribe`, `api_subscribe_end`
+### Subscriptions: `api_subscribe`, `api_subscribe_end`
 
-Com `api_subscribe_icon_names` e `buttons_setup`, registram vínculos entre entidades do Home Assistant e componentes da tela.
-Depois disso, o Home Assistant manda as mudanças de estado direto ao painel, que desenha sozinho, sem rodar automação.
-É assim que funcionam as páginas de botões e o resumo. Veja [Assinaturas da API](api_subscribe.md).
+With `api_subscribe_icon_names` and `buttons_setup`, they register bindings between Home Assistant entities and screen components.
+From then on, Home Assistant sends the state changes straight to the panel, which draws on its own, with no automation running.
+That is how the button pages and the summary work. See [API subscriptions](api_subscribe.md).
 
-### Cor de um componente: `component_color`
+### Color of a component: `component_color`
 
-- `page` (texto): página do componente; vazio para a página atual ou variáveis globais; `mem` para variáveis de memória tratadas por pacotes.
-- `id` (texto): componente.
-- `color` (lista de inteiros): cor RGB, por exemplo `[255, 0, 0]`.
+- `page` (text): the component's page; empty for the current page or global variables; `mem` for memory variables handled by packages.
+- `id` (text): the component.
+- `color` (list of integers): RGB color, for example `[255, 0, 0]`.
 
 ```yaml
-action: esphome.<painel>_component_color
+action: esphome.<panel>_component_color
 data:
   page: entitypage01
   id: relogio
   color: [255, 0, 0]
 ```
 
-### Texto de um componente: `component_text_list`
+### Text of a component: `component_text_list`
 
-- `page` (texto): página do componente, ou `mem`.
-- `id` (texto): componente.
-- `txt_list` (lista de textos): para componentes da tela, só o último item vale.
+- `page` (text): the component's page, or `mem`.
+- `id` (text): the component.
+- `txt_list` (list of texts): for screen components, only the last item counts.
 
-Destinos `mem` sempre disponíveis:
+`mem` targets always available:
 
-- `command`: cada item não vazio vai para a tela como um comando Nextion, na ordem. Por exemplo `txt_list: ["page buttonpage02"]`
-  abre a página 2 de botões (veja [Abrir uma página](howto.md#abrir-uma-página)).
-- `details_overlap`: título e ícone da próxima página de detalhe aberta com `entity_details_show`, no formato
-  `[entidade, título, ícone]`, com o ícone como nome MDI (`mdi:<nome>`). Título ou ícone vazios usam os da entidade.
-- `popup_select_options`: opções da lista de seleção (até 32, em páginas de 8).
+- `command`: each non-empty item goes to the screen as a Nextion command, in order. For example `txt_list: ["page buttonpage02"]`
+  opens button page 2 (see [Open a page](howto.md#open-a-page)).
+- `details_overlap`: title and icon of the next details page opened with `entity_details_show`, in the format
+  `[entity, title, icon]`, with the icon as an MDI name (`mdi:<name>`). An empty title or icon uses the entity's.
+- `popup_select_options`: options of the selection list (up to 32, in pages of 8).
 
 ```yaml
-action: esphome.<painel>_component_text_list
+action: esphome.<panel>_component_text_list
 data:
   page: mem
   id: details_overlap
   txt_list:
-    - "light.sala"
-    - "Luz de leitura"
+    - "light.living_room"
+    - "Reading light"
     - "mdi:floor-lamp"
 ```
 
 > [!NOTE]
-> Outros destinos `mem` dependem do pacote que os trata (por exemplo `nspanel_esphome_version.yaml` para as versões).
-> Sem o pacote, a ação é ignorada.
+> Other `mem` targets depend on the package that handles them (for example `nspanel_esphome_version.yaml` for the versions,
+> or `nspanel_esphome_localization.yaml` for `language`). Without the package, the action is ignored.
 
-### Valor de um componente: `component_val`
+### Value of a component: `component_val`
 
-- `page` (texto), `id` (texto) e `val` (inteiro).
+- `page` (text), `id` (text) and `val` (integer).
 
 ```yaml
-action: esphome.<painel>_component_val
+action: esphome.<panel>_component_val
 data:
   page: cover
   id: coverslider
   val: 25
 ```
 
-### Mostrar ou esconder componentes: `components_visibility`
+### Show or hide components: `components_visibility`
 
-- `page` (texto), `ids` (lista de textos) e `visible` (verdadeiro ou falso).
+- `page` (text), `ids` (list of texts) and `visible` (true or false).
 
-Só funciona com a página aberta; com outra página na tela, o comando falha e um erro vai para o log.
+It only works with the page open; with another page on the screen, the command fails and an error goes to the log.
 
 ```yaml
-action: esphome.<painel>_components_visibility
+action: esphome.<panel>_components_visibility
 data:
   page: entitypage01
   ids: ["value01", "value02"]
   visible: false
 ```
 
-### Abrir os detalhes de uma entidade: `entity_details_show`
+### Open the details of an entity: `entity_details_show`
 
-- `entity` (texto): o `entity_id`. O domínio escolhe a página: `alarm_control_panel`, `button`, `climate`, `cover`, `fan`,
-  `humidifier` (na página do aquecedor de água), `input_boolean`, `input_button`, `light`, `media_player`, `switch` e `water_heater`.
-- `back_page` (texto): para onde voltar: `home` (a página principal) ou `buttonpage01` a `buttonpage04`. Vazio mantém o destino atual.
+- `entity` (text): the `entity_id`. The domain picks the page: `alarm_control_panel`, `button`, `climate`, `cover`, `fan`,
+  `humidifier` (on the water heater page), `input_boolean`, `input_button`, `light`, `media_player`, `switch` and `water_heater`.
+- `back_page` (text): where to go back to: `home` (the home page) or `buttonpage01` to `buttonpage04`. Empty keeps the current target.
 
 ```yaml
-action: esphome.<painel>_entity_details_show
+action: esphome.<panel>_entity_details_show
 data:
-  entity: light.sala
+  entity: light.living_room
   back_page: buttonpage01
 ```
 
-### Estado de uma página de detalhe: `entity_snapshot`
+### State of a details page: `entity_snapshot`
 
-Usada pelo blueprint: manda, em JSON, o estado e os atributos das entidades de uma página de detalhe quando ela abre e a cada mudança.
-O painel desenha a página a partir disso. JSON com mais de 8 KB, ou para uma página que já fechou, é ignorado.
+Used by the blueprint: sends, as JSON, the state and attributes of the entities of a details page when it opens and on every change.
+The panel draws the page from it. JSON over 8 KB, or for a page that has already closed, is ignored.
 
-- `snapshot` (texto): `{"page", "constructor", "compact_unit_display", "settled", "entities": [{"role", "entity_id", "exists", "state", "name", "attributes"}]}`.
+- `snapshot` (text): `{"page", "constructor", "compact_unit_display", "settled", "entities": [{"role", "entity_id", "exists", "state", "name", "attributes"}]}`.
 
-### Ícone: `icon`
+### Icon: `icon`
 
-- `page` (texto), `id` (texto).
-- `icon` (texto): código do ícone na fonte do painel (veja a [tabela de ícones](icons/cheatsheet.html)), por exemplo `"\uE6E8"`.
-- `icon_color` (lista de inteiros): cor RGB.
-- `visible` (verdadeiro ou falso).
+- `page` (text), `id` (text).
+- `icon` (text): the icon's code in the panel's font (see the [icon table](icons/cheatsheet.html)), for example `"\uE6E8"`.
+- `icon_color` (list of integers): RGB color.
+- `visible` (true or false).
 
 ```yaml
-action: esphome.<painel>_icon
+action: esphome.<panel>_icon
 data:
   page: entitypage01
   id: value03_icon
@@ -148,95 +150,95 @@ data:
   visible: true
 ```
 
-### Página do alarme: `page_alarm`
+### Alarm page: `page_alarm`
 
-- `state` (texto): estado do alarme (`armed_home`, `disarmed`...).
-- `supported_features` (inteiro): recursos do alarme, somando ARM_HOME = 1, ARM_AWAY = 2, ARM_NIGHT = 4, TRIGGER = 8,
-  ARM_CUSTOM_BYPASS = 16 e ARM_VACATION = 32.
-- `code_format` (texto): `number`, `text` ou `none`.
-- `code_arm_required` (verdadeiro ou falso): se armar pede código.
-- `entity` (texto): o `entity_id` do alarme.
+- `state` (text): the alarm's state (`armed_home`, `disarmed`...).
+- `supported_features` (integer): the alarm's features, adding up ARM_HOME = 1, ARM_AWAY = 2, ARM_NIGHT = 4, TRIGGER = 8,
+  ARM_CUSTOM_BYPASS = 16 and ARM_VACATION = 32.
+- `code_format` (text): `number`, `text` or `none`.
+- `code_arm_required` (true or false): whether arming asks for a code.
+- `entity` (text): the alarm's `entity_id`.
 
 ```yaml
-action: esphome.<painel>_page_alarm
+action: esphome.<panel>_page_alarm
 data:
   state: disarmed
   supported_features: 31
   code_format: number
   code_arm_required: true
-  entity: alarm_control_panel.casa
+  entity: alarm_control_panel.home
 ```
 
-### Tocar um som: `rtttl_play`
+### Play a sound: `rtttl_play`
 
-- `tone` (texto): melodia RTTTL, começando pelo nome e dois-pontos. Exemplos: [RTTTL no ESPHome](https://esphome.io/components/rtttl/#common-beeps).
+- `tone` (text): RTTTL tune, starting with the name and a colon. Examples: [RTTTL in ESPHome](https://esphome.io/components/rtttl/#common-beeps).
 
 ```yaml
-action: esphome.<painel>_rtttl_play
+action: esphome.<panel>_rtttl_play
 data:
-  tone: "dois curtos:d=4,o=5,b=100:16e6,16e6"
+  tone: "two short:d=4,o=5,b=100:16e6,16e6"
 ```
 
-### Gravar um TFT: `upload_tft`
+### Upload a TFT: `upload_tft`
 
 > [!IMPORTANT]
-> Não vem registrada. Para ligar, use `include_action_upload_tft: true`.
+> Not registered by default. To turn it on, use `include_action_upload_tft: true`.
 
-- `url` (texto): endereço do `.tft`. `default` usa o endereço padrão (veja [Addon: gravação do TFT](addon_upload_tft.md#como-funciona)).
+- `url` (text): address of the `.tft`. `default` uses the default address (see [Add-on: TFT upload](addon_upload_tft.md#how-it-works)).
 
 ```yaml
-action: esphome.<painel>_upload_tft
+action: esphome.<panel>_upload_tft
 data:
   url: "http://192.168.1.10:8123/local/nspanel/nspanel_portrait.tft"
 ```
 
-### Acordar: `wake_up`
+### Wake up: `wake_up`
 
 > [!IMPORTANT]
-> Não vem registrada. Para ligar, use `include_action_wake_up: true`.
+> Not registered by default. To turn it on, use `include_action_wake_up: true`.
 
-- `reset_timer` (verdadeiro ou falso): reinicia a contagem do tempo sem uso e do brilho reduzido.
+- `reset_timer` (true or false): restarts the countdown of the idle time and of the dimmed brightness.
 
-Com a tela acesa, só reinicia a contagem (se `reset_timer` for verdadeiro). Chamada a cada detecção de um sensor de presença,
-mantém a tela acesa enquanto houver movimento. Para sensores binários, a opção [Wake-up sensors](blueprint.md#screensaver)
-do blueprint faz isso sem automação.
+With the screen on, it only restarts the countdown (if `reset_timer` is true). Called on each detection of a presence sensor,
+it keeps the screen on while there is motion. For binary sensors, the blueprint's [Wake-up sensors](blueprint.md#screensaver)
+option does this without an automation.
 
 ```yaml
-action: esphome.<painel>_wake_up
+action: esphome.<panel>_wake_up
 data:
   reset_timer: true
 ```
 
-## Componentes da tela
+## Screen components
 
-### Resumo (`entitypage01`)
+### Summary (`entitypage01`)
 
-| Componente | O que é |
+| Component | What it is |
 | --- | --- |
-| `relogio` | Relógio (copiado de `boot.time`). |
-| `config` | Botão de engrenagem no canto superior direito: abre as configurações da tela (`settings`). |
-| `value01` a `value08` | Valor de cada card. Os cards 1 e 2 são escritos pelo firmware. |
-| `value01_icon` a `value08_icon` | Ícone de cada card. |
-| `value01_label` a `value08_label` | Nome de cada card. |
-| `card01` a `card08` | Áreas de toque. Mandam o evento `button_click` (`entitypage01`, `cardNN`) quando o card não abre os detalhes. |
-| `destaque` | Variável com o destaque dos 8 cards: 2 bits por card (0 normal, 1 ativo, 2 alerta), card 1 nos bits mais baixos. |
+| `relogio` | Clock (copied from `boot.time`). |
+| `config` | Gear button in the top right corner: opens the display settings (`settings`). |
+| `value01` to `value08` | Value of each card. Cards 1 and 2 are written by the firmware. |
+| `value01_icon` to `value08_icon` | Icon of each card. |
+| `value01_label` to `value08_label` | Name of each card. |
+| `card01` to `card08` | Touch areas. They send the `button_click` event (`entitypage01`, `cardNN`) when the card does not open the details. |
+| `destaque` | Variable with the highlight of the 8 cards: 2 bits per card (0 normal, 1 active, 2 alert), card 1 in the lowest bits. |
 
-### Protetor de tela (`screensaver`)
+### Screensaver (`screensaver`)
 
-O TFT desenha o bloco (relógio, data, temperatura e sensores) e o muda de lugar a cada minuto, só na vertical (9 posições). Os
-textos ficam em variáveis globais da página, que podem ser escritas de qualquer página; depois de mudar um texto, ponha
+The TFT draws the block (clock, date, temperature and sensors) and moves it every minute, vertically only (9 positions). The
+texts are in global variables of the page, which can be written from any page; after changing a text, set
 `screensaver.redraw.val=1`.
 
-| Componente | O que é |
+| Component | What it is |
 | --- | --- |
-| `temp` | Temperatura interna, a mesma do card 1 do resumo. Vazia: a linha não aparece. |
-| `n1` a `n4` | Nome de cada linha de sensor (do blueprint). |
-| `v1` a `v4` | Estado de cada linha, escrito pelo firmware a partir das assinaturas `ss1` a `ss4`. Linha com nome e estado vazios não aparece. |
-| `redraw` | Pedido de redesenho do bloco. |
+| `temp` | Indoor temperature, the same as card 1 of the summary. Empty: the line does not show. |
+| `n1` to `n4` | Name of each sensor line (from the blueprint). |
+| `v1` to `v4` | State of each line, written by the firmware from the `ss1` to `ss4` subscriptions. A line with empty name and state does not show. |
+| `redraw` | Request to redraw the block. |
 
-### Páginas de botões (`buttonpage01` a `buttonpage04`)
+### Button pages (`buttonpage01` to `buttonpage04`)
 
-Os botões `button01` a `button08` de cada página são desenhados pelo firmware a partir de `buttons_setup` e das assinaturas.
-Cada card tem o ícone (`buttonNNicon`), o status (`buttonNNbri`), o nome (`buttonNNtext`, 1ª linha) e a área
-(`buttonNNarea`, 2ª linha).
-Veja [Assinaturas da API](api_subscribe.md#páginas-de-botões).
+The buttons `button01` to `button08` of each page are drawn by the firmware from `buttons_setup` and the subscriptions.
+Each card has the icon (`buttonNNicon`), the state (`buttonNNbri`), the name (`buttonNNtext`, line 1) and the area
+(`buttonNNarea`, line 2).
+See [API subscriptions](api_subscribe.md#button-pages).

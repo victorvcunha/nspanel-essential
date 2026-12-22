@@ -5,24 +5,26 @@
 site_name: NSPanel Essential
 site_url: https://victorvcunha.github.io/nspanel-essential/
 site_description: >-
-  Interface no estilo Guition para o Sonoff NSPanel US, com ESPHome e Home Assistant.
+  A Guition-style interface for the Sonoff NSPanel US, with ESPHome and Home Assistant.
 repo_url: https://github.com/victorvcunha/nspanel-essential
 repo_name: victorvcunha/nspanel-essential
 edit_uri: edit/main/docs/
-copyright: NSPanel Essential é código aberto, sob a licença MIT. Fork do NSPanel Easy.
+copyright: NSPanel Essential is open source, under the MIT license. A fork of NSPanel Easy.
 
 docs_dir: docs
 
 # Keep the `.html` URLs of the previous site (e.g. `install.html`, `icons/cheatsheet.html`)
 use_directory_urls: false
 
-# `README.md` is the documentation index for GitHub's folder view; the site uses `index.md` instead
+# `README.md` is the documentation index for GitHub's folder view; the site uses `index.md` instead.
+# The Portuguese pages live in `pt-BR/`, linked from each English page and from the "Português" tab.
 exclude_docs: |
   README.md
+  pt-BR/README.md
 
 theme:
   name: material
-  language: pt
+  language: en
   logo: assets/logo.svg
   favicon: assets/favicon.svg
   icon:
@@ -32,21 +34,21 @@ theme:
     - media: "(prefers-color-scheme)"
       toggle:
         icon: material/brightness-auto
-        name: Mudar para o tema claro
+        name: Switch to light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
       primary: custom
       accent: custom
       toggle:
         icon: material/brightness-7
-        name: Mudar para o tema escuro
+        name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: custom
       accent: custom
       toggle:
         icon: material/brightness-4
-        name: Seguir o sistema
+        name: Follow the system
   features:
     - content.action.edit
     - content.code.copy
@@ -67,7 +69,7 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/victorvcunha/nspanel-essential
-      name: NSPanel Essential no GitHub
+      name: NSPanel Essential on GitHub
 
 markdown_extensions:
   # GitHub alerts (`> [!NOTE]`) rendered as admonitions, so the same pages work on GitHub and on the site
@@ -96,41 +98,42 @@ markdown_extensions:
       custom_checkbox: true
 
 nav:
-  - Início: index.md
-  - Começar:
-      - Instalação: install.md
-      - Trocar do NSPanel Easy: migracao_nspanel_easy.md
-      - Backup do firmware original: backup_stock_firmware.md
-  - Configurar:
+  - Home: index.md
+  - Getting started:
+      - Installation: install.md
+      - Moving from NSPanel Easy: migration_nspanel_easy.md
+      - Back up the stock firmware: backup_stock_firmware.md
+  - Configuration:
       - Blueprint: blueprint.md
       - Interface: interface.md
       - Substitutions: substitutions.md
-      - Idioma: localization.md
-      - Rede: network.md
-      - Personalização: customization.md
-      - Pinos: pins_customization.md
-      - UART da tela: hw_uart.md
-  - Addons:
-      - Gravação do TFT: addon_upload_tft.md
-      - Proxy Bluetooth: addon_bluetooth_proxy.md
-      - Luz da tela: addon_display_light.md
+      - Language: localization.md
+      - Network: network.md
+      - Customization: customization.md
+      - Pins: pins_customization.md
+      - Display UART: hw_uart.md
+  - Add-ons:
+      - TFT upload: addon_upload_tft.md
+      - Bluetooth proxy: addon_bluetooth_proxy.md
+      - Display light: addon_display_light.md
       - ESPectre: addon_espectre.md
-  - Guias:
-      - Como fazer: howto.md
-      - Alarme: alarm.md
-  - Referência:
+  - Guides:
+      - How-to: howto.md
+      - Alarm: alarm.md
+  - Reference:
       - API: api.md
-      - Assinaturas da API: api_subscribe.md
-      - Área das páginas: page_canvas.md
-      - Ícones MDI: icons/cheatsheet.html
-  - Problemas:
-      - Partida: error_initializing.md
-      - Compilação: error_compiling.md
-      - Gravação do TFT: tft_upload.md
-      - Compatibilidade de versões: version_compatibility.md
-  - Projeto:
-      - Desenvolvimento: desenvolvimento.md
-      - Como contribuir: https://github.com/victorvcunha/nspanel-essential/blob/main/CONTRIBUTING.md
-      - Código de conduta: https://github.com/victorvcunha/nspanel-essential/blob/main/CODE_OF_CONDUCT.md
-      - Segurança: https://github.com/victorvcunha/nspanel-essential/blob/main/SECURITY.md
+      - API subscriptions: api_subscribe.md
+      - Canvas page: page_canvas.md
+      - MDI icons: icons/cheatsheet.html
+  - Troubleshooting:
+      - Startup: error_initializing.md
+      - Compiling: error_compiling.md
+      - TFT upload: tft_upload.md
+      - Version compatibility: version_compatibility.md
+  - Project:
+      - Development: development.md
+      - Contributing: https://github.com/victorvcunha/nspanel-essential/blob/main/CONTRIBUTING.md
+      - Code of conduct: https://github.com/victorvcunha/nspanel-essential/blob/main/CODE_OF_CONDUCT.md
+      - Security: https://github.com/victorvcunha/nspanel-essential/blob/main/SECURITY.md
+  - Português: pt-BR/index.md
 ...

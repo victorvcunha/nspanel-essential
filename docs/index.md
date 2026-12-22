@@ -1,41 +1,44 @@
 ---
-description: Interface no estilo Guition para o Sonoff NSPanel US, com ESPHome e Home Assistant.
+description: A Guition-style interface for the Sonoff NSPanel US, with ESPHome and Home Assistant.
 hide:
   - navigation
 ---
 
 # NSPanel Essential
 
-Firmware ESPHome, interface (`.tft`) e blueprint do Home Assistant para o **Sonoff NSPanel US em pé**, com um visual escuro de cards
-(fundo preto, cards azul-marinho, destaque ciano e âmbar).
+**English** · [Português](pt-BR/index.md)
 
-É um fork independente do [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy), enxugado: só o NSPanel US em pé, só o tema escuro,
-4 páginas de botões e uma página de resumo, sem Home, chips, Utilities e notificações.
+ESPHome firmware, interface (`.tft`) and Home Assistant blueprint for the **Sonoff NSPanel US in portrait**, with a dark card look
+(black background, navy cards, cyan and amber highlights).
 
-[Instalar](install.md){ .md-button .md-button--primary }
-[Trocar do NSPanel Easy](migracao_nspanel_easy.md){ .md-button }
+It is an independent, slimmed-down fork of [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy): only the NSPanel US in portrait,
+only the dark theme, 4 button pages and a summary page, with no Home, chips, Utilities or notifications. The interface is in English or
+Portuguese, chosen in the blueprint.
 
-## Como é
+[Install](install.md){ .md-button .md-button--primary }
+[Move from NSPanel Easy](migration_nspanel_easy.md){ .md-button }
 
-- **Páginas de botões:** grade 2×4 de cards com ícone, estado e nome; deslize para os lados para trocar de página.
-- **Resumo:** puxe de cima para baixo. Relógio, nome do painel, temperatura interna, tempo e 6 cards que acendem (ativo ou alerta)
-  conforme as entidades.
-- **Tudo local:** o painel acompanha as entidades sozinho, pelas [assinaturas da API](api_subscribe.md), sem rodar automação a cada mudança.
-  Os relés funcionam sem Wi-Fi.
+## What it looks like
 
-Veja [Interface](interface.md).
+- **Button pages:** a 2×4 grid of cards with icon, state and name; swipe sideways to change page.
+- **Summary:** pull down from the top. Clock, indoor temperature, weather and 6 cards that light up (active or alert) with their entities.
+- **Everything local:** the panel follows the entities on its own, through [API subscriptions](api_subscribe.md), with no automation
+  running on every change. The relays work without Wi-Fi.
 
-## Documentação
+See [Interface](interface.md).
 
-- **Começar:** [Instalação](install.md) · [Trocar do NSPanel Easy](migracao_nspanel_easy.md) ·
-  [Backup do firmware original](backup_stock_firmware.md)
-- **Configurar:** [Blueprint](blueprint.md) · [Interface](interface.md) · [Substitutions](substitutions.md) · [Idioma](localization.md) ·
-  [Rede](network.md) · [Personalização](customization.md) · [Pinos](pins_customization.md) · [UART da tela](hw_uart.md)
-- **Addons:** [Gravação do TFT](addon_upload_tft.md) · [Proxy Bluetooth](addon_bluetooth_proxy.md) ·
-  [Luz da tela](addon_display_light.md) · [ESPectre](addon_espectre.md)
-- **Guias:** [Como fazer](howto.md) · [Alarme](alarm.md)
-- **Referência:** [API](api.md) · [Assinaturas da API](api_subscribe.md) · [Área das páginas](page_canvas.md) ·
-  [Ícones](icons/cheatsheet.html)
-- **Problemas:** [Partida](error_initializing.md) · [Compilação](error_compiling.md) · [Gravação do TFT](tft_upload.md) ·
-  [Compatibilidade](version_compatibility.md)
-- **Projeto:** [Desenvolvimento](desenvolvimento.md)
+## Documentation
+
+- **Getting started:** [Installation](install.md) · [Move from NSPanel Easy](migration_nspanel_easy.md) ·
+  [Back up the stock firmware](backup_stock_firmware.md)
+- **Configuration:** [Blueprint](blueprint.md) · [Interface](interface.md) · [Substitutions](substitutions.md) ·
+  [Language](localization.md) · [Network](network.md) · [Customization](customization.md) · [Pins](pins_customization.md) ·
+  [Display UART](hw_uart.md)
+- **Add-ons:** [TFT upload](addon_upload_tft.md) · [Bluetooth proxy](addon_bluetooth_proxy.md) ·
+  [Display light](addon_display_light.md) · [ESPectre](addon_espectre.md)
+- **Guides:** [How-to](howto.md) · [Alarm](alarm.md)
+- **Reference:** [API](api.md) · [API subscriptions](api_subscribe.md) · [Page canvas](page_canvas.md) ·
+  [Icons](icons/cheatsheet.html)
+- **Troubleshooting:** [Startup](error_initializing.md) · [Compiling](error_compiling.md) · [TFT upload](tft_upload.md) ·
+  [Compatibility](version_compatibility.md)
+- **Project:** [Development](development.md)

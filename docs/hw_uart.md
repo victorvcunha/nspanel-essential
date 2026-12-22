@@ -1,43 +1,45 @@
-# UART da tela
+# Display UART
 
-Este pacote configura a serial entre o ESP32 e a tela Nextion. Faz parte do firmware básico e já vem no `nspanel_esphome.yaml`.
-Ele também faz a **procura da velocidade na partida**, que recupera telas operando numa velocidade inesperada
-(depois de um `.tft` antigo ou da Sonoff, ou de uma gravação interrompida).
+**English** · [Português](pt-BR/hw_uart.md)
+
+This package configures the serial link between the ESP32 and the Nextion screen. It is part of the basic firmware and already comes
+in `nspanel_esphome.yaml`. It also runs the **speed search at boot**, which recovers screens running at an unexpected speed
+(after an old or Sonoff `.tft`, or an interrupted upload).
 
 > [!NOTE]
-> Quase ninguém precisa mudar nada aqui.
+> Almost nobody needs to change anything here.
 
-## Opções
+## Options
 
 <!-- markdownlint-disable MD013 -->
-| Substitution | Padrão | O que faz |
+| Substitution | Default | What it does |
 | :- | :-: | :- |
-| `BAUD_RATE` | `921600` | Velocidade entre o ESP32 e a tela. O `.tft` do projeto é compilado com 921600; mudar exige um `.tft` compilado com a mesma velocidade. |
-| `BAUD_RATE_TIMEOUT` | `11s` | Espera por resposta em `BAUD_RATE` (depois da partida ou de religar a tela) antes de procurar outra velocidade. |
-| `BAUD_RATE_DELAY_AFTER_POWER_ON` | `2s` | Espera entre ligar a tela e o primeiro teste. |
-| `BAUD_RATE_PROBE_MS` | `1500` | Tempo de teste de cada velocidade. |
-| `uart_debug` | `false` | Registra no log o tráfego da serial. |
+| `BAUD_RATE` | `921600` | Speed between the ESP32 and the screen. The project's `.tft` is compiled with 921600; changing it requires a `.tft` compiled with the same speed. |
+| `BAUD_RATE_TIMEOUT` | `11s` | Wait for an answer at `BAUD_RATE` (after boot or after powering the screen again) before looking for another speed. |
+| `BAUD_RATE_DELAY_AFTER_POWER_ON` | `2s` | Wait between powering the screen on and the first test. |
+| `BAUD_RATE_PROBE_MS` | `1500` | Test time of each speed. |
+| `uart_debug` | `false` | Logs the serial traffic. |
 <!-- markdownlint-enable MD013 -->
 
-## Procura da velocidade
+## Speed search
 
-A procura começa quando a tela não responde em `BAUD_RATE` logo depois da partida, quando um ciclo do watchdog acha a tela
-sem responder depois de religar, ou quando uma gravação de `.tft` começa com a tela sem responder (sem achar, a gravação é abortada).
+The search starts when the screen does not answer at `BAUD_RATE` right after boot, when a watchdog cycle finds the screen
+not answering after powering it again, or when a `.tft` upload starts with the screen not answering (if none is found, the upload is aborted).
 
-A ordem é: `BAUD_RATE`, `921600`, `115200`, `9600` e depois `230400`, `57600`, `38400`, `256000`, `512000`, `250000`, `19200`,
-`31250`, `4800`, `2400`, parando na primeira que responde.
+The order is: `BAUD_RATE`, `921600`, `115200`, `9600` and then `230400`, `57600`, `38400`, `256000`, `512000`, `250000`, `19200`,
+`31250`, `4800`, `2400`, stopping at the first one that answers.
 
-- **Achou:** a serial passa a usar essa velocidade. Se não for `BAUD_RATE`, o painel fica em modo de reserva nesta sessão e
-  uma gravação do `.tft` acerta a velocidade a partir da próxima partida.
-- **Não achou:** o painel desliga e liga a tela e tenta de novo, indefinidamente.
+- **Found:** the serial link switches to that speed. If it is not `BAUD_RATE`, the panel stays in fallback mode for this session and
+  a `.tft` upload fixes the speed from the next boot on.
+- **Not found:** the panel turns the screen off and on and tries again, indefinitely.
 
-Com os padrões, a procura leva cerca de 1,5 s no melhor caso e uns 20 s numa varredura completa.
+With the defaults, the search takes about 1.5 s at best and about 20 s for a full sweep.
 
-## Diagnóstico
+## Diagnostics
 
-A velocidade atual aparece na página de partida, ao lado da versão do `.tft`. No log, a seção `UART` mostra a velocidade
-ativa e a compilada; `Mode: FALLBACK (detected via scan)` indica que a tela respondeu em outra velocidade e precisa de uma
-gravação do `.tft`. A procura registra `Baud scan: found active rate ... bps` quando acha a tela.
+The current speed shows on the startup page, next to the `.tft` version. In the log, the `UART` section shows the active
+and the compiled speed; `Mode: FALLBACK (detected via scan)` means the screen answered at another speed and needs a
+`.tft` upload. The search logs `Baud scan: found active rate ... bps` when it finds the screen.
 
-O addon de [gravação do TFT](addon_upload_tft.md#opções) pode criar o botão **Scan baud rate**, que faz a mesma procura na hora.
-Problemas: [Problemas na gravação do TFT](tft_upload.md).
+The [TFT upload](addon_upload_tft.md#options) add-on can create the **Scan baud rate** button, which runs the same search on demand.
+Problems: [TFT upload issues](tft_upload.md).

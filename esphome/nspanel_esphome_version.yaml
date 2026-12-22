@@ -121,7 +121,7 @@ script:
               ESP_LOGE("${TAG_VERSIONING}", "4. Choose 'Re-import blueprint'");
               ESP_LOGE("${TAG_VERSIONING}", "5. Click the 'Re-import' button");
               ESP_LOGE("${TAG_VERSIONING}", "For more detailed instructions, please refer to the online documentation:");
-              ESP_LOGE("${TAG_VERSIONING}", "https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-blueprint");
+              ESP_LOGE("${TAG_VERSIONING}", "https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-blueprint");
             }
           }
           if (!tft_ver_gte(version_tft->state, "${min_tft_version}")) {

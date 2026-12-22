@@ -5800,7 +5800,7 @@ actions:
             This notification clears itself once everything is up to date.
 
             *For more detailed instructions, please refer to the online documentation:
-            [How to Update the Firmware](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-firmware).*
+            [How to Update the Firmware](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-firmware).*
             {% endif %}
         continue_on_error: true
       - alias: Custom action - ESPHome firmware outdated
@@ -5850,7 +5850,7 @@ actions:
 
 
             *For more detailed instructions, please refer to the online documentation:
-            [How to Update Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-blueprint).*
+            [How to Update Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-blueprint).*
         continue_on_error: true
       - alias: Custom action - Blueprint outdated
         # Runs once per panel boot, on the version event, as in the version mismatch handler.
@@ -9507,7 +9507,7 @@ actions:
                                   - Expected Blueprint version: {{ versions.blueprint_min if versions.blueprint_min | length > 0 else "Unknown" }}
 
 
-                                Troubleshooting steps and more information are available in the online documentation: [Panel startup issues - Blueprint is not detected](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/error_initializing.md#o-blueprint-não-é-detectado).
+                                Troubleshooting steps and more information are available in the online documentation: [Panel startup issues - Blueprint is not detected](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/error_initializing.md#the-blueprint-is-not-detected).
                             continue_on_error: true
 
                       - alias: Blueprint version mismatch
@@ -9553,7 +9553,7 @@ actions:
                                 5. Select the "**Re-import**" button.
 
 
-                                *For more detailed instructions, please refer to the online documentation: [How to Update Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-blueprint).*
+                                *For more detailed instructions, please refer to the online documentation: [How to Update Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-blueprint).*
                             continue_on_error: true
                           - alias: Custom action - Blueprint outdated
                             sequence: !input versioning_blueprint_outdated_action
@@ -9648,7 +9648,7 @@ actions:
 
 
                                     *For more detailed instructions, please refer to the online documentation:
-                                    [How to Update TFT](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#atualizar-o-tft).*
+                                    [How to Update TFT](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-tft).*
                                 continue_on_error: true
                           - alias: Custom action - TFT outdated
                             sequence: !input versioning_tft_outdated_action

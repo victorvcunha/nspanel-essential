@@ -14,7 +14,7 @@ substitutions:
   TAG_API: nspanel.api
   EVENT_NAME: esphome.nspanel_essential
   api_stale_grace_period: '30s'  # Time without Home Assistant before the values on display are indicated as stale
-  api_encryption_key: ""  # Encrypts the communication with Home Assistant (see docs/customization.md#criptografia-da-api)
+  api_encryption_key: ""  # Encrypts the communication with Home Assistant (see docs/customization.md#api-encryption)
 
   # API encryption - selected in `packages` below
   _pkg_api_encryption:

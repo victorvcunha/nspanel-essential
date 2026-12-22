@@ -1,209 +1,211 @@
 # Blueprint
 
-O blueprint **NSPanel Essential Configuration** é a automação do Home Assistant que configura o painel:
-o que cada botão faz, o que o resumo mostra, os botões físicos, o tempo e o clima.
-Como importar e criar a automação está em [Instalação](install.md#5-importar-o-blueprint-e-criar-a-automação).
+**English** · [Português](pt-BR/blueprint.md)
 
-Os nomes das opções no Home Assistant ainda estão em inglês, menos as do resumo.
-Este guia segue a ordem das seções do blueprint.
+The **NSPanel Essential Configuration** blueprint is the Home Assistant automation that configures the panel:
+what each button does, what the summary shows, the hardware buttons, the weather and the climate.
+How to import it and create the automation is in [Installation](install.md#5-import-the-blueprint-and-create-the-automation).
 
-Para manter a lista curta, as opções de um botão (ícone, nome, cores...) só aparecem depois que a entidade é escolhida.
-Limpar a entidade esconde as opções de novo, e escondidas elas não têm efeito.
+This guide follows the order of the blueprint's sections and uses the option names as they appear there.
 
-O blueprint aceita qualquer ícone MDI do Home Assistant, mas a tela só tem os da
-[tabela de ícones](icons/cheatsheet.html).
+To keep the list short, the options of a button (icon, name, colors...) only show up after its entity is chosen.
+Clearing the entity hides the options again, and hidden options have no effect.
+
+The blueprint accepts any MDI icon from Home Assistant, but the screen only has the ones in the
+[icon table](icons/cheatsheet.html).
 
 > [!IMPORTANT]
-> Use uma automação por painel. Nunca escolha o mesmo painel em duas automações.
+> Use one automation per panel. Never choose the same panel in two automations.
 
-## NSPanel device (obrigatório)
+## NSPanel device (required)
 
-O painel que esta automação configura. A lista mostra os dispositivos ESPHome do NSPanel Essential
-(e também os do NSPanel Easy, para quem está migrando).
-
-O idioma não é escolhido aqui: é a substitution `language` no YAML do ESPHome (veja [Idioma](localization.md)).
+The panel this automation configures. The list shows the NSPanel Essential ESPHome devices
+(and also the NSPanel Easy ones, for those migrating).
 
 ## Localization
 
-- **Date Format** e **Time Format:** como a data e a hora aparecem no resumo e nas páginas de previsão.
-- **Temperature Unit:** precisa ser a mesma da substitution `temp_units` do firmware.
-- **System settings - Decimal Separator:** separador decimal dos números.
-- **Compact unit display:** tira o espaço entre o número e a unidade.
+- **Language:** the language of the screen, English or Portuguese (see [Language](localization.md)). It is saved on the panel;
+  changing it takes the panel back to its home page.
+- **Date Format** and **Time Format:** how the date and time show on the summary and on the forecast pages.
+- **Temperature Unit:** must be the same as the firmware's `temp_units` substitution.
+- **System settings - Decimal Separator:** the decimal separator of numbers.
+- **Compact unit display:** removes the space between the number and its unit.
 
 ## Weather and temperature
 
 ### Weather entity from HA
 
-A entidade de tempo usada no **card 2 do resumo** (condição e temperatura) e nas páginas de previsão.
-A maioria das integrações funciona; valores que a integração não fornece ficam de fora.
+The weather entity used by **card 2 of the summary** (condition and temperature) and by the forecast pages.
+Most integrations work; values the integration does not provide are left out.
 
-Os valores da previsão aparecem como números inteiros, menos onde isso esconderia a variação de um dia para o outro:
-a pressão em inHg e a chuva em polegadas têm 2 casas decimais; a pressão em kPa e a chuva em mm, 1.
+Forecast values show as whole numbers, except where that would hide the change from one day to the next:
+pressure in inHg and rain in inches have 2 decimals; pressure in kPa and rain in mm, 1.
 
 ### Weather pages - Show maximum temperature first
 
-As páginas de previsão mostram `<mín> / <máx>`. Ligue para mostrar `<máx> / <mín>`.
+The forecast pages show `<min> / <max>`. Turn it on to show `<max> / <min>`.
 
-### Resumo, card 1 - Temperatura interna
+### Summary, card 1 - Indoor temperature
 
-Um sensor de temperatura ou uma entidade `climate` (usa a temperatura atual dela) para o card 1 do resumo.
-Deixe vazio para usar o sensor do próprio painel. O card também volta para o sensor do painel quando a entidade
-fica sem valor ou o Home Assistant cai.
+A temperature sensor or a `climate` entity (its current temperature is used) for card 1 of the summary.
+Leave it empty to use the panel's own sensor. The card also goes back to the panel's sensor when the entity
+has no value or Home Assistant goes down.
 
-### Resumo, card 2 - Temperatura externa
+### Summary, card 2 - Outdoor temperature
 
-Um sensor de temperatura externa para o card 2. Vazio, o card usa a temperatura da entidade de tempo.
+An outdoor temperature sensor for card 2. Empty, the card uses the temperature of the weather entity.
 
 ### NSPanel Temperature Sensor - Calibration Reference
 
-O sensor do painel marca mais que a temperatura real, porque o próprio painel esquenta.
-Escolha um sensor de temperatura (ou um `climate`) no mesmo cômodo, perto do painel mas não logo acima dele,
-e o painel calibra o próprio sensor contra ele automaticamente.
+The panel's sensor reads higher than the real temperature, because the panel itself warms up.
+Choose a temperature sensor (or a `climate`) in the same room, near the panel but not right above it,
+and the panel calibrates its own sensor against it automatically.
 
-O painel continua usando o próprio sensor para tudo e assim segue funcionando sem o Home Assistant. A referência só ajusta a entidade **Temperature Correction**:
+The panel keeps using its own sensor for everything, so it keeps working without Home Assistant. The reference only adjusts the
+**Temperature Correction** entity:
 
-- A calibração começa 30 minutos depois da partida, quando o aquecimento do painel se estabiliza.
-- Uma vez por minuto, a correção anda devagar na direção da diferença entre a referência e a leitura sem correção.
-- A correção só muda em passos inteiros (0,1 °C ou 1 °F) e é guardada entre reinícios.
-  Ela só muda quando o valor calibrado se afasta ¾ de passo (`temp_calibration_hysteresis`).
+- Calibration starts 30 minutes after boot, when the panel's warm-up settles.
+- Once a minute, the correction moves slowly towards the difference between the reference and the uncorrected reading.
+- The correction only changes in whole steps (0.1 °C or 1 °F) and is kept across restarts.
+  It only changes when the calibrated value drifts ¾ of a step away (`temp_calibration_hysteresis`).
 
-A calibração pausa e mantém a correção atual quando a referência fica `unavailable`, `unknown` ou sem número;
-quando o Home Assistant está fora por mais de `api_stale_grace_period` (30 s por padrão); quando a referência
-não muda há 2 horas (`temp_calibration_max_age`); ou quando a diferença passa de 10 °C (18 °F), o que costuma
-indicar unidade diferente.
+Calibration pauses and keeps the current correction when the reference is `unavailable`, `unknown` or not a number;
+when Home Assistant has been away for more than `api_stale_grace_period` (30 s by default); when the reference
+has not changed for 2 hours (`temp_calibration_max_age`); or when the difference is over 10 °C (18 °F), which usually
+means a different unit.
 
 > [!NOTE]
-> A referência precisa estar na mesma unidade de `temp_units`. Com uma referência escolhida, mudanças manuais na
-> Temperature Correction são sobrescritas. Escolher ou trocar a referência reinicia o painel uma vez, como qualquer
-> [assinatura da API](api_subscribe.md). Os tempos podem ser mudados por [substituições](substitutions.md#avançado).
+> The reference must be in the same unit as `temp_units`. With a reference chosen, manual changes to the
+> Temperature Correction are overwritten. Choosing or changing the reference restarts the panel once, like any
+> [API subscription](api_subscribe.md). The timings can be changed with [substitutions](substitutions.md#advanced).
 
 ## Climate entity
 
-- **Main climate Entity:** a entidade climática principal. O toque no card 1 do resumo abre a página dela.
+- **Main climate Entity:** the main climate entity. Tapping card 1 of the summary opens its page.
 
-## Climate page, Water heater page e Humidifier page
+## Climate page, Water heater page and Humidifier page
 
-Botões personalizados (entidade, ícone, cor e ação de toque longo) e valores (sensores) mostrados nessas páginas de detalhe.
+Custom buttons (entity, icon, color and long-press action) and values (sensors) shown on these details pages.
 
-**Climate page - Modos exibidos:** os modos que aparecem na fileira da página do ar, entre os que o aparelho tem (vazio:
-todos). Vale para todos os aparelhos abertos neste painel. Os cards se ajustam para ocupar a largura toda.
+**Climate page - Modes shown:** the modes that show in the row of the climate page, among the ones the device has (empty:
+all). It applies to every device opened on this panel. The cards resize to fill the whole width.
 
-Uma entidade climática com até cinco presets mostra os presets como botões, ao lado dos modos.
-Com mais presets, a página tem um botão que abre a lista. Com modos de ventilação, aparece também o botão do ventilador.
+A climate entity with up to five presets shows the presets as buttons, next to the modes.
+With more presets, the page has a button that opens the list. With fan modes, the fan button shows too.
 
 > [!NOTE]
-> O painel acompanha as entidades dos botões personalizados por [assinaturas](api_subscribe.md); trocar essas entidades
-> reinicia o painel uma vez.
+> The panel follows the entities of the custom buttons through [subscriptions](api_subscribe.md); changing these entities
+> restarts the panel once.
 
 ## Hardware buttons
 
-Os dois botões físicos abaixo da tela.
+The two hardware buttons below the screen.
 
-- **Visibility Pages:** páginas em que as barras de estado dos botões aparecem. Padrão: as páginas de botões.
-- **Labels Pages:** páginas em que os rótulos aparecem. Qualquer página da lista pode ser escolhida (páginas de botões,
-  resumo, protetor de tela, previsão, detalhes...).
-- **Bar color when `On` / `Off`** e **Always Show Bar:** cores das barras e se a barra aparece também desligada.
-- **Activate relay N local fallback:** sem Wi-Fi ou sem Home Assistant, o botão liga e desliga o relé direto.
-- **Relay N - Entity override:** quando a entidade do botão é o relé do próprio painel, o toque age no relé na hora,
-  mesmo sem o Home Assistant. O blueprint reconhece o relé pelo ID terminado em `_relay_1`/`_relay_2`; use esta opção
-  só se renomeou o relé ou usa uma entidade criada a partir dele (por exemplo uma luz com **Mostrar como**).
-- **Left/Right hardware button - Entity:** entidade que o botão liga e desliga. Grupos antigos (`group.*`) funcionam.
-- **Custom action** e **double click action:** ações suas no toque e no toque duplo (o toque duplo precisa da
-  substitution `hw_button_left_double_click`/`hw_button_right_double_click`, veja [Personalização](customization.md#toque-duplo-nos-botões-físicos)).
-- **Label type / Label text / Label icon:** rótulo acima do botão, em texto (até 10 caracteres) ou ícone.
-  Sem o Home Assistant, o rótulo fica apagado, a não ser que o botão controle o relé localmente.
-- **Hold assignment** e **custom hold action:** o que o toque longo faz.
-- **State Indicator Entity:** outra entidade para a barra e o ícone mostrarem o estado.
-- **Text color:** cor do rótulo. Para o rótulo seguir a cor da barra, use a substitution
-  `buttons_bar_text_follow_color: "true"`.
+- **Visibility Pages:** the pages where the buttons' state bars show. Default: the button pages.
+- **Labels Pages:** the pages where the labels show. Any page in the list can be chosen (button pages,
+  summary, screensaver, forecast, details...).
+- **Bar color when `On` / `Off`** and **Always Show Bar:** the bar colors and whether the bar also shows when off.
+- **Activate relay N local fallback:** without Wi-Fi or Home Assistant, the button turns the relay on and off directly.
+- **Relay N - Entity override:** when the button's entity is the panel's own relay, a press acts on the relay right away,
+  even without Home Assistant. The blueprint recognizes the relay by an ID ending in `_relay_1`/`_relay_2`; use this option
+  only if you renamed the relay or use an entity created from it (for example a light made with **Show as**).
+- **Left/Right hardware button - Entity:** the entity the button turns on and off. Old groups (`group.*`) work.
+- **Custom action** and **double click action:** your own actions on a press and a double press (the double press needs the
+  `hw_button_left_double_click`/`hw_button_right_double_click` substitution, see
+  [Customization](customization.md#double-press-on-the-hardware-buttons)).
+- **Label type / Label text / Label icon:** the label above the button, as text (up to 10 characters) or an icon.
+  Without Home Assistant, the label is dimmed, unless the button controls the relay locally.
+- **Hold assignment** and **custom hold action:** what a long press does.
+- **State Indicator Entity:** another entity for the bar and the icon to show the state of.
+- **Text color:** the label color. For the label to follow the bar color, use the
+  `buttons_bar_text_follow_color: "true"` substitution.
 
 ## Button pages
 
-**Button page 01 a 04:** 8 botões por página, numerados da esquerda para a direita e de cima para baixo:
+**Button page 01 to 04:** 8 buttons per page, numbered from left to right and from top to bottom:
 
-| | Página 1 | Página 2 | Página 3 | Página 4 |
+| | Page 1 | Page 2 | Page 3 | Page 4 |
 | :--: | :--: | :--: | :--: | :--: |
-| Linha 1 | 1 · 2 | 9 · 10 | 17 · 18 | 25 · 26 |
-| Linha 2 | 3 · 4 | 11 · 12 | 19 · 20 | 27 · 28 |
-| Linha 3 | 5 · 6 | 13 · 14 | 21 · 22 | 29 · 30 |
-| Linha 4 | 7 · 8 | 15 · 16 | 23 · 24 | 31 · 32 |
+| Row 1 | 1 · 2 | 9 · 10 | 17 · 18 | 25 · 26 |
+| Row 2 | 3 · 4 | 11 · 12 | 19 · 20 | 27 · 28 |
+| Row 3 | 5 · 6 | 13 · 14 | 21 · 22 | 29 · 30 |
+| Row 4 | 7 · 8 | 15 · 16 | 23 · 24 | 31 · 32 |
 
-Para cada botão:
+For each button:
 
-- **Entity:** a entidade. Uma página sem nenhuma entidade é pulada na navegação.
-- **Name (line 1):** a 1ª linha do card. Vazio usa o nome da entidade sem o nome da área
-  ("Luz Principal do Banheiro Principal" vira "Luz Principal").
-- **Area (line 2):** a 2ª linha do card. Vazio usa a área da entidade (ou do dispositivo dela).
-- **Icon:** o ícone (vazio usa o da entidade).
-- **Icon color:** cor do ícone com a entidade ligada. O card ligado ganha borda ciano; o nome (branco) e o estado
-  (`#B8C4D8`) têm cores fixas.
-- **Require confirmation:** pede confirmação antes de agir.
-- **Custom action:** uma ação sua no lugar do comportamento padrão.
-- **State Indicator Entity** e **State Value:** outra entidade (e o valor dela) que define se o card está ligado.
+- **Entity:** the entity. A page with no entity at all is skipped when navigating.
+- **Name (line 1):** the first line of the card. Empty uses the entity's name without the area name
+  ("Main Bathroom Main Light" becomes "Main Light").
+- **Area (line 2):** the second line of the card. Empty uses the area of the entity (or of its device).
+- **Icon:** the icon (empty uses the entity's).
+- **Icon color:** the icon color with the entity on. An "on" card gets a cyan border; the name (white) and the state
+  (`#B8C4D8`) have fixed colors.
+- **Require confirmation:** asks for confirmation before acting.
+- **Custom action:** your own action instead of the default behavior.
+- **State Indicator Entity** and **State Value:** another entity (and its value) that decides whether the card is on.
 
-O comportamento do toque e do toque longo está em [Interface](interface.md#páginas-de-botões).
+How a tap and a long press behave is in [Interface](interface.md#button-pages).
 
-## Resumo (cards 3 a 8)
+## Summary (cards 3 to 8)
 
-A seção **Resumo (cards 3 a 8)** (a antiga Entities page 01) configura o resumo. Os cards 1 e 2 são fixos (veja [Weather and temperature](#weather-and-temperature));
-as linhas 3 a 8 são os cards 3 a 8.
+The **Summary (cards 3 to 8)** section (formerly Entities page 01) configures the summary. Cards 1 and 2 are fixed (see
+[Weather and temperature](#weather-and-temperature)); rows 3 to 8 are cards 3 to 8.
 
-Para cada linha 3 a 8:
+For each row 3 to 8:
 
-- **Entidade, Nome e Ícone:** a entidade, o nome e o ícone do card.
-- **Resumo, card N - Destaque:**
-  - *Ativo* (padrão): borda ciano enquanto a entidade está ligada, aberta, tocando, em uso ou com valor maior que zero.
-  - *Alerta*: borda e valor âmbar nessas mesmas condições. Bom para janelas abertas, vazamento, alarme.
-  - *Nunca destacar.*
-- **Resumo, card N - Tocar abre os detalhes:** ligado (padrão), o toque abre a página de detalhe da entidade direto no painel.
-  Desligado, o toque roda a **Ação ao tocar**.
-- **Resumo, card N - Ação ao tocar:** uma ação sua (ligar uma cena, abrir um portão...), usada com
-  **Tocar abre os detalhes** desligado. O card 1 tem a mesma opção em
-  [Weather and temperature](#weather-and-temperature): ela roda quando não há entidade climática principal.
+- **Entity, Name and Icon:** the card's entity, name and icon.
+- **Summary, card N - Highlight:**
+  - *Active* (default): cyan border while the entity is on, open, playing, in use or above zero.
+  - *Alert*: amber border and value in the same conditions. Good for open windows, leaks, alarms.
+  - *Never highlight.*
+- **Summary, card N - Tap opens details:** on (default), a tap opens the entity's details page right on the panel.
+  Off, a tap runs the **Tap action**.
+- **Summary, card N - Tap action:** your own action (turn on a scene, open a gate...), used with
+  **Tap opens details** off. Card 1 has the same option in
+  [Weather and temperature](#weather-and-temperature): it runs when there is no main climate entity.
 
 > [!NOTE]
-> O destaque e o toque são feitos pelo próprio painel, que acompanha as entidades por [assinaturas](api_subscribe.md).
-> Mudar a entidade, o destaque ou o toque de um card reinicia o painel uma vez.
+> The highlight and the tap are handled by the panel itself, which follows the entities through [subscriptions](api_subscribe.md).
+> Changing a card's entity, highlight or tap restarts the panel once.
 
 ## Screensaver
 
-- **Clock color** e **Background color:** cores do relógio, da data, da temperatura e dos estados, e do fundo do
-  protetor de tela. Os nomes dos sensores ficam num tom mais escuro; os tamanhos de fonte são fixos.
-- **Protetor de tela, linha 1 a 4 - Sensor e Nome:** até 4 entidades mostradas embaixo do relógio, com o nome à esquerda
-  e o estado à direita. Números levam a unidade da entidade; portas, janelas, presença, fechaduras e outros estados
-  comuns aparecem em português. Sem nome, vale o nome da entidade. Mudar as entidades reinicia o painel.
-- A temperatura interna é a mesma do card 1 do resumo ([Resumo, card 1 - Temperatura interna](#resumo-card-1---temperatura-interna)).
-- **Wake-up sensors:** sensores binários (presença, porta...) que acordam o painel quando ficam `On`.
-  O painel fica aceso enquanto algum estiver `On`. Sem o Home Assistant, os sensores são ignorados.
+- **Clock color** and **Background color:** the colors of the clock, date, temperature and states, and of the screensaver's
+  background. The sensor names are in a darker shade; the font sizes are fixed.
+- **Screensaver, line 1 to 4 - Sensor and Name:** up to 4 entities shown below the clock, with the name on the left
+  and the state on the right. Numbers carry the entity's unit; doors, windows, presence, locks and other common states
+  show in the panel's language. With no name, the entity's name is used. Changing the entities restarts the panel.
+- The indoor temperature is the same as card 1 of the summary ([Summary, card 1 - Indoor temperature](#summary-card-1---indoor-temperature)).
+- **Wake-up sensors:** binary sensors (presence, door...) that wake the panel up when they turn `On`.
+  The panel stays lit while any of them is `On`. Without Home Assistant, the sensors are ignored.
 
 ## Media player
 
-Intervalo de atualização da página de mídia e atraso depois de cada comando.
+The refresh interval of the media page and the delay after each command.
 
 ## Entity details pages
 
-Ajustes finos das páginas de detalhe: tempo de espera entre atualizações, intervalo de atualização de reserva,
-número máximo de atualizações e tempo limite de sincronização. Os padrões servem para quase todos.
+Fine-tuning of the details pages: wait time between updates, fallback refresh interval,
+maximum number of updates and sync timeout. The defaults suit almost everyone.
 
 ## Versioning
 
-O painel e o blueprint conferem as versões um do outro a cada partida.
+The panel and the blueprint check each other's versions on every boot.
 
-- **Version check - Ignore older ESPHome firmware:** por padrão, o blueprint para quando o firmware é mais antigo que o
-  mínimo que ele exige. Ligue para continuar enquanto atualiza o firmware (recursos novos só funcionam depois).
-  Quando o firmware removeu ações que o blueprint usa, ele para de qualquer jeito e pede atualização do blueprint.
-- **Custom actions:** ações suas quando o firmware, o `.tft` ou o blueprint estão desatualizados.
-  As variáveis `blueprint_version`, `min_esphome_version_string`, `api_version`, `nspanel_name` e `nspanel_deviceid`
-  podem ser usadas. Para tarefas longas, chame um script com `script.turn_on`.
+- **Version check - Ignore older ESPHome firmware:** by default, the blueprint stops when the firmware is older than the
+  minimum it requires. Turn it on to keep going while you update the firmware (new features only work afterwards).
+  When the firmware removed actions the blueprint uses, it stops anyway and asks for a blueprint update.
+- **Custom actions:** your own actions when the firmware, the `.tft` or the blueprint are outdated.
+  The variables `blueprint_version`, `min_esphome_version_string`, `api_version`, `nspanel_name` and `nspanel_deviceid`
+  can be used. For long tasks, call a script with `script.turn_on`.
 
-As tags das releases têm o formato `v<versão>` (por exemplo `v2026.12.1`).
+Release tags have the format `v<version>` (for example `v2026.12.1`).
 
 ## Advanced settings
 
-- **Unavailable entities - Button appearance:** como aparece um botão cuja entidade está indisponível.
-- **Buttons - Tap behavior:** *Toggle* (o toque liga e desliga; o toque longo abre os detalhes) ou
-  *Open details when adjustable* (o toque abre os detalhes de luzes com brilho, persianas com posição e ventiladores com velocidade).
-- **Values - Hide when zero:** esconde valores numéricos que arredondam para 0.
-- **Icon fallback color** ligado e desligado: cores usadas quando a entidade não tem uma.
-- **Back/Close Button Icon Size:** tamanho do ícone de voltar/fechar.
-- **Command Delay:** atraso entre comandos. Aumente se algumas páginas carregarem pela metade com Wi-Fi fraco.
+- **Unavailable entities - Button appearance:** how a button whose entity is unavailable looks.
+- **Buttons - Tap behavior:** *Toggle* (a tap turns on and off; a long press opens the details) or
+  *Open details when adjustable* (a tap opens the details of lights with brightness, covers with position and fans with speed).
+- **Values - Hide when zero:** hides numeric values that round to 0.
+- **Icon fallback color** on and off: the colors used when the entity has none.
+- **Command Delay** and **Command Delay During Boot:** the delay between commands. Increase it if some pages load halfway on weak Wi-Fi.

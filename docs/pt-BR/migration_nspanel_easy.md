@@ -1,5 +1,7 @@
 # Migrar do NSPanel Easy
 
+[English](../migration_nspanel_easy.md) · **Português**
+
 Este guia troca um painel que roda o [NSPanel Easy](https://github.com/edwardtfn/NSPanel-Easy) pelo NSPanel Essential,
 sem abrir o painel: tudo é feito pela rede (OTA) e pelo Home Assistant.
 
@@ -19,8 +21,11 @@ componente do firmware (`nspanel_easy` virou `nspanel_essential`).
 
 ## O que muda
 
-**Visual.** Tema escuro no estilo do painel Guition: fundo azul-marinho, cards com borda e destaque ciano quando ligados.
-O tema claro não existe mais.
+**Visual.** Tema escuro no estilo do painel Guition: fundo preto, cards azul-marinho com borda e destaque ciano quando
+ligados. O tema claro não existe mais.
+
+**Idioma.** Só inglês e português, escolhido no blueprint (**Language**, em Localization) e guardado no painel. A
+substitution `language` saiu (veja [Idioma](localization.md)).
 
 **Páginas.** Ficam:
 
@@ -35,6 +40,7 @@ Veja [Interface](interface.md) para os gestos.
 
 **Saíram:**
 
+<!-- markdownlint-disable MD013 -->
 | Recurso do NSPanel Easy | No NSPanel Essential |
 | :- | :- |
 | Home page (e Home simples) | Não existe. A página principal é a `buttonpage01` (substitution `home_page`). |
@@ -50,6 +56,7 @@ Veja [Interface](interface.md) para os gestos.
 | Select **Display Model** do dispositivo | Não existe: o modelo é sempre o NSPanel US em pé. |
 | Tamanhos de fonte e de ícone no blueprint | Fixos no código. |
 | Modelos EU, US paisagem e Blank | Não são suportados. |
+<!-- markdownlint-enable MD013 -->
 
 ## 1. Firmware (ESPHome)
 
@@ -77,7 +84,8 @@ Confira também:
   `backup_heater_relay`, `backup_cooler_relay`, `climate_backup_delay`, `graph_draw_batch_delay`,
   `graph_draw_queue_timeout`, `graph_refresh_interval`, `interlock_wait_time`, `qrcode_icon_color_initial_value`, `qrcode_background_color`,
   `qrcode_foreground_color`, `qrcode_border_size`, `qrcode_restore_value`, `qrcode_initial_value`,
-  `qrcode_title_initial_value`, `button_back_font` e `tone_notification`. Elas não quebram a compilação, mas não fazem mais nada.
+  `qrcode_title_initial_value`, `button_back_font`, `tone_notification` e `language` (o idioma agora é escolhido no
+  blueprint). Elas não quebram a compilação, mas não fazem mais nada.
 - **Personalizações** que usavam a Home, os chips, a página de notificação ou as Entities pages 02 a 04 precisam sair
   (por exemplo `home_vis_set`, `home_value_redraw`, `is_home_page`): esses scripts não existem mais e a compilação falha.
 - **Personalizações em C++** (lambdas) que usavam o namespace `nspanel_easy::` ou as flags `NSPANEL_EASY_...` passam a
@@ -132,14 +140,17 @@ clima, protetor de tela, versões e configurações avançadas.
 
 ### Configurações que mudaram
 
+<!-- markdownlint-disable MD013 -->
 | Antes (NSPanel Easy) | Agora (NSPanel Essential) |
 | :- | :- |
-| Home page - Indoor Temperature Sensor | **Resumo, card 1 - Temperatura interna** (mesmo valor). Sem ela, o card mostra o sensor do próprio painel. |
-| Home page - Outdoor Temperature Sensor | **Resumo, card 2 - Temperatura externa** (mesmo valor). Sem ela, usa a temperatura da entidade de tempo. |
+| Home page - Indoor Temperature Sensor | **Summary, card 1 - Indoor temperature** (mesmo valor). Sem ela, o card mostra o sensor do próprio painel. |
+| Home page - Outdoor Temperature Sensor | **Summary, card 2 - Outdoor temperature** (mesmo valor). Sem ela, usa a temperatura da entidade de tempo. |
 | Entities page 01, entidades 01 e 02 | Saíram: os cards 1 e 2 do resumo são fixos. Mova o que estava nelas para as entidades 03 a 08. |
-| Entities page 01, entidades 03 a 08 | Continuam: são os cards 3 a 8 do resumo. Ganharam **Destaque**, **Tocar abre os detalhes** e **Ação ao tocar**. |
+| Entities page 01, entidades 03 a 08 | Continuam: são os cards 3 a 8 do resumo. Ganharam **Highlight**, **Tap opens details** e **Tap action**. |
+| Localization (idioma do firmware) | **Language**, em Localization: inglês ou português. |
 | Button page, Button N - Label | **Name (line 1)**, 1ª linha do card. Vazio usa o nome da entidade sem a área. Ganhou a **Area (line 2)**. |
 | Home page (valores, botões, relés, cores), Chips, Utilities, Notifications, Entities pages 02 a 04, QR code, títulos das páginas, tamanhos de fonte e de ícone, `sun_zone` | Saíram. |
+<!-- markdownlint-enable MD013 -->
 
 As entradas que saíram ficam guardadas no YAML da automação, sem efeito.
 Para limpar, apague-as em **Editar em YAML**.
@@ -149,7 +160,7 @@ Para limpar, apague-as em **Editar em YAML**.
 > só valem a partir da partida seguinte. Veja [Assinaturas da API](api_subscribe.md).
 
 Para que o toque num card do resumo rode uma ação sua (em vez de abrir os detalhes da entidade), desligue
-**Tocar abre os detalhes** do card e escolha a **Ação ao tocar**. Veja [Blueprint](blueprint.md#resumo-cards-3-a-8).
+**Tap opens details** do card e escolha a **Tap action**. Veja [Blueprint](blueprint.md#summary-cards-3-to-8).
 
 ## 3. Conferir
 

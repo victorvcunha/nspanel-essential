@@ -1,98 +1,39 @@
-# Idioma
+# Language
 
-O NSPanel Essential mostra datas, dias da semana e os textos do firmware no idioma escolhido.
-O idioma é definido na compilação, no YAML do ESPHome: só os textos dele vão para o painel, o que poupa memória e
-mantém os textos certos mesmo sem o Home Assistant.
+**English** · [Português](pt-BR/localization.md)
 
-## Escolher o idioma
+NSPanel Essential has two languages: **English** and **Portuguese**. The language applies to every text on the screen: dates,
+weekdays, page labels, states (On, Open, Playing...), weather conditions and the screensaver texts.
 
-```yaml
-substitutions:
-  language: pt
-```
+## Choosing the language
 
-O padrão é `en` (inglês), usado também quando o código não existe. Depois de mudar, instale o firmware de novo.
+The language is chosen in the blueprint: **Language**, in the Localization section (see [Blueprint](blueprint.md#localization)).
 
-> [!NOTE]
-> O resumo foi feito em português: o rótulo "Interna" do card 1 e as condições do tempo do card 2
-> (Ensolarado, Nublado, Chuva...) aparecem em português seja qual for o idioma.
-> Os nomes das opções do blueprint estão em inglês, menos as do resumo.
+- The panel keeps the choice: after a restart, or without Home Assistant, the screen stays in the same language.
+- Changing the language redraws the texts and takes the panel back to its home page.
+- Before the first connection with the blueprint, the panel is in English.
 
-### Idiomas disponíveis
-
-| Código | Idioma |
-| :--- | :------- |
-| `af` | Africâner |
-| `ar` | Árabe |
-| `bg` | Búlgaro |
-| `bn` | Bengali |
-| `bs` | Bósnio |
-| `ca` | Catalão |
-| `cs` | Tcheco |
-| `cy` | Galês |
-| `da` | Dinamarquês |
-| `de` | Alemão |
-| `el` | Grego |
-| `en` | Inglês *(padrão)* |
-| `es` | Espanhol |
-| `et` | Estoniano |
-| `eu` | Basco |
-| `fa` | Persa (farsi) |
-| `fi` | Finlandês |
-| `fr` | Francês |
-| `gl` | Galego |
-| `he` | Hebraico |
-| `hi` | Híndi |
-| `hr` | Croata |
-| `hu` | Húngaro |
-| `id` | Indonésio |
-| `is` | Islandês |
-| `it` | Italiano |
-| `ja` | Japonês |
-| `jv` | Javanês |
-| `ko` | Coreano |
-| `lt` | Lituano |
-| `lv` | Letão |
-| `mk` | Macedônio |
-| `ms` | Malaio |
-| `nb` | Norueguês (bokmål) |
-| `nl` | Holandês |
-| `pa` | Punjabi (gurmukhi) |
-| `pl` | Polonês |
-| `pt` | Português |
-| `ro` | Romeno |
-| `ru` | Russo |
-| `sk` | Eslovaco |
-| `sl` | Esloveno |
-| `sq` | Albanês |
-| `sr` | Sérvio |
-| `sv` | Sueco |
-| `sw` | Suaíli |
-| `ta` | Tâmil |
-| `th` | Tailandês |
-| `tr` | Turco |
-| `uk` | Ucraniano |
-| `ur` | Urdu |
-| `vi` | Vietnamita |
-| `zh-cn` | Chinês (simplificado) |
-| `zh-tw` | Chinês (tradicional) |
+There is no need to install the firmware again to change it.
 
 > [!NOTE]
-> Idiomas com escrita não latina (árabe, bengali, chinês, cirílico, devanágari, grego, gurmukhi, hebraico, japonês,
-> coreano, persa, tâmil, tailandês, urdu) precisam de uma fonte do `.tft` com esses caracteres.
-> Se aparecerem quadrados ou interrogações, a fonte não tem os caracteres.
+> The names of the blueprint options are always in English, because Home Assistant does not translate blueprints. The names of
+> entities and areas come from Home Assistant as they were registered.
 
-## Unidade de temperatura
+> [!NOTE]
+> Coming from NSPanel Easy: the `language` substitution no longer exists and can be removed from the YAML. The other languages of
+> the original project were dropped, because the new interface only has texts in English and Portuguese.
 
-A unidade é definida em dois lugares, que precisam bater:
+## Temperature unit
 
-- **Blueprint:** a opção **Temperature Unit**, em Localization. Vale para os valores que o blueprint manda ao painel.
-- **ESPHome:** a substitution `temp_units`. Vale para o que o painel mostra sozinho, inclusive sem o Home Assistant
-  (como o card 1 do resumo com o sensor do painel).
+The unit is set in two places, which must match:
+
+- **Blueprint:** the **Temperature Unit** option, in Localization. It applies to the values the blueprint sends to the panel.
+- **ESPHome:** the `temp_units` substitution. It applies to what the panel shows on its own, even without Home Assistant
+  (like card 1 of the summary with the panel's sensor).
 
 ```yaml
 substitutions:
   temp_units: "°F"
 ```
 
-Definir só um dos dois deixa o painel com as unidades misturadas.
+Setting only one of them leaves the panel with mixed units.

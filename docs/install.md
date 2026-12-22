@@ -1,49 +1,50 @@
-# Instalação
+# Installation
 
-Este guia instala o NSPanel Essential num **Sonoff NSPanel US** montado em pé (botões abaixo da tela),
-partindo do zero ou do firmware original da Sonoff.
-Se o painel já roda o NSPanel Easy, siga o guia [Migrar do NSPanel Easy](migracao_nspanel_easy.md), que é mais curto.
+**English** · [Português](pt-BR/install.md)
+
+This guide installs NSPanel Essential on a **Sonoff NSPanel US** mounted in portrait (buttons below the screen),
+starting from scratch or from the Sonoff stock firmware.
+If the panel already runs NSPanel Easy, follow the shorter [Moving from NSPanel Easy](migration_nspanel_easy.md) guide.
 
 > [!IMPORTANT]
-> O NSPanel Essential só funciona no NSPanel US em pé (tela Nextion NX4832F035).
-> O modelo EU, o US deitado (paisagem) e o NSPanel Blank não são suportados.
+> NSPanel Essential only works on the NSPanel US in portrait (Nextion NX4832F035 screen).
+> The EU model, the US in landscape and the NSPanel Blank are not supported.
 
-A instalação tem três partes, que precisam estar sempre na mesma versão:
+The installation has three parts, which must always be on the same version:
 
-1. **Firmware** (ESPHome), instalado pelo ESPHome Device Builder.
-2. **Interface** (arquivo `.tft` da tela Nextion), que o próprio firmware baixa e grava na tela.
-3. **Blueprint** do Home Assistant, que envia as configurações ao painel.
+1. **Firmware** (ESPHome), installed by the ESPHome Device Builder.
+2. **Interface** (the `.tft` file of the Nextion screen), which the firmware itself downloads and writes to the screen.
+3. Home Assistant **blueprint**, which sends the settings to the panel.
 
-## O que é preciso
+## What you need
 
-- Home Assistant com o **ESPHome Device Builder** (o add-on ESPHome) na versão mínima indicada em
-  [Compatibilidade de versões](version_compatibility.md).
-- Para a primeira gravação: um adaptador USB-serial TTL de **3,3 V**, fios jumper e uma chave de fenda.
-  Depois disso, todas as atualizações são feitas pela rede (OTA).
+- Home Assistant with the **ESPHome Device Builder** (the ESPHome add-on) at the minimum version listed in
+  [Version compatibility](version_compatibility.md).
+- For the first flash: a **3.3 V** USB-serial TTL adapter, jumper wires and a screwdriver.
+  After that, every update is done over the network (OTA).
 
-## 1. Criar o dispositivo no ESPHome
+## 1. Create the device in ESPHome
 
-1. No ESPHome Device Builder, clique em **+ New Device**, dê um nome ao painel, escolha **ESP32** e clique em **Skip**.
-   ![Novo dispositivo](pics/ha_esphome_dashboard_new_device_01.png)
-2. Clique em **Edit** no dispositivo criado e copie o valor de `key:` da seção `api:`.
-   Guarde essa chave no arquivo de segredos (botão **Secrets**, no alto à direita), por exemplo como
-   `api_encryption_key_painel_1`. Cada painel deve ter a sua.
-   ![Chave da API](pics/ha_esphome_dashboard_new_device_05.png)
-3. Apague todo o conteúdo do arquivo e cole a configuração abaixo, trocando o nome do painel:
+1. In the ESPHome Device Builder, click **+ New Device**, give the panel a name, choose **ESP32** and click **Skip**.
+   ![New device](pics/ha_esphome_dashboard_new_device_01.png)
+2. Click **Edit** on the new device and copy the value of `key:` in the `api:` section.
+   Keep that key in the secrets file (the **Secrets** button, top right), for example as
+   `api_encryption_key_panel_1`. Each panel must have its own.
+   ![API key](pics/ha_esphome_dashboard_new_device_05.png)
+3. Delete everything in the file and paste the configuration below, changing the panel's name:
 
    ```yaml
    substitutions:
-     device_name: "nspanel_sala"           # Nome do dispositivo (o mesmo do passo 1)
-     friendly_name: "Interruptor da Sala"  # Nome que aparece no Home Assistant e no resumo
+     device_name: "nspanel_living_room"        # Device name (the same as in step 1)
+     friendly_name: "Living Room Switch"       # Name shown in Home Assistant
      wifi_ssid: !secret wifi_ssid
      wifi_password: !secret wifi_password
-     api_encryption_key: !secret api_encryption_key_painel_1
-     ota_encryption: true                  # Criptografa o OTA com a chave da API
-     language: pt                          # Idioma dos textos do painel
+     api_encryption_key: !secret api_encryption_key_panel_1
+     ota_encryption: true                      # Encrypts OTA with the API key
      temp_units: "°C"
-     upload_tft_automatically: true        # Grava o .tft sozinho quando a versão muda
+     upload_tft_automatically: true            # Writes the .tft on its own when the version changes
 
-   # Personalizações
+   # Customizations
    ##### My customization - Start #####
    ##### My customization - End #####
 
@@ -53,31 +54,33 @@ A instalação tem três partes, que precisam estar sempre na mesma versão:
        ref: latest
        refresh: 300s
        files:
-         - nspanel_esphome.yaml  # Pacote básico
-         # Addons opcionais:
-         # - esphome/nspanel_esphome_addon_display_light.yaml    # Tela como luz no HA
-         # - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml  # Proxy Bluetooth
+         - nspanel_esphome.yaml  # Basic package
+         # Optional add-ons:
+         # - esphome/nspanel_esphome_addon_display_light.yaml    # Screen as a light in HA
+         # - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml  # Bluetooth proxy
    ```
 
-4. Clique em **Save**.
+4. Click **Save**.
 
-Outras opções estão em [Substituições](substitutions.md) e [Personalização](customization.md).
-Para fixar uma versão em vez de seguir sempre a última, troque `ref: latest` por `ref: v2026.12.1`
-(veja [Usar outra versão](howto.md#usar-outra-versão)).
+More options are in [Substitutions](substitutions.md) and [Customization](customization.md).
+To pin a version instead of always following the latest, change `ref: latest` to `ref: v2026.12.1`
+(see [Use another version](howto.md#use-another-version)).
 
-## 2. Primeira gravação (pelo cabo)
+The language of the screen (English or Portuguese) is chosen later, in the blueprint.
+
+## 2. First flash (by cable)
 
 > [!CAUTION]
-> **Tire o painel da energia antes de abrir.** Trabalhar com o aparelho aberto e ligado na parede pode causar choque elétrico.
-> Use só componentes de 3,3 V: 5 V danifica a placa.
+> **Disconnect the panel from power before opening it.** Working on the device open and wired to the wall can cause an electric shock.
+> Use only 3.3 V parts: 5 V damages the board.
 
-Se quiser guardar uma cópia do firmware original da Sonoff (o único jeito de voltar a ele), faça isso antes:
-[Backup do firmware original](backup_stock_firmware.md).
+If you want to keep a copy of the Sonoff stock firmware (the only way to go back to it), do it first:
+[Back up the stock firmware](backup_stock_firmware.md).
 
-1. Separe a parte da frente (tela e placa) da parte de trás (a que fica na parede). Cuidado com os pinos que ligam as duas.
-2. Ligue o adaptador TTL à placa, com `RX` e `TX` cruzados, e o pino `IO0` ao `GND` para entrar no modo de gravação:
+1. Separate the front part (screen and board) from the back part (the one on the wall). Mind the pins that join them.
+2. Wire the TTL adapter to the board, with `RX` and `TX` crossed, and the `IO0` pin to `GND` to enter flashing mode:
 
-   | Placa do painel | Adaptador USB-serial |
+   | Panel board | USB-serial adapter |
    | :--: | :--: |
    | `3V3` | `VCC`/`3V3` |
    | `TX` | `RX` |
@@ -85,92 +88,93 @@ Se quiser guardar uma cópia do firmware original da Sonoff (o único jeito de v
    | `GND` | `GND` |
    | `IO0` | `GND` |
 
-   ![Ligação do adaptador no modelo US](pics/us_board_ttl_wiring.jpg)
-3. No ESPHome Device Builder, abra o menu de três pontos do painel, escolha **Install** e depois **Manual download**.
-   O firmware é compilado e baixado no computador.
-4. Abra o [ESPHome Web](https://web.esphome.io/), clique em **Connect**, escolha a porta do adaptador e instale o arquivo baixado.
-5. Monte o painel de volta e ligue na energia.
+   ![Adapter wiring on the US model](pics/us_board_ttl_wiring.jpg)
+3. In the ESPHome Device Builder, open the panel's three-dot menu, choose **Install** and then **Manual download**.
+   The firmware is compiled and downloaded to the computer.
+4. Open [ESPHome Web](https://web.esphome.io/), click **Connect**, choose the adapter's port and install the downloaded file.
+5. Put the panel back together and power it on.
 
-## 3. Primeira partida e gravação da interface
+## 3. First boot and interface upload
 
-Nos primeiros minutos, o log mostra várias vezes `[W][nextion]: Not connected`. É normal:
-o firmware procura a velocidade da serial da tela (o firmware da Sonoff usa outra).
+In the first minutes, the log shows `[W][nextion]: Not connected` several times. That is normal:
+the firmware is looking for the screen's serial speed (the Sonoff firmware uses another one).
 
-Depois disso, o firmware confere a versão do `.tft`. Como a tela ainda tem a interface antiga,
-ele baixa o `nspanel_portrait.tft` da release deste repositório e grava na tela (de 10 a 20 minutos, com barra de progresso).
-Não desligue o painel durante a gravação.
+After that, the firmware checks the `.tft` version. As the screen still has the old interface,
+it downloads `nspanel_portrait.tft` from this repository's release and writes it to the screen (10 to 20 minutes, with a progress bar).
+Do not power off the panel during the upload.
 
-Se a gravação não começar sozinha, vá à página do dispositivo no Home Assistant
-(**Configurações** > **Dispositivos e serviços** > **ESPHome**) e aperte **Update TFT display**.
-Problemas aqui: [Problemas na gravação do TFT](tft_upload.md).
+If the upload does not start on its own, go to the device page in Home Assistant
+(**Settings** > **Devices & services** > **ESPHome**) and press **Update TFT display**.
+Problems here: [TFT upload issues](tft_upload.md).
 
-## 4. Integrar ao Home Assistant
+## 4. Add it to Home Assistant
 
-O Home Assistant normalmente descobre o painel sozinho e mostra uma notificação. Se não descobrir,
-adicione pela [integração ESPHome](https://my.home-assistant.io/redirect/config_flow_start/?domain=esphome)
-com o nome ou IP do painel.
+Home Assistant usually discovers the panel on its own and shows a notification. If it does not,
+add it through the [ESPHome integration](https://my.home-assistant.io/redirect/config_flow_start/?domain=esphome)
+with the panel's name or IP.
 
-Na página do dispositivo, em **Configurar**, ative **Permitir que o dispositivo execute ações do Home Assistant**.
-Sem isso o blueprint não consegue conversar com o painel.
+On the device page, under **Configure**, turn on **Allow the device to perform Home Assistant actions**.
+Without it the blueprint cannot talk to the panel.
 
-![Permitir ações do Home Assistant](pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
+![Allow Home Assistant actions](pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
 
-## 5. Importar o blueprint e criar a automação
+## 5. Import the blueprint and create the automation
 
-1. Importe o blueprint:
+1. Import the blueprint:
 
    <!-- markdownlint-disable MD013 -->
-   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+   [![Import the blueprint into Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
    <!-- markdownlint-enable MD013 -->
 
-   Ou, em **Configurações** > **Automações e cenas** > **Blueprints** > **Importar blueprint**, use o endereço
+   Or, in **Settings** > **Automations & scenes** > **Blueprints** > **Import blueprint**, use the address
    `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
-2. Abra o blueprint **NSPanel Essential Configuration** e crie uma automação.
-3. Escolha o painel em **NSPanel device**, preencha as páginas de botões e o resumo e salve.
+2. Open the **NSPanel Essential Configuration** blueprint and create an automation.
+3. Choose the panel in **NSPanel device**, choose the **Language** in Localization, fill in the button pages and the summary,
+   and save.
 
-Todas as opções estão em [Blueprint](blueprint.md). As páginas e gestos da tela estão em [Interface](interface.md).
+Every option is in [Blueprint](blueprint.md). The pages and gestures of the screen are in [Interface](interface.md).
 
 > [!IMPORTANT]
-> Crie **uma automação por painel** e nunca use o mesmo painel em duas automações.
+> Create **one automation per panel** and never use the same panel in two automations.
 
-Para não lotar o banco de dados com os eventos do painel, veja
-[Tirar os eventos do painel do recorder](howto.md#tirar-os-eventos-do-painel-do-recorder).
+To keep the panel's events from filling up the database, see
+[Keep the panel's events out of the recorder](howto.md#keep-the-panels-events-out-of-the-recorder).
 
-## Atualizações
+## Updates
 
-Para atualizar um painel que já funciona, siga [Atualizar o NSPanel Essential](howto.md#atualizar-o-nspanel-essential).
+To update a panel that already works, follow [Update NSPanel Essential](howto.md#update-nspanel-essential).
 
-## Configuração avançada
+## Advanced configuration
 
-### Pacotes
+### Packages
 
-O `nspanel_esphome.yaml` só junta três pacotes:
+`nspanel_esphome.yaml` only gathers three packages:
 
 ```yaml
 packages:
-  core_package: !include esphome/nspanel_esphome_core.yaml                    # Tela, PSRAM, sensores básicos
-  standard_package: !include esphome/nspanel_esphome_standard.yaml            # Páginas e recursos padrão
-  upload_tft_package: !include esphome/nspanel_esphome_addon_upload_tft.yaml  # Gravação do .tft
+  core_package: !include esphome/nspanel_esphome_core.yaml                    # Screen, PSRAM, basic sensors
+  standard_package: !include esphome/nspanel_esphome_standard.yaml            # Default pages and features
+  upload_tft_package: !include esphome/nspanel_esphome_addon_upload_tft.yaml  # .tft upload
 ```
 
-Quem precisa economizar memória pode listar os pacotes um a um em `files:` no lugar do `nspanel_esphome.yaml`.
-O log mostra a memória livre na partida (`Free heap`).
+Those who need to save memory can list the packages one by one in `files:` instead of `nspanel_esphome.yaml`.
+The log shows the free memory at boot (`Free heap`).
 
-### Ações da API que não vêm registradas
+### API actions that are not registered
 
-Cada ação da API ocupa memória na partida. Duas ficam fora por padrão:
+Each API action takes memory at boot. Two are left out by default:
 
-| Ação | Para ligar |
+| Action | To turn it on |
 | :- | :- |
 | `upload_tft` | `include_action_upload_tft: true` |
 | `wake_up` | `include_action_wake_up: true` |
 
-### Cópia local dos pacotes
+### Local copy of the packages
 
-Também é possível copiar os arquivos para uma subpasta do ESPHome (por exemplo `packages/`) e usar `!include`
-no lugar do pacote remoto. Assim o painel não recebe atualizações sozinho.
+You can also copy the files to a subfolder of ESPHome (for example `packages/`) and use `!include`
+instead of the remote package. That way the panel does not get updates on its own.
 
-### Mudar a interface
+### Changing the interface
 
-A fonte da interface está em `hmi/src/nspanel_portrait`, no formato do nxwright.
-Como compilar e testar está em [Desenvolvimento](desenvolvimento.md).
+The source of the interface is in `hmi/src/nspanel_portrait`, in the nxwright format.
+How to build and test it is in [Development](development.md).

@@ -27,7 +27,7 @@ Não há outros modelos (EU, paisagem), tema claro, Home, chips, Entities pages 
 - `hmi/src/nspanel_portrait/`: fonte da tela, a referência. O `.hmi` e o `.tft` em `hmi/` são gerados pela CI.
 - `ferramentas/`: `gerar_imagens.py`/`compor.py` (imagens Guition), `simular.py` (simulador headless), `personalizar.py` (histórico;
   não rodar de novo).
-- `docs/`: documentação do usuário, em português.
+- `docs/`: documentação do usuário, em inglês; `docs/pt-BR/` tem a tradução em português.
 - `.test/`: configurações compiladas pela CI.
 - `versioning/`: arquivos de versão gravados pelo workflow de release. Não edite.
 - `.rules/`: configurações dos linters.
@@ -47,7 +47,7 @@ esphome compile .test/esphome_idf_basic.yaml
 ```
 
 O TFT é compilado por `hmi/dev/scripts/hmi_build.sh` (nxwright `a392a62`); no Windows, repita os passos do script num venv
-(veja [docs/desenvolvimento.md](docs/desenvolvimento.md)).
+(veja [docs/development.md](docs/development.md)).
 
 ## Versões e compatibilidade
 
@@ -163,7 +163,7 @@ Inputs always have a value, and variables set earlier in the same run are always
 
 ## Documentation
 
-- Update `docs/` (in Portuguese) in the same change when behavior, options or requirements visible to users change.
+- Update `docs/` (English) and `docs/pt-BR/` (Portuguese) in the same change when behavior, options or requirements visible to users change.
 - Markdown must pass markdownlint (line length 200).
 - Write for end users: describe behavior as it actually is, including limitations.
 

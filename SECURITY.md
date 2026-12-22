@@ -1,24 +1,26 @@
-# Política de segurança
+# Security policy
 
-## Versões com correção
+**English** · [Português](SECURITY.pt-BR.md)
 
-Só a versão mais recente recebe correções de segurança. Mantenha firmware, `.tft` e blueprint atualizados juntos.
+## Supported versions
 
-## Relatar uma vulnerabilidade
+Only the latest version receives security fixes. Keep firmware, `.tft` and blueprint updated together.
 
-Não relate vulnerabilidades em issues públicas. Use o
-[relato privado de vulnerabilidades](https://github.com/victorvcunha/nspanel-essential/security/advisories/new) do GitHub, com:
+## Reporting a vulnerability
 
-- a descrição da vulnerabilidade e o impacto;
-- o componente afetado (firmware, `.tft` ou blueprint) e a versão;
-- os passos para reproduzir.
+Do not report vulnerabilities in public issues. Use GitHub's
+[private vulnerability reporting](https://github.com/victorvcunha/nspanel-essential/security/advisories/new), with:
 
-É um projeto pessoal, mantido no tempo livre: as respostas não têm prazo garantido.
+- a description of the vulnerability and its impact;
+- the affected component (firmware, `.tft` or blueprint) and its version;
+- the steps to reproduce it.
 
-## Escopo
+This is a personal project, maintained in free time: answers have no guaranteed deadline.
 
-Dentro: a configuração ESPHome e os componentes deste repositório, o `.tft` e o blueprint.
+## Scope
 
-Fora: vulnerabilidades do próprio ESPHome, Home Assistant ou firmware da Nextion (relate ao projeto correspondente, como o
-[ESPHome](https://github.com/esphome/esphome/security) ou o [Home Assistant](https://github.com/home-assistant/core/security)), e problemas
-causados pela configuração do usuário, como desligar a criptografia da API ou usar uma senha fraca no OTA.
+In scope: the ESPHome configuration and the components in this repository, the `.tft` and the blueprint.
+
+Out of scope: vulnerabilities of ESPHome, Home Assistant or the Nextion firmware themselves (report them to the corresponding project,
+such as [ESPHome](https://github.com/esphome/esphome/security) or [Home Assistant](https://github.com/home-assistant/core/security)), and
+problems caused by the user's configuration, such as turning off the API encryption or using a weak OTA password.

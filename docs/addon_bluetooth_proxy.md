@@ -1,16 +1,18 @@
-# Addon: proxy Bluetooth
+# Add-on: Bluetooth proxy
 
-Transforma o painel num [proxy Bluetooth](https://esphome.io/components/bluetooth_proxy/) do ESPHome, ampliando o alcance do
-Bluetooth do Home Assistant: serve para dispositivos Bluetooth perto do painel e para rastrear dispositivos BLE (celulares, etiquetas)
-de cômodo em cômodo. Para poupar recursos, a busca BLE só roda enquanto o Home Assistant está conectado ao painel.
+**English** · [Português](pt-BR/addon_bluetooth_proxy.md)
+
+Turns the panel into an ESPHome [Bluetooth proxy](https://esphome.io/components/bluetooth_proxy/), extending the reach of
+Home Assistant's Bluetooth: useful for Bluetooth devices near the panel and to track BLE devices (phones, tags)
+from room to room. To save resources, the BLE scan only runs while Home Assistant is connected to the panel.
 
 > [!IMPORTANT]
-> O Bluetooth usa bastante memória e aumenta muito o tamanho do firmware.
-> Veja [Memória](customization.md#memória) e [Reduzir o uso da flash](customization.md#reduzir-o-uso-da-flash).
+> Bluetooth uses a lot of memory and makes the firmware much bigger.
+> See [Memory](customization.md#memory) and [Reduce flash use](customization.md#reduce-flash-use).
 
-## Instalação
+## Installation
 
-Acrescente o arquivo à lista `files:`, depois do pacote básico:
+Add the file to the `files:` list, after the basic package:
 
 ```yaml
 packages:
@@ -23,13 +25,13 @@ packages:
       - esphome/nspanel_esphome_addon_bluetooth_proxy.yaml
 ```
 
-| Substitution | Padrão | O que faz |
+| Substitution | Default | What it does |
 | --- | --- | --- |
-| `bluetooth_proxy_active_scan` | `"true"` | Pede respostas de busca aos dispositivos: mais dados (como nomes), mais uso do rádio. |
+| `bluetooth_proxy_active_scan` | `"true"` | Asks devices for scan responses: more data (like names), more radio use. |
 
-O addon de [gravação do TFT](addon_upload_tft.md) para o Bluetooth e libera a memória antes de gravar, então os dois funcionam juntos.
+The [TFT upload](addon_upload_tft.md) add-on stops Bluetooth and frees its memory before uploading, so both work together.
 
-## No Home Assistant
+## In Home Assistant
 
-O Home Assistant descobre o painel como um adaptador Bluetooth, em **Configurações** > **Dispositivos e serviços** > **Bluetooth**.
-Nenhuma entidade nova aparece na página do painel.
+Home Assistant discovers the panel as a Bluetooth adapter, in **Settings** > **Devices & services** > **Bluetooth**.
+No new entity shows up on the panel's page.

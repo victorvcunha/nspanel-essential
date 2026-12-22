@@ -1,41 +1,43 @@
-# Alarme
+# Alarm
 
-O painel controla uma entidade `alarm_control_panel` do Home Assistant: arma nos modos padrão (Em casa, Ausente, Noite,
-Férias ou Desvio personalizado) e desarma.
+**English** · [Português](pt-BR/alarm.md)
 
-Funciona com alarmes sem código ou com código numérico. Com código de texto, o painel mostra a página, mas os comandos vão
-sem o código e o alarme recusa.
+The panel controls a Home Assistant `alarm_control_panel` entity: it arms in the standard modes (Home, Away, Night,
+Vacation or Custom bypass) and disarms.
+
+It works with alarms without a code or with a numeric code. With a text code, the panel shows the page, but the commands go
+without the code and the alarm refuses them.
 
 > [!IMPORTANT]
-> Quem controla um alarme deve ligar a [criptografia da API](customization.md#criptografia-da-api), para ninguém na rede
-> poder ler e repetir os comandos.
+> Anyone controlling an alarm should turn on [API encryption](customization.md#api-encryption), so nobody on the network
+> can read and replay the commands.
 
-## Configuração
+## Setup
 
-1. Na integração ESPHome do Home Assistant, clique em **Configurar** no painel e ative
-   **Permitir que o dispositivo execute ações do Home Assistant**. Os comandos do alarme saem direto do painel,
-   sem passar pelo blueprint.
-   ![Permitir ações do Home Assistant](pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
-2. No blueprint, escolha a entidade do alarme num botão de uma página de botões (ou num card do resumo).
+1. In Home Assistant's ESPHome integration, click **Configure** on the panel and turn on
+   **Allow the device to perform Home Assistant actions**. The alarm commands go straight from the panel,
+   without going through the blueprint.
+   ![Allow Home Assistant actions](pics/Allow_the_device_to_perform_Home_Assistant_actions.png)
+2. In the blueprint, choose the alarm entity on a button of a button page (or on a summary card).
 
-O toque no botão abre a página do alarme, onde cada modo é um toque. O ícone do botão muda com o estado:
+A tap on the button opens the alarm page, where each mode is one tap. The button's icon changes with the state:
 
 <!-- markdownlint-disable MD013 -->
-| Estado | Cor | Ícone | Significado |
+| State | Color | Icon | Meaning |
 | -- | -- | -- | -- |
-| `disarmed` | Branco | ![shield-off-outline](pics/alarm-shield-off-outline.svg) `mdi:shield-off-outline` | Desarmado. |
-| `armed_home` | Verde | ![shield-home-outline](pics/alarm-shield-home-outline.svg) `mdi:shield-home-outline` | Armado em casa. |
-| `armed_away` | Verde | ![shield-lock-outline](pics/alarm-shield-lock-outline.svg) `mdi:shield-lock-outline` | Armado ausente. |
-| `armed_night` | Verde | ![shield-moon-outline](pics/alarm-shield-moon-outline.svg) `mdi:shield-moon-outline` | Armado noite. |
-| `armed_vacation` | Verde | ![shield-airplane-outline](pics/alarm-shield-airplane-outline.svg) `mdi:shield-airplane-outline` | Armado férias. |
-| `armed_custom_bypass` | Verde | ![shield-half-full](pics/alarm-shield-half-full.svg) `mdi:shield-half-full` | Armado com desvio personalizado. |
-| `pending`, `arming` | Âmbar | ![shield-outline](pics/alarm-shield-outline.svg) `mdi:shield-outline` | Contagem antes de disparar ou de armar. |
-| `disarming` | Âmbar | ![shield-off-outline](pics/alarm-shield-off-outline-amber.svg) `mdi:shield-off-outline` | Contagem para desarmar. |
-| `triggered` | Vermelho | ![shield-alert-outline](pics/alarm-shield-alert-outline.svg) `mdi:shield-alert-outline` | Disparado. |
-| `unknown`/`unavailable` | Branco | ![shield-alert-outline](pics/alarm-shield-alert-outline-white.svg) `mdi:shield-alert-outline` | Estado desconhecido. |
+| `disarmed` | White | ![shield-off-outline](pics/alarm-shield-off-outline.svg) `mdi:shield-off-outline` | Disarmed. |
+| `armed_home` | Green | ![shield-home-outline](pics/alarm-shield-home-outline.svg) `mdi:shield-home-outline` | Armed home. |
+| `armed_away` | Green | ![shield-lock-outline](pics/alarm-shield-lock-outline.svg) `mdi:shield-lock-outline` | Armed away. |
+| `armed_night` | Green | ![shield-moon-outline](pics/alarm-shield-moon-outline.svg) `mdi:shield-moon-outline` | Armed night. |
+| `armed_vacation` | Green | ![shield-airplane-outline](pics/alarm-shield-airplane-outline.svg) `mdi:shield-airplane-outline` | Armed vacation. |
+| `armed_custom_bypass` | Green | ![shield-half-full](pics/alarm-shield-half-full.svg) `mdi:shield-half-full` | Armed with custom bypass. |
+| `pending`, `arming` | Amber | ![shield-outline](pics/alarm-shield-outline.svg) `mdi:shield-outline` | Countdown before triggering or arming. |
+| `disarming` | Amber | ![shield-off-outline](pics/alarm-shield-off-outline-amber.svg) `mdi:shield-off-outline` | Countdown to disarm. |
+| `triggered` | Red | ![shield-alert-outline](pics/alarm-shield-alert-outline.svg) `mdi:shield-alert-outline` | Triggered. |
+| `unknown`/`unavailable` | White | ![shield-alert-outline](pics/alarm-shield-alert-outline-white.svg) `mdi:shield-alert-outline` | Unknown state. |
 <!-- markdownlint-enable MD013 -->
 
-Os estados disponíveis dependem da integração do alarme no Home Assistant.
+The available states depend on the alarm's integration in Home Assistant.
 
-A substitution `require_disarm_before_rearm: true` obriga a desarmar antes de armar em outro modo.
-A página também pode ser aberta pela ação [`page_alarm`](api.md#página-do-alarme-page_alarm).
+The `require_disarm_before_rearm: true` substitution forces disarming before arming in another mode.
+The page can also be opened with the [`page_alarm`](api.md#alarm-page-page_alarm) action.

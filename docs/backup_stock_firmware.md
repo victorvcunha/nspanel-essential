@@ -1,64 +1,66 @@
-# Backup do firmware original
+# Back up the stock firmware
 
-Passo opcional: guardar uma cópia do firmware original da Sonoff do ESP32 do painel antes da primeira gravação.
-Com ela, dá para voltar o painel ao estado de fábrica (para testar um defeito com o software da Sonoff, usar a garantia, vender ou doar).
+**English** · [Português](pt-BR/backup_stock_firmware.md)
 
-## Por que fazer
+An optional step: keep a copy of the Sonoff stock firmware of the panel's ESP32 before the first flash.
+With it, the panel can be taken back to its factory state (to test a fault with the Sonoff software, use the warranty, sell or give it away).
 
-Cada painel sai de fábrica com credenciais próprias gravadas no ESP32, que a nuvem eWeLink usa para identificá-lo.
-A primeira gravação apaga essas credenciais para sempre. Cópias do firmware original encontradas na internet têm as credenciais de outro
-painel, e o app eWeLink recusa o aparelho.
+## Why do it
+
+Each panel leaves the factory with its own credentials stored in the ESP32, which the eWeLink cloud uses to identify it.
+The first flash erases those credentials forever. Copies of the stock firmware found on the internet have the credentials of another
+panel, and the eWeLink app refuses the device.
 
 > [!IMPORTANT]
-> O backup só é possível **antes** da primeira gravação. Com mais de um painel, faça um backup de cada e identifique bem
-> (por exemplo `nspanel_sala_original.bin`): cada backup só serve no painel de onde saiu.
+> The backup is only possible **before** the first flash. With more than one panel, back up each one and label them well
+> (for example `nspanel_living_room_stock.bin`): each backup only works on the panel it came from.
 
-## O que entra
+## What it covers
 
-O backup cobre o ESP32. A memória da tela Nextion não pode ser lida, então o `.tft` original da Sonoff não entra; para restaurar tudo, é
-preciso também o `.tft` original, que este projeto não distribui.
+The backup covers the ESP32. The memory of the Nextion screen cannot be read, so the original Sonoff `.tft` is not included; to restore
+everything, you also need the original `.tft`, which this project does not distribute.
 
 > [!CAUTION]
-> O arquivo tem as credenciais do painel e pode ter o nome e a senha do seu Wi-Fi. Guarde bem e **nunca compartilhe**, nem em issues do GitHub.
+> The file has the panel's credentials and may have your Wi-Fi name and password. Keep it safe and **never share it**, not even in GitHub issues.
 
-## Fazer o backup
+## Make the backup
 
-Use a mesma ligação pelo adaptador USB-serial da primeira gravação, com `IO0` no `GND` (veja [Instalação](install.md#2-primeira-gravação-pelo-cabo)).
+Use the same USB-serial adapter wiring as the first flash, with `IO0` to `GND` (see [Installation](install.md#2-first-flash-by-cable)).
 
-1. Instale o `esptool` (precisa do [Python](https://www.python.org/downloads/)):
+1. Install `esptool` (it needs [Python](https://www.python.org/downloads/)):
 
    ```bash
    pip install esptool
    ```
 
-2. Descubra a porta serial do adaptador (por exemplo `COM3` no Windows ou `/dev/ttyUSB0` no Linux).
-3. Leia a flash inteira (4 MB):
+2. Find the adapter's serial port (for example `COM3` on Windows or `/dev/ttyUSB0` on Linux).
+3. Read the whole flash (4 MB):
 
    ```bash
-   esptool --port <PORTA> --baud 115200 read-flash 0 0x400000 nspanel_original.bin
+   esptool --port <PORT> --baud 115200 read-flash 0 0x400000 nspanel_stock.bin
    ```
 
-4. Confira o backup:
+4. Check the backup:
 
    ```bash
-   esptool --port <PORTA> --baud 115200 verify-flash 0 nspanel_original.bin
+   esptool --port <PORT> --baud 115200 verify-flash 0 nspanel_stock.bin
    ```
 
-   Só continue se a conferência der certo.
+   Only go on if the check succeeds.
 
-Feche o terminal para liberar a porta e siga com a gravação do firmware.
+Close the terminal to free the port and go on with flashing the firmware.
 
-## Restaurar
+## Restore
 
-1. **Tela:** com o NSPanel Essential ainda rodando, ponha o `.tft` original num servidor local e mande com a ação
-   [`upload_tft`](api.md#gravar-um-tft-upload_tft) (ligue antes `include_action_upload_tft: true`).
-   Depois disso a tela não responde mais ao firmware; é esperado.
-2. **ESP32:** abra o painel, ligue como na primeira gravação e grave o backup **deste** painel:
+1. **Screen:** with NSPanel Essential still running, put the original `.tft` on a local server and send it with the
+   [`upload_tft`](api.md#upload-a-tft-upload_tft) action (turn on `include_action_upload_tft: true` first).
+   After that the screen no longer answers the firmware; that is expected.
+2. **ESP32:** open the panel, wire it as for the first flash and write the backup of **this** panel:
 
    ```bash
-   esptool --port <PORTA> --baud 115200 write-flash 0 nspanel_original.bin
+   esptool --port <PORT> --baud 115200 write-flash 0 nspanel_stock.bin
    ```
 
-3. Monte e ligue. O painel volta com a interface da Sonoff e pode ser pareado no eWeLink.
+3. Put it together and power it on. The panel comes back with the Sonoff interface and can be paired in eWeLink.
 
-Sem backup, o painel não volta totalmente ao original; ainda dá para gravar só o `.tft` original, para comparar.
+Without a backup, the panel cannot fully go back to stock; you can still write just the original `.tft`, for comparison.

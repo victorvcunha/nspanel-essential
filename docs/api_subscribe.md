@@ -1,267 +1,269 @@
-# Assinaturas da API
+# API subscriptions
 
-As assinaturas fazem o painel receber o estado das entidades direto do Home Assistant, pela API do ESPHome, em vez de uma
-automação reagir a cada mudança e mandar o resultado ao painel.
+**English** · [Português](pt-BR/api_subscribe.md)
 
-O blueprint continua decidindo *qual* entidade vai em *qual* componente. Registrado isso, o Home Assistant manda as mudanças de
-estado direto ao painel, que desenha sozinho: sem rodar automação, sem rastreamento, sem entrada no diário de bordo.
-É assim que funcionam as páginas de botões, os cards do resumo, os botões personalizados da página do clima, os sensores de
-acordar e a referência de calibração.
+Subscriptions make the panel get the state of entities straight from Home Assistant, through the ESPHome API, instead of an
+automation reacting to every change and sending the result to the panel.
 
-## Por que existe
+The blueprint still decides *which* entity goes in *which* component. Once that is registered, Home Assistant sends the state
+changes straight to the panel, which draws on its own: no automation runs, no trace, no logbook entry.
+That is how the button pages, the summary cards, the custom buttons of the climate page, the wake-up sensors and the
+calibration reference work.
 
-Sem assinaturas, cada mudança de estado de cada entidade mostrada dispara a automação do blueprint: milhares de execuções por dia
-num painel com um sensor de presença agitado e algumas luzes. Com assinaturas, a automação roda uma vez por sessão.
+## Why it exists
 
-## Como funciona
+Without subscriptions, every state change of every entity shown triggers the blueprint's automation: thousands of runs a day
+on a panel with a busy presence sensor and a few lights. With subscriptions, the automation runs once per session.
 
-### Vínculos
+## How it works
 
-Um **vínculo** liga uma entidade a um componente:
+### Bindings
 
-| Campo | Para quê |
+A **binding** links an entity to a component:
+
+| Field | What for |
 | --- | --- |
-| `page` | Página do componente, por exemplo `buttonpage01` |
-| `component` | Componente da página, por exemplo `button01` |
-| `entity` | O `entity_id` a acompanhar |
-| `attribute` | Um atributo no lugar do estado; vazio usa o estado |
-| `device_class` | Escolhe o ícone por domínio, classe e estado |
-| `inverted` | Mostra o componente com a entidade inativa |
+| `page` | The component's page, for example `buttonpage01` |
+| `component` | The page's component, for example `button01` |
+| `entity` | The `entity_id` to follow |
+| `attribute` | An attribute instead of the state; empty uses the state |
+| `device_class` | Picks the icon by domain, class and state |
+| `inverted` | Shows the component with the entity inactive |
 
-Os vínculos ficam guardados na partição NVS do painel. A aparência (ícones e cores) não fica guardada: chega a cada envio.
+The bindings are stored in the panel's NVS partition. The look (icons and colors) is not stored: it arrives with every push.
 
-Um vínculo com `attribute` recebe só esse atributo, nunca o estado (é assim que o card 2 lê `temperature` de uma entidade de tempo
-e o card 1 lê `current_temperature` de um `climate`). Um atributo que existe mas está vazio chega como `None`; um atributo ausente
-não é mandado, e o painel fica com o último valor.
+A binding with `attribute` only gets that attribute, never the state (that is how card 2 reads `temperature` from a weather entity
+and card 1 reads `current_temperature` from a `climate`). An attribute that exists but is empty arrives as `None`; a missing attribute
+is not sent, and the panel keeps the last value.
 
-### Ciclo
+### Cycle
 
-1. **Partida.** Antes da API conectar, o painel carrega os vínculos guardados e registra uma assinatura por vínculo.
-   Vínculos de `climate` assinam também o atributo `hvac_action`, a não ser que já usem outro atributo.
-2. **Conexão.** O Home Assistant manda o estado atual de todas as entidades assinadas.
-3. **Envio.** O blueprint chama `api_subscribe` uma vez por componente e fecha com `api_subscribe_end`, informando quantos mandou.
-   Todas as chamadas levam o mesmo `push_id`.
-4. **Gravação.** Se o conjunto recebido for diferente do guardado, o painel grava e reinicia. Se for igual (o normal a cada reconexão),
-   nada acontece. Se a gravação falhar, o painel **não** reinicia: fica com os vínculos carregados na partida.
-5. **Uso.** O Home Assistant manda as mudanças e o painel desenha.
+1. **Boot.** Before the API connects, the panel loads the stored bindings and registers one subscription per binding.
+   `climate` bindings also subscribe to the `hvac_action` attribute, unless they already use another attribute.
+2. **Connection.** Home Assistant sends the current state of every subscribed entity.
+3. **Push.** The blueprint calls `api_subscribe` once per component and closes with `api_subscribe_end`, saying how many it sent.
+   All calls carry the same `push_id`.
+4. **Storage.** If the set received differs from the stored one, the panel stores it and restarts. If it is the same (the usual case on
+   every reconnection), nothing happens. If storing fails, the panel does **not** restart: it keeps the bindings loaded at boot.
+5. **Use.** Home Assistant sends the changes and the panel draws.
 
-### Por que reiniciar
+### Why restart
 
-O ESPHome só manda pedidos de assinatura ao Home Assistant logo depois da conexão. Como o blueprint só pode mandar os vínculos depois
-de conectar, um vínculo novo não vale na mesma sessão: o painel grava e reinicia para registrá-lo a tempo na partida seguinte.
-É uma limitação do ESPHome.
+ESPHome only sends subscription requests to Home Assistant right after connecting. As the blueprint can only send the bindings after
+connecting, a new binding does not apply in the same session: the panel stores it and restarts to register it in time on the next boot.
+It is an ESPHome limitation.
 
-Por isso, **mudar as entidades vinculadas no blueprint reinicia o painel uma vez**. Mudar só a aparência (ícone, cor, nome) não reinicia.
+That is why **changing the bound entities in the blueprint restarts the panel once**. Changing only the look (icon, color, name) does not.
 
-## Opções
+## Options
 
-O pacote `nspanel_esphome_api_subscribe.yaml` já vem no pacote padrão e liga `api: homeassistant_states: true`.
+The `nspanel_esphome_api_subscribe.yaml` package is already part of the default package and turns on `api: homeassistant_states: true`.
 
 <!-- markdownlint-disable MD013 -->
-| Substitution | Padrão | O que faz |
+| Substitution | Default | What it does |
 | --- | --- | --- |
-| `api_subscribe_max` | `128` | Máximo de vínculos. |
-| `api_subscribe_entity_len` | `96` | Tamanho máximo de um `entity_id`, com o terminador (32 a 255). Um `entity_id` maior não é vinculado; o log diz o tamanho necessário. |
-| `api_subscribe_debounce` | `10s` | Silêncio depois do último vínculo antes de reiniciar. |
-| `api_subscribe_timeout` | `120s` | Tempo sem o marcador de fim antes de gravar sem conferir. |
-| `api_icon_names_block` | `400` | Nomes de ícones pedidos por bloco (1 a 1000). |
-| `api_icon_names_timeout` | `5s` | Espera por um bloco antes de pedir de novo. |
-| `api_icon_names_retries` | `3` | Tentativas por bloco antes de desenhar os ícones pelo domínio. |
-| `api_icon_names_spread_ms` | `30000` | Fim da janela (ms) em que os painéis espalham o primeiro pedido. `0` pede na hora. |
-| `api_icon_names_spread_min_ms` | `0` | Início dessa janela (ms). |
-| `api_icon_names_pause_ms` | `1000` | Pausa (ms) entre blocos, dobrada a cada nova tentativa. |
-| `api_subscribe_wipe_nvs_on_failure` | `false` | Apaga todo o armazenamento e reinicia quando não consegue gravar os vínculos. Leia [isto](#limpar-o-armazenamento-automaticamente) antes. |
+| `api_subscribe_max` | `128` | Maximum number of bindings. |
+| `api_subscribe_entity_len` | `96` | Maximum length of an `entity_id`, with the terminator (32 to 255). A longer `entity_id` is not bound; the log says the length needed. |
+| `api_subscribe_debounce` | `10s` | Silence after the last binding before restarting. |
+| `api_subscribe_timeout` | `120s` | Time without the end marker before storing without checking. |
+| `api_icon_names_block` | `400` | Icon names requested per block (1 to 1000). |
+| `api_icon_names_timeout` | `5s` | Wait for a block before asking again. |
+| `api_icon_names_retries` | `3` | Attempts per block before drawing the icons by domain. |
+| `api_icon_names_spread_ms` | `30000` | End of the window (ms) in which the panels spread their first request. `0` asks right away. |
+| `api_icon_names_spread_min_ms` | `0` | Start of that window (ms). |
+| `api_icon_names_pause_ms` | `1000` | Pause (ms) between blocks, doubled on each new attempt. |
+| `api_subscribe_wipe_nvs_on_failure` | `false` | Erases all storage and restarts when the bindings cannot be stored. Read [this](#clear-the-storage-automatically) first. |
 <!-- markdownlint-enable MD013 -->
 
-**Espalhar os painéis.** O blueprint informa a cada painel quantos painéis existem e a posição dele. Cada painel faz o primeiro pedido
-na sua vez dentro da janela (com 3 painéis e os padrões: 0, 10 e 20 s). Para escolher a ordem, use `panel_order` em cada painel
-(`0` primeiro).
+**Spreading the panels.** The blueprint tells each panel how many panels there are and its position. Each panel makes its first request
+in its turn within the window (with 3 panels and the defaults: 0, 10 and 20 s). To choose the order, use `panel_order` on each panel
+(`0` first).
 
-## Ações
+## Actions
 
 ### `api_subscribe`
 
-Registra um vínculo.
+Registers a binding.
 
 <!-- markdownlint-disable MD013 -->
-| Parâmetro | Tipo | O que é |
+| Parameter | Type | What it is |
 | --- | --- | --- |
-| `push_id` | texto | Identificador do envio, igual em todas as chamadas de um envio, até 23 caracteres. Veja [Identificador do envio](#identificador-do-envio). |
-| `page` | texto | Página: `wakeup`, `calibration`, `buttonpage01` a `buttonpage04`, `climate` e `entitypage01` têm quem desenhe. |
-| `component` | texto | Componente, por exemplo `button01` ou `card03`. |
-| `entity` | texto | O `entity_id`. |
-| `attribute` | texto | Atributo a acompanhar; vazio para o estado. |
-| `device_class` | texto | `device_class` da entidade; vazio se não tiver. |
-| `icon_on` / `icon_off` | texto | Código do ícone ativo/inativo; vazio resolve no painel. |
-| `color_on` / `color_off` | lista de inteiros | Cor RGB ativa/inativa. |
-| `inverted` | verdadeiro ou falso | Mostra o componente com a entidade inativa. |
-| `icon_name` | texto | Ícone pelo nome (`mdi:lamp`), usado quando `icon_on` está vazio. |
+| `push_id` | text | Push identifier, the same in every call of a push, up to 23 characters. See [Push identifier](#push-identifier). |
+| `page` | text | Page: `wakeup`, `calibration`, `buttonpage01` to `buttonpage04`, `climate` and `entitypage01` have a renderer. |
+| `component` | text | Component, for example `button01` or `card03`. |
+| `entity` | text | The `entity_id`. |
+| `attribute` | text | Attribute to follow; empty for the state. |
+| `device_class` | text | The entity's `device_class`; empty if it has none. |
+| `icon_on` / `icon_off` | text | Code of the active/inactive icon; empty is resolved on the panel. |
+| `color_on` / `color_off` | list of integers | Active/inactive RGB color. |
+| `inverted` | true or false | Shows the component with the entity inactive. |
+| `icon_name` | text | Icon by name (`mdi:lamp`), used when `icon_on` is empty. |
 <!-- markdownlint-enable MD013 -->
 
 > [!IMPORTANT]
-> Um envio substitui **todos** os vínculos. Chamar `api_subscribe` sozinho, fora de um envio completo, apaga os outros.
+> A push replaces **all** bindings. Calling `api_subscribe` alone, outside a complete push, deletes the others.
 
 ### `api_subscribe_end`
 
-Fecha o envio: `push_id` (texto) e `count` (inteiro, quantos `api_subscribe` foram feitos).
-Se a contagem não bater, o envio é descartado e os vínculos anteriores continuam valendo.
-Vínculos além de `api_subscribe_max` são contados mas não guardados; o log diz quais ficaram de fora.
+Closes the push: `push_id` (text) and `count` (integer, how many `api_subscribe` calls were made).
+If the count does not match, the push is discarded and the previous bindings stay.
+Bindings beyond `api_subscribe_max` are counted but not stored; the log says which ones were left out.
 
 ### `api_subscribe_icon_names`
 
-Manda um bloco de nomes de ícones MDI, para o painel converter um nome (`icon_name`, ou o atributo `icon` de uma entidade nas páginas
-de botões) no código do ícone. Os nomes vêm na ordem dos códigos: o nome na posição *n* é o ícone `U+E000 + n`.
-Fica na PSRAM, não é gravado e não causa reinício.
+Sends a block of MDI icon names, for the panel to turn a name (`icon_name`, or an entity's `icon` attribute on the button pages)
+into the icon's code. The names come in the order of the codes: the name at position *n* is icon `U+E000 + n`.
+It stays in PSRAM, is not stored and does not cause a restart.
 
-O painel pede os blocos sozinho, com o evento `icon_names_request` (campos `start` e `count`), um de cada vez.
+The panel asks for the blocks on its own, with the `icon_names_request` event (fields `start` and `count`), one at a time.
 
-| Parâmetro | Tipo | O que é |
+| Parameter | Type | What it is |
 | --- | --- | --- |
-| `start` | inteiro | Posição do primeiro nome do bloco. |
-| `total` | inteiro | Quantos nomes a lista tem ao todo. |
-| `names` | texto | Os nomes do bloco, separados por vírgula, sem `mdi:`. |
+| `start` | integer | Position of the block's first name. |
+| `total` | integer | How many names the list has in total. |
+| `names` | text | The block's names, separated by commas, without `mdi:`. |
 
-### Identificador do envio
+### Push identifier
 
-O painel compara os `push_id` como texto para saber qual envio começou por último: um mais novo substitui o que está chegando, e chamadas
-com um mais velho são ignoradas. Use um valor que ordene pelo horário e tenha uma letra (para o Home Assistant não converter em número):
+The panel compares the `push_id` values as text to know which push started last: a newer one replaces the one arriving, and calls
+with an older one are ignored. Use a value that sorts by time and has a letter (so Home Assistant does not turn it into a number):
 
 ```yaml
 push_id: '{{ utcnow().strftime("%Y%m%dT%H%M%S%f") }}'
 ```
 
-Calcule uma vez por envio e mande o mesmo valor em todas as chamadas, inclusive no `api_subscribe_end`.
+Compute it once per push and send the same value in every call, including `api_subscribe_end`.
 
-## Páginas de botões
+## Button pages
 
-Cada botão tem um vínculo da entidade no componente `buttonNN` e vínculos opcionais no mesmo componente com um sufixo:
+Each button has a binding of the entity on the `buttonNN` component and optional bindings on the same component with a suffix:
 
-| Componente | Vincula | Para quê |
+| Component | Binds | What for |
 | --- | --- | --- |
-| `buttonNN` | O estado da entidade | Fundo ligado, ícone, cor, disponibilidade |
-| `buttonNN:v` | Um atributo de valor, ou `last_triggered` de automações e scripts | O valor abaixo do ícone |
-| `buttonNN:c` | `rgb_color` (luzes) ou `action` (umidificadores) | A cor do ícone |
-| `buttonNN:s` | O estado da State Indicator Entity | O fundo ligado, no lugar do estado da entidade |
-| `buttonNN:i` | O atributo `icon` da entidade | Ícone que muda com o tempo |
+| `buttonNN` | The entity's state | On background, icon, color, availability |
+| `buttonNN:v` | A value attribute, or `last_triggered` of automations and scripts | The value below the icon |
+| `buttonNN:c` | `rgb_color` (lights) or `action` (humidifiers) | The icon's color |
+| `buttonNN:s` | The state of the State Indicator Entity | The on background, instead of the entity's state |
+| `buttonNN:i` | The entity's `icon` attribute | An icon that changes over time |
 
-O atributo de valor é `brightness` (luzes), `percentage` (ventiladores), `current_position` (persianas), `current_temperature` (climas)
-e `current_humidity` (umidificadores).
+The value attribute is `brightness` (lights), `percentage` (fans), `current_position` (covers), `current_temperature` (climates)
+and `current_humidity` (humidifiers).
 
-O que não é vínculo chega uma vez por sessão com `buttons_setup`, uma chamada por página (fica na PSRAM, sem reinício):
+What is not a binding arrives once per session with `buttons_setup`, one call per page (it stays in PSRAM, no restart):
 
-| Parâmetro | Tipo | O que é |
+| Parameter | Type | What it is |
 | --- | --- | --- |
-| `page` | texto | Página, por exemplo `buttonpage01`. |
-| `labels` | lista de textos | 1ª linha de cada botão (o nome), na ordem. |
-| `areas` | lista de textos | 2ª linha de cada botão (a área), na ordem. |
-| `state_values` | lista de textos | State Values, na ordem; vazio usa o liga/desliga padrão. |
-| `confirm` | inteiro | Botões que pedem confirmação (bit 0 = `button01`). |
-| `temperature_unit` | texto | Unidade depois da temperatura de um clima. |
+| `page` | text | Page, for example `buttonpage01`. |
+| `labels` | list of texts | Line 1 of each button (the name), in order. |
+| `areas` | list of texts | Line 2 of each button (the area), in order. |
+| `state_values` | list of texts | State Values, in order; empty uses the default on/off. |
+| `confirm` | integer | Buttons that ask for confirmation (bit 0 = `button01`). |
+| `temperature_unit` | text | Unit after a climate's temperature. |
 
-## Resumo
+## Summary
 
-Os cards do resumo (`entitypage01`) usam estes componentes:
+The summary cards (`entitypage01`) use these components:
 
-| Componente | Vincula | Para quê |
+| Component | Binds | What for |
 | --- | --- | --- |
-| `card01:t` | Sensor de temperatura, ou `current_temperature` de um `climate` | Valor do card 1 (sem ele, o sensor do painel) |
-| `card01:d` | A entidade climática principal | Toque no card 1 abre os detalhes dela |
-| `card02:w` | A entidade de tempo | Ícone e condição em português do card 2 |
-| `card02:t` | Sensor de temperatura, ou `temperature` da entidade de tempo | Valor do card 2 |
-| `card03` a `card08` | A entidade da linha | Destaque **ativo** |
-| `card03:a` a `card08:a` | A entidade da linha | Destaque **alerta** |
-| `card03:d` a `card08:d` | A entidade da linha | Toque abre os detalhes, pelo script `entity_details_open` |
+| `card01:t` | Temperature sensor, or `current_temperature` of a `climate` | Value of card 1 (without it, the panel's sensor) |
+| `card01:d` | The main climate entity | A tap on card 1 opens its details |
+| `card02:w` | The weather entity | Icon and condition of card 2, in the panel's language |
+| `card02:t` | Temperature sensor, or `temperature` of the weather entity | Value of card 2 |
+| `card03` to `card08` | The row's entity | **Active** highlight |
+| `card03:a` to `card08:a` | The row's entity | **Alert** highlight |
+| `card03:d` to `card08:d` | The row's entity | A tap opens the details, through the `entity_details_open` script |
 
-O painel classifica o estado como nas outras assinaturas (valor numérico ≤ 0 é inativo) e escreve `entitypage01.destaque`.
-Sem `:d`, o toque vai ao Home Assistant como evento `button_click`.
+The panel classifies the state as in the other subscriptions (a numeric value ≤ 0 is inactive) and writes `entitypage01.destaque`.
+Without `:d`, the tap goes to Home Assistant as a `button_click` event.
 
-## Classificação do estado
+## State classification
 
-Cada estado recebido cai numa de quatro categorias:
+Each state received falls into one of four categories:
 
-| Categoria | Normal | Invertido |
+| Category | Normal | Inverted |
 | --- | --- | --- |
-| Ativo | Mostra | Esconde |
-| Inativo | Esconde | Mostra |
-| Transição | Mostra | Mostra |
-| Não reconhecido (`unavailable`, `unknown`, `none`...) | Esconde | Esconde |
+| Active | Shows | Hides |
+| Inactive | Hides | Shows |
+| Transition | Shows | Shows |
+| Not recognized (`unavailable`, `unknown`, `none`...) | Hides | Hides |
 
 <!-- markdownlint-disable MD013 -->
-| Domínio | Ativo | Transição | Inativo |
+| Domain | Active | Transition | Inactive |
 | --- | --- | --- | --- |
 | `alarm_control_panel` | `armed_*`, `triggered` | `arming`, `pending`, `disarming` | `disarmed` |
 | `climate` | `heat`, `heating`, `cool`, `cooling`, `heat_cool`, `dry`, `drying`, `fan`, `fan_only`, `auto` | — | `off`, `idle` |
 | `cover` | `open` | `opening`, `closing` | `closed` |
 | `lock` | `unlocked`, `open`, `jammed` | `locking`, `unlocking`, `opening` | `locked` |
 | `water_heater` | `on`, `eco`, `electric`, `gas`, `heat_pump`, `high_demand`, `performance` | — | `off` |
-| `input_number`, `number`, `sensor` | qualquer outro valor usável | — | `off`, `false` |
-| os outros | `on`, `true`, `1`, `active`, `home`, `playing` | — | `off`, `false`, `0`, `not_home`, `idle`, `standby`, `paused` |
+| `input_number`, `number`, `sensor` | any other usable value | — | `off`, `false` |
+| the others | `on`, `true`, `1`, `active`, `home`, `playing` | — | `off`, `false`, `0`, `not_home`, `idle`, `standby`, `paused` |
 <!-- markdownlint-enable MD013 -->
 
-Em `climate`, o `hvac_action` tem prioridade quando tem valor: um termostato em `heat` mas parado conta como inativo.
+On `climate`, `hvac_action` takes priority when it has a value: a thermostat in `heat` but idle counts as inactive.
 
-## Aparência
+## Look
 
-Para `alarm_control_panel`, `climate`, `cover`, `lock` e `water_heater`, o ícone e a cor mudam com o estado e o painel resolve sozinho
-(mande os campos de ícone vazios). Um `icon_on`/`icon_off` preenchido tem prioridade; depois vem o `icon_name`.
-Os outros domínios usam regras embutidas no firmware (ícone da classe para o estado, depois o padrão do domínio), que funcionam antes do
-Home Assistant conectar. A cor é `color_on` ou `color_off`, conforme a classificação.
+For `alarm_control_panel`, `climate`, `cover`, `lock` and `water_heater`, the icon and color change with the state and the panel resolves
+them on its own (send the icon fields empty). A filled-in `icon_on`/`icon_off` takes priority; then comes `icon_name`.
+The other domains use rules built into the firmware (the class's icon for the state, then the domain's default), which work before
+Home Assistant connects. The color is `color_on` or `color_off`, depending on the classification.
 
-## Limites
+## Limits
 
-- **Têm quem desenhe:** `buttonpage01` a `buttonpage04`, `entitypage01`, `climate` (botões personalizados `button08` e `button09`),
-  `wakeup` (sensores de acordar) e `calibration` (referência de temperatura para calibrar o sensor do painel, componente `temperature`). Vínculos para outras páginas são aceitos e guardados, mas nada é desenhado
-  (`[no renderer]` no log).
-- **Uma mudança de vínculos custa um reinício.** Aparência, inversão e envios iguais não.
-- **O painel não grava envios sem conferência indefinidamente:** depois de três envios seguidos sem o marcador de fim, fica com o último
-  conjunto bom e registra um erro.
+- **They have a renderer:** `buttonpage01` to `buttonpage04`, `entitypage01`, `climate` (custom buttons `button08` and `button09`),
+  `wakeup` (wake-up sensors) and `calibration` (temperature reference to calibrate the panel's sensor, `temperature` component).
+  Bindings for other pages are accepted and stored, but nothing is drawn (`[no renderer]` in the log).
+- **A change of bindings costs a restart.** The look, inversion and identical pushes do not.
+- **The panel does not store unchecked pushes forever:** after three pushes in a row without the end marker, it keeps the last
+  good set and logs an error.
 
-## Problemas
+## Problems
 
-### Nada aparece depois de vincular
+### Nothing shows after binding
 
-Confira os vínculos carregados no log (`dump_config`):
+Check the loaded bindings in the log (`dump_config`):
 
 ```text
 [C][nspanel.api.sub]: Subscriptions
 [C][nspanel.api.sub]:   Bindings: 3 of 128
-[C][nspanel.api.sub]:   buttonpage01.button01 <- light.sala
-[C][nspanel.api.sub]:   entitypage01.card02:w <- weather.casa
-[C][nspanel.api.sub]:   entitypage01.card02:t <- weather.casa (temperature)
+[C][nspanel.api.sub]:   buttonpage01.button01 <- light.living_room
+[C][nspanel.api.sub]:   entitypage01.card02:w <- weather.home
+[C][nspanel.api.sub]:   entitypage01.card02:t <- weather.home (temperature)
 ```
 
-Se o vínculo aparece mas nada é desenhado, nenhum envio trouxe a aparência nesta sessão: reinicie o painel.
-Para ver se o valor chega, ponha o log em `VERBOSE` e procure a linha `nspanel.api.sub` do componente.
+If the binding shows but nothing is drawn, no push brought the look in this session: restart the panel.
+To see whether the value arrives, set the log to `VERBOSE` and look for the component's `nspanel.api.sub` line.
 
-### Um componente vinculado a um atributo não mostra nada
+### A component bound to an attribute shows nothing
 
-Confira em **Ferramentas de desenvolvedor** > **Estados** se a entidade tem mesmo o atributo. Um atributo ausente nunca é mandado.
+Check in **Developer tools** > **States** that the entity really has the attribute. A missing attribute is never sent.
 
-### O painel reinicia a cada reconexão
+### The panel restarts on every reconnection
 
-O conjunto recebido é sempre diferente do guardado. Normalmente os vínculos chegam em ordem diferente a cada envio.
+The set received is always different from the stored one. Usually the bindings arrive in a different order on each push.
 
-### `Push incomplete` no log
+### `Push incomplete` in the log
 
-A contagem do marcador de fim não bateu. O envio foi descartado e os vínculos anteriores continuam. Um `entity_id` longo demais é recusado.
+The count of the end marker did not match. The push was discarded and the previous bindings stay. An `entity_id` that is too long is refused.
 
-### `binding(s) over the limit` no log
+### `binding(s) over the limit` in the log
 
-O envio tinha mais vínculos que `api_subscribe_max`. Aumente o limite ou vincule menos componentes.
+The push had more bindings than `api_subscribe_max`. Raise the limit or bind fewer components.
 
-### `refusing to commit` no log
+### `refusing to commit` in the log
 
-Três envios seguidos sem o marcador de fim. Confira se a automação chama `api_subscribe_end` depois do último vínculo.
+Three pushes in a row without the end marker. Check that the automation calls `api_subscribe_end` after the last binding.
 
-### `failed the integrity check` no log
+### `failed the integrity check` in the log
 
-Os vínculos guardados estavam incompletos (por exemplo depois de uma queda de energia durante a gravação). O painel descarta todos e
-começa sem vínculos; o blueprint manda de novo quando o Home Assistant conecta.
+The stored bindings were incomplete (for example after a power cut while storing). The panel discards all of them and
+starts with no bindings; the blueprint sends them again when Home Assistant connects.
 
-### `Could not persist` no log
+### `Could not persist` in the log
 
-Os vínculos não couberam na partição NVS: o painel roda com os vínculos da partida, que deixam de existir no próximo reinício.
-A partição pode estar cheia ou fragmentada. Para limpar, acrescente este botão, instale e aperte **Restart with Factory Default Settings**:
+The bindings did not fit in the NVS partition: the panel runs with the bindings from boot, which are gone on the next restart.
+The partition may be full or fragmented. To clear it, add this button, install and press **Restart with Factory Default Settings**:
 
 ```yaml
 button:
@@ -269,18 +271,18 @@ button:
     name: Restart with Factory Default Settings
 ```
 
-Isso apaga tudo o que está guardado no painel (calibração, brilho, tempos), não só os vínculos. Se acontecer de novo, a partição é pequena
-demais (painéis instalados há muito tempo ou vindos do Tasmota têm `0x5000`): veja
-[Tabela de partições pelo OTA](customization.md#tabela-de-partições-pelo-ota). A linha `NVS entries: ... used, ... free of ...` mostra
-quanto da partição está ocupado.
+This erases everything stored on the panel (calibration, brightness, timings), not just the bindings. If it happens again, the partition
+is too small (panels installed long ago or coming from Tasmota have `0x5000`): see
+[Partition table over OTA](customization.md#partition-table-over-ota). The line `NVS entries: ... used, ... free of ...` shows
+how much of the partition is in use.
 
-#### Limpar o armazenamento automaticamente
+#### Clear the storage automatically
 
 ```yaml
 substitutions:
   api_subscribe_wipe_nvs_on_failure: 'true'
 ```
 
-Com isso, o painel faz a limpeza sozinho e reinicia quando não consegue gravar os vínculos. Fica desligado por padrão porque apaga
-**tudo** o que está guardado no painel. Use só com a [criptografia da API](customization.md#criptografia-da-api): sem ela, qualquer
-aparelho da rede poderia provocar essa limpeza. A limpeza acontece no máximo uma vez por partida, para não entrar em ciclo.
+With this, the panel clears it on its own and restarts when it cannot store the bindings. It is off by default because it erases
+**everything** stored on the panel. Use it only with [API encryption](customization.md#api-encryption): without it, any
+device on the network could trigger that wipe. The wipe happens at most once per boot, so it does not loop.

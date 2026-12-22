@@ -1,196 +1,200 @@
 # Interface
 
-Como a tela do NSPanel Essential se organiza e como navegar nela.
-O visual segue o painel Guition: fundo preto `#000000`, cards `#16233D` com borda `#2A3A5C` e, quando ligados,
-fundo `#1B2D4D` com borda ciano `#3BC9F5` e ícone âmbar `#FFC94D`.
+**English** · [Português](pt-BR/interface.md)
 
-## Mapa das páginas
+How the NSPanel Essential screen is organized and how to move around it.
+The look follows the Guition panel: black background `#000000`, cards `#16233D` with a `#2A3A5C` border and, when on,
+a `#1B2D4D` background with a cyan `#3BC9F5` border and an amber `#FFC94D` icon.
+
+The texts of the screen are in English or Portuguese, as chosen in the blueprint (see [Language](localization.md)).
+
+## Page map
 
 ```text
-                    puxar para baixo
-  Páginas de botões ───────────────────▶ Resumo ──toque no card 2──▶ Previsão do tempo
-  (1 ◀─▶ 2 ◀─▶ 3 ◀─▶ 4)  ◀─────────────          ◀── X ou empurrar para cima ──
-                       empurrar para cima
-        │ toque longo (ou toque, conforme a entidade)
+                    pull down
+  Button pages ────────────────────────▶ Summary ──tap card 2──▶ Weather forecast
+  (1 ◀─▶ 2 ◀─▶ 3 ◀─▶ 4)  ◀─────────────          ◀── X or push up ──
+                       push up
+        │ long press (or tap, depending on the entity)
         ▼
-  Páginas de detalhe (luz, ar, persiana, mídia, ventilador...)
+  Details pages (light, climate, cover, media, fan...)
 ```
 
-## Páginas de botões
+## Button pages
 
-São até 4 páginas (`buttonpage01` a `buttonpage04`), cada uma com uma grade 2×4 de cards (8 botões).
-Um botão sozinho na linha (o outro sem entidade) ocupa a linha toda.
-Uma página sem nenhum botão configurado no blueprint é pulada.
+There are up to 4 pages (`buttonpage01` to `buttonpage04`), each with a 2×4 grid of cards (8 buttons).
+A button alone in its row (the other one without an entity) takes the whole row.
+A page with no button configured in the blueprint is skipped.
 
-Cada card mostra o ícone no alto, o estado logo abaixo e, embaixo, duas linhas: o nome da entidade e a área.
-As duas linhas podem ser trocadas no blueprint (veja [Button pages](blueprint.md#button-pages)).
-Ligado, o card ganha borda ciano e ícone âmbar. Os pontinhos no rodapé indicam a página atual.
+Each card shows the icon at the top, the state right below it and, at the bottom, two lines: the entity's name and its area.
+Both lines can be changed in the blueprint (see [Button pages](blueprint.md#button-pages)).
+When on, the card gets a cyan border and an amber icon. The dots at the bottom show the current page.
 
-- **Tocar** num botão liga ou desliga a entidade. Entidades que não ligam e desligam (ar-condicionado, mídia...)
-  abrem a página de detalhe. Com **Buttons - Tap behavior** em *Open details when adjustable*, luzes com brilho,
-  persianas com posição e ventiladores com velocidade também abrem o detalhe no toque.
-- **Toque longo** abre a página de detalhe da entidade.
-- **Deslizar para a esquerda** vai para a próxima página de botões; **para a direita**, para a anterior.
-  Na primeira página, deslizar para a direita leva à última página ativa.
-- **Puxar de cima para baixo** abre o resumo.
+- **Tap** a button to turn the entity on or off. Entities that do not turn on and off (climate, media...)
+  open their details page. With **Buttons - Tap behavior** set to *Open details when adjustable*, lights with brightness,
+  covers with position and fans with speed also open the details on a tap.
+- **Long press** opens the entity's details page.
+- **Swipe left** goes to the next button page; **right**, to the previous one.
+  On the first page, swiping right goes to the last active page.
+- **Pull down from the top** opens the summary.
 
-Um deslize nunca aciona o botão em que o dedo começou.
+A swipe never triggers the button where the finger started.
 
-A `buttonpage01` é a página principal: é para ela que o painel volta depois do tempo sem uso e ao acordar.
-Para escolher outra, use a substitution `home_page` (veja [Substituições](substitutions.md)).
+`buttonpage01` is the home page: the panel goes back to it after the idle timeout and when it wakes up.
+To choose another one, use the `home_page` substitution (see [Substitutions](substitutions.md)).
 
-## Resumo
+## Summary
 
-O resumo (`entitypage01`) mostra no alto o relógio e, no canto superior direito, o botão de engrenagem que abre as
-configurações da tela. Embaixo ficam 8 cards em grade 2×4. Nos cards 3 a 8, um card sozinho na linha (o outro sem
-entidade) ocupa a linha toda.
+The summary (`entitypage01`) shows the clock at the top and, in the top right corner, the gear button that opens the
+display settings. Below it there are 8 cards in a 2×4 grid. In cards 3 to 8, a card alone in its row (the other one without
+an entity) takes the whole row.
 
-| Card | Mostra | Toque |
+| Card | Shows | Tap |
 | :-: | :- | :- |
-| 1 | Temperatura interna ("Interna") | Abre a entidade climática principal, se houver |
-| 2 | Tempo agora: ícone, condição em português e temperatura externa | Abre a previsão do tempo |
-| 3 a 8 | As entidades da seção "Resumo (cards 3 a 8)" do blueprint | Abre os detalhes da entidade ou roda uma ação sua |
+| 1 | Indoor temperature ("Indoor") | Opens the main climate entity, if there is one |
+| 2 | Current weather: icon, condition and outdoor temperature | Opens the weather forecast |
+| 3 to 8 | The entities of the blueprint's "Summary (cards 3 to 8)" section | Opens the entity's details or runs an action of yours |
 
-**Card 1.** Usa a entidade de "Resumo, card 1 - Temperatura interna" (um sensor ou um `climate`). Sem ela,
-sem valor ou sem conexão com o Home Assistant, mostra o sensor de temperatura do próprio painel.
+**Card 1.** Uses the entity in "Summary, card 1 - Indoor temperature" (a sensor or a `climate`). Without it,
+without a value or without a connection to Home Assistant, it shows the panel's own temperature sensor.
 
-**Card 2.** A condição vem da entidade de tempo ("Weather entity from HA") e aparece em português
-(Ensolarado, Nublado, Chuva...). A temperatura vem de "Resumo, card 2 - Temperatura externa" ou,
-sem ela, da própria entidade de tempo.
+**Card 2.** The condition comes from the weather entity ("Weather entity from HA") and shows in the panel's language
+(Sunny, Cloudy, Rainy...). The temperature comes from "Summary, card 2 - Outdoor temperature" or,
+without it, from the weather entity itself.
 
-**Cards 3 a 8.** Mostram ícone, valor e nome de cada entidade. Cada card pode ter **destaque**:
+**Cards 3 to 8.** Show the icon, value and name of each entity. Each card can have a **highlight**:
 
-- **Ativo** (borda ciano): a entidade está ligada, aberta, tocando, em uso ou com valor maior que zero.
-- **Alerta** (borda e valor âmbar `#FFB020`): nas mesmas condições, para cards marcados como alerta
-  (por exemplo uma janela aberta ou um sensor de vazamento).
+- **Active** (cyan border): the entity is on, open, playing, in use or above zero.
+- **Alert** (amber `#FFB020` border and value): in the same conditions, for cards set as alert
+  (for example an open window or a leak sensor).
 
-O painel acompanha essas entidades sozinho, sem depender da automação.
-Veja [Blueprint](blueprint.md#resumo-cards-3-a-8) para configurar.
+The panel follows these entities on its own, without depending on the automation.
+See [Blueprint](blueprint.md#summary-cards-3-to-8) to configure them.
 
-Gestos no resumo:
+Gestures on the summary:
 
-- **Empurrar para cima** volta para a página de onde você veio.
-- **Deslizar para os lados** volta para a página principal.
+- **Push up** goes back to the page you came from.
+- **Swipe sideways** goes back to the home page.
 
-## Previsão do tempo
+## Weather forecast
 
-São 5 páginas (`weather01` a `weather05`), uma por dia, a partir da entidade de tempo do blueprint.
-O **X** e **empurrar para cima** voltam ao resumo. Seguem as cores do painel (fundo e textos), mas mantêm a
-disposição original.
+There are 5 pages (`weather01` to `weather05`), one per day, from the blueprint's weather entity.
+The **X** and **push up** go back to the summary. They follow the panel's colors (background and texts) but keep the
+original layout.
 
-## Páginas de detalhe
+## Details pages
 
-Abrem pelo toque longo num botão, pelo toque num card do resumo ou pela ação `entity_details_show`.
-Há páginas para luz, ar-condicionado e termostato, persiana, ventilador, mídia, aspirador, aquecedor de água,
-alarme, temporizador, seleção (`select`/`input_select`), botão e interruptor.
-Todas seguem o painel Guition: cabeçalho com ícone, nome e **X**, e os controles em cards.
+They open with a long press on a button, a tap on a summary card or the `entity_details_show` action.
+There are pages for light, air conditioner and thermostat, cover, fan, media, vacuum, water heater,
+alarm, timer, selection (`select`/`input_select`), button and switch.
+They all follow the Guition panel: a header with icon, name and **X**, and the controls in cards.
 
-- **Cores:** fundo preto `#000000`, texto principal `#E6ECF5`, secundário `#B8C4D8`, navegação (X) `#8E9BB3`.
-- **Cards:** `#16233D` com borda `#2A3A5C`; ligado ou escolhido, `#1B2D4D` com borda ciano `#3BC9F5` e, na maioria das
-  páginas, o ícone âmbar `#FFC94D`.
-- **Barras (sliders):** trilho `#2A3A5C` e preenchimento creme `#F5E6C8`.
-- **Listas e teclado:** seleção, confirmação e teclado numérico usam as mesmas cores.
+- **Colors:** black background `#000000`, main text `#E6ECF5`, secondary `#B8C4D8`, navigation (X) `#8E9BB3`.
+- **Cards:** `#16233D` with a `#2A3A5C` border; on or chosen, `#1B2D4D` with a cyan `#3BC9F5` border and, on most
+  pages, the amber `#FFC94D` icon.
+- **Bars (sliders):** track `#2A3A5C` and cream fill `#F5E6C8`.
+- **Lists and keypad:** selection, confirmation and the numeric keypad use the same colors.
 
-### Luz
+### Light
 
-Como o detalhe da luz do painel Guition, tudo fica numa tela só, conforme o que a luz tem:
+Like the light details of the Guition panel, everything is on one screen, depending on what the light has:
 
-- **Cabeçalho:** ícone e nome da luz, o botão de liga/desliga (âmbar quando ligada) e o X. Com efeitos, o botão
-  dos efeitos fica no lugar do ícone e o efeito atual aparece no card da cor.
-- **Cor:** um slider vertical de cor no lugar da roda de cores do Guition, que não cabe na tela estreita do
-  NSPanel. Escolhe o tom com a saturação toda; o título "Cor" fica na cor escolhida. Para voltar ao branco, use
-  as temperaturas abaixo.
-- **Brilho:** slider vertical (de 1% a 100%), à direita do card da cor; numa luz sem cor, no centro. Com a luz
-  desligada, o valor mostra "--".
-- **Temperaturas predefinidas:** no rodapé, 6 bolinhas (2200, 2700, 3000, 4000, 5000 e 6500 K, dentro da faixa
-  da luz). A mais próxima da temperatura atual (até 250 K) fica com a borda ciano. Numa luz com modo branco e sem
-  temperatura, o rodapé tem só o botão de branco.
-- **Só liga/desliga:** um botão grande de liga/desliga no centro.
+- **Header:** the light's icon and name, the on/off button (amber when on) and the X. With effects, the effects
+  button takes the place of the icon and the current effect shows on the color card.
+- **Color:** a vertical color slider instead of the Guition color wheel, which does not fit the narrow NSPanel
+  screen. It picks the hue at full saturation; the "Color" title takes the chosen color. To go back to white, use
+  the temperatures below.
+- **Brightness:** a vertical slider (1% to 100%), to the right of the color card; on a light without color, in the center.
+  With the light off, the value shows "--".
+- **Temperature presets:** at the bottom, 6 dots (2200, 2700, 3000, 4000, 5000 and 6500 K, within the light's range).
+  The one closest to the current temperature (within 250 K) gets the cyan border. On a light with a white mode and
+  no temperature, the bottom only has the white button.
+- **On/off only:** a large on/off button in the center.
 
-### Persiana
+### Cover
 
-Como a página da persiana do Guition:
+Like the cover page of the Guition panel:
 
-- **Cabeçalho:** ícone e nome; embaixo do nome, a bateria (quando a persiana tem).
-- **Abrir, Parar e Fechar:** três botões à esquerda.
-- **Abertura:** card à direita com o valor e o slider vertical (0% fechada, 100% aberta).
-- **Posições predefinidas:** no rodapé, 0%, 25%, 50%, 75% e 100%; a igual à abertura atual fica com a borda
-  ciano.
-- **Com inclinação:** os cards da abertura e da inclinação lado a lado, e Abrir, Parar e Fechar no rodapé
-  (sem as posições predefinidas).
+- **Header:** icon and name; below the name, the battery (when the cover has one).
+- **Open, Stop and Close:** three buttons on the left.
+- **Position:** a card on the right with the value and a vertical slider (0% closed, 100% open).
+- **Preset positions:** at the bottom, 0%, 25%, 50%, 75% and 100%; the one equal to the current position gets the cyan
+  border.
+- **With tilt:** the position and tilt cards side by side, and Open, Stop and Close at the bottom
+  (without the preset positions).
 
-### Ar-condicionado e termostato
+### Air conditioner and thermostat
 
-Como a página do ar do Guition, adaptada à tela em pé:
+Like the climate page of the Guition panel, adapted to the portrait screen:
 
-- **Cabeçalho:** ícone do modo, nome e, embaixo, a temperatura ambiente.
-- **Temperatura:** card com **−**, a temperatura alvo grande e **+**. Com faixa (aquecer e resfriar), as duas
-  temperaturas uma sobre a outra: toque na que quer ajustar (fica destacada) e use o − e o +. Embaixo, os valores
-  extras do blueprint (umidade, por exemplo).
-- **Modos:** uma fileira de cards só com o ícone; o modo atual fica com a borda ciano e o ícone na cor do modo. Só
-  aparecem os modos que o aparelho tem (e que estão em "Climate page - Modos exibidos", no blueprint), e os cards ocupam a
-  largura toda, sem buracos. A fileira de baixo (predefinição, ventilação, oscilação e os 2 botões do blueprint) faz o
-  mesmo: só os botões que o aparelho tem, na largura toda.
-  Quando cabem, as predefinições (eco, conforto...) entram na mesma fileira, à direita.
-- **Extras:** predefinição e ventilação (abrem a lista para escolher), oscilação e os 2 botões configuráveis do
-  blueprint, quando configurados. Com só dois modos de oscilação (parado e vertical, por exemplo), o toque alterna entre
-  eles; com mais, abre a lista. A oscilação ligada fica com a borda ciano.
+- **Header:** the mode's icon, the name and, below it, the room temperature.
+- **Temperature:** a card with **−**, the large target temperature and **+**. With a range (heat and cool), the two
+  temperatures one above the other: tap the one you want to adjust (it gets highlighted) and use − and +. Below, the
+  blueprint's extra values (humidity, for example).
+- **Modes:** a row of icon-only cards; the current mode gets the cyan border and the icon in the mode's color. Only the
+  modes the device has (and that are in "Climate page - Modes shown", in the blueprint) show, and the cards fill the whole
+  width, with no gaps. The lower row (preset, fan, swing and the 2 blueprint buttons) does the same: only the buttons the
+  device has, across the whole width.
+  When they fit, the presets (eco, comfort...) go in the same row, on the right.
+- **Extras:** preset and fan mode (they open the list to choose), swing and the 2 configurable blueprint buttons, when
+  configured. With only two swing modes (off and vertical, for example), a tap switches between them; with more, it opens
+  the list. Swing on gets the cyan border.
 
-### Aquecedor de água e umidificador
+### Water heater and humidifier
 
-Usam a página do ar, com um alvo só (temperatura ou umidade) e o valor atual embaixo do nome. Os modos ficam na fileira
-de cards e o liga/desliga embaixo dela.
+They use the climate page, with a single target (temperature or humidity) and the current value below the name. The modes are
+in the row of cards and the on/off button below it.
 
-### Ventilador
+### Fan
 
-- **À esquerda:** ligar/desligar, oscilação e modo (o toque abre a lista). Só aparecem os que o ventilador tem.
-- **Velocidade:** card à direita com o slider vertical e, no rodapé, 0%, 25%, 50%, 75% e 100%. O ventilador ajusta para
-  a velocidade mais próxima que ele tem.
-- **Até 3 velocidades, ou só modos (até 5):** uma coluna de botões no lugar do slider.
+- **On the left:** on/off, oscillation and mode (a tap opens the list). Only the ones the fan has show.
+- **Speed:** a card on the right with a vertical slider and, at the bottom, 0%, 25%, 50%, 75% and 100%. The fan goes to
+  the closest speed it has.
+- **Up to 3 speeds, or modes only (up to 5):** a column of buttons instead of the slider.
 
-### Mídia
+### Media
 
-Como a página de mídia do Guition:
+Like the media page of the Guition panel:
 
-- **Cabeçalho:** ícone, nome, estado (Tocando, Pausado...) e o liga/desliga.
-- **Música:** título, artista, progresso e os botões anterior, tocar/pausar, próxima e parar. O que não está disponível
-  fica apagado e sem toque.
-- **Volume:** mudo, slider e os botões de diminuir e aumentar. Nos aparelhos que só aumentam e diminuem (a maioria das
-  TVs), ficam só os dois botões.
+- **Header:** icon, name, state (Playing, Paused...) and the on/off button.
+- **Music:** title, artist, progress and the previous, play/pause, next and stop buttons. What is not available is dimmed
+  and does not respond to touch.
+- **Volume:** mute, slider and the volume down and up buttons. On devices that only step the volume up and down (most
+  TVs), only the two buttons remain.
 
-### Aspirador e cortador de grama
+### Vacuum and lawn mower
 
-Estado e desenho num card grande, bateria embaixo do nome e os botões Iniciar/Pausar, Parar e Base (escondido quando ele já
-está na base).
+State and picture in a large card, the battery below the name and the Start/Pause, Stop and Dock buttons (hidden when it is
+already docked).
 
-### Temporizador
+### Timer
 
-Contagem e duração num card grande; embaixo, Iniciar/Pausar/Retomar e, com ele em andamento ou pausado, Cancelar e
-Concluir.
+The countdown and the duration in a large card; below, Start/Pause/Resume and, while running or paused, Cancel and
+Finish.
 
-### Alarme
+### Alarm
 
-O estado num card no alto e os modos em duas fileiras de cards; o atual tem a borda ciano. Só aparecem os modos que o
-alarme tem. Se ele pede código numérico, o toque abre o teclado.
+The state in a card at the top and the modes in two rows of cards; the current one has the cyan border. Only the modes the
+alarm has show. If it asks for a numeric code, a tap opens the keypad.
 
-### Interruptor e botão
+### Switch and button
 
-Um card alto no centro, com o ícone e o estado. Tocar no card liga e desliga, ou aciona o botão.
+A tall card in the center, with the icon and the state. Tapping the card turns it on and off, or presses the button.
 
-## Botões físicos
+## Hardware buttons
 
-Os dois botões abaixo da tela controlam os relés ou as entidades escolhidas no blueprint.
-A barra colorida acima de cada botão indica o estado, e o rótulo (texto ou ícone) aparece nas páginas marcadas em
-"Hardware Buttons - Labels Pages". Para o texto acompanhar a cor da barra, use
-`buttons_bar_text_follow_color: "true"` (veja [Substituições](substitutions.md#botões-físicos)).
+The two buttons below the screen control the relays or the entities chosen in the blueprint.
+The colored bar above each button shows its state, and the label (text or icon) shows on the pages chosen in
+"Hardware Buttons - Labels Pages". For the text to follow the bar color, use
+`buttons_bar_text_follow_color: "true"` (see [Substitutions](substitutions.md#hardware-buttons)).
 
-## Outras páginas
+## Other pages
 
-- **Protetor de tela:** entra depois do tempo sem uso definido nas entidades de brilho do painel e mostra o relógio, a
-  data, a temperatura interna (a mesma do card 1 do resumo) e até 4 sensores escolhidos no blueprint, com nome e
-  estado. As linhas dos sensores ocupam a largura toda, e o bloco desce um pouco a cada minuto (e volta ao alto depois de 9 posições), para não marcar a tela. Sem o Home Assistant, os estados aparecem como
-  `--` e a temperatura passa a ser a do sensor do painel. Um toque acorda. Veja também
-  [Screensaver](blueprint.md#screensaver).
-- **Configurações** (brilho e tempos): abre pela engrenagem no canto superior direito do resumo; o botão de voltar
-  retorna ao resumo. Os mesmos ajustes estão nas entidades do painel no Home Assistant.
-- **Partida:** mostrada enquanto o firmware e o blueprint não se conectam. Veja [Problemas na partida](error_initializing.md).
+- **Screensaver:** comes on after the idle time set in the panel's brightness entities and shows the clock, the
+  date, the indoor temperature (the same as card 1 of the summary) and up to 4 sensors chosen in the blueprint, with name and
+  state. The sensor lines take the whole width, and the block moves down a little every minute (and back to the top after
+  9 positions), so it does not mark the screen. Without Home Assistant, the states show as `--` and the temperature becomes
+  the panel sensor's. A touch wakes it up. See also [Screensaver](blueprint.md#screensaver).
+- **Settings** (brightness and timings): opened by the gear in the top right corner of the summary; the back button
+  returns to the summary. The same settings are in the panel's entities in Home Assistant.
+- **Startup:** shown while the firmware and the blueprint are not connected. See [Startup issues](error_initializing.md).

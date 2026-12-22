@@ -1,66 +1,68 @@
-# Problemas na gravação do TFT
+# TFT upload issues
 
-Problemas comuns na gravação do `.tft` e o que fazer. A maioria não é deste projeto, e sim das telas Nextion e do ESPHome.
+**English** · [Português](pt-BR/tft_upload.md)
+
+Common problems when writing the `.tft` and what to do. Most of them are not from this project, but from the Nextion screens and ESPHome.
 
 > [!IMPORTANT]
-> Se o painel já teve o "nspanel-lovelace-ui" (joBr99) ou outro firmware que usa o *Active Reparse Mode* da Nextion, a primeira
-> gravação pode precisar de várias tentativas. Depois da primeira gravação bem-sucedida, o modo fica desligado.
+> If the panel once had "nspanel-lovelace-ui" (joBr99) or another firmware that uses the Nextion *Active Reparse Mode*, the first
+> upload may take several attempts. After the first successful upload, the mode stays off.
 
-## "System data ERROR!" na tela
+## "System data ERROR!" on the screen
 
 ![System data ERROR](pics/us_system_data_error_upside_down.jpg)
 
-Calma: aparece (às vezes de cabeça para baixo) quando uma gravação ficou incompleta. A tela está sem um `.tft` válido;
-uma gravação bem-sucedida resolve.
+Don't worry: it shows (sometimes upside down) when an upload was left incomplete. The screen has no valid `.tft`;
+a successful upload fixes it.
 
-## "Model does not match" na tela
+## "Model does not match" on the screen
 
 ![Model does not match](pics/model_does_not_match.jpg)
 
-Normalmente um reinício volta o `.tft` anterior. Costuma vir de um arquivo corrompido ou de problema no servidor; veja
-[Servir pelo Home Assistant](#servir-pelo-home-assistant), [HTTP em vez de HTTPS](#http-em-vez-de-https) e
-[Conferir o tamanho do arquivo](#conferir-o-tamanho-do-arquivo).
+Usually a restart brings back the previous `.tft`. It tends to come from a corrupted file or a server problem; see
+[Serve it from Home Assistant](#serve-it-from-home-assistant), [HTTP instead of HTTPS](#http-instead-of-https) and
+[Check the file size](#check-the-file-size).
 
 > [!TIP]
-> Com a gravação em andamento, o painel pode não responder ao reinício pelo Home Assistant. Desligue o disjuntor do painel, ou aperte com
-> um alfinete o botão de reinício no furinho atrás do aparelho.
+> With the upload in progress, the panel may not answer a restart from Home Assistant. Turn off the panel's breaker, or press
+> the reset button in the small hole on the back of the device with a pin.
 
-## Com IP fixo, configure um DNS
+## With a static IP, set a DNS
 
-Sem DNS o painel não acha o GitHub. Veja [Rede](network.md#gateway-e-dns), ou sirva o `.tft` localmente pelo IP.
+Without DNS the panel cannot find GitHub. See [Network](network.md#gateway-and-dns), or serve the `.tft` locally by IP.
 
-## Os controles de gravação não aparecem
+## The upload controls do not show
 
-Se **Update TFT display** não aparece na página do dispositivo e não dá para ativar a entidade, remova o painel da integração ESPHome,
-reinicie o Home Assistant e adicione o painel de novo.
+If **Update TFT display** does not show on the device page and the entity cannot be enabled, remove the panel from the ESPHome
+integration, restart Home Assistant and add the panel again.
 
-## Espere antes de gravar
+## Wait before uploading
 
-Logo depois da partida a tela pode ainda não ter conectado ao firmware. Espere até 2 minutos. A versão do ESPHome na
-[página de partida](error_initializing.md) indica que a conexão foi feita.
+Right after boot the screen may not have connected to the firmware yet. Wait up to 2 minutes. The ESPHome version on the
+[startup page](error_initializing.md) means the connection is made.
 
-## Servir pelo Home Assistant
+## Serve it from Home Assistant
 
-Se o painel não alcança `raw.githubusercontent.com`, sirva o `.tft` pelo Home Assistant e aponte `nextion_update_base_url` para a pasta.
-Veja [Servir o `.tft` pelo Home Assistant](addon_upload_tft.md#servir-o-tft-pelo-home-assistant).
-Use `nextion_update_url` só para um `.tft` próprio; ele tem prioridade sobre `nextion_update_base_url`.
+If the panel cannot reach `raw.githubusercontent.com`, serve the `.tft` from Home Assistant and point `nextion_update_base_url` to the folder.
+See [Serve the `.tft` from Home Assistant](addon_upload_tft.md#serve-the-tft-from-home-assistant).
+Use `nextion_update_url` only for a `.tft` of your own; it takes priority over `nextion_update_base_url`.
 
-## HTTP em vez de HTTPS
+## HTTP instead of HTTPS
 
-HTTPS às vezes falha no ESP. Use HTTP no servidor local e na URL.
+HTTPS sometimes fails on the ESP. Use HTTP on the local server and in the URL.
 
-## Use o IP em vez do nome
+## Use the IP instead of the name
 
-Troque `http://homeassistant.local:8123/local/nspanel` por `http://192.168.0.100:8123/local/nspanel`.
+Replace `http://homeassistant.local:8123/local/nspanel` with `http://192.168.0.100:8123/local/nspanel`.
 
-## Tire as personalizações
+## Remove the customizations
 
-Personalizações pesadas podem deixar pouca memória para a gravação. Tire-as temporariamente. O Bluetooth não precisa sair: o addon para o
-Bluetooth antes de gravar.
+Heavy customizations may leave little memory for the upload. Remove them temporarily. Bluetooth does not have to go: the add-on stops
+Bluetooth before uploading.
 
-## Aumente os tempos limite
+## Raise the timeouts
 
-Se a gravação começa e para no meio (rede lenta ou Home Assistant ocupado), aumente os tempos:
+If the upload starts and stops halfway (slow network or busy Home Assistant), raise the timeouts:
 
 ```yaml
 substitutions:
@@ -68,24 +70,24 @@ substitutions:
   tft_upload_watchdog_timeout: 45s
 ```
 
-Mantenha o do watchdog maior que o do HTTP.
+Keep the watchdog one larger than the HTTP one.
 
-## Conferir o tamanho do arquivo
+## Check the file size
 
-Baixe o arquivo no computador pela mesma URL que o painel usa e compare o tamanho com o da
-[release](https://github.com/victorvcunha/nspanel-essential/releases) (cerca de 13,5 MB).
+Download the file on the computer from the same URL the panel uses and compare its size with the one in the
+[release](https://github.com/victorvcunha/nspanel-essential/releases) (about 13.5 MB).
 
-## Desligue e ligue
+## Power it off and on
 
-Desligue o disjuntor do painel, espere 30 segundos e ligue de novo.
+Turn off the panel's breaker, wait 30 seconds and turn it on again.
 
-## Grave o firmware de novo
+## Flash the firmware again
 
-Comente as personalizações e os addons, deixando só o `nspanel_esphome.yaml`, instale, tente a gravação e depois volte com os addons.
-Confira também se o firmware usa o `esp-idf` (o padrão); o `arduino` não é suportado.
+Comment out the customizations and add-ons, leaving only `nspanel_esphome.yaml`, install, try the upload and then bring the add-ons back.
+Also check that the firmware uses `esp-idf` (the default); `arduino` is not supported.
 
-## Outro servidor HTTP
+## Another HTTP server
 
-Se o servidor estiver sobrecarregado, tente outro no computador (NGINX, Apache, ou `python -m http.server` numa pasta com o arquivo).
+If the server is overloaded, try another one on the computer (NGINX, Apache, or `python -m http.server` in a folder with the file).
 
-Se nada resolver, veja [Relatar um problema](howto.md#relatar-um-problema).
+If nothing helps, see [Report a problem](howto.md#report-a-problem).

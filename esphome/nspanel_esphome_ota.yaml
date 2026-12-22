@@ -11,7 +11,7 @@ substitutions:
   ## Change only in your      ##
   ## local yaml substitutions ##
   ##############################
-  ota_encryption: false  # Encrypt the OTA updates with the API encryption key (see docs/customization.md#criptografia-do-ota)
+  ota_encryption: false  # Encrypt the OTA updates with the API encryption key (see docs/customization.md#ota-encryption)
   ota_password: ""
 
   ##### OTA authentication - selected in `packages` below #####

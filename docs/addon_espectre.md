@@ -1,21 +1,23 @@
-# Addon: detecção de movimento ESPectre
+# Add-on: ESPectre motion detection
 
-Usa o tráfego Wi-Fi do painel como sensor de movimento, com o componente ESPectre do ESPHome.
-Veja [ESPectre.dev](https://espectre.dev) para entender como funciona e para a licença dele.
+**English** · [Português](pt-BR/addon_espectre.md)
 
-Com a tela apagada, um movimento acorda o painel. Para usar o ESPectre só como sensor no Home Assistant, sem acordar a tela,
-use `espectre_wake_on_motion: "false"`. Para bons resultados, calibre cada painel com o cômodo vazio
-(em **Configurações** > **Dispositivos** > **ESPHome**).
+Uses the panel's Wi-Fi traffic as a motion sensor, with the ESPHome ESPectre component.
+See [ESPectre.dev](https://espectre.dev) to understand how it works and for its license.
+
+With the screen off, motion wakes the panel up. To use ESPectre only as a sensor in Home Assistant, without waking the screen,
+use `espectre_wake_on_motion: "false"`. For good results, calibrate each panel with the room empty
+(in **Settings** > **Devices** > **ESPHome**).
 
 > [!NOTE]
-> O painel aguenta este addon junto com o resto, mas fique de olho no tamanho do firmware.
-> Bluetooth e ESPectre ao mesmo tempo é especialmente pesado, porque dividem o mesmo rádio; a combinação não é recomendada.
+> The panel handles this add-on along with everything else, but keep an eye on the firmware size.
+> Bluetooth and ESPectre at the same time is especially heavy, because they share the same radio; the combination is not recommended.
 
-## Requisitos
+## Requirements
 
-ESPHome 2026.11.0 ou mais novo, que já traz o componente ESPectre.
+ESPHome 2026.11.0 or newer, which already ships the ESPectre component.
 
-## Instalação
+## Installation
 
 ```yaml
 packages:
@@ -28,50 +30,50 @@ packages:
       - esphome/nspanel_esphome_addon_espectre.yaml
 ```
 
-## Opções
+## Options
 
-Todos os valores entre aspas:
+All values in quotes:
 
 <!-- markdownlint-disable MD013 -->
-| Substitution | Valores | Padrão | O que faz |
+| Substitution | Values | Default | What it does |
 | :- | :-: | :-: | :- |
-| `espectre_detection_algorithm` | `"high_accuracy"` ou `"lightweight"` | `"high_accuracy"` | Algoritmo de detecção (veja a documentação do ESPectre). |
-| `espectre_traffic_generator_mode` | `"ping"`, `"dns"`, `"dns_tcp"`, `"wifi_raw"` ou `"external"` | `"wifi_raw"` | De onde vem o tráfego medido. `"external"` com o app gerador de tráfego. |
-| `espectre_quiet_boot_log` | `"false"` ou `"true"` | `"false"` | Segura a linha de estado do ESPectre no log até o fim da partida. |
-| `espectre_wake_on_motion` | `"true"` ou `"false"` | `"true"` | `"false"` não acorda a tela com movimento; o sensor continua funcionando. |
+| `espectre_detection_algorithm` | `"high_accuracy"` or `"lightweight"` | `"high_accuracy"` | Detection algorithm (see the ESPectre documentation). |
+| `espectre_traffic_generator_mode` | `"ping"`, `"dns"`, `"dns_tcp"`, `"wifi_raw"` or `"external"` | `"wifi_raw"` | Where the measured traffic comes from. `"external"` with the traffic generator app. |
+| `espectre_quiet_boot_log` | `"false"` or `"true"` | `"false"` | Holds the ESPectre status line in the log until the end of the boot. |
+| `espectre_wake_on_motion` | `"true"` or `"false"` | `"true"` | `"false"` does not wake the screen on motion; the sensor keeps working. |
 <!-- markdownlint-enable MD013 -->
 
-## Entidades
+## Entities
 
-| Entidade | Tipo | O que é |
+| Entity | Type | What it is |
 | :- | :- | :- |
-| ESPectre Motion | Sensor binário | Movimento detectado. Acorda a tela (a menos que `espectre_wake_on_motion` seja `"false"`). |
-| Calibration Active | Sensor binário | Ligado durante a calibração. |
-| Movement Score | Sensor | Nível de movimento atual. |
-| Motion Threshold, Motion On Hits, Motion Off Hits | Número | Ajuste da detecção. |
-| CSI Traffic Source, Detection Profile, CSI Packet Spacing | Seleção | Tráfego e detecção. |
-| Sensing Enabled | Interruptor | Liga ou desliga a detecção; mantido entre reinícios. |
-| Recalibrate | Botão | `lightweight`: calibra de novo (cômodo vazio). `high_accuracy`: volta o limiar padrão. |
-| Generator Rate, Traffic TX/RX Rate, CSI Accepted Rate, CSI Temporal Occupancy, WiFi RSSI | Sensor (diagnóstico) | Diagnóstico do tráfego. |
-| Refresh Diagnostics | Botão (diagnóstico) | Atualiza os sensores de diagnóstico. |
+| ESPectre Motion | Binary sensor | Motion detected. Wakes the screen up (unless `espectre_wake_on_motion` is `"false"`). |
+| Calibration Active | Binary sensor | On during calibration. |
+| Movement Score | Sensor | Current motion level. |
+| Motion Threshold, Motion On Hits, Motion Off Hits | Number | Detection tuning. |
+| CSI Traffic Source, Detection Profile, CSI Packet Spacing | Select | Traffic and detection. |
+| Sensing Enabled | Switch | Turns detection on or off; kept across restarts. |
+| Recalibrate | Button | `lightweight`: calibrates again (empty room). `high_accuracy`: restores the default threshold. |
+| Generator Rate, Traffic TX/RX Rate, CSI Accepted Rate, CSI Temporal Occupancy, WiFi RSSI | Sensor (diagnostic) | Traffic diagnostics. |
+| Refresh Diagnostics | Button (diagnostic) | Refreshes the diagnostic sensors. |
 
-A detecção para durante o OTA e a gravação do TFT e volta depois do reinício.
+Detection stops during OTA and the TFT upload and comes back after the restart.
 
-## Carga na rede
+## Network load
 
 > [!WARNING]
-> Por padrão, cada painel manda um fluxo de cerca de 100 pacotes por segundo para o roteador, o tempo todo.
-> Usuários viram problemas a partir de uns 3 painéis, e um roteador que não aguentou 7. Com mais de dois aparelhos ESPectre, considere:
+> By default, each panel sends a stream of about 100 packets per second to the router, all the time.
+> Users have seen problems from about 3 panels on, and one router could not cope with 7. With more than two ESPectre devices, consider:
 >
-> - O [app gerador de tráfego do ESPectre](https://espectre.dev/guides/home-assistant/#ha-traffic-generator) no Home Assistant,
->   com os painéis em modo `"external"`: um único fluxo multicast para todos.
-> - Mandar o tráfego de cada painel para outro host: `traffic_generator_target_ip` em `espectre:` e o modo `"ping"`, `"dns"` ou `"dns_tcp"`.
+> - The [ESPectre traffic generator app](https://espectre.dev/guides/home-assistant/#ha-traffic-generator) in Home Assistant,
+>   with the panels in `"external"` mode: a single multicast stream for all of them.
+> - Sending each panel's traffic to another host: `traffic_generator_target_ip` in `espectre:` and the `"ping"`, `"dns"` or `"dns_tcp"` mode.
 
-Mais detalhes em [fontes de tráfego](https://esphome.io/components/espectre/#traffic-sources).
+More details in [traffic sources](https://esphome.io/components/espectre/#traffic-sources).
 
-## Junto com o Bluetooth
+## Together with Bluetooth
 
-Funciona, mas para uso prolongado é melhor um proxy Bluetooth separado. Este ajuste divide o rádio sem o Bluetooth atrapalhar o ESPectre:
+It works, but for long-term use a separate Bluetooth proxy is better. This setting shares the radio without Bluetooth getting in ESPectre's way:
 
 ```yaml
 esp32:

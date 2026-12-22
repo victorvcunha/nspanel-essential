@@ -1,34 +1,36 @@
-# Erros de compilação
+# Compiling errors
 
-As causas mais comuns são arquivos de compilação antigos e falta de recursos na máquina que compila.
+**English** · [Português](pt-BR/error_compiling.md)
 
-## Limpar os arquivos de compilação
+The most common causes are old build files and a lack of resources on the machine that compiles.
 
-No ESPHome Device Builder, abra o menu de três pontos do painel e escolha **Clean Build Files**:
+## Clean the build files
+
+In the ESPHome Device Builder, open the panel's three-dot menu and choose **Clean Build Files**:
 
 ![Clean Build Files](pics/esphome_dashboard_clean_build_files.png)
 
-## Pouca memória na máquina que compila
+## Little memory on the machine that compiles
 
-O add-on do ESPHome precisa de uns 4 GB de memória (num Raspberry Pi, o mínimo é um Pi 4 com 4 GB). Uma instalação manual precisa de pelo
-menos 2 GB de memória e 500 MB de swap, ou 3 GB de memória. Com menos, o compilador trava.
+The ESPHome add-on needs about 4 GB of memory (on a Raspberry Pi, the minimum is a Pi 4 with 4 GB). A manual installation needs at
+least 2 GB of memory and 500 MB of swap, or 3 GB of memory. With less, the compiler hangs.
 
-1. Limite os recursos da compilação (fica mais lenta) na área de personalização:
+1. Limit the build resources (it gets slower) in the customization area:
 
    ```yaml
    esphome:
      compile_process_limit: 1
    ```
 
-2. Reinicie a máquina inteira (em **Configurações** > **Sistema**, **Reiniciar o sistema**), não só o Home Assistant.
-3. Pare temporariamente add-ons pesados, como o Studio Code Server.
-4. [Limpe os arquivos de compilação](#limpar-os-arquivos-de-compilação) e compile de novo.
+2. Restart the whole machine (in **Settings** > **System**, **Restart system**), not just Home Assistant.
+3. Temporarily stop heavy add-ons, like Studio Code Server.
+4. [Clean the build files](#clean-the-build-files) and compile again.
 
-## Compilar no computador
+## Compile on the computer
 
-Instale o ESPHome no computador ([instruções](https://esphome.io/guides/installing_esphome.html)) e compile pelo painel do ESPHome ou
-pela [linha de comando](https://esphome.io/guides/cli.html).
+Install ESPHome on the computer ([instructions](https://esphome.io/guides/installing_esphome.html)) and compile from the ESPHome
+dashboard or from the [command line](https://esphome.io/guides/cli.html).
 
 > [!NOTE]
-> No Windows, a compilação deste projeto pode falhar pelo limite de 260 caracteres nos caminhos. Use uma pasta curta (como `C:\esp`),
-> ative caminhos longos no Windows ou compile no Linux (WSL).
+> On Windows, compiling this project may fail because of the 260-character limit on paths. Use a short folder (like `C:\esp`),
+> turn on long paths in Windows or compile on Linux (WSL).

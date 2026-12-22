@@ -1,9 +1,11 @@
-# Addon: tela como luz
+# Add-on: display light
 
-Mostra a tela do painel como uma luz no Home Assistant: dá para ligar, desligar e ajustar o brilho como qualquer luz,
-e incluir a tela nas mesmas automações e cenas das luzes (por exemplo apagar todas as telas à noite).
+**English** · [Português](pt-BR/addon_display_light.md)
 
-Para ligar, acrescente o arquivo à lista `files:`:
+Shows the panel's screen as a light in Home Assistant: it can be turned on, off and dimmed like any light,
+and the screen can be part of the same automations and scenes as the lights (for example turning off every screen at night).
+
+To turn it on, add the file to the `files:` list:
 
 ```yaml
 packages:

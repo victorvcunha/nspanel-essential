@@ -39,8 +39,9 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # The brand icons live in the home-assistant/brands repository, which only takes integrations in HACS' default list
-          ignore: brands
+          # Brand icons (home-assistant/brands) and repository topics are only required for HACS' default list;
+          # this repository is added as a custom repository
+          ignore: brands topics
 
   version:
     name: Version and blueprint

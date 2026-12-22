@@ -2,6 +2,13 @@
 // as posições predefinidas no rodapé. Com até 3 velocidades, ou só com modos, os botões mode_bt1 a mode_bt5 no lugar
 // do slider. O firmware mostra o que o ventilador tem (IDs dos toques em page_fan.h).
 on fan.load:
+  // NSPanel Essential: textos em português (boot.lang=1); em inglês, os do layout
+  if(boot.lang.val==1)
+  {
+    power_text.txt="Ligar"
+    mode_text.txt="Modo"
+    cap_vel.txt="Velocidade"
+  }
   if(api==0)
   {
     page home_page_id

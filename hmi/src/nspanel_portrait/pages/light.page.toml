@@ -152,7 +152,7 @@ bco = "#000000"
 picc = "picture-0139"
 pco = "#e6ecf5"
 xcen = 1
-txt = "Cor"
+txt = "Color"
 txt_maxl = 10
 
 [[component]]
@@ -218,7 +218,7 @@ bco = "#000000"
 picc = "picture-0139"
 pco = "#7e8ba3"
 xcen = 1
-txt = "Brilho"
+txt = "Brightness"
 txt_maxl = 10
 
 [[component]]
@@ -270,7 +270,7 @@ bco = "#000000"
 picc = "picture-0140"
 pco = "#7e8ba3"
 xcen = 1
-txt = "Brilho"
+txt = "Brightness"
 txt_maxl = 10
 
 [[component]]

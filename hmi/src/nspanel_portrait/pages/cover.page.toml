@@ -139,7 +139,7 @@ bco = "#000000"
 picc = "picture-0147"
 pco = "#e6ecf5"
 xcen = 0
-txt = "Abrir"
+txt = "Open"
 txt_maxl = 10
 
 [[component]]
@@ -189,7 +189,7 @@ bco = "#000000"
 picc = "picture-0147"
 pco = "#e6ecf5"
 xcen = 0
-txt = "Parar"
+txt = "Stop"
 txt_maxl = 10
 
 [[component]]
@@ -239,7 +239,7 @@ bco = "#000000"
 picc = "picture-0147"
 pco = "#e6ecf5"
 xcen = 0
-txt = "Fechar"
+txt = "Close"
 txt_maxl = 10
 
 [[component]]
@@ -271,7 +271,7 @@ bco = "#000000"
 picc = "picture-0147"
 pco = "#7e8ba3"
 xcen = 1
-txt = "Abertura"
+txt = "Position"
 txt_maxl = 12
 
 [[component]]
@@ -408,7 +408,7 @@ bco = "#000000"
 picc = "picture-0149"
 pco = "#7e8ba3"
 xcen = 1
-txt = "Abertura"
+txt = "Position"
 txt_maxl = 12
 
 [[component]]
@@ -460,7 +460,7 @@ bco = "#000000"
 picc = "picture-0149"
 pco = "#7e8ba3"
 xcen = 1
-txt = "Inclina\u00e7\u00e3o"
+txt = "Tilt"
 txt_maxl = 12
 
 [[component]]

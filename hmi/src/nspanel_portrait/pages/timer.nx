@@ -1,6 +1,19 @@
 // Página do temporizador: card com a contagem e a duração, e os botões embaixo. Cancelar e Concluir só aparecem com o
 // temporizador em andamento ou pausado.
 on timer.load:
+  // NSPanel Essential: textos em português (boot.lang=1); em inglês, os do layout
+  if(boot.lang.val==1)
+  {
+    if(boot.lang.val==1)
+    {
+      play_text.txt="Iniciar"
+    }else
+    {
+      play_text.txt="Start"
+    }
+    cancel_text.txt="Cancelar"
+    finish_text.txt="Concluir"
+  }
   if(api==0)
   {
     page home_page_id
@@ -125,15 +138,33 @@ on refresh_bts.timer:
   if(timer_state.val==1)  // Active
   {
     play_icon.txt=""
-    play_text.txt="Pausar"
+    if(boot.lang.val==1)
+    {
+      play_text.txt="Pausar"
+    }else
+    {
+      play_text.txt="Pause"
+    }
   }else if(timer_state.val==2)  // Paused
   {
     play_icon.txt=""
-    play_text.txt="Retomar"
+    if(boot.lang.val==1)
+    {
+      play_text.txt="Retomar"
+    }else
+    {
+      play_text.txt="Resume"
+    }
   }else
   {
     play_icon.txt=""
-    play_text.txt="Iniciar"
+    if(boot.lang.val==1)
+    {
+      play_text.txt="Iniciar"
+    }else
+    {
+      play_text.txt="Start"
+    }
   }
   if(timer_state.val>0)  // Active or paused
   {

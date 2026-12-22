@@ -93,8 +93,8 @@ script:
 
           // Media title and artist, with the width limits of the card;
           // wrapText handles per-locale byte widths for multi-byte scripts.
-          disp1->set_component_text("track", wrapText(view.title, 24, ${LANG_BYTES_PER_CHAR}).c_str());
-          disp1->set_component_text("artist", wrapText(view.artist, 32, ${LANG_BYTES_PER_CHAR}).c_str());
+          disp1->set_component_text("track", wrapText(view.title, 24, 1).c_str());
+          disp1->set_component_text("artist", wrapText(view.artist, 32, 1).c_str());
 
           // Button - ON/OFF. The HMI touch event fires "media_player,toggle", which
           // HA accepts for any entity exposing on/off/play/pause/stop. Show the

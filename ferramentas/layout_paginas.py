@@ -79,16 +79,16 @@ def luz():
     texto("pnl_bri", 164, 56, 148, 348, "font-00", picc=COR)                               # 7
     texto("pnl_bri_c", 86, 56, 148, 348, "font-00", picc=CEN)                              # 8
     # 9-11: cor
-    texto("cor_title", 14, 64, 136, 30, "font-02", picc=COR, txt="Cor", maxl=10)          # 9
+    texto("cor_title", 14, 64, 136, 30, "font-02", picc=COR, txt="Color", maxl=10)          # 9
     texto("effect_label", 14, 94, 136, 18, "font-00", picc=COR, pco="#7e8ba3", maxl=40)   # 10
     slider("colorslider", 36, "picture-0144", "picture-0144", 359, cursor=True)            # 11
     # 12-14: brilho à direita
     texto("light_value", 170, 64, 136, 30, "font-02", picc=COR, maxl=10)                   # 12
-    texto("bri_caption", 170, 94, 136, 18, "font-00", picc=COR, pco="#7e8ba3", txt="Brilho", maxl=10)  # 13
+    texto("bri_caption", 170, 94, 136, 18, "font-00", picc=COR, pco="#7e8ba3", txt="Brightness", maxl=10)  # 13
     slider("lightslider", 192, "picture-0142", "picture-0143", 100, minval=1)               # 14
     # 15-17: brilho no centro (luz sem cor)
     texto("light_value_2", 92, 64, 136, 30, "font-02", picc=CEN, maxl=10)                  # 15
-    texto("bri_caption_c", 92, 94, 136, 18, "font-00", picc=CEN, pco="#7e8ba3", txt="Brilho", maxl=10)  # 16
+    texto("bri_caption_c", 92, 94, 136, 18, "font-00", picc=CEN, pco="#7e8ba3", txt="Brightness", maxl=10)  # 16
     slider("lightslider_c", 114, "picture-0142", "picture-0143", 100, minval=1)             # 17
     # 18-23: temperaturas predefinidas; 24: branco (luz com modo branco e sem temperatura)
     for n in range(6):
@@ -124,23 +124,23 @@ def persiana():
     texto("battery_value", 46, 36, 210, 18, "font-00", picc=A, pco="#7e8ba3", xcen=0, maxl=20)   # 4
     texto("battery_icon", 0, 0, 2, 2, "font-00", picc=A, maxl=3)                              # 5 (sem uso)
     # sem inclinação: botões à esquerda
-    for n, (nome, icone, rot) in enumerate((("open", "\uf11d", "Abrir"), ("stop", "\ue666", "Parar"),
-                                             ("close", "\uf11b", "Fechar"))):
+    for n, (nome, icone, rot) in enumerate((("open", "\uf11d", "Open"), ("stop", "\ue666", "Stop"),
+                                             ("close", "\uf11b", "Close"))):
         y = 56 + n * 120
         texto(f"{nome}_card", 8, y, 148, 108, "font-00", picc=A, sendkey=3)                  # 6, 9, 12
         texto(f"cover_{nome}", 14, y + 24, 60, 60, "font-10", picc=A, txt=icone, sendkey=3, maxl=3)  # 7, 10, 13
         texto(f"{nome}_label", 76, y + 40, 76, 28, "font-01", picc=A, xcen=0, txt=rot, sendkey=3, maxl=10)  # 8, 11, 14
     texto("cover_value_2", 170, 64, 136, 30, "font-02", picc=A, maxl=10)                      # 15
-    texto("cap_pos", 170, 94, 136, 18, "font-00", picc=A, pco="#7e8ba3", txt="Abertura", maxl=12)  # 16
+    texto("cap_pos", 170, 94, 136, 18, "font-00", picc=A, pco="#7e8ba3", txt="Position", maxl=12)  # 16
     slider_y("coverslider2", 192)                                                             # 17
     for n, pct in enumerate((0, 25, 50, 75, 100)):
         texto(f"pre{n}", 8 + n * 62, 422, 56, 40, "font-01", picc=A, txt=f"{pct}%", sendkey=3, maxl=5)  # 18-22
     # com inclinação
     texto("cover_value", 14, 64, 136, 30, "font-02", picc=T, maxl=10)                         # 23
-    texto("cap_pos_t", 14, 94, 136, 18, "font-00", picc=T, pco="#7e8ba3", txt="Abertura", maxl=12)  # 24
+    texto("cap_pos_t", 14, 94, 136, 18, "font-00", picc=T, pco="#7e8ba3", txt="Position", maxl=12)  # 24
     slider_y("coverslider", 36)                                                               # 25
     texto("tilt_value", 170, 64, 136, 30, "font-02", picc=T, maxl=10)                         # 26
-    texto("cap_tilt", 170, 94, 136, 18, "font-00", picc=T, pco="#7e8ba3", txt="Inclinação", maxl=12)  # 27
+    texto("cap_tilt", 170, 94, 136, 18, "font-00", picc=T, pco="#7e8ba3", txt="Tilt", maxl=12)  # 27
     slider_y("tiltslider", 192)                                                               # 28
     for n, (nome, icone) in enumerate((("open_s", "\uf11d"), ("stop_s", "\ue666"), ("close_s", "\uf11b"))):
         texto(nome, 8 + n * 104, 422, 96, 40, "font-08", picc=T, txt=icone, sendkey=3, maxl=3)  # 29-31
@@ -172,7 +172,7 @@ def ar():
     texto("target_icon", 10, 8, 35, 35, ICON_FONT, picc=F, sendkey=3)                        # 2
     comp(name="button_back", type="button", sendkey=3, x=260, y=0, w=60, h=48, sta=0, style=0, font="font-08",
          picc=F, bco="#000000", picc2=F, bco2="#000000", pco="#8e9bb3", txt="\ue158", txt_maxl=3)  # 3
-    texto("cur_label", 46, 36, 66, 18, "font-00", picc=F, pco="#7e8ba3", xcen=0, txt="Ambiente", maxl=12)  # 4
+    texto("cur_label", 46, 36, 66, 18, "font-00", picc=F, pco="#7e8ba3", xcen=0, txt="Room", maxl=12)  # 4
     texto("current_temp", 112, 36, 146, 18, "font-00", picc=F, pco="#b8c4d8", xcen=0, maxl=20)  # 5
     # card da temperatura: - alvo +
     comp(name="decrease_temp", type="hotspot", sendkey=3, x=18, y=88, w=64, h=64)            # 6
@@ -252,12 +252,12 @@ def ventilador():
     A, Z = "picture-0147", "picture-0000"
     pagina("fan", Z)
     cabecalho(Z)                                                                              # 1-3
-    cartao("power", 8, 56, 148, 108, "\ue424", "Ligar", A, "power_button")                     # 4-6
+    cartao("power", 8, 56, 148, 108, "\ue424", "Turn on", A, "power_button")                     # 4-6
     cartao("osc", 8, 176, 148, 108, "\ue069", "Oscilação", A, "bt_oscillate")                  # 7-9
-    cartao("mode", 8, 296, 148, 108, "\uf541", "Modo", A, "mode_button")                       # 10-12
+    cartao("mode", 8, 296, 148, 108, "\uf541", "Mode", A, "mode_button")                       # 10-12
     texto("pnl_vel", 164, 56, 148, 348, "font-00", picc=A, maxl=1)                            # 13
     texto("fan_value", 170, 64, 136, 30, "font-02", picc=A, maxl=10)                          # 14
-    texto("cap_vel", 170, 94, 136, 18, "font-00", picc=A, pco="#7e8ba3", txt="Velocidade", maxl=12)  # 15
+    texto("cap_vel", 170, 94, 136, 18, "font-00", picc=A, pco="#7e8ba3", txt="Speed", maxl=12)  # 15
     slider_y("fanslider", 192)                                                                # 16
     for n, pct in enumerate((0, 25, 50, 75, 100)):                                            # 17-21
         texto(f"pre{n}", 8 + n * 62, 422, 56, 40, "font-01", picc=A, txt=f"{pct}%", sendkey=3, maxl=5)
@@ -312,9 +312,9 @@ def aspirador():
     cabecalho(P, sub="battery_value")                                                         # 1-4
     texto("state_label", 18, 66, 284, 30, "font-02", picc=P, maxl=30)                         # 5
     comp(name="vacuum_pic", type="picture", x=80, y=116, w=160, h=160, pic="picture-0098")    # 6
-    cartao("start", 8, 318, 96, 106, "\ue409", "Iniciar", B, "bt_start_pause")                # 7-9
-    cartao("stop", 112, 318, 96, 106, "\ue4da", "Parar", B, "bt_stop")                        # 10-12
-    cartao("return", 216, 318, 96, 106, "\uef9b", "Base", B, "bt_return")                     # 13-15
+    cartao("start", 8, 318, 96, 106, "\ue409", "Start", B, "bt_start_pause")                # 7-9
+    cartao("stop", 112, 318, 96, 106, "\ue4da", "Stop", B, "bt_stop")                        # 10-12
+    cartao("return", 216, 318, 96, 106, "\uef9b", "Dock", B, "bt_return")                     # 13-15
     por_toques()                                                                              # 16-18
     gravar("vacuum")
 
@@ -344,9 +344,9 @@ def temporizador():
     cabecalho(P)                                                                              # 1-3
     texto("countdown", 14, 80, 292, 160, "font-06", picc=P, maxl=16)                          # 4
     texto("duration_label", 14, 256, 292, 30, "font-01", picc=P, pco="#8e9bb3", maxl=30)      # 5
-    cartao("play", 8, 318, 96, 106, "\ue409", "Iniciar", B, "bt_play_hs")                     # 6-8
-    cartao("cancel", 112, 318, 96, 106, "\ue155", "Cancelar", B, "bt_cancel_hs")              # 9-11
-    cartao("finish", 216, 318, 96, 106, "\ue12b", "Concluir", B, "bt_finish_hs")              # 12-14
+    cartao("play", 8, 318, 96, 106, "\ue409", "Start", B, "bt_play_hs")                     # 6-8
+    cartao("cancel", 112, 318, 96, 106, "\ue155", "Cancel", B, "bt_cancel_hs")              # 9-11
+    cartao("finish", 216, 318, 96, 106, "\ue12b", "Finish", B, "bt_finish_hs")              # 12-14
     por_toques()                                                                              # 15-17
     for v in ("remaining", "timer_state", "dur_secs"):
         comp(name=v, type="variable", val=-2 if v == "timer_state" else 0)
@@ -364,8 +364,8 @@ def alarme():
     texto("pnl_estado", 8, 56, 304, 130, "font-00", picc=B, maxl=1)                           # 4
     texto("state_icon", 124, 66, 72, 66, "font-10", picc=B, maxl=3)                           # 5
     texto("state_label", 18, 138, 284, 34, "font-02", picc=B, maxl=30)                        # 6
-    modos = (("home", "\ue689", "Em casa"), ("away", "\ue99c", "Ausente"), ("night", "\uf827", "Noturno"),
-             ("vacat", "\ue6ba", "Férias"), ("bypass", "\ue77f", "Desvio"), ("disarm", "\ue99d", "Desarmar"))
+    modos = (("home", "\ue689", "Home"), ("away", "\ue99c", "Away"), ("night", "\uf827", "Night"),
+             ("vacat", "\ue6ba", "Vacation"), ("bypass", "\ue77f", "Bypass"), ("disarm", "\ue99d", "Disarm"))
     for n, (nome, icone, rot) in enumerate(modos):                                            # 7-24
         cartao(f"bt_{nome}", 8 + n % 3 * 104, 198 + n // 3 * 120, 96, 106, icone, rot, B, f"bt_{nome}")
     por_toques()                                                                              # 25-30
@@ -417,7 +417,7 @@ ventilador()
 midia()
 aspirador()
 liga_desliga("switch", "\ue424", "")
-liga_desliga("button", "", "Pressionar")
+liga_desliga("button", "", "Press")
 temporizador()
 alarme()
 aquecedor()

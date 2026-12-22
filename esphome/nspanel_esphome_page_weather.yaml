@@ -46,14 +46,7 @@ script:
             return;
           }
 
-          static const char* const relative_days[5] = {
-            "${LOCALIZATION[LANG].relative_day.today}",
-            "${LOCALIZATION[LANG].relative_day.tomorrow}",
-            "${LOCALIZATION[LANG].relative_day.in_2_days}",
-            "${LOCALIZATION[LANG].relative_day.in_3_days}",
-            "${LOCALIZATION[LANG].relative_day.in_4_days}"
-          };
-          disp1->set_component_text("day", relative_days[page_index]);
+          disp1->set_component_text("day", relative_day(page_index));
 
           const ESPTime now = id(time_provider).now();
           if (!now.is_valid()) return;

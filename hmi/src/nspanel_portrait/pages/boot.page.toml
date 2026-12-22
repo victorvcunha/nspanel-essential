@@ -524,3 +524,10 @@ vscope = 1
 sta = 1
 txt = ""
 txt_maxl = 6
+
+# NSPanel Essential: idioma da interface (0 = inglês, 1 = português), escrito pelo firmware
+[[component]]
+name = "lang"
+type = "variable"
+vscope = 1
+val = 0

@@ -106,7 +106,7 @@ bco = "#000000"
 picc = "picture-0140"
 pco = "#e6ecf5"
 xcen = 1
-txt = "Pressionar"
+txt = "Press"
 txt_maxl = 20
 
 [[component]]

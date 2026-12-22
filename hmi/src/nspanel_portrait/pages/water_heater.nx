@@ -14,7 +14,13 @@ on water_heater.load:
   vis button06,0
   vis button07,0
   vis button08,0
-  cur_label.txt="Atual"
+  if(boot.lang.val==1)
+  {
+    cur_label.txt="Atual"
+  }else
+  {
+    cur_label.txt="Current"
+  }
   page_label.pco=color_pco_main
   button_back.pco=color_pco_navigation
   dim=brightness

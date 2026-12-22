@@ -12,6 +12,7 @@
 #include "esphome/core/log.h"
 
 #include "base.h"
+#include "i18n.h"
 #include "text.h"
 
 /**
@@ -72,87 +73,87 @@ static void screensaver_redraw() {
 /// @brief State label of a binary_sensor, by device_class: {device_class, on, off}.
 struct ScreensaverBinaryLabel {
   const char *device_class;
-  const char *on;
-  const char *off;
+  Tr on;
+  Tr off;
 };
 
 static constexpr ScreensaverBinaryLabel SCREENSAVER_BINARY[] = {
-    {"battery", "Baixa", "Normal"},
-    {"battery_charging", "Carregando", "Sem carga"},
-    {"carbon_monoxide", "Detectado", "Normal"},
-    {"cold", "Frio", "Normal"},
-    {"connectivity", "Conectado", "Desconectado"},
-    {"door", "Aberta", "Fechada"},
-    {"garage_door", "Aberto", "Fechado"},
-    {"gas", "Detectado", "Normal"},
-    {"heat", "Quente", "Normal"},
-    {"light", "Claro", "Escuro"},
-    {"lock", "Destrancada", "Trancada"},
-    {"moisture", "Molhado", "Seco"},
-    {"motion", "Movimento", "Parado"},
-    {"moving", "Movendo", "Parado"},
-    {"occupancy", "Ocupado", "Livre"},
-    {"opening", "Aberto", "Fechado"},
-    {"presence", "Presente", "Ausente"},
-    {"problem", "Problema", "OK"},
-    {"running", "Rodando", "Parado"},
-    {"safety", "Inseguro", "Seguro"},
-    {"smoke", "Fumaça", "Normal"},
-    {"sound", "Som", "Silêncio"},
-    {"tamper", "Violado", "Normal"},
-    {"update", "Disponível", "Atualizado"},
-    {"vibration", "Vibrando", "Parado"},
-    {"window", "Aberta", "Fechada"},
+    {"battery", {"Low", "Baixa"}, {"Normal", "Normal"}},
+    {"battery_charging", {"Charging", "Carregando"}, {"Not charging", "Sem carga"}},
+    {"carbon_monoxide", {"Detected", "Detectado"}, {"Clear", "Normal"}},
+    {"cold", {"Cold", "Frio"}, {"Normal", "Normal"}},
+    {"connectivity", {"Connected", "Conectado"}, {"Disconnected", "Desconectado"}},
+    {"door", {"Open", "Aberta"}, {"Closed", "Fechada"}},
+    {"garage_door", {"Open", "Aberto"}, {"Closed", "Fechado"}},
+    {"gas", {"Detected", "Detectado"}, {"Clear", "Normal"}},
+    {"heat", {"Hot", "Quente"}, {"Normal", "Normal"}},
+    {"light", {"Light", "Claro"}, {"Dark", "Escuro"}},
+    {"lock", {"Unlocked", "Destrancada"}, {"Locked", "Trancada"}},
+    {"moisture", {"Wet", "Molhado"}, {"Dry", "Seco"}},
+    {"motion", {"Detected", "Movimento"}, {"Clear", "Parado"}},
+    {"moving", {"Moving", "Movendo"}, {"Stopped", "Parado"}},
+    {"occupancy", {"Detected", "Ocupado"}, {"Clear", "Livre"}},
+    {"opening", {"Open", "Aberto"}, {"Closed", "Fechado"}},
+    {"presence", {"Home", "Presente"}, {"Away", "Ausente"}},
+    {"problem", {"Problem", "Problema"}, {"OK", "OK"}},
+    {"running", {"Running", "Rodando"}, {"Not running", "Parado"}},
+    {"safety", {"Unsafe", "Inseguro"}, {"Safe", "Seguro"}},
+    {"smoke", {"Detected", "Fumaça"}, {"Clear", "Normal"}},
+    {"sound", {"Detected", "Som"}, {"Clear", "Silêncio"}},
+    {"tamper", {"Tampered", "Violado"}, {"Clear", "Normal"}},
+    {"update", {"Available", "Disponível"}, {"Up to date", "Atualizado"}},
+    {"vibration", {"Detected", "Vibrando"}, {"Clear", "Parado"}},
+    {"window", {"Open", "Aberta"}, {"Closed", "Fechada"}},
 };
 
-/// @brief Portuguese label of the common states of the other domains.
+/// @brief Label of the common states of the other domains.
 struct ScreensaverStateLabel {
   const char *state;
-  const char *label;
+  Tr label;
 };
 
 static constexpr ScreensaverStateLabel SCREENSAVER_STATES[] = {
-    {"on", "Ligado"},
-    {"off", "Desligado"},
-    {"open", "Aberta"},
-    {"closed", "Fechada"},
-    {"opening", "Abrindo"},
-    {"closing", "Fechando"},
-    {"locked", "Trancada"},
-    {"unlocked", "Destrancada"},
-    {"locking", "Trancando"},
-    {"unlocking", "Destrancando"},
-    {"jammed", "Travada"},
-    {"home", "Em casa"},
-    {"not_home", "Fora"},
-    {"heat", "Aquecer"},
-    {"cool", "Resfriar"},
-    {"heat_cool", "Auto"},
-    {"auto", "Auto"},
-    {"dry", "Secar"},
-    {"fan_only", "Ventilar"},
-    {"playing", "Tocando"},
-    {"paused", "Pausado"},
-    {"idle", "Parado"},
-    {"standby", "Em espera"},
-    {"buffering", "Carregando"},
-    {"cleaning", "Limpando"},
-    {"docked", "Na base"},
-    {"returning", "Voltando"},
-    {"mowing", "Cortando"},
-    {"active", "Ativo"},
-    {"disarmed", "Desarmado"},
-    {"armed_home", "Em casa"},
-    {"armed_away", "Ausente"},
-    {"armed_night", "Noturno"},
-    {"armed_vacation", "Férias"},
-    {"armed_custom_bypass", "Desvio"},
-    {"arming", "Armando"},
-    {"pending", "Pendente"},
-    {"triggered", "Disparado"},
-    {"above_horizon", "Dia"},
-    {"below_horizon", "Noite"},
-    {"unavailable", "Indisponível"},
+    {"on", {"On", "Ligado"}},
+    {"off", {"Off", "Desligado"}},
+    {"open", {"Open", "Aberta"}},
+    {"closed", {"Closed", "Fechada"}},
+    {"opening", {"Opening", "Abrindo"}},
+    {"closing", {"Closing", "Fechando"}},
+    {"locked", {"Locked", "Trancada"}},
+    {"unlocked", {"Unlocked", "Destrancada"}},
+    {"locking", {"Locking", "Trancando"}},
+    {"unlocking", {"Unlocking", "Destrancando"}},
+    {"jammed", {"Jammed", "Travada"}},
+    {"home", {"Home", "Em casa"}},
+    {"not_home", {"Away", "Fora"}},
+    {"heat", {"Heat", "Aquecer"}},
+    {"cool", {"Cool", "Resfriar"}},
+    {"heat_cool", {"Auto", "Auto"}},
+    {"auto", {"Auto", "Auto"}},
+    {"dry", {"Dry", "Secar"}},
+    {"fan_only", {"Fan", "Ventilar"}},
+    {"playing", {"Playing", "Tocando"}},
+    {"paused", {"Paused", "Pausado"}},
+    {"idle", {"Idle", "Parado"}},
+    {"standby", {"Standby", "Em espera"}},
+    {"buffering", {"Buffering", "Carregando"}},
+    {"cleaning", {"Cleaning", "Limpando"}},
+    {"docked", {"Docked", "Na base"}},
+    {"returning", {"Returning", "Voltando"}},
+    {"mowing", {"Mowing", "Cortando"}},
+    {"active", {"Active", "Ativo"}},
+    {"disarmed", {"Disarmed", "Desarmado"}},
+    {"armed_home", {"Home", "Em casa"}},
+    {"armed_away", {"Away", "Ausente"}},
+    {"armed_night", {"Night", "Noturno"}},
+    {"armed_vacation", {"Vacation", "Férias"}},
+    {"armed_custom_bypass", {"Bypass", "Desvio"}},
+    {"arming", {"Arming", "Armando"}},
+    {"pending", {"Pending", "Pendente"}},
+    {"triggered", {"Triggered", "Disparado"}},
+    {"above_horizon", {"Day", "Dia"}},
+    {"below_horizon", {"Night", "Noite"}},
+    {"unavailable", {"Unavailable", "Indisponível"}},
 };
 
 /// @brief The state as the line shows it.
@@ -164,7 +165,7 @@ static std::string screensaver_format(const ScreensaverLine &line) {
   if (line.domain == "binary_sensor" && (line.state == "on" || line.state == "off")) {
     for (const ScreensaverBinaryLabel &label : SCREENSAVER_BINARY) {
       if (line.device_class == label.device_class) {
-        return line.state == "on" ? label.on : label.off;
+        return tr(line.state == "on" ? label.on : label.off);
       }
     }
   }
@@ -189,7 +190,7 @@ static std::string screensaver_format(const ScreensaverLine &line) {
   }
   for (const ScreensaverStateLabel &label : SCREENSAVER_STATES) {
     if (line.state == label.state) {
-      return label.label;
+      return tr(label.label);
     }
   }
   return line.state;

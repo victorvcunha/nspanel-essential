@@ -75,8 +75,8 @@ script:
           const int hour12 = (now.hour == 0) ? 12 : (now.hour > 12) ? (now.hour - 12) : now.hour;
           nspanel_essential::replace_all(time_format_str, "%-I", to_string(hour12).c_str());
 
-          const char* const meridiem_text = (now.hour < 12) ? "${LOCALIZATION[LANG].meridiem.am}"
-                                                            : "${LOCALIZATION[LANG].meridiem.pm}";
+          const char* const meridiem_text = (now.hour < 12) ? tr(txt::AM)
+                                                            : tr(txt::PM);
 
           // The time on one line, meridiem included
           std::string time_format_str_sleep = time_format_str;
@@ -93,41 +93,6 @@ script:
       timestamp: uint32_t
     then:
       - lambda: |-
-          static const char* const weekdays[7] = {
-            "${LOCALIZATION[LANG].weekdays.mon}",
-            "${LOCALIZATION[LANG].weekdays.tue}",
-            "${LOCALIZATION[LANG].weekdays.wed}",
-            "${LOCALIZATION[LANG].weekdays.thu}",
-            "${LOCALIZATION[LANG].weekdays.fri}",
-            "${LOCALIZATION[LANG].weekdays.sat}",
-            "${LOCALIZATION[LANG].weekdays.sun}"
-          };
-          static const char* const weekdays_short[7] = {
-            "${LOCALIZATION[LANG].weekdays_short.mon}",
-            "${LOCALIZATION[LANG].weekdays_short.tue}",
-            "${LOCALIZATION[LANG].weekdays_short.wed}",
-            "${LOCALIZATION[LANG].weekdays_short.thu}",
-            "${LOCALIZATION[LANG].weekdays_short.fri}",
-            "${LOCALIZATION[LANG].weekdays_short.sat}",
-            "${LOCALIZATION[LANG].weekdays_short.sun}"
-          };
-          static const char* const months[12] = {
-            "${LOCALIZATION[LANG].months.jan}", "${LOCALIZATION[LANG].months.feb}",
-            "${LOCALIZATION[LANG].months.mar}", "${LOCALIZATION[LANG].months.apr}",
-            "${LOCALIZATION[LANG].months.may}", "${LOCALIZATION[LANG].months.jun}",
-            "${LOCALIZATION[LANG].months.jul}", "${LOCALIZATION[LANG].months.aug}",
-            "${LOCALIZATION[LANG].months.sep}", "${LOCALIZATION[LANG].months.oct}",
-            "${LOCALIZATION[LANG].months.nov}", "${LOCALIZATION[LANG].months.dec}"
-          };
-          static const char* const months_short[12] = {
-            "${LOCALIZATION[LANG].months_short.jan}", "${LOCALIZATION[LANG].months_short.feb}",
-            "${LOCALIZATION[LANG].months_short.mar}", "${LOCALIZATION[LANG].months_short.apr}",
-            "${LOCALIZATION[LANG].months_short.may}", "${LOCALIZATION[LANG].months_short.jun}",
-            "${LOCALIZATION[LANG].months_short.jul}", "${LOCALIZATION[LANG].months_short.aug}",
-            "${LOCALIZATION[LANG].months_short.sep}", "${LOCALIZATION[LANG].months_short.oct}",
-            "${LOCALIZATION[LANG].months_short.nov}", "${LOCALIZATION[LANG].months_short.dec}"
-          };
-
           if (component.empty()) return;
 
           ESPTime dt = id(time_provider).now();
@@ -149,10 +114,10 @@ script:
           const int mon = dt.month - 1;
 
           std::string date_str = id(mui_date_format);
-          nspanel_essential::replace_all(date_str, "%A", weekdays[dow]);
-          nspanel_essential::replace_all(date_str, "%a", weekdays_short[dow]);
-          nspanel_essential::replace_all(date_str, "%B", months[mon]);
-          nspanel_essential::replace_all(date_str, "%b", months_short[mon]);
+          nspanel_essential::replace_all(date_str, "%A", weekday_name(dow, false));
+          nspanel_essential::replace_all(date_str, "%a", weekday_name(dow, true));
+          nspanel_essential::replace_all(date_str, "%B", month_name(mon, false));
+          nspanel_essential::replace_all(date_str, "%b", month_name(mon, true));
           nspanel_essential::replace_all(date_str, "%-d", to_string(dt.day_of_month).c_str());
           nspanel_essential::replace_all(date_str, "%-m", to_string(dt.month).c_str());
 

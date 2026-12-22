@@ -129,7 +129,7 @@ script:
           disp1->send_command("click sub_layout,1");
           if (!view.tilt_available) disp1->send_command("click sub_pre,1");
           if (view.battery >= 0) {
-            disp1->send_command_printf("battery_value.txt=\"Bateria %d%s%%\"", view.battery, unit_space);
+            disp1->send_command_printf("battery_value.txt=\"%s %d%s%%\"", tr(txt::BATTERY), view.battery, unit_space);
           }  // if (battery)
 
   - id: !extend reset_globals

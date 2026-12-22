@@ -106,7 +106,7 @@ bco = "#000000"
 picc = "picture-0147"
 pco = "#b8c4d8"
 xcen = 1
-txt = "Ligar"
+txt = "Turn on"
 txt_maxl = 30
 
 [[component]]
@@ -202,7 +202,7 @@ bco = "#000000"
 picc = "picture-0147"
 pco = "#b8c4d8"
 xcen = 1
-txt = "Modo"
+txt = "Mode"
 txt_maxl = 30
 
 [[component]]
@@ -250,7 +250,7 @@ bco = "#000000"
 picc = "picture-0147"
 pco = "#7e8ba3"
 xcen = 1
-txt = "Velocidade"
+txt = "Speed"
 txt_maxl = 12
 
 [[component]]

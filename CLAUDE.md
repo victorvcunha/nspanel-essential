@@ -6,7 +6,12 @@ Fork independente do NSPanel Easy (edwardtfn/NSPanel-Easy, licença MIT), a part
 
 - Nome: **NSPanel Essential**. Repositório público no GitHub do Victor.
 - Hardware: só **Sonoff NSPanel US em pé** (`nspanel_portrait`, Nextion NX4832F035, rotação 180°). Remover EU, paisagem, blank e o tema claro.
-- Idioma da interface e da documentação: português.
+- **Idiomas: inglês e português** (como no Guition Essential). O idioma da interface é escolhido no blueprint ("Language", em Localization) e salvo no painel (global `mui_language`); não há mais a substitution `language` nem os outros 53 idiomas do NSPanel Easy. Primeira partida sem blueprint: inglês.
+  - Firmware: textos em `components/nspanel_essential/i18n.{h,cpp}` (`tr(txt::X)`, `weekday_name`, `month_name`, `relative_day`; tabelas das páginas com `Tr{en, pt}`). Não escreva texto visível direto no código.
+  - TFT: global `boot.lang` (0 inglês, 1 português), escrita pelo firmware. Os rótulos fixos ficam em inglês no layout (`layout_paginas.py`) e cada página põe o português no load (`if(boot.lang.val==1)`); os textos trocados pelo código da página usam o mesmo `if`.
+  - Trocar o idioma redesenha o resumo, o protetor e a data e volta o painel para a página principal (`localization_language_update`).
+  - Blueprint: nomes e descrições dos campos em inglês (o HA não traduz blueprints); as chaves não mudaram.
+  - Documentação: o inglês é o idioma principal (`README.md`, `docs/`); o português é a versão traduzida (`README.pt-BR.md`, `docs/pt-BR/`).
 - Visual: igual ao painel Guition ESP32-4848S040C_I (LVGL) do quarto principal.
   - Fundo preto `#000000` (no Guition é `#0B1426`).
   - Cards `#16233D` com borda `#2A3A5C`; ligado `#1B2D4D` com borda ciano `#3BC9F5`.

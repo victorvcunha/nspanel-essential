@@ -1,6 +1,11 @@
 // Página do botão: um card no centro com o ícone da entidade. Tocar nele aciona.
 // state (do firmware): 0 pronto, -1 indisponível; 1 = tocado, volta a 0 pelo Home Assistant ou depois de 1,5 s.
 on button.load:
+  // NSPanel Essential: textos em português (boot.lang=1); em inglês, os do layout
+  if(boot.lang.val==1)
+  {
+    state_text.txt="Pressionar"
+  }
   if(api==0)
   {
     page home_page_id
@@ -45,7 +50,13 @@ on render.timer:
     state_text.picc=@pic(picture-0141)
     state_icon.pco=color_pco_highlight
     state_text.pco=color_pco_main
-    state_text.txt="Pressionado"
+    if(boot.lang.val==1)
+    {
+      state_text.txt="Pressionado"
+    }else
+    {
+      state_text.txt="Pressed"
+    }
   }else if(state.val==0)
   {
     card.picc=@pic(picture-0140)
@@ -53,7 +64,13 @@ on render.timer:
     state_text.picc=@pic(picture-0140)
     state_icon.pco=color_pco_main
     state_text.pco=color_pco_secondary
-    state_text.txt="Pressionar"
+    if(boot.lang.val==1)
+    {
+      state_text.txt="Pressionar"
+    }else
+    {
+      state_text.txt="Press"
+    }
   }else
   {
     card.picc=@pic(picture-0140)
@@ -61,5 +78,11 @@ on render.timer:
     state_text.picc=@pic(picture-0140)
     state_icon.pco=color_pco_unsupported
     state_text.pco=31828
-    state_text.txt="Indisponível"
+    if(boot.lang.val==1)
+    {
+      state_text.txt="Indisponível"
+    }else
+    {
+      state_text.txt="Unavailable"
+    }
   }

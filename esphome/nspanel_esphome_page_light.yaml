@@ -29,7 +29,7 @@ display:
               ESP_LOGD("${TAG_PAGE_LIGHT}", "Effect button tapped, opening popup select");
               popup_select_open->execute(
                 get_page_id("light"),
-                std::string("${LOCALIZATION[LANG].light.select_effect}")
+                std::string(tr(txt::SELECT_EFFECT))
               );
               return;
             }

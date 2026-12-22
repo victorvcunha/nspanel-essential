@@ -64,7 +64,7 @@ script:
           disp1->send_command_printf("timer_state.val=%d", view.state);
           disp1->send_command("refresh_bts.en=1");
           disp1->send_command_printf("remaining.val=%d", view.remaining);
-          disp1->send_command_printf("duration_label.txt=\"Duração %s\"", view.duration_label.c_str());
+          disp1->send_command_printf("duration_label.txt=\"%s %s\"", tr(txt::DURATION), view.duration_label.c_str());
           disp1->send_command("tick.en=1");
 
   - id: !extend reset_globals

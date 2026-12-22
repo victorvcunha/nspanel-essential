@@ -45,7 +45,13 @@ on render.timer:
     state_text.picc=@pic(picture-0141)
     state_icon.pco=65097
     state_text.pco=color_pco_main
-    state_text.txt="Ligado"
+    if(boot.lang.val==1)
+    {
+      state_text.txt="Ligado"
+    }else
+    {
+      state_text.txt="On"
+    }
   }else if(state.val==0)
   {
     card.picc=@pic(picture-0140)
@@ -53,7 +59,13 @@ on render.timer:
     state_text.picc=@pic(picture-0140)
     state_icon.pco=31828
     state_text.pco=color_pco_secondary
-    state_text.txt="Desligado"
+    if(boot.lang.val==1)
+    {
+      state_text.txt="Desligado"
+    }else
+    {
+      state_text.txt="Off"
+    }
   }else if(state.val==-2)
   {
     state_icon.pco=color_pco_highlight
@@ -64,5 +76,11 @@ on render.timer:
     state_text.picc=@pic(picture-0140)
     state_icon.pco=color_pco_unsupported
     state_text.pco=31828
-    state_text.txt="Indisponível"
+    if(boot.lang.val==1)
+    {
+      state_text.txt="Indisponível"
+    }else
+    {
+      state_text.txt="Unavailable"
+    }
   }

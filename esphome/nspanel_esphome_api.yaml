@@ -413,9 +413,9 @@ script:
           }  // if (txt_list.empty())
 
           std::string txt_str = txt_list.back();
-          if      (txt_str == "${SENTINEL_UNAVAILABLE}") txt_str = "${LOCALIZATION[LANG].unavailable}";
-          else if (txt_str == "${SENTINEL_UNKNOWN}")     txt_str = "${LOCALIZATION[LANG].unknown}";
-          else if (txt_str == "${SENTINEL_NO_NAME}")     txt_str = "${LOCALIZATION[LANG].no_name}";
+          if      (txt_str == "${SENTINEL_UNAVAILABLE}") txt_str = tr(txt::UNAVAILABLE);
+          else if (txt_str == "${SENTINEL_UNKNOWN}")     txt_str = tr(txt::UNKNOWN);
+          else if (txt_str == "${SENTINEL_NO_NAME}")     txt_str = tr(txt::NO_NAME);
           action_component_text->execute(page, component, txt_str);
 
   - id: action_component_val

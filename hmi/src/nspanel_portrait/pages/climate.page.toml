@@ -74,7 +74,7 @@ bco = "#000000"
 picc = "picture-0150"
 pco = "#7e8ba3"
 xcen = 0
-txt = "Ambiente"
+txt = "Room"
 txt_maxl = 12
 
 [[component]]

@@ -37,7 +37,7 @@ display:
                 case FAN_MODE_PICKER_ID:
                   popup_select_open->execute(
                     get_page_id("fan"),
-                    std::string("${LOCALIZATION[LANG].fan.select_preset_mode}")
+                    std::string(tr(txt::SELECT_PRESET))
                   );
                   break;
                 case FAN_MODE_BT1_ID:      // mode_bt1
@@ -152,7 +152,7 @@ script:
             if (entity_snapshot.constructor) card_visible("osc", "bt_oscillate", true);
           }  // if (oscillate)
 
-          disp1->set_component_text("power_text", on ? "Ligado" : "Desligado");
+          disp1->set_component_text("power_text", tr(on ? txt::ON : txt::OFF));
           paint_card("power", on);
 
           if (fan.speed_slider) {
@@ -221,7 +221,7 @@ script:
 
           // The active preset mode, shown on the mode card (#274); the preset buttons highlight it instead
           if (fan.preset_modes && !fan.preset_buttons) {
-            std::string mode_label = fan.preset_mode.empty() ? "Modo" : fan.preset_mode;
+            std::string mode_label = fan.preset_mode.empty() ? std::string(tr(txt::MODE)) : fan.preset_mode;
             mode_label.erase(std::remove(mode_label.begin(), mode_label.end(), '"'), mode_label.end());
             disp1->set_component_text("mode_text", mode_label.c_str());
           }  // if (mode card)

@@ -1,6 +1,11 @@
 // Página do ar, como a da Guition: o card da temperatura (- alvo +), os modos e os botões extras
 // (predefinição, ventilação e os 2 do blueprint). Os sliders só guardam o valor e ficam escondidos.
 on climate.load:
+  // NSPanel Essential: textos em português (boot.lang=1); em inglês, os do layout
+  if(boot.lang.val==1)
+  {
+    cur_label.txt="Ambiente"
+  }
   if(api==0)
   {
     page home_page_id

@@ -7,6 +7,8 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "i18n.h"
+
 namespace esphome::nspanel_essential {
 
 /**
@@ -52,19 +54,25 @@ VacuumView vacuum_view(const SnapshotEntity &entity, const SnapshotEntity *batte
     view.battery = static_cast<int>(level + 0.5f);
   }
 
-  // State in Portuguese; a state that is not standard is shown as it came
+  // State in the panel's language; a state that is not standard is shown as it came
   static constexpr struct {
     const char *state;
-    const char *label;
+    Tr label;
   } LABELS[] = {
-      {"cleaning", "Limpando"}, {"mowing", "Cortando"},          {"returning", "Voltando à base"},
-      {"docked", "Na base"},    {"paused", "Pausado"},           {"idle", "Parado"},
-      {"error", "Com erro"},    {"unavailable", "Indisponível"}, {"unknown", "Indisponível"},
+      {"cleaning", {"Cleaning", "Limpando"}},
+      {"mowing", {"Mowing", "Cortando"}},
+      {"returning", {"Returning to base", "Voltando à base"}},
+      {"docked", {"Docked", "Na base"}},
+      {"paused", {"Paused", "Pausado"}},
+      {"idle", {"Idle", "Parado"}},
+      {"error", {"Error", "Com erro"}},
+      {"unavailable", txt::UNAVAILABLE},
+      {"unknown", txt::UNAVAILABLE},
   };
   view.state_label = state;
   for (const auto &entry : LABELS) {
     if (state == entry.state) {
-      view.state_label = entry.label;
+      view.state_label = tr(entry.label);
       break;
     }  // if (standard state)
   }  // for each standard state

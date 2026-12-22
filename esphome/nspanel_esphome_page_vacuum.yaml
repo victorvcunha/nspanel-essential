@@ -91,7 +91,7 @@ script:
           disp1->set_component_text("state_label", view.state_label.c_str());
           disp1->send_command_printf("vacuum_pic.pic=%d", vacuum_picture(view));
           disp1->set_component_text("start_icon", view.running ? Icons::MDI_PAUSE : Icons::MDI_PLAY);
-          disp1->set_component_text("start_text", view.running ? "Pausar" : "Iniciar");
+          disp1->set_component_text("start_text", tr(view.running ? txt::PAUSE : txt::START));
           auto card_visible = [&](const char *card, const char *touch_area, bool visible) {
             for (const char *part : {"card", "icon", "text"}) {
               disp1->send_command_printf("vis %s_%s,%d", card, part, visible ? 1 : 0);
@@ -102,7 +102,7 @@ script:
           card_visible("stop", "bt_stop", view.stop);
           card_visible("return", "bt_return", view.return_home && !view.docked);
           if (view.battery >= 0) {
-            disp1->send_command_printf("battery_value.txt=\"Bateria %d%s%%\"", view.battery, unit_space);
+            disp1->send_command_printf("battery_value.txt=\"%s %d%s%%\"", tr(txt::BATTERY), view.battery, unit_space);
           } else {
             disp1->send_command("battery_value.txt=\"\"");
           }  // if (battery)

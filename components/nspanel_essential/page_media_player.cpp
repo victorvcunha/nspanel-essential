@@ -9,6 +9,8 @@
 
 #include "esphome/core/helpers.h"  // For parse_number
 
+#include "i18n.h"
+
 namespace esphome::nspanel_essential {
 
 uint8_t last_volume_level = 0;
@@ -86,17 +88,21 @@ MediaPlayerView media_player_view(const SnapshotEntity &entity, int64_t now) {
 std::string media_player_state_label(const std::string &state) {
   static constexpr struct {
     const char *state;
-    const char *label;
+    Tr label;
   } LABELS[] = {
-      {"off", "Desligado"},        {"on", "Ligado"},
-      {"idle", "Parado"},          {"playing", "Tocando"},
-      {"paused", "Pausado"},       {"standby", "Em espera"},
-      {"buffering", "Carregando"}, {"unavailable", "Indisponível"},
-      {"unknown", "Indisponível"},
+      {"off", {"Off", "Desligado"}},
+      {"on", {"On", "Ligado"}},
+      {"idle", {"Idle", "Parado"}},
+      {"playing", {"Playing", "Tocando"}},
+      {"paused", {"Paused", "Pausado"}},
+      {"standby", {"Standby", "Em espera"}},
+      {"buffering", {"Buffering", "Carregando"}},
+      {"unavailable", txt::UNAVAILABLE},
+      {"unknown", txt::UNAVAILABLE},
   };
   for (const auto &entry : LABELS) {
     if (state == entry.state) {
-      return entry.label;
+      return tr(entry.label);
     }  // if (standard state)
   }  // for each standard state
   return state;

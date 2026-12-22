@@ -161,18 +161,24 @@ script:
           update_alarm_icon->execute("state_icon", state);
           static constexpr struct {
             const char *state;
-            const char *label;
+            Tr label;
           } STATE_LABELS[] = {
-              {"disarmed", "Desarmado"},           {"disarming", "Desarmando"},
-              {"arming", "Armando"},               {"pending", "Aguardando código"},
-              {"triggered", "Disparado"},          {"armed_home", "Armado: em casa"},
-              {"armed_away", "Armado: ausente"},   {"armed_night", "Armado: noturno"},
-              {"armed_vacation", "Armado: férias"}, {"armed_custom_bypass", "Armado: com desvio"},
-              {"unavailable", "Indisponível"},     {"unknown", "Indisponível"},
+              {"disarmed", {"Disarmed", "Desarmado"}},
+              {"disarming", {"Disarming", "Desarmando"}},
+              {"arming", {"Arming", "Armando"}},
+              {"pending", {"Waiting for code", "Aguardando código"}},
+              {"triggered", {"Triggered", "Disparado"}},
+              {"armed_home", {"Armed: home", "Armado: em casa"}},
+              {"armed_away", {"Armed: away", "Armado: ausente"}},
+              {"armed_night", {"Armed: night", "Armado: noturno"}},
+              {"armed_vacation", {"Armed: vacation", "Armado: férias"}},
+              {"armed_custom_bypass", {"Armed: bypass", "Armado: com desvio"}},
+              {"unavailable", txt::UNAVAILABLE},
+              {"unknown", txt::UNAVAILABLE},
           };
           std::string state_label = state;
           for (const auto &entry : STATE_LABELS) {
-            if (state == entry.state) state_label = entry.label;
+            if (state == entry.state) state_label = tr(entry.label);
           }  // for each standard state
           disp1->set_component_text("state_label", state_label.c_str());
 
@@ -183,18 +189,18 @@ script:
 
           // Buttons - Text
           ESP_LOGV("${TAG_PAGE_ALARM}", "Buttons - Text");
-          disp1->set_component_text("bt_home_text", wrapText("${LANG_ALARM_HOME}",
-                                    10, ${LANG_BYTES_PER_CHAR}).c_str());
-          disp1->set_component_text("bt_away_text", wrapText("${LANG_ALARM_AWAY}",
-                                    10, ${LANG_BYTES_PER_CHAR}).c_str());
-          disp1->set_component_text("bt_night_text", wrapText("${LANG_ALARM_NIGHT}",
-                                    10, ${LANG_BYTES_PER_CHAR}).c_str());
-          disp1->set_component_text("bt_vacat_text", wrapText("${LANG_ALARM_VACATION}",
-                                    10, ${LANG_BYTES_PER_CHAR}).c_str());
-          disp1->set_component_text("bt_bypass_text", wrapText("${LANG_ALARM_BYPASS}",
-                                    10, ${LANG_BYTES_PER_CHAR}).c_str());
-          disp1->set_component_text("bt_disarm_text", wrapText("${LANG_ALARM_DISARM}",
-                                    10, ${LANG_BYTES_PER_CHAR}).c_str());
+          disp1->set_component_text("bt_home_text", wrapText(tr(txt::ALARM_HOME),
+                                    10, 1).c_str());
+          disp1->set_component_text("bt_away_text", wrapText(tr(txt::ALARM_AWAY),
+                                    10, 1).c_str());
+          disp1->set_component_text("bt_night_text", wrapText(tr(txt::ALARM_NIGHT),
+                                    10, 1).c_str());
+          disp1->set_component_text("bt_vacat_text", wrapText(tr(txt::ALARM_VACATION),
+                                    10, 1).c_str());
+          disp1->set_component_text("bt_bypass_text", wrapText(tr(txt::ALARM_BYPASS),
+                                    10, 1).c_str());
+          disp1->set_component_text("bt_disarm_text", wrapText(tr(txt::ALARM_DISARM),
+                                    10, 1).c_str());
 
           ESP_LOGV("${TAG_PAGE_ALARM}", "Done!");
 

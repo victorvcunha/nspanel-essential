@@ -147,7 +147,7 @@ bco = "#000000"
 picc = "picture-0154"
 pco = "#b8c4d8"
 xcen = 1
-txt = "Iniciar"
+txt = "Start"
 txt_maxl = 30
 
 [[component]]
@@ -195,7 +195,7 @@ bco = "#000000"
 picc = "picture-0154"
 pco = "#b8c4d8"
 xcen = 1
-txt = "Parar"
+txt = "Stop"
 txt_maxl = 30
 
 [[component]]
@@ -243,7 +243,7 @@ bco = "#000000"
 picc = "picture-0154"
 pco = "#b8c4d8"
 xcen = 1
-txt = "Base"
+txt = "Dock"
 txt_maxl = 30
 
 [[component]]

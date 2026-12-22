@@ -79,8 +79,8 @@ script:
           // The TFT fills the slider from its `brightness` variable; sent again here, in case it was not received yet
           disp1->set_component_value("brightslider", static_cast<int>(display_brightness->state));
           disp1->set_component_text_printf("bright_text", "%i%%", static_cast<int>(display_brightness->state));
-          disp1->set_component_text("lbl_bright", "${LOCALIZATION[LANG].settings.bright}");
-          disp1->set_component_text("lbl_dim", "${LOCALIZATION[LANG].settings.dim}");
+          disp1->set_component_text("lbl_bright", tr(txt::BRIGHT));
+          disp1->set_component_text("lbl_dim", tr(txt::DIM));
 
   - id: !extend stop_page_constructors
     then:

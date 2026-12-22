@@ -2,6 +2,16 @@
 // as posições predefinidas (0 a 100%) no rodapé. Com inclinação (tilt_mode=1, do firmware): os cards da
 // abertura e da inclinação lado a lado, e os botões no rodapé.
 on cover.load:
+  // NSPanel Essential: textos em português (boot.lang=1); em inglês, os do layout
+  if(boot.lang.val==1)
+  {
+    open_label.txt="Abrir"
+    stop_label.txt="Parar"
+    close_label.txt="Fechar"
+    cap_pos.txt="Abertura"
+    cap_pos_t.txt="Abertura"
+    cap_tilt.txt="Inclinação"
+  }
   if(api==0)
   {
     page home_page_id

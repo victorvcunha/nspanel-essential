@@ -1,6 +1,13 @@
 // Página do aspirador e do cortador de grama: card com o estado e o desenho, e os botões embaixo. O firmware mostra os
 // botões que o aparelho tem e faz a ação ao soltar (IDs dos toques: 16 a 18).
 on vacuum.load:
+  // NSPanel Essential: textos em português (boot.lang=1); em inglês, os do layout
+  if(boot.lang.val==1)
+  {
+    start_text.txt="Iniciar"
+    stop_text.txt="Parar"
+    return_text.txt="Base"
+  }
   if(api==0)
   {
     page home_page_id

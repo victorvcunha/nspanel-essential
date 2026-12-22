@@ -16,6 +16,7 @@
 
 #include "all_icons.h"
 #include "base.h"
+#include "i18n.h"
 #include "nextion_components.h"
 #include "pages.h"
 #include "text.h"
@@ -91,30 +92,28 @@ void resumo_send() {
 struct ResumoTempo {
   const char *condition;
   const char *icon;
-  const char *text;
+  Tr text;
 };
 
 static constexpr ResumoTempo RESUMO_TEMPOS[] = {
-    {"clear-night", Icons::MDI_WEATHER_NIGHT, "Céu limpo"},
-    {"cloudy", Icons::MDI_WEATHER_CLOUDY, "Nublado"},
-    {"exceptional", Icons::MDI_ALERT_CIRCLE_OUTLINE, "Alerta"},
-    {"fog", Icons::MDI_WEATHER_FOG, "Neblina"},
-    {"hail", Icons::MDI_WEATHER_HAIL, "Granizo"},
-    {"lightning", Icons::MDI_WEATHER_LIGHTNING, "Raios"},
-    {"lightning-rainy", Icons::MDI_WEATHER_LIGHTNING_RAINY, "Tempestade"},
-    {"partlycloudy", Icons::MDI_WEATHER_PARTLY_CLOUDY, "Nuvens"},
-    {"pouring", Icons::MDI_WEATHER_POURING, "Chuva forte"},
-    {"rainy", Icons::MDI_WEATHER_RAINY, "Chuva"},
-    {"snowy", Icons::MDI_WEATHER_SNOWY, "Neve"},
-    {"snowy-rainy", Icons::MDI_WEATHER_SNOWY_RAINY, "Neve e chuva"},
-    {"sunny", Icons::MDI_WEATHER_SUNNY, "Ensolarado"},
-    {"windy", Icons::MDI_WEATHER_WINDY, "Ventania"},
-    {"windy-variant", Icons::MDI_WEATHER_WINDY_VARIANT, "Vento"},
+    {"clear-night", Icons::MDI_WEATHER_NIGHT, {"Clear night", "Céu limpo"}},
+    {"cloudy", Icons::MDI_WEATHER_CLOUDY, {"Cloudy", "Nublado"}},
+    {"exceptional", Icons::MDI_ALERT_CIRCLE_OUTLINE, {"Alert", "Alerta"}},
+    {"fog", Icons::MDI_WEATHER_FOG, {"Fog", "Neblina"}},
+    {"hail", Icons::MDI_WEATHER_HAIL, {"Hail", "Granizo"}},
+    {"lightning", Icons::MDI_WEATHER_LIGHTNING, {"Lightning", "Raios"}},
+    {"lightning-rainy", Icons::MDI_WEATHER_LIGHTNING_RAINY, {"Thunderstorm", "Tempestade"}},
+    {"partlycloudy", Icons::MDI_WEATHER_PARTLY_CLOUDY, {"Partly cloudy", "Nuvens"}},
+    {"pouring", Icons::MDI_WEATHER_POURING, {"Pouring", "Chuva forte"}},
+    {"rainy", Icons::MDI_WEATHER_RAINY, {"Rainy", "Chuva"}},
+    {"snowy", Icons::MDI_WEATHER_SNOWY, {"Snowy", "Neve"}},
+    {"snowy-rainy", Icons::MDI_WEATHER_SNOWY_RAINY, {"Snow and rain", "Neve e chuva"}},
+    {"sunny", Icons::MDI_WEATHER_SUNNY, {"Sunny", "Ensolarado"}},
+    {"windy", Icons::MDI_WEATHER_WINDY, {"Windy", "Ventania"}},
+    {"windy-variant", Icons::MDI_WEATHER_WINDY_VARIANT, {"Breezy", "Vento"}},
 };
 
-static constexpr const char *RESUMO_TEMP_INTERNA = "Interna";  ///< Label of card 1
-static constexpr const char *RESUMO_TEMPO = "Tempo";           ///< Label of card 2 without a condition
-static constexpr const char *RESUMO_SEM_VALOR = "--";          ///< Value of a card with nothing to show
+static constexpr const char *RESUMO_SEM_VALOR = "--";  ///< Value of a card with nothing to show
 
 static float resumo_local_c = NAN;  ///< Panel's own temperature, in °C
 static float resumo_interna = NAN;  ///< Indoor temperature from Home Assistant (`card01:t`)
@@ -170,7 +169,7 @@ void resumo_cards_send() {
     return;  // Written again when the summary opens
   }
   nextion_display->set_component_text("value01_icon", Icons::MDI_THERMOMETER);
-  nextion_display->set_component_text("value01_label", RESUMO_TEMP_INTERNA);
+  nextion_display->set_component_text("value01_label", tr(txt::INDOOR));
   nextion_display->set_component_text("value01", text);
 
   // Card 2: the weather, only while Home Assistant is there
@@ -183,7 +182,7 @@ void resumo_cards_send() {
   }
   nextion_display->set_component_text("value02_icon",
                                       tempo >= 0 ? RESUMO_TEMPOS[tempo].icon : Icons::MDI_WEATHER_PARTLY_CLOUDY);
-  nextion_display->set_component_text("value02_label", tempo >= 0 ? RESUMO_TEMPOS[tempo].text : RESUMO_TEMPO);
+  nextion_display->set_component_text("value02_label", tr(tempo >= 0 ? RESUMO_TEMPOS[tempo].text : txt::WEATHER));
   nextion_display->set_component_text("value02", text);
 }
 

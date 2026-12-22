@@ -54,7 +54,9 @@ script:
           // The page name "tft_upload" hides the dialog buttons and keeps the page when the API is offline
           send_raw("confirm.page_name.txt=\"tft_upload\"");
           send_raw("confirm.title.txt=\"NSPanel Essential\"");
-          send_raw("confirm.body.txt=\"Firmware update\\r0%\"");  // Progress updated by ota_dialog_progress
+          char body_cmd[72];
+          snprintf(body_cmd, sizeof(body_cmd), "confirm.body.txt=\"%s\\r0%%\"", tr(txt::FIRMWARE_UPDATE));
+          send_raw(body_cmd);  // Progress updated by ota_dialog_progress
           // Sent even when confirm is the current page, so its Preinitialize event runs again and hides the buttons
           char page_cmd[12];
           snprintf(page_cmd, sizeof(page_cmd), "page %" PRIu8, get_page_id("confirm"));
@@ -75,8 +77,9 @@ script:
           const uint8_t percent = static_cast<uint8_t>(std::clamp(progress, 0.0f, 100.0f));
           // Written directly to the UART, as in ota_dialog_open (the OTA blocks the main loop)
           static const uint8_t TERMINATOR[3] = {0xFF, 0xFF, 0xFF};
-          char body_cmd[48];
-          snprintf(body_cmd, sizeof(body_cmd), "confirm.body.txt=\"Firmware update\\r%" PRIu8 "%%\"", percent);
+          char body_cmd[72];
+          snprintf(body_cmd, sizeof(body_cmd), "confirm.body.txt=\"%s\\r%" PRIu8 "%%\"", tr(txt::FIRMWARE_UPDATE),
+                   percent);
           tf_uart->write_str(body_cmd);
           tf_uart->write_array(TERMINATOR, sizeof(TERMINATOR));
           tf_uart->flush();
@@ -117,9 +120,9 @@ script:
           if (system_flags.tft_upload_active) return;
           if (system_flags.ota_in_progress) return;
           disp1->set_component_text("confirm.title", wrapText(
-                                                                "${LOCALIZATION[LANG].please_confirm}",
+                                                                tr(txt::PLEASE_CONFIRM),
                                                                 15,
-                                                                ${LANG_BYTES_PER_CHAR}
+                                                                1
                                                               ).c_str()
                                     );
 

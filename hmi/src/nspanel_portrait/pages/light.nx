@@ -2,6 +2,13 @@
 // Luz com cor: card da cor (slider vertical do matiz) à esquerda e card do brilho à direita.
 // Luz sem cor: o card do brilho no centro. Com temperatura: as temperaturas predefinidas no rodapé.
 on light.load:
+  // NSPanel Essential: textos em português (boot.lang=1); em inglês, os do layout
+  if(boot.lang.val==1)
+  {
+    cor_title.txt="Cor"
+    bri_caption.txt="Brilho"
+    bri_caption_c.txt="Brilho"
+  }
   if(api==0)
   {
     page home_page_id

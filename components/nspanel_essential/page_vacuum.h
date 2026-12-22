@@ -25,7 +25,7 @@ struct VacuumView {
   bool stop{false};         ///< Stop button available (vacuums only)
   bool return_home{false};  ///< Return button available (hidden while docked)
   int battery{-1};          ///< Battery level, rounded half up; -1 when unknown
-  std::string state_label;  ///< State, in Portuguese
+  std::string state_label;  ///< State, in the panel's language
 };
 
 /**

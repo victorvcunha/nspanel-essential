@@ -1,6 +1,16 @@
 // Página do alarme: card com o estado e os modos em duas fileiras de 3 cards (o atual com a borda ciano). O firmware
 // mostra os modos que o alarme tem; a área de toque some quando o modo não pode ser acionado.
 on alarm.load:
+  // NSPanel Essential: textos em português (boot.lang=1); em inglês, os do layout
+  if(boot.lang.val==1)
+  {
+    bt_home_text.txt="Em casa"
+    bt_away_text.txt="Ausente"
+    bt_night_text.txt="Noturno"
+    bt_vacat_text.txt="Férias"
+    bt_bypass_text.txt="Desvio"
+    bt_disarm_text.txt="Desarmar"
+  }
   if(api==0)
   {
     page home_page_id

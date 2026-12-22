@@ -7,13 +7,13 @@
 ---
 blueprint:
   name: NSPanel Essential Configuration (v2026.12.6)
-  author: Victor (https://github.com/victorvcunha), a partir do NSPanel Essential de Edward Firmo
+  author: Victor (https://github.com/victorvcunha), based on NSPanel Easy by Edward Firmo
   description: >
     # NSPanel Essential Configuration via Blueprint
 
 
-    Configuração do NSPanel Essential (Sonoff NSPanel US em pé) por blueprint.
-    Documentação: https://github.com/victorvcunha/nspanel-essential/blob/main/docs/blueprint.md
+    Configuration of NSPanel Essential (Sonoff NSPanel US, portrait) by blueprint.
+    Documentation: https://github.com/victorvcunha/nspanel-essential/blob/main/docs/blueprint.md
 
   source_url: https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml
   domain: automation
@@ -43,6 +43,21 @@ blueprint:
       description: Select the language and date/time formats to be displayed in your panel.
       collapsed: true
       input:
+        language:
+          name: Language
+          description: >-
+            Language of the panel's interface. Saved on the panel, so it is kept when Home Assistant is offline.
+            Changing it takes the panel back to its home page.
+          default: en
+          selector:
+            select:
+              multiple: false
+              mode: dropdown
+              options:
+                - label: English
+                  value: en
+                - label: Português
+                  value: pt
         date_format:
           name: Date Format
           description: "Select the format for date to display."
@@ -248,8 +263,8 @@ blueprint:
           description: >
             Select your weather entity.
 
-            Usada no card 2 do resumo (ícone, condição e, sem outra escolhida, a temperatura externa)
-            e nas páginas de previsão, que abrem ao tocar no card.
+            Used by card 2 of the summary (icon, condition and, when no other is chosen, the outdoor temperature)
+            and by the forecast pages, opened by tapping the card.
 
             *Only one entity may be selected.*
           default: &selector_entity_single_default_empty []
@@ -292,36 +307,36 @@ blueprint:
                   device_class: temperature
                 - domain: climate
         indoortemp:
-          name: Resumo, card 1 - Temperatura interna
+          name: Summary, card 1 - Indoor temperature
           description: >-
-            NSPanel Essential: o card 1 do resumo mostra a temperatura interna. Escolha um sensor de
-            temperatura ou um `climate`, que mostra a temperatura atual dele.
+            Card 1 of the summary shows the indoor temperature. Choose a temperature sensor or a `climate`,
+            which shows its current temperature.
 
-            Vazio, ou enquanto a entidade não tem valor ou o Home Assistant não responde, o card mostra
-            o sensor do próprio painel, que funciona também sem rede. Com uma entidade climática principal
-            (em "Climate entity"), tocar no card abre a página dela.
+            Empty, or while the entity has no value or Home Assistant does not answer, the card shows the panel's
+            own sensor, which also works without a network. With a main climate entity (in "Climate entity"),
+            tapping the card opens its page.
 
-            A entidade deve usar a mesma unidade de `temp_units` das configurações do ESPHome.
+            The entity must use the same unit as `temp_units` in the ESPHome settings.
 
             *Only one entity may be selected.*
           default: *selector_entity_single_default_empty
           selector: *entity_temp_or_climate_sensor_selector
         card01_acao:
-          name: Resumo, card 1 - Ação ao tocar
+          name: Summary, card 1 - Tap action
           description: >-
-            NSPanel Essential: ação que roda quando o card 1 é tocado e não há entidade climática principal
-            (com ela, o toque abre a página dela).
+            Action run when card 1 is tapped and there is no main climate entity (with one, the tap opens its
+            page).
           default: []
           selector:
             action: {}
         outdoortemp:
-          name: Resumo, card 2 - Temperatura externa
+          name: Summary, card 2 - Outdoor temperature
           description: >-
-            NSPanel Essential: o card 2 do resumo mostra o tempo da entidade de tempo acima (ícone e
-            condição) e a temperatura externa. Vazio, usa a temperatura da entidade de tempo. Tocar no
-            card abre as páginas de previsão.
+            Card 2 of the summary shows the weather of the weather entity above (icon and condition) and the
+            outdoor temperature. Empty: the temperature of the weather entity. Tapping the card opens the forecast
+            pages.
 
-            A entidade deve usar a mesma unidade de `temp_units` das configurações do ESPHome.
+            The entity must use the same unit as `temp_units` in the ESPHome settings.
 
             *Only one entity may be selected.*
           default: *selector_entity_single_default_empty
@@ -356,28 +371,28 @@ blueprint:
       collapsed: true
       input:
         climate_hvac_modes_shown:
-          name: Climate page - Modos exibidos
+          name: Climate page - Modes shown
           description: >-
-            NSPanel Essential: modos que aparecem na fileira da página do ar, entre os que o aparelho tem. Os
-            cards ocupam a largura toda, qualquer que seja a quantidade. Vazio: todos os modos do aparelho.
+            Modes shown in the row of the climate page, among the ones the device has. The cards fill the whole
+            width, whatever their number. Empty: all the modes of the device.
           default: [auto, heat_cool, heat, cool, dry, fan_only, "off"]
           selector:
             select:
               multiple: true
               options:
-                - label: Automático (auto)
+                - label: Auto (auto)
                   value: auto
-                - label: Aquecer e resfriar (heat_cool)
+                - label: Heat and cool (heat_cool)
                   value: heat_cool
-                - label: Aquecer (heat)
+                - label: Heat (heat)
                   value: heat
-                - label: Resfriar (cool)
+                - label: Cool (cool)
                   value: cool
-                - label: Desumidificar (dry)
+                - label: Dry (dry)
                   value: dry
-                - label: Ventilar (fan_only)
+                - label: Fan only (fan_only)
                   value: fan_only
-                - label: Desligar (off)
+                - label: Off (off)
                   value: "off"
         climate_button08:
           name: Climate page - Custom button 01 - Entity
@@ -3665,14 +3680,14 @@ blueprint:
           selector:
             text:
     entities_page_01:
-      name: Resumo (cards 3 a 8)
+      name: Summary (cards 3 to 8)
       icon: mdi:view-grid-outline
       description: >-
-        Os cards 3 a 8 do resumo. Os cards 1 e 2 são fixos (temperatura interna e tempo), em Weather and temperature.
+        Cards 3 to 8 of the summary. Cards 1 and 2 are fixed (indoor temperature and weather), in Weather and temperature.
       collapsed: true
       input:
         entities_entity03:
-          name: Resumo, card 3 - Entidade
+          name: Summary, card 3 - Entity
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3682,51 +3697,51 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity03_name:
-          name: Resumo, card 3 - Nome
+          name: Summary, card 3 - Name
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity03_icon:
-          name: Resumo, card 3 - Ícone
+          name: Summary, card 3 - Icon
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
         entities_entity03_destaque:
-          name: Resumo, card 3 - Destaque
+          name: Summary, card 3 - Highlight
           description: >-
-            NSPanel Essential: destaca o card enquanto a entidade está ligada, aberta, tocando, em uso
-            ou com valor maior que zero. O painel acompanha o estado sozinho.
+            Highlights the card while the entity is on, open, playing, in use or above zero. The panel follows the
+            state on its own.
           default: ativo
           selector:
             select:
               options:
-                - label: Ativo (borda ciano)
+                - label: Active (cyan border)
                   value: ativo
-                - label: Alerta (borda e valor âmbar)
+                - label: Alert (amber border and value)
                   value: alerta
-                - label: Nunca destacar
+                - label: Never highlight
                   value: nenhum
         entities_entity03_toque:
-          name: Resumo, card 3 - Tocar abre os detalhes
+          name: Summary, card 3 - Tap opens details
           description: >-
-            NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
+            Tapping the card opens the entity's details page, right on the panel. Off: the tap runs the action
+            below ("Tap action").
           default: true
           selector:
             boolean:
         entities_entity03_acao:
-          name: Resumo, card 3 - Ação ao tocar
+          name: Summary, card 3 - Tap action
           visible:
             field: entities_entity03
             operator: exists
           description: >-
-            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+            Action run when the card is tapped, with "Tap opens details" off.
           default: []
           selector:
             action: {}
         entities_entity04:
-          name: Resumo, card 4 - Entidade
+          name: Summary, card 4 - Entity
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3736,51 +3751,51 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity04_name:
-          name: Resumo, card 4 - Nome
+          name: Summary, card 4 - Name
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity04_icon:
-          name: Resumo, card 4 - Ícone
+          name: Summary, card 4 - Icon
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
         entities_entity04_destaque:
-          name: Resumo, card 4 - Destaque
+          name: Summary, card 4 - Highlight
           description: >-
-            NSPanel Essential: destaca o card enquanto a entidade está ligada, aberta, tocando, em uso
-            ou com valor maior que zero. O painel acompanha o estado sozinho.
+            Highlights the card while the entity is on, open, playing, in use or above zero. The panel follows the
+            state on its own.
           default: ativo
           selector:
             select:
               options:
-                - label: Ativo (borda ciano)
+                - label: Active (cyan border)
                   value: ativo
-                - label: Alerta (borda e valor âmbar)
+                - label: Alert (amber border and value)
                   value: alerta
-                - label: Nunca destacar
+                - label: Never highlight
                   value: nenhum
         entities_entity04_toque:
-          name: Resumo, card 4 - Tocar abre os detalhes
+          name: Summary, card 4 - Tap opens details
           description: >-
-            NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
+            Tapping the card opens the entity's details page, right on the panel. Off: the tap runs the action
+            below ("Tap action").
           default: true
           selector:
             boolean:
         entities_entity04_acao:
-          name: Resumo, card 4 - Ação ao tocar
+          name: Summary, card 4 - Tap action
           visible:
             field: entities_entity04
             operator: exists
           description: >-
-            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+            Action run when the card is tapped, with "Tap opens details" off.
           default: []
           selector:
             action: {}
         entities_entity05:
-          name: Resumo, card 5 - Entidade
+          name: Summary, card 5 - Entity
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3790,51 +3805,51 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity05_name:
-          name: Resumo, card 5 - Nome
+          name: Summary, card 5 - Name
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity05_icon:
-          name: Resumo, card 5 - Ícone
+          name: Summary, card 5 - Icon
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
         entities_entity05_destaque:
-          name: Resumo, card 5 - Destaque
+          name: Summary, card 5 - Highlight
           description: >-
-            NSPanel Essential: destaca o card enquanto a entidade está ligada, aberta, tocando, em uso
-            ou com valor maior que zero. O painel acompanha o estado sozinho.
+            Highlights the card while the entity is on, open, playing, in use or above zero. The panel follows the
+            state on its own.
           default: ativo
           selector:
             select:
               options:
-                - label: Ativo (borda ciano)
+                - label: Active (cyan border)
                   value: ativo
-                - label: Alerta (borda e valor âmbar)
+                - label: Alert (amber border and value)
                   value: alerta
-                - label: Nunca destacar
+                - label: Never highlight
                   value: nenhum
         entities_entity05_toque:
-          name: Resumo, card 5 - Tocar abre os detalhes
+          name: Summary, card 5 - Tap opens details
           description: >-
-            NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
+            Tapping the card opens the entity's details page, right on the panel. Off: the tap runs the action
+            below ("Tap action").
           default: true
           selector:
             boolean:
         entities_entity05_acao:
-          name: Resumo, card 5 - Ação ao tocar
+          name: Summary, card 5 - Tap action
           visible:
             field: entities_entity05
             operator: exists
           description: >-
-            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+            Action run when the card is tapped, with "Tap opens details" off.
           default: []
           selector:
             action: {}
         entities_entity06:
-          name: Resumo, card 6 - Entidade
+          name: Summary, card 6 - Entity
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3844,51 +3859,51 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity06_name:
-          name: Resumo, card 6 - Nome
+          name: Summary, card 6 - Name
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity06_icon:
-          name: Resumo, card 6 - Ícone
+          name: Summary, card 6 - Icon
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
         entities_entity06_destaque:
-          name: Resumo, card 6 - Destaque
+          name: Summary, card 6 - Highlight
           description: >-
-            NSPanel Essential: destaca o card enquanto a entidade está ligada, aberta, tocando, em uso
-            ou com valor maior que zero. O painel acompanha o estado sozinho.
+            Highlights the card while the entity is on, open, playing, in use or above zero. The panel follows the
+            state on its own.
           default: ativo
           selector:
             select:
               options:
-                - label: Ativo (borda ciano)
+                - label: Active (cyan border)
                   value: ativo
-                - label: Alerta (borda e valor âmbar)
+                - label: Alert (amber border and value)
                   value: alerta
-                - label: Nunca destacar
+                - label: Never highlight
                   value: nenhum
         entities_entity06_toque:
-          name: Resumo, card 6 - Tocar abre os detalhes
+          name: Summary, card 6 - Tap opens details
           description: >-
-            NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
+            Tapping the card opens the entity's details page, right on the panel. Off: the tap runs the action
+            below ("Tap action").
           default: true
           selector:
             boolean:
         entities_entity06_acao:
-          name: Resumo, card 6 - Ação ao tocar
+          name: Summary, card 6 - Tap action
           visible:
             field: entities_entity06
             operator: exists
           description: >-
-            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+            Action run when the card is tapped, with "Tap opens details" off.
           default: []
           selector:
             action: {}
         entities_entity07:
-          name: Resumo, card 7 - Entidade
+          name: Summary, card 7 - Entity
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3898,51 +3913,51 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity07_name:
-          name: Resumo, card 7 - Nome
+          name: Summary, card 7 - Name
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity07_icon:
-          name: Resumo, card 7 - Ícone
+          name: Summary, card 7 - Icon
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
         entities_entity07_destaque:
-          name: Resumo, card 7 - Destaque
+          name: Summary, card 7 - Highlight
           description: >-
-            NSPanel Essential: destaca o card enquanto a entidade está ligada, aberta, tocando, em uso
-            ou com valor maior que zero. O painel acompanha o estado sozinho.
+            Highlights the card while the entity is on, open, playing, in use or above zero. The panel follows the
+            state on its own.
           default: ativo
           selector:
             select:
               options:
-                - label: Ativo (borda ciano)
+                - label: Active (cyan border)
                   value: ativo
-                - label: Alerta (borda e valor âmbar)
+                - label: Alert (amber border and value)
                   value: alerta
-                - label: Nunca destacar
+                - label: Never highlight
                   value: nenhum
         entities_entity07_toque:
-          name: Resumo, card 7 - Tocar abre os detalhes
+          name: Summary, card 7 - Tap opens details
           description: >-
-            NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
+            Tapping the card opens the entity's details page, right on the panel. Off: the tap runs the action
+            below ("Tap action").
           default: true
           selector:
             boolean:
         entities_entity07_acao:
-          name: Resumo, card 7 - Ação ao tocar
+          name: Summary, card 7 - Tap action
           visible:
             field: entities_entity07
             operator: exists
           description: >-
-            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+            Action run when the card is tapped, with "Tap opens details" off.
           default: []
           selector:
             action: {}
         entities_entity08:
-          name: Resumo, card 8 - Entidade
+          name: Summary, card 8 - Entity
           description: >-
             Choose an entity to display in this position. If left blank, no entity will be shown.
 
@@ -3952,46 +3967,46 @@ blueprint:
             entity:
               multiple: *selector_entity_single_multiple
         entities_entity08_name:
-          name: Resumo, card 8 - Nome
+          name: Summary, card 8 - Name
           description: "Specify a custom label for this entity. This label will replace the entity's default `friendly_name` if provided."
           default: ""
           selector:
             text:
         entities_entity08_icon:
-          name: Resumo, card 8 - Ícone
+          name: Summary, card 8 - Icon
           description: "Set a custom icon for this entity. If not set, the entity's default icon is used, if available. Leave blank for no icon."
           default: []
           selector: *selector_icon
         entities_entity08_destaque:
-          name: Resumo, card 8 - Destaque
+          name: Summary, card 8 - Highlight
           description: >-
-            NSPanel Essential: destaca o card enquanto a entidade está ligada, aberta, tocando, em uso
-            ou com valor maior que zero. O painel acompanha o estado sozinho.
+            Highlights the card while the entity is on, open, playing, in use or above zero. The panel follows the
+            state on its own.
           default: ativo
           selector:
             select:
               options:
-                - label: Ativo (borda ciano)
+                - label: Active (cyan border)
                   value: ativo
-                - label: Alerta (borda e valor âmbar)
+                - label: Alert (amber border and value)
                   value: alerta
-                - label: Nunca destacar
+                - label: Never highlight
                   value: nenhum
         entities_entity08_toque:
-          name: Resumo, card 8 - Tocar abre os detalhes
+          name: Summary, card 8 - Tap opens details
           description: >-
-            NSPanel Essential: o toque no card abre a página de detalhes da entidade, direto no painel.
-            Desligado, o toque roda a ação abaixo ("Ação ao tocar").
+            Tapping the card opens the entity's details page, right on the panel. Off: the tap runs the action
+            below ("Tap action").
           default: true
           selector:
             boolean:
         entities_entity08_acao:
-          name: Resumo, card 8 - Ação ao tocar
+          name: Summary, card 8 - Tap action
           visible:
             field: entities_entity08
             operator: exists
           description: >-
-            NSPanel Essential: ação que roda quando o card é tocado, com "Tocar abre os detalhes" desligado.
+            Action run when the card is tapped, with "Tap opens details" off.
           default: []
           selector:
             action: {}
@@ -4014,62 +4029,62 @@ blueprint:
           default: [0, 0, 0]
           selector: *color_selector
         screensaver_sensor01:
-          name: Protetor de tela, linha 1 - Sensor
+          name: Screensaver, line 1 - Sensor
           description: >-
-            NSPanel Essential: entidade da linha 1 do protetor de tela, com o nome à esquerda e o estado à
-            direita (números com a unidade; portas, presença etc. em português). Vazio: a linha não aparece.
-            Mudar a entidade reinicia o painel.
+            Entity of line 1 of the screensaver, with the name on the left and the state on the
+            right (numbers with their unit; doors, presence and other states in the panel's language). Empty: the
+            line is not shown. Changing the entity restarts the panel.
           default: *selector_entity_single_default_empty
           selector:
             entity: {}
         screensaver_sensor01_name:
-          name: Protetor de tela, linha 1 - Nome
-          description: Nome mostrado na linha 1. Vazio, o nome da entidade.
+          name: Screensaver, line 1 - Name
+          description: "Name shown on line 1. Empty: the name of the entity."
           default: ""
           selector:
             text: {}
         screensaver_sensor02:
-          name: Protetor de tela, linha 2 - Sensor
+          name: Screensaver, line 2 - Sensor
           description: >-
-            NSPanel Essential: entidade da linha 2 do protetor de tela, com o nome à esquerda e o estado à
-            direita (números com a unidade; portas, presença etc. em português). Vazio: a linha não aparece.
-            Mudar a entidade reinicia o painel.
+            Entity of line 2 of the screensaver, with the name on the left and the state on the
+            right (numbers with their unit; doors, presence and other states in the panel's language). Empty: the
+            line is not shown. Changing the entity restarts the panel.
           default: *selector_entity_single_default_empty
           selector:
             entity: {}
         screensaver_sensor02_name:
-          name: Protetor de tela, linha 2 - Nome
-          description: Nome mostrado na linha 2. Vazio, o nome da entidade.
+          name: Screensaver, line 2 - Name
+          description: "Name shown on line 2. Empty: the name of the entity."
           default: ""
           selector:
             text: {}
         screensaver_sensor03:
-          name: Protetor de tela, linha 3 - Sensor
+          name: Screensaver, line 3 - Sensor
           description: >-
-            NSPanel Essential: entidade da linha 3 do protetor de tela, com o nome à esquerda e o estado à
-            direita (números com a unidade; portas, presença etc. em português). Vazio: a linha não aparece.
-            Mudar a entidade reinicia o painel.
+            Entity of line 3 of the screensaver, with the name on the left and the state on the
+            right (numbers with their unit; doors, presence and other states in the panel's language). Empty: the
+            line is not shown. Changing the entity restarts the panel.
           default: *selector_entity_single_default_empty
           selector:
             entity: {}
         screensaver_sensor03_name:
-          name: Protetor de tela, linha 3 - Nome
-          description: Nome mostrado na linha 3. Vazio, o nome da entidade.
+          name: Screensaver, line 3 - Name
+          description: "Name shown on line 3. Empty: the name of the entity."
           default: ""
           selector:
             text: {}
         screensaver_sensor04:
-          name: Protetor de tela, linha 4 - Sensor
+          name: Screensaver, line 4 - Sensor
           description: >-
-            NSPanel Essential: entidade da linha 4 do protetor de tela, com o nome à esquerda e o estado à
-            direita (números com a unidade; portas, presença etc. em português). Vazio: a linha não aparece.
-            Mudar a entidade reinicia o painel.
+            Entity of line 4 of the screensaver, with the name on the left and the state on the
+            right (numbers with their unit; doors, presence and other states in the panel's language). Empty: the
+            line is not shown. Changing the entity restarts the panel.
           default: *selector_entity_single_default_empty
           selector:
             entity: {}
         screensaver_sensor04_name:
-          name: Protetor de tela, linha 4 - Nome
-          description: Nome mostrado na linha 4. Vazio, o nome da entidade.
+          name: Screensaver, line 4 - Name
+          description: "Name shown on line 4. Empty: the name of the entity."
           default: ""
           selector:
             text: {}
@@ -6571,6 +6586,15 @@ actions:
 
                       - alias: DateTime
                         sequence:
+                          - alias: language
+                            action: 'esphome.{{ action_prefix }}_component_text_list'
+                            data:
+                              page: mem
+                              id: language
+                              txt_list:
+                                - !input language
+                            continue_on_error: true
+                          - *delay_boot
                           - alias: date_format
                             action: 'esphome.{{ action_prefix }}_component_text_list'
                             data:
@@ -8109,7 +8133,7 @@ actions:
                                 - variables:
                                     # Entities shown on the page, by role
                                     snapshot_roles: '{{ {"main": climate_entity} }}'
-                                    # NSPanel Essential: only the HVAC modes chosen in "Climate page - Modos exibidos" (empty: all)
+                                    # NSPanel Essential: only the HVAC modes chosen in "Climate page - Modes shown" (empty: all)
                                     snapshot_hvac_modes: !input climate_hvac_modes_shown
                                     # Attributes each domain sends in a snapshot; plain lists, not templates
                                     snapshot_attributes:

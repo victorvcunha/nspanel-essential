@@ -11,10 +11,14 @@ What gets a new name is the blueprint file (`nspanel_essential_blueprint.yaml`),
 `esphome.nspanel_essential`, and `nspanel_easy_page_refresh_request` became `nspanel_essential_page_refresh_request`) and the
 firmware component (`nspanel_easy` became `nspanel_essential`).
 
+The blueprint is installed by the NSPanel Essential **integration**, from [HACS](https://hacs.xyz/), which also keeps it up to
+date. NSPanel Easy did not have it: it is the only new piece in Home Assistant.
+
 ## Before you start
 
 - The panel must be an **NSPanel US mounted in portrait**. The EU model and the US in landscape are not supported.
 - Update NSPanel Easy to **v2026.12.0** first, if it is on an older version. From there the move is direct.
+- To install the integration, Home Assistant needs [HACS](https://hacs.xyz/). Without it, the blueprint can be imported by hand.
 - Keep a copy of the panel's YAML in ESPHome and of the blueprint automation (in the automation editor, **Edit in YAML**).
 - Firmware, `.tft` and blueprint must move to NSPanel Essential together: the new `.tft` depends on the new firmware.
   During the move the panel may show the startup screen or the "outdated version" page for a few minutes; that is expected.
@@ -113,19 +117,20 @@ Problems: [TFT upload issues](tft_upload.md).
 
 ## 2. Blueprint
 
-The NSPanel Essential blueprint is a new file in Home Assistant, next to the old one.
+The NSPanel Essential blueprint is a new file in Home Assistant, next to the old one. The integration installs it.
 
-1. Install the NSPanel Essential integration from HACS, which installs the blueprint and keeps it up to date (see
-   [Installation](install.md#5-install-the-integration-and-create-the-automation), steps 1 to 3). Without HACS, import the
-   blueprint by hand:
+1. Install the integration:
 
    <!-- markdownlint-disable MD013 -->
-   [![Import the blueprint into Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+   [![Open the repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=victorvcunha&repository=nspanel-essential&category=integration)
    <!-- markdownlint-enable MD013 -->
 
-   Address: `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
-   It shows as **NSPanel Essential Configuration** and lives in `blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml`.
-2. Open the panel's automation, click **⋮** > **Edit in YAML** and change the blueprint path:
+   Or, in HACS, open the three-dot menu, choose **Custom repositories**, paste `https://github.com/victorvcunha/nspanel-essential`,
+   choose the type **Integration**, click **Add**, then search for **NSPanel Essential** and click **Download**.
+2. Restart Home Assistant and, in **Settings** > **Devices & services** > **Add integration**, pick **NSPanel Essential**.
+   A notification says it was installed. The blueprint shows as **NSPanel Essential Configuration** and lives in
+   `blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml`.
+3. Open the panel's automation, click **⋮** > **Edit in YAML** and change the blueprint path:
 
    ```yaml
    use_blueprint:
@@ -134,9 +139,17 @@ The NSPanel Essential blueprint is a new file in Home Assistant, next to the old
        # ... your settings stay here
    ```
 
-3. Save and go back to the visual editor to review the settings (see below), including **Language** in Localization.
-4. Repeat for each panel. When no automation uses the old blueprint anymore, delete it in
+4. Save and go back to the visual editor to review the settings (see below). In Localization, choose the **Language**:
+   until then, the panel shows English.
+5. Repeat steps 3 and 4 for each panel. When no automation uses the old blueprint anymore, delete it in
    **Settings** > **Automations & scenes** > **Blueprints**.
+
+**Without HACS:** import the blueprint by hand instead of steps 1 and 2 (it goes to the same path) and update it with
+**Re-import blueprint** on each version:
+
+<!-- markdownlint-disable MD013 -->
+[![Import the blueprint into Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+<!-- markdownlint-enable MD013 -->
 
 The settings that still exist keep their value: button pages, hardware buttons, relays, weather,
 climate, screensaver, versions and advanced settings.
@@ -172,6 +185,9 @@ For a tap on a summary card to run an action of yours (instead of opening the en
 - On the device page in Home Assistant, **Version - Firmware**, **Version - TFT** and **Version - Blueprint**
   show the same version.
 
+From then on, updates come through HACS (the blueprint) and the ESPHome Device Builder (the firmware): see
+[Update NSPanel Essential](howto.md#update-nspanel-essential).
+
 If the panel stays on the startup screen, see [Startup issues](error_initializing.md).
 
 ## Going back to NSPanel Easy
@@ -179,4 +195,5 @@ If the panel stays on the startup screen, see [Startup issues](error_initializin
 Do it the other way around: point the package back to `https://github.com/edwardtfn/NSPanel-Easy`, delete
 `nextion_update_url` if you added one, run **Clean Build Files** and **Install**, and change the automation's `path:` to
 `edwardtfn/nspanel_easy_blueprint.yaml`. The NSPanel Easy firmware writes its own `.tft` on its own.
+If no panel uses NSPanel Essential anymore, also remove the integration (in **Settings** > **Devices & services**, then in HACS).
 The settings removed from the blueprint (Home, chips etc.) must be filled in again.

@@ -11,10 +11,14 @@ Mudam de nome o arquivo do blueprint (`nspanel_essential_blueprint.yaml`), o eve
 `esphome.nspanel_essential`, e `nspanel_easy_page_refresh_request` virou `nspanel_essential_page_refresh_request`) e o
 componente do firmware (`nspanel_easy` virou `nspanel_essential`).
 
+O blueprint é instalado pela **integração** NSPanel Essential, do [HACS](https://hacs.xyz/), que também o mantém atualizado. O
+NSPanel Easy não tinha: é a única peça nova no Home Assistant.
+
 ## Antes de começar
 
 - O painel precisa ser um **NSPanel US montado em pé**. O modelo EU e o US deitado (paisagem) não são suportados.
 - Atualize o NSPanel Easy para a **v2026.12.0** antes, se estiver numa versão mais antiga. A partir dela a troca é direta.
+- Para instalar a integração, o Home Assistant precisa do [HACS](https://hacs.xyz/). Sem ele, dá para importar o blueprint à mão.
 - Guarde uma cópia do YAML do painel no ESPHome e da automação do blueprint (no editor da automação, **Editar em YAML**).
 - Firmware, `.tft` e blueprint precisam ir juntos para o NSPanel Essential: o `.tft` novo depende do firmware novo.
   Durante a troca o painel pode ficar alguns minutos com a tela de partida ou com a página de "versão desatualizada"; é esperado.
@@ -112,19 +116,21 @@ Problemas: [Problemas na gravação do TFT](tft_upload.md).
 
 ## 2. Blueprint
 
-O blueprint do NSPanel Essential é um arquivo novo no Home Assistant, ao lado do antigo.
+O blueprint do NSPanel Essential é um arquivo novo no Home Assistant, ao lado do antigo. Quem o instala é a integração.
 
-1. Instale a integração NSPanel Essential pelo HACS, que instala o blueprint e o mantém atualizado (veja
-   [Instalação](install.md#5-instalar-a-integração-e-criar-a-automação), passos 1 a 3). Sem o HACS, importe o blueprint à
-   mão:
+1. Instale a integração:
 
    <!-- markdownlint-disable MD013 -->
-   [![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+   [![Abrir o repositório no HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=victorvcunha&repository=nspanel-essential&category=integration)
    <!-- markdownlint-enable MD013 -->
 
-   Endereço: `https://raw.githubusercontent.com/victorvcunha/nspanel-essential/refs/tags/latest/nspanel_essential_blueprint.yaml`.
-   Ele aparece como **NSPanel Essential Configuration** e fica em `blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml`.
-2. Abra a automação do painel, clique em **⋮** > **Editar em YAML** e troque o caminho do blueprint:
+   Ou, no HACS, abra o menu de três pontos, escolha **Repositórios personalizados**, cole
+   `https://github.com/victorvcunha/nspanel-essential`, escolha o tipo **Integração**, clique em **Adicionar**, procure
+   **NSPanel Essential** e clique em **Baixar**.
+2. Reinicie o Home Assistant e, em **Configurações** > **Dispositivos e serviços** > **Adicionar integração**, escolha
+   **NSPanel Essential**. Uma notificação avisa que foi instalada. O blueprint aparece como **NSPanel Essential Configuration**
+   e fica em `blueprints/automation/victorvcunha/nspanel_essential_blueprint.yaml`.
+3. Abra a automação do painel, clique em **⋮** > **Editar em YAML** e troque o caminho do blueprint:
 
    ```yaml
    use_blueprint:
@@ -133,9 +139,17 @@ O blueprint do NSPanel Essential é um arquivo novo no Home Assistant, ao lado d
        # ... suas configurações continuam aqui
    ```
 
-3. Salve e volte ao editor visual para revisar as configurações (veja abaixo).
-4. Repita para cada painel. Quando nenhuma automação usar mais o blueprint antigo, apague-o em
+4. Salve e volte ao editor visual para revisar as configurações (veja abaixo). Em Localization, escolha o idioma em
+   **Language**: até lá, o painel fica em inglês.
+5. Repita os passos 3 e 4 para cada painel. Quando nenhuma automação usar mais o blueprint antigo, apague-o em
    **Configurações** > **Automações e cenas** > **Blueprints**.
+
+**Sem o HACS:** importe o blueprint à mão no lugar dos passos 1 e 2 (ele vai para o mesmo caminho) e atualize com
+**Reimportar blueprint** a cada versão:
+
+<!-- markdownlint-disable MD013 -->
+[![Importar o blueprint no Home Assistant.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fvictorvcunha%2Fnspanel-essential%2Frefs%2Ftags%2Flatest%2Fnspanel_essential_blueprint.yaml)
+<!-- markdownlint-enable MD013 -->
 
 As configurações que continuam existindo mantêm o valor: páginas de botões, botões físicos, relés, tempo,
 clima, protetor de tela, versões e configurações avançadas.
@@ -171,6 +185,9 @@ Para que o toque num card do resumo rode uma ação sua (em vez de abrir os deta
 - Na página do dispositivo no Home Assistant, **Version - Firmware**, **Version - TFT** e **Version - Blueprint**
   mostram a mesma versão.
 
+Daqui em diante, as atualizações vêm pelo HACS (o blueprint) e pelo ESPHome Device Builder (o firmware): veja
+[Atualizar o NSPanel Essential](howto.md#atualizar-o-nspanel-essential).
+
 Se o painel ficar na tela de partida, veja [Problemas na partida](error_initializing.md).
 
 ## Voltar para o NSPanel Easy
@@ -178,4 +195,6 @@ Se o painel ficar na tela de partida, veja [Problemas na partida](error_initiali
 Faça o caminho inverso: aponte o pacote de volta para `https://github.com/edwardtfn/NSPanel-Easy`, apague o
 `nextion_update_url` se tiver posto um, rode **Clean Build Files** e **Install**, e troque o `path:` da automação para
 `edwardtfn/nspanel_easy_blueprint.yaml`. O firmware do NSPanel Easy grava o `.tft` dele sozinho.
+Se nenhum painel usar mais o NSPanel Essential, remova também a integração (em **Configurações** > **Dispositivos e serviços**
+e depois no HACS).
 As configurações que saíram do blueprint (Home, chips etc.) precisam ser preenchidas de novo.

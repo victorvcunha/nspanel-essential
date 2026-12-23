@@ -6,7 +6,7 @@
 ##################################################################################################
 ---
 blueprint:
-  name: NSPanel Essential Configuration (v2026.12.9)
+  name: NSPanel Essential Configuration (v2026.12.10)
   author: Victor (https://github.com/victorvcunha), based on NSPanel Easy by Edward Firmo
   description: >
     # NSPanel Essential Configuration via Blueprint
@@ -46,14 +46,18 @@ blueprint:
         language:
           name: Language
           description: >-
-            Language of the panel's interface. Saved on the panel, so it is kept when Home Assistant is offline.
+            Language of the panel's interface and of this Blueprint's notifications. "Home Assistant language" uses
+            Portuguese when Home Assistant is in Portuguese and English otherwise (it needs the NSPanel Essential
+            integration; without it, English). Saved on the panel, so it is kept when Home Assistant is offline.
             Changing it takes the panel back to its home page.
-          default: en
+          default: auto
           selector:
             select:
               multiple: false
               mode: dropdown
               options:
+                - label: Home Assistant language
+                  value: auto
                 - label: English
                   value: en
                 - label: Português
@@ -4566,7 +4570,16 @@ trigger_variables:
 variables:
   # Blueprint version will be following release version defined automatically when merging to main
   # There's no need to change it here
-  blueprint_version: 2026.12.9
+  blueprint_version: 2026.12.10
+
+  # Home Assistant language: the NSPanel Essential integration writes it here when it installs the Blueprint
+  # (an imported Blueprint keeps 'en'). Templates cannot read it.
+  ha_language: en  # NSPANEL_ESSENTIAL_HA_LANGUAGE
+  language_choice: !input language
+  # Language of the panel and of the notifications: 'en' or 'pt'
+  panel_language: >-
+    {{ 'pt' if language_choice == 'pt' or (language_choice == 'auto' and (ha_language | string).startswith('pt'))
+    else 'en' }}
 
   # Minimum ESPHome firmware version required by this Blueprint (the Blueprint -> ESPHome contract).
   # Set it to 'next' when a change makes the Blueprint depend on a newer firmware, e.g. a new API
@@ -5735,8 +5748,75 @@ actions:
       - action: persistent_notification.create
         data:
           notification_id: 'NSPanel_Essential_version_mismatch_{{ nspanel_name }}'
-          title: "NSPanel Essential - Version mismatch: ESPHome"
+          title: "{{ 'NSPanel Essential - Versão incompatível: ESPHome' if panel_language == 'pt' else 'NSPanel Essential - Version mismatch: ESPHome' }}"
           message: >
+            {% if panel_language == 'pt' %}
+            {% if esphome_version_parts | count != 3 %}
+            Não foi possível saber a versão do firmware ESPHome do painel **{{ nspanel_full_name }}**,
+            {% if esphome_version_check_bypass %}
+            então as ações da API que o firmware talvez não tenha podem falhar até isso ser resolvido.
+            {% else %}
+            então o Blueprint parou para não chamar ações da API que o firmware talvez não tenha.
+            {% endif %}
+
+            - Versão do Blueprint: {{ blueprint_version }}
+
+            - Versão mínima do firmware: {{ min_esphome_version_string }} ou mais nova
+
+            - Versão informada pelo firmware: {{ esphome_sw_version if esphome_sw_version | length > 0 else "desconhecida" }}
+
+            ---
+
+            **Como resolver**
+
+            1. Confira se o painel certo está escolhido no campo **NSPanel device** desta automação.
+
+            2. Confira se o painel está ligado e conectado ao Home Assistant.
+
+            3. Se o painel está ligado e é o certo,
+            [relate o problema](https://github.com/victorvcunha/nspanel-essential/issues/new/choose),
+            com a versão do firmware informada acima.
+            {% else %}
+            {% if esphome_api_outdated %}
+            O firmware ESPHome do NSPanel Essential tem uma versão da API mais antiga do que a que o Blueprint pede,
+            {% else %}
+            O firmware ESPHome do NSPanel Essential é mais antigo do que a versão mínima que o Blueprint pede,
+            {% endif %}
+            {% if esphome_version_check_bypass %}
+            e a conferência da versão está desligada, então o que veio depois da versão do seu firmware
+            não funciona até você terminar a atualização.
+            {% else %}
+            então o Blueprint parou para não chamar ações da API que este firmware ainda não tem.
+            {% endif %}
+
+            - Painel: **{{ nspanel_full_name }}**
+
+            - Versão atual do ESPHome: {{ esphome_version_string }}
+
+            - Versão necessária: {{ blueprint_version if esphome_api_outdated else min_esphome_version_string }} ou mais nova
+
+            - Versão recomendada: {{ blueprint_version }} (a mesma do Blueprint)
+            {% if esphome_api_version | count == 2 %}
+
+            - Versão da API: {{ esphome_api_version | join('.') }} (o Blueprint pede {{ api_version | join('.') }})
+            {% endif %}
+
+            ---
+
+            **Como resolver**
+
+            Atualize o firmware do painel:
+
+            1. Abra o ESPHome Device Builder, encontre o painel e clique em **Install**.
+
+            2. Depois que o painel reiniciar, espere cerca de um minuto: a tela é atualizada sozinha.
+
+            Esta notificação some sozinha quando tudo estiver atualizado.
+
+            *Mais detalhes na documentação:
+            [Atualizar o firmware](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/pt-BR/howto.md#atualizar-o-firmware).*
+            {% endif %}
+            {% else %}
             {% if esphome_version_parts | count != 3 %}
             The ESPHome firmware version for the NSPanel **{{ nspanel_full_name }}** could not be determined,
             {% if esphome_version_check_bypass %}
@@ -5793,7 +5873,7 @@ actions:
 
             To fix this, update the firmware on your panel:
 
-            1. Open the ESPHome dashboard, find your panel and click **Install**.
+            1. Open the ESPHome Device Builder, find your panel and click **Install**.
 
             2. After the panel restarts, wait about one minute: the display is updated automatically.
 
@@ -5801,6 +5881,7 @@ actions:
 
             *For more detailed instructions, please refer to the online documentation:
             [How to Update the Firmware](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-firmware).*
+            {% endif %}
             {% endif %}
         continue_on_error: true
       - alias: Custom action - ESPHome firmware outdated
@@ -5824,8 +5905,30 @@ actions:
       - action: persistent_notification.create
         data:
           notification_id: 'NSPanel_Essential_version_mismatch_{{ nspanel_name }}'
-          title: "NSPanel Essential - Version mismatch: Blueprint"
+          title: "{{ 'NSPanel Essential - Versão incompatível: Blueprint' if panel_language == 'pt' else 'NSPanel Essential - Version mismatch: Blueprint' }}"
           message: >
+            {% if panel_language == 'pt' %}
+            O Blueprint do NSPanel Essential não é compatível com o firmware ESPHome do painel
+            **{{ nspanel_full_name }}**, então o Blueprint parou para não chamar ações da API que este
+            firmware não tem mais.
+
+            - Versão atual do Blueprint: {{ blueprint_version }} (API {{ api_version | join('.') }})
+
+            - Versão do firmware ESPHome: {{ esphome_version_string if esphome_version_string | length > 0 else "desconhecida" }} (API {{ esphome_api_version | join('.') }})
+
+            ---
+
+            **Como resolver**
+
+            1. No HACS, atualize o **NSPanel Essential** e reinicie o Home Assistant: a integração instala o Blueprint novo.
+
+            2. Sem o HACS: em [Blueprints](/config/blueprint/dashboard), abra o menu de três pontos do
+            "**NSPanel Essential Configuration**", escolha "**Reimportar blueprint**" e depois "**Reimportar**".
+
+
+            *Mais detalhes na documentação:
+            [Atualizar o blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/pt-BR/howto.md#atualizar-o-blueprint).*
+            {% else %}
             Your NSPanel Essential Blueprint is not compatible with the ESPHome firmware of the panel
             **{{ nspanel_full_name }}**, so the Blueprint has stopped to avoid calling API actions this
             firmware no longer supports.
@@ -5838,19 +5941,15 @@ actions:
 
             **How to Resolve This Issue**
 
-            1. Navigate to your [Blueprint Dashboard](/config/blueprint/dashboard).
+            1. In HACS, update **NSPanel Essential** and restart Home Assistant: the integration installs the new Blueprint.
 
-            2. Locate the blueprint named "**NSPanel Essential Configuration**".
-
-            3. Click on the corresponding 3-dot menu.
-
-            4. Choose "**Re-import blueprint**".
-
-            5. Select the "**Re-import**" button.
+            2. Without HACS: in the [Blueprint Dashboard](/config/blueprint/dashboard), open the 3-dot menu of
+            "**NSPanel Essential Configuration**", choose "**Re-import blueprint**" and then "**Re-import**".
 
 
             *For more detailed instructions, please refer to the online documentation:
-            [How to Update Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-blueprint).*
+            [How to Update the Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-blueprint).*
+            {% endif %}
         continue_on_error: true
       - alias: Custom action - Blueprint outdated
         # Runs once per panel boot, on the version event, as in the version mismatch handler.
@@ -6592,7 +6691,7 @@ actions:
                               page: mem
                               id: language
                               txt_list:
-                                - !input language
+                                - '{{ panel_language }}'
                             continue_on_error: true
                           - *delay_boot
                           - alias: date_format
@@ -9495,19 +9594,37 @@ actions:
                           - action: persistent_notification.create
                             data:
                               notification_id: 'NSPanel_Essential_version_mismatch_{{ nspanel_name }}'
-                              title: NSPanel Essential - Communication Issue
+                              title: "{{ 'NSPanel Essential - Problema de comunicação' if panel_language == 'pt' else 'NSPanel Essential - Communication Issue' }}"
                               message: >
+                                {% if panel_language == 'pt' %}
+                                O firmware ESPHome não consegue confirmar a versão do Blueprint do NSPanel.
+
+                                - Painel: **{{ nspanel_full_name }}**
+
+                                - Versão do Blueprint informada: {{ versions.blueprint if versions.blueprint | length > 0 else "desconhecida" }}
+
+                                - Versão atual do Blueprint: {{ blueprint_version }}
+
+                                - Versão esperada do Blueprint: {{ versions.blueprint_min if versions.blueprint_min | length > 0 else "desconhecida" }}
+
+
+                                O que fazer e mais informações estão na documentação:
+                                [Problemas na partida - O blueprint não é detectado](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/pt-BR/error_initializing.md#o-blueprint-não-é-detectado).
+                                {% else %}
                                 The ESPHome firmware is unable to verify the Blueprint version for the NSPanel.
-                                  - Panel Details: **{{ nspanel_full_name }}**
 
-                                  - Reported Blueprint version: {{ versions.blueprint if versions.blueprint | length > 0 else "Unknown" }}
+                                - Panel: **{{ nspanel_full_name }}**
 
-                                  - Current Blueprint version: {{ blueprint_version }}
+                                - Reported Blueprint version: {{ versions.blueprint if versions.blueprint | length > 0 else "Unknown" }}
 
-                                  - Expected Blueprint version: {{ versions.blueprint_min if versions.blueprint_min | length > 0 else "Unknown" }}
+                                - Current Blueprint version: {{ blueprint_version }}
+
+                                - Expected Blueprint version: {{ versions.blueprint_min if versions.blueprint_min | length > 0 else "Unknown" }}
 
 
-                                Troubleshooting steps and more information are available in the online documentation: [Panel startup issues - Blueprint is not detected](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/error_initializing.md#the-blueprint-is-not-detected).
+                                Troubleshooting steps and more information are available in the online documentation:
+                                [Panel startup issues - The blueprint is not detected](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/error_initializing.md#the-blueprint-is-not-detected).
+                                {% endif %}
                             continue_on_error: true
 
                       - alias: Blueprint version mismatch
@@ -9530,8 +9647,28 @@ actions:
                           - action: persistent_notification.create
                             data:
                               notification_id: 'NSPanel_Essential_version_mismatch_{{ nspanel_name }}'
-                              title: "NSPanel Essential - Version mismatch: Blueprint"
+                              title: "{{ 'NSPanel Essential - Versão incompatível: Blueprint' if panel_language == 'pt' else 'NSPanel Essential - Version mismatch: Blueprint' }}"
                               message: >
+                                {% if panel_language == 'pt' %}
+                                O Blueprint do NSPanel Essential está desatualizado.
+
+                                - Versão atual do Blueprint: {{ blueprint_version }}
+
+                                - Versão esperada: {{ versions.blueprint_min }}, pelo painel **{{ nspanel_full_name }}**.
+
+                                ---
+
+                                **Como resolver**
+
+                                1. No HACS, atualize o **NSPanel Essential** e reinicie o Home Assistant: a integração instala o Blueprint novo.
+
+                                2. Sem o HACS: em [Blueprints](/config/blueprint/dashboard), abra o menu de três pontos do
+                                "**NSPanel Essential Configuration**", escolha "**Reimportar blueprint**" e depois "**Reimportar**".
+
+
+                                *Mais detalhes na documentação:
+                                [Atualizar o blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/pt-BR/howto.md#atualizar-o-blueprint).*
+                                {% else %}
                                 Your NSPanel Essential Blueprint version is outdated.
 
                                 - Current Blueprint version: {{ blueprint_version }}
@@ -9542,18 +9679,15 @@ actions:
 
                                 **How to Resolve This Issue**
 
-                                1. Navigate to your [Blueprint Dashboard](/config/blueprint/dashboard).
+                                1. In HACS, update **NSPanel Essential** and restart Home Assistant: the integration installs the new Blueprint.
 
-                                2. Locate the blueprint named "**NSPanel Essential Configuration**".
-
-                                3. Click on the corresponding 3-dot menu.
-
-                                4. Choose "**Re-import blueprint**".
-
-                                5. Select the "**Re-import**" button.
+                                2. Without HACS: in the [Blueprint Dashboard](/config/blueprint/dashboard), open the 3-dot menu of
+                                "**NSPanel Essential Configuration**", choose "**Re-import blueprint**" and then "**Re-import**".
 
 
-                                *For more detailed instructions, please refer to the online documentation: [How to Update Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-blueprint).*
+                                *For more detailed instructions, please refer to the online documentation:
+                                [How to Update the Blueprint](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-blueprint).*
+                                {% endif %}
                             continue_on_error: true
                           - alias: Custom action - Blueprint outdated
                             sequence: !input versioning_blueprint_outdated_action
@@ -9574,10 +9708,23 @@ actions:
                                   - action: persistent_notification.create
                                     data:
                                       notification_id: 'NSPanel_Essential_version_mismatch_{{ nspanel_name }}'
-                                      title: "NSPanel Essential - Version mismatch: Missing TFT upload add-on"
+                                      title: "{{ 'NSPanel Essential - Versão incompatível: falta o add-on Upload TFT' if panel_language == 'pt' else 'NSPanel Essential - Version mismatch: Missing TFT upload add-on' }}"
                                       message: >
+                                        {% if panel_language == 'pt' %}
+                                        A versão do TFT do painel **{{ nspanel_full_name }}** está desatualizada,
+                                        e o add-on Upload TFT, necessário para corrigir, não está instalado.
+
+                                        - Versão atual do TFT: {{ nspanel_event.tft }}
+
+                                        - Versão esperada: {{ versions.tft_min }}
+
+                                        ---
+
+                                        Para resolver, grave o firmware do painel com o add-on Upload TFT.
+                                        As instruções estão [aqui](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/pt-BR/addon_upload_tft.md).
+                                        {% else %}
                                         The TFT version on your NSPanel is outdated for the panel **{{ nspanel_full_name }}**,
-                                        and you don't have installed the add-on TFT Upload required to fix this.
+                                        and the TFT Upload add-on, needed to fix this, is not installed.
 
                                         - Current TFT version: {{ nspanel_event.tft }}
 
@@ -9585,8 +9732,9 @@ actions:
 
                                         ---
 
-                                        To resolve this issue, please flash your device including the add-on Upload TFT.
-                                        For instructions, please [click here](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/addon_upload_tft.md).
+                                        To resolve this issue, flash your device with the TFT Upload add-on.
+                                        For instructions, [click here](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/addon_upload_tft.md).
+                                        {% endif %}
                                     continue_on_error: true
                               - alias: TFT Upload auto-upload enabled
                                 conditions:
@@ -9601,8 +9749,27 @@ actions:
                                   - action: persistent_notification.create
                                     data:
                                       notification_id: 'NSPanel_Essential_version_mismatch_{{ nspanel_name }}'
-                                      title: "NSPanel Essential - Version mismatch: TFT display"
+                                      title: "{{ 'NSPanel Essential - Versão incompatível: TFT da tela' if panel_language == 'pt' else 'NSPanel Essential - Version mismatch: TFT display' }}"
                                       message: >
+                                        {% if panel_language == 'pt' %}
+                                        A versão do TFT do painel **{{ nspanel_full_name }}** está desatualizada.
+
+                                        - Versão atual do TFT: {{ nspanel_event.tft }}
+
+                                        - Versão esperada: {{ versions.tft_min }}
+
+                                        ---
+
+                                        O painel está configurado para atualizar o TFT sozinho.
+                                        {% if (nspanel_event.upload_tft_wait_ms | default(0) | int(0)) >= 1000 %}
+                                        A atualização começa cerca de {{ (nspanel_event.upload_tft_wait_ms | int(0) / 1000) | round(0) | int }} segundos depois da partida.
+                                        {% endif %}
+                                        Você também pode apertar "**Update TFT Display**" na [página do dispositivo](/config/devices/device/{{ nspanel_deviceid }})
+                                        para começar agora.
+
+                                        Se esta mensagem continuar depois da atualização,
+                                        relate o problema no [GitHub](https://github.com/victorvcunha/nspanel-essential/issues).
+                                        {% else %}
                                         The TFT version on your NSPanel is outdated for the panel **{{ nspanel_full_name }}**.
 
                                         - Current TFT version: {{ nspanel_event.tft }}
@@ -9611,23 +9778,44 @@ actions:
 
                                         ---
 
-                                        Your panel is set to auto-update the TFT.
-                                        {%- if nspanel_event.upload_tft_wait_ms is defined -%}
-                                        The update will start approximately {{ (nspanel_event.upload_tft_wait_ms | int / 1000) | round(0) | int }} seconds after boot.
-                                        {%- endif -%}
-
+                                        Your panel is set to update the TFT on its own.
+                                        {% if (nspanel_event.upload_tft_wait_ms | default(0) | int(0)) >= 1000 %}
+                                        The update starts about {{ (nspanel_event.upload_tft_wait_ms | int(0) / 1000) | round(0) | int }} seconds after boot.
+                                        {% endif %}
                                         You can also press "**Update TFT Display**" on the [device page](/config/devices/device/{{ nspanel_deviceid }})
                                         to start the update immediately.
 
                                         If this message persists after the update completes,
                                         please report an [issue on GitHub](https://github.com/victorvcunha/nspanel-essential/issues).
+                                        {% endif %}
                                     continue_on_error: true
                             default:
                               - action: persistent_notification.create
                                 data:
                                   notification_id: 'NSPanel_Essential_version_mismatch_{{ nspanel_name }}'
-                                  title: "NSPanel Essential - Version mismatch: TFT display"
+                                  title: "{{ 'NSPanel Essential - Versão incompatível: TFT da tela' if panel_language == 'pt' else 'NSPanel Essential - Version mismatch: TFT display' }}"
                                   message: >
+                                    {% if panel_language == 'pt' %}
+                                    A versão do TFT do painel **{{ nspanel_full_name }}** está desatualizada.
+
+                                    - Versão atual do TFT: {{ nspanel_event.tft }}
+
+                                    - Versão esperada: {{ versions.tft_min }}
+
+                                    ---
+
+                                    **Como resolver**
+
+                                    1. Abra a [página do dispositivo](/config/devices/device/{{ nspanel_deviceid }}).
+
+                                    2. Na seção "**Configuração**", aperte "**Update TFT Display**".
+
+                                    3. Espere o painel reiniciar: é sinal de que a atualização terminou.
+
+
+                                    *Mais detalhes na documentação:
+                                    [Atualizar o TFT](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/pt-BR/howto.md#atualizar-o-tft).*
+                                    {% else %}
                                     The TFT version on your NSPanel is outdated for the panel **{{ nspanel_full_name }}**.
 
                                     - Current TFT version: {{ nspanel_event.tft }}
@@ -9640,15 +9828,14 @@ actions:
 
                                     1. Navigate to the [device page](/config/devices/device/{{ nspanel_deviceid }}).
 
-                                    2. In the "**Configuration**" section, find the option labeled "**Update TFT Display - Model**".
+                                    2. In the "**Configuration**" section, press "**Update TFT Display**".
 
-                                    3. Click "**Update TFT Display**" to initiate the update process.
-
-                                    4. Please wait patiently until your panel restarts, indicating the update is complete.
+                                    3. Wait until the panel restarts, which means the update is complete.
 
 
                                     *For more detailed instructions, please refer to the online documentation:
-                                    [How to Update TFT](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-tft).*
+                                    [How to Update the TFT](https://github.com/victorvcunha/nspanel-essential/blob/main/docs/howto.md#update-the-tft).*
+                                    {% endif %}
                                 continue_on_error: true
                           - alias: Custom action - TFT outdated
                             sequence: !input versioning_tft_outdated_action
@@ -9693,8 +9880,32 @@ actions:
               - action: persistent_notification.create
                 data:
                   notification_id: 'NSPanel_Essential_device_name_sensor_missing_{{ nspanel_name }}'
-                  title: NSPanel sensor unavailable
+                  title: "{{ 'NSPanel - Sensor indisponível' if panel_language == 'pt' else 'NSPanel sensor unavailable' }}"
                   message: >
+                    {% if panel_language == 'pt' %}
+                    O sensor "Device name" (`{{ device_name_sensor }}`) está indisponível.
+
+                    - Painel: {{ nspanel_full_name }}
+
+                    - Versão do Blueprint: {{ blueprint_version }}
+
+                    - entity_id esperado do sensor: {{ device_name_sensor }}
+
+
+                    Como resolver:
+
+                    1. Abra a [página do dispositivo](/config/devices/device/{{ nspanel_deviceid }}).
+
+                    2. Encontre o sensor "Device name" em "Diagnóstico" (pode estar no grupo das entidades ocultas).
+
+                    3. Ative o sensor.
+
+                    4. Espere o sensor ter um valor (não leva mais de um minuto).
+
+                    5. Reinicie o painel, para que ele receba as configurações de novo.
+
+                    6. Em [Ferramentas de desenvolvedor](/developer-tools/yaml), clique em "Automações" para recarregar as automações e apagar esta notificação.
+                    {% else %}
                     The sensor "Device name" (`{{ device_name_sensor }}`) is unavailable.
 
                     - Panel: {{ nspanel_full_name }}
@@ -9706,17 +9917,18 @@ actions:
 
                     How to fix this:
 
-                      1. Go to the [device page](/config/devices/device/{{ nspanel_deviceid }})
+                    1. Go to the [device page](/config/devices/device/{{ nspanel_deviceid }}).
 
-                      2. Find the sensor "Device name" under the "Diagnostic" area (it might be in the "sensors not shown" group)
+                    2. Find the sensor "Device name" under "Diagnostic" (it might be in the "sensors not shown" group).
 
-                      3. Enable the sensor
+                    3. Enable the sensor.
 
-                      4. Wait a bit until the sensor starts providing a value (it shouldn't take more than a minute)
+                    4. Wait until the sensor has a value (it shouldn't take more than a minute).
 
-                      5. Restart the panel, so it receives its settings again
+                    5. Restart the panel, so it receives its settings again.
 
-                      6. Go to [Developer Tools](/developer-tools/yaml) and click the button "Automations" to reload your automations and clear this notification
+                    6. Go to [Developer Tools](/developer-tools/yaml) and click "Automations" to reload your automations and clear this notification.
+                    {% endif %}
                 continue_on_error: true
 
           # Home Assistant fires automation_reloaded for every reload, with no data about which automations

@@ -72,7 +72,7 @@ sem valor ou sem conexão com o Home Assistant, mostra o sensor de temperatura d
 (Ensolarado, Nublado, Chuva...). A temperatura vem de "Summary, card 2 - Outdoor temperature" ou,
 sem ela, da própria entidade de tempo.
 
-**Cards 3 a 8.** Mostram ícone, valor e nome de cada entidade. Cada card pode ter **destaque**:
+**Cards 3 a 8.** Mostram ícone, valor e nome de cada entidade. Um valor longo usa letras menores para caber no card. Cada card pode ter **destaque**:
 
 - **Ativo** (borda ciano): a entidade está ligada, aberta, tocando, em uso ou com valor maior que zero.
 - **Alerta** (borda e valor âmbar `#FFB020`): nas mesmas condições, para cards marcados como alerta

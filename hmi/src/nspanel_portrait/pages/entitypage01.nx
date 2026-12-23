@@ -673,6 +673,116 @@ on config.up:
   }
 
 on largo_tm.timer:
+  // NSPanel Essential: letra do valor conforme o tamanho do texto, para caber nos 130 px do card (até 10 letras, a
+  // font-03; até 12, a font-02; até 14, a font-01; mais que isso, a font-00, que cabe em 2 linhas)
+  strlen value03.txt,sys1
+  sys2=3
+  if(sys1>10)
+  {
+    sys2=2
+  }
+  if(sys1>12)
+  {
+    sys2=1
+  }
+  if(sys1>14)
+  {
+    sys2=0
+  }
+  if(value03.font!=sys2)
+  {
+    value03.font=sys2
+  }
+  strlen value04.txt,sys1
+  sys2=3
+  if(sys1>10)
+  {
+    sys2=2
+  }
+  if(sys1>12)
+  {
+    sys2=1
+  }
+  if(sys1>14)
+  {
+    sys2=0
+  }
+  if(value04.font!=sys2)
+  {
+    value04.font=sys2
+  }
+  strlen value05.txt,sys1
+  sys2=3
+  if(sys1>10)
+  {
+    sys2=2
+  }
+  if(sys1>12)
+  {
+    sys2=1
+  }
+  if(sys1>14)
+  {
+    sys2=0
+  }
+  if(value05.font!=sys2)
+  {
+    value05.font=sys2
+  }
+  strlen value06.txt,sys1
+  sys2=3
+  if(sys1>10)
+  {
+    sys2=2
+  }
+  if(sys1>12)
+  {
+    sys2=1
+  }
+  if(sys1>14)
+  {
+    sys2=0
+  }
+  if(value06.font!=sys2)
+  {
+    value06.font=sys2
+  }
+  strlen value07.txt,sys1
+  sys2=3
+  if(sys1>10)
+  {
+    sys2=2
+  }
+  if(sys1>12)
+  {
+    sys2=1
+  }
+  if(sys1>14)
+  {
+    sys2=0
+  }
+  if(value07.font!=sys2)
+  {
+    value07.font=sys2
+  }
+  strlen value08.txt,sys1
+  sys2=3
+  if(sys1>10)
+  {
+    sys2=2
+  }
+  if(sys1>12)
+  {
+    sys2=1
+  }
+  if(sys1>14)
+  {
+    sys2=0
+  }
+  if(value08.font!=sys2)
+  {
+    value08.font=sys2
+  }
   // NSPanel Essential: um card configurado (com nome ou valor) sozinho na linha passa para os componentes largoN,
   // na linha toda; os dois cards da linha ficam escondidos e o conteúdo é copiado aqui
   // cards 3 e 4
@@ -759,9 +869,15 @@ on largo_tm.timer:
     {
       largo2_label.pco=value03_label.pco
     }
-    if(largo2_value.font!=value03.font)
+    strlen value03.txt,sys1
+    sys2=3
+    if(sys1>22)
     {
-      largo2_value.font=value03.font
+      sys2=1
+    }
+    if(largo2_value.font!=sys2)
+    {
+      largo2_value.font=sys2
     }
     if(largo2_value.txt!=value03.txt)
     {
@@ -797,9 +913,15 @@ on largo_tm.timer:
     {
       largo2_label.pco=value04_label.pco
     }
-    if(largo2_value.font!=value04.font)
+    strlen value04.txt,sys1
+    sys2=3
+    if(sys1>22)
     {
-      largo2_value.font=value04.font
+      sys2=1
+    }
+    if(largo2_value.font!=sys2)
+    {
+      largo2_value.font=sys2
     }
     if(largo2_value.txt!=value04.txt)
     {
@@ -894,9 +1016,15 @@ on largo_tm.timer:
     {
       largo3_label.pco=value05_label.pco
     }
-    if(largo3_value.font!=value05.font)
+    strlen value05.txt,sys1
+    sys2=3
+    if(sys1>22)
     {
-      largo3_value.font=value05.font
+      sys2=1
+    }
+    if(largo3_value.font!=sys2)
+    {
+      largo3_value.font=sys2
     }
     if(largo3_value.txt!=value05.txt)
     {
@@ -932,9 +1060,15 @@ on largo_tm.timer:
     {
       largo3_label.pco=value06_label.pco
     }
-    if(largo3_value.font!=value06.font)
+    strlen value06.txt,sys1
+    sys2=3
+    if(sys1>22)
     {
-      largo3_value.font=value06.font
+      sys2=1
+    }
+    if(largo3_value.font!=sys2)
+    {
+      largo3_value.font=sys2
     }
     if(largo3_value.txt!=value06.txt)
     {
@@ -1029,9 +1163,15 @@ on largo_tm.timer:
     {
       largo4_label.pco=value07_label.pco
     }
-    if(largo4_value.font!=value07.font)
+    strlen value07.txt,sys1
+    sys2=3
+    if(sys1>22)
     {
-      largo4_value.font=value07.font
+      sys2=1
+    }
+    if(largo4_value.font!=sys2)
+    {
+      largo4_value.font=sys2
     }
     if(largo4_value.txt!=value07.txt)
     {
@@ -1067,9 +1207,15 @@ on largo_tm.timer:
     {
       largo4_label.pco=value08_label.pco
     }
-    if(largo4_value.font!=value08.font)
+    strlen value08.txt,sys1
+    sys2=3
+    if(sys1>22)
     {
-      largo4_value.font=value08.font
+      sys2=1
+    }
+    if(largo4_value.font!=sys2)
+    {
+      largo4_value.font=sys2
     }
     if(largo4_value.txt!=value08.txt)
     {

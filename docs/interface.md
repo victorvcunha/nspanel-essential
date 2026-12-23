@@ -72,7 +72,7 @@ without a value or without a connection to Home Assistant, it shows the panel's 
 (Sunny, Cloudy, Rainy...). The temperature comes from "Summary, card 2 - Outdoor temperature" or,
 without it, from the weather entity itself.
 
-**Cards 3 to 8.** Show the icon, value and name of each entity. Each card can have a **highlight**:
+**Cards 3 to 8.** Show the icon, value and name of each entity. A long value uses smaller letters to fit the card. Each card can have a **highlight**:
 
 - **Active** (cyan border): the entity is on, open, playing, in use or above zero.
 - **Alert** (amber `#FFB020` border and value): in the same conditions, for cards set as alert

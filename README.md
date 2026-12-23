@@ -12,6 +12,12 @@ dark card look: black background, navy cards, cyan highlights and amber icons.
   installs the blueprint and keeps it up to date.
 - Interface in **English or Portuguese**, chosen in the blueprint.
 
+| Buttons | Summary | Light | Screensaver |
+| :-: | :-: | :-: | :-: |
+| ![Buttons](docs/pics/screens/en/buttons.png) | ![Summary](docs/pics/screens/en/summary.png) | ![Light](docs/pics/screens/en/light_color.png) | ![Screensaver](docs/pics/screens/en/screensaver.png) |
+
+More screens in [Interface](docs/interface.md).
+
 ## Getting started
 
 - [Installation](docs/install.md)

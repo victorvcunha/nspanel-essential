@@ -12,6 +12,12 @@ escuro de cards: fundo preto, cards azul-marinho, destaque ciano e ícones âmba
   instala o blueprint e o mantém atualizado.
 - Interface em **inglês ou português**, escolhido no blueprint.
 
+| Botões | Resumo | Luz | Protetor de tela |
+| :-: | :-: | :-: | :-: |
+| ![Botões](docs/pics/screens/pt/buttons.png) | ![Resumo](docs/pics/screens/pt/summary.png) | ![Luz](docs/pics/screens/pt/light_color.png) | ![Protetor de tela](docs/pics/screens/pt/screensaver.png) |
+
+Mais telas em [Interface](docs/pt-BR/interface.md).
+
 ## Começar
 
 - [Instalação](docs/pt-BR/install.md)

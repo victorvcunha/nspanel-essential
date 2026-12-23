@@ -8,6 +8,8 @@ fundo `#1B2D4D` com borda ciano `#3BC9F5` e ícone âmbar `#FFC94D`.
 
 Os textos da tela ficam em inglês ou português, conforme o blueprint (veja [Idioma](localization.md)).
 
+As imagens desta página vêm de uma simulação da tela, com dados de exemplo.
+
 ## Mapa das páginas
 
 ```text
@@ -21,6 +23,10 @@ Os textos da tela ficam em inglês ou português, conforme o blueprint (veja [Id
 ```
 
 ## Páginas de botões
+
+| Página de botões | Botão sozinho na linha |
+| :-: | :-: |
+| ![Página de botões](../pics/screens/pt/buttons.png) | ![Botão sozinho na linha](../pics/screens/pt/buttons_wide.png) |
 
 São até 4 páginas (`buttonpage01` a `buttonpage04`), cada uma com uma grade 2×4 de cards (8 botões).
 Um botão sozinho na linha (o outro sem entidade) ocupa a linha toda.
@@ -44,6 +50,10 @@ A `buttonpage01` é a página principal: é para ela que o painel volta depois d
 Para escolher outra, use a substitution `home_page` (veja [Substituições](substitutions.md)).
 
 ## Resumo
+
+| Resumo |
+| :-: |
+| ![Resumo](../pics/screens/pt/summary.png) |
 
 O resumo (`entitypage01`) mostra no alto o relógio e, no canto superior direito, o botão de engrenagem que abre as
 configurações da tela. Embaixo ficam 8 cards em grade 2×4. Nos cards 3 a 8, um card sozinho na linha (o outro sem
@@ -78,6 +88,10 @@ Gestos no resumo:
 
 ## Previsão do tempo
 
+| Previsão |
+| :-: |
+| ![Previsão](../pics/screens/pt/weather.png) |
+
 São 5 páginas (`weather01` a `weather05`), uma por dia, a partir da entidade de tempo do blueprint.
 O **X** e **empurrar para cima** voltam ao resumo. Seguem as cores do painel (fundo e textos), mas mantêm a
 disposição original.
@@ -97,6 +111,10 @@ Todas seguem o painel Guition: cabeçalho com ícone, nome e **X**, e os control
 
 ### Luz
 
+| Com cor | Sem cor |
+| :-: | :-: |
+| ![Com cor](../pics/screens/pt/light_color.png) | ![Sem cor](../pics/screens/pt/light_white.png) |
+
 Como o detalhe da luz do painel Guition, tudo fica numa tela só, conforme o que a luz tem:
 
 - **Cabeçalho:** ícone e nome da luz, o botão de liga/desliga (âmbar quando ligada) e o X. Com efeitos, o botão
@@ -113,6 +131,10 @@ Como o detalhe da luz do painel Guition, tudo fica numa tela só, conforme o que
 
 ### Persiana
 
+| Abertura | Com inclinação |
+| :-: | :-: |
+| ![Abertura](../pics/screens/pt/cover.png) | ![Com inclinação](../pics/screens/pt/cover_tilt.png) |
+
 Como a página da persiana do Guition:
 
 - **Cabeçalho:** ícone e nome; embaixo do nome, a bateria (quando a persiana tem).
@@ -124,6 +146,10 @@ Como a página da persiana do Guition:
   (sem as posições predefinidas).
 
 ### Ar-condicionado e termostato
+
+| Alvo único | Faixa (aquecer e resfriar) |
+| :-: | :-: |
+| ![Alvo único](../pics/screens/pt/climate.png) | ![Faixa (aquecer e resfriar)](../pics/screens/pt/climate_range.png) |
 
 Como a página do ar do Guition, adaptada à tela em pé:
 
@@ -147,12 +173,20 @@ de cards e o liga/desliga embaixo dela.
 
 ### Ventilador
 
+| Ventilador |
+| :-: |
+| ![Ventilador](../pics/screens/pt/fan.png) |
+
 - **À esquerda:** ligar/desligar, oscilação e modo (o toque abre a lista). Só aparecem os que o ventilador tem.
 - **Velocidade:** card à direita com o slider vertical e, no rodapé, 0%, 25%, 50%, 75% e 100%. O ventilador ajusta para
   a velocidade mais próxima que ele tem.
 - **Até 3 velocidades, ou só modos (até 5):** uma coluna de botões no lugar do slider.
 
 ### Mídia
+
+| Mídia |
+| :-: |
+| ![Mídia](../pics/screens/pt/media.png) |
 
 Como a página de mídia do Guition:
 
@@ -164,20 +198,36 @@ Como a página de mídia do Guition:
 
 ### Aspirador e cortador de grama
 
+| Aspirador |
+| :-: |
+| ![Aspirador](../pics/screens/pt/vacuum.png) |
+
 Estado e desenho num card grande, bateria embaixo do nome e os botões Iniciar/Pausar, Parar e Base (escondido quando ele já
 está na base).
 
 ### Temporizador
+
+| Temporizador |
+| :-: |
+| ![Temporizador](../pics/screens/pt/timer.png) |
 
 Contagem e duração num card grande; embaixo, Iniciar/Pausar/Retomar e, com ele em andamento ou pausado, Cancelar e
 Concluir.
 
 ### Alarme
 
+| Alarme |
+| :-: |
+| ![Alarme](../pics/screens/pt/alarm.png) |
+
 O estado num card no alto e os modos em duas fileiras de cards; o atual tem a borda ciano. Só aparecem os modos que o
 alarme tem. Se ele pede código numérico, o toque abre o teclado.
 
 ### Interruptor e botão
+
+| Interruptor |
+| :-: |
+| ![Interruptor](../pics/screens/pt/switch.png) |
 
 Um card alto no centro, com o ícone e o estado. Tocar no card liga e desliga, ou aciona o botão.
 
@@ -189,6 +239,10 @@ A barra colorida acima de cada botão indica o estado, e o rótulo (texto ou íc
 `buttons_bar_text_follow_color: "true"` (veja [Substituições](substitutions.md#botões-físicos)).
 
 ## Outras páginas
+
+| Protetor de tela | Configurações |
+| :-: | :-: |
+| ![Protetor de tela](../pics/screens/pt/screensaver.png) | ![Configurações](../pics/screens/pt/settings.png) |
 
 - **Protetor de tela:** entra depois do tempo sem uso definido nas entidades de brilho do painel e mostra o relógio, a
   data, a temperatura interna (a mesma do card 1 do resumo) e até 4 sensores escolhidos no blueprint, com nome e

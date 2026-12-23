@@ -51,6 +51,7 @@ To build locally:
 | --- | --- |
 | `ferramentas/gerar_imagens.py` (+ `compor.py`) | Generates the Guition-style pictures (the dark theme slots from `hmi/dev/pics/mapping.yaml`, plus 136 to 179) in `hmi/src/nspanel_portrait/pictures/`. Needs `pillow`, `pyyaml` and `pycairo`. |
 | `ferramentas/simular.py` | Simulates the `.tft` without the device (headless nxwright), as if the firmware sent the data: screenshots and touch and swipe tests. In the simulator the vertical axis is inverted relative to the device. |
+| `ferramentas/capturas.py` | Generates the screenshots of the documentation (`docs/pics/screens/`), in English and Portuguese, with the simulator and sample data. Run it again after changing a page. Needs `nxwright` and `pillow`. |
 | `ferramentas/layout_paginas.py` | Rewrites the layout (`.page.toml`) of the details pages, like the Guition ones. The order of the components is the order of the IDs the firmware uses. |
 | `ferramentas/personalizar.py` | History of the patch that applied the Guition look to the source. **Do not run it again.** |
 <!-- markdownlint-enable MD013 -->

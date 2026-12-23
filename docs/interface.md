@@ -8,6 +8,8 @@ a `#1B2D4D` background with a cyan `#3BC9F5` border and an amber `#FFC94D` icon.
 
 The texts of the screen are in English or Portuguese, as chosen in the blueprint (see [Language](localization.md)).
 
+The pictures on this page come from a simulation of the screen with sample data.
+
 ## Page map
 
 ```text
@@ -21,6 +23,10 @@ The texts of the screen are in English or Portuguese, as chosen in the blueprint
 ```
 
 ## Button pages
+
+| Button page | Button alone in its row |
+| :-: | :-: |
+| ![Button page](pics/screens/en/buttons.png) | ![Button alone in its row](pics/screens/en/buttons_wide.png) |
 
 There are up to 4 pages (`buttonpage01` to `buttonpage04`), each with a 2×4 grid of cards (8 buttons).
 A button alone in its row (the other one without an entity) takes the whole row.
@@ -44,6 +50,10 @@ A swipe never triggers the button where the finger started.
 To choose another one, use the `home_page` substitution (see [Substitutions](substitutions.md)).
 
 ## Summary
+
+| Summary |
+| :-: |
+| ![Summary](pics/screens/en/summary.png) |
 
 The summary (`entitypage01`) shows the clock at the top and, in the top right corner, the gear button that opens the
 display settings. Below it there are 8 cards in a 2×4 grid. In cards 3 to 8, a card alone in its row (the other one without
@@ -78,6 +88,10 @@ Gestures on the summary:
 
 ## Weather forecast
 
+| Forecast |
+| :-: |
+| ![Forecast](pics/screens/en/weather.png) |
+
 There are 5 pages (`weather01` to `weather05`), one per day, from the blueprint's weather entity.
 The **X** and **push up** go back to the summary. They follow the panel's colors (background and texts) but keep the
 original layout.
@@ -97,6 +111,10 @@ They all follow the Guition panel: a header with icon, name and **X**, and the c
 
 ### Light
 
+| With color | Without color |
+| :-: | :-: |
+| ![With color](pics/screens/en/light_color.png) | ![Without color](pics/screens/en/light_white.png) |
+
 Like the light details of the Guition panel, everything is on one screen, depending on what the light has:
 
 - **Header:** the light's icon and name, the on/off button (amber when on) and the X. With effects, the effects
@@ -113,6 +131,10 @@ Like the light details of the Guition panel, everything is on one screen, depend
 
 ### Cover
 
+| Position | With tilt |
+| :-: | :-: |
+| ![Position](pics/screens/en/cover.png) | ![With tilt](pics/screens/en/cover_tilt.png) |
+
 Like the cover page of the Guition panel:
 
 - **Header:** icon and name; below the name, the battery (when the cover has one).
@@ -124,6 +146,10 @@ Like the cover page of the Guition panel:
   (without the preset positions).
 
 ### Air conditioner and thermostat
+
+| Single target | Range (heat and cool) |
+| :-: | :-: |
+| ![Single target](pics/screens/en/climate.png) | ![Range (heat and cool)](pics/screens/en/climate_range.png) |
 
 Like the climate page of the Guition panel, adapted to the portrait screen:
 
@@ -147,12 +173,20 @@ in the row of cards and the on/off button below it.
 
 ### Fan
 
+| Fan |
+| :-: |
+| ![Fan](pics/screens/en/fan.png) |
+
 - **On the left:** on/off, oscillation and mode (a tap opens the list). Only the ones the fan has show.
 - **Speed:** a card on the right with a vertical slider and, at the bottom, 0%, 25%, 50%, 75% and 100%. The fan goes to
   the closest speed it has.
 - **Up to 3 speeds, or modes only (up to 5):** a column of buttons instead of the slider.
 
 ### Media
+
+| Media |
+| :-: |
+| ![Media](pics/screens/en/media.png) |
 
 Like the media page of the Guition panel:
 
@@ -164,20 +198,36 @@ Like the media page of the Guition panel:
 
 ### Vacuum and lawn mower
 
+| Vacuum |
+| :-: |
+| ![Vacuum](pics/screens/en/vacuum.png) |
+
 State and picture in a large card, the battery below the name and the Start/Pause, Stop and Dock buttons (hidden when it is
 already docked).
 
 ### Timer
+
+| Timer |
+| :-: |
+| ![Timer](pics/screens/en/timer.png) |
 
 The countdown and the duration in a large card; below, Start/Pause/Resume and, while running or paused, Cancel and
 Finish.
 
 ### Alarm
 
+| Alarm |
+| :-: |
+| ![Alarm](pics/screens/en/alarm.png) |
+
 The state in a card at the top and the modes in two rows of cards; the current one has the cyan border. Only the modes the
 alarm has show. If it asks for a numeric code, a tap opens the keypad.
 
 ### Switch and button
+
+| Switch |
+| :-: |
+| ![Switch](pics/screens/en/switch.png) |
 
 A tall card in the center, with the icon and the state. Tapping the card turns it on and off, or presses the button.
 
@@ -189,6 +239,10 @@ The colored bar above each button shows its state, and the label (text or icon) 
 `buttons_bar_text_follow_color: "true"` (see [Substitutions](substitutions.md#hardware-buttons)).
 
 ## Other pages
+
+| Screensaver | Settings |
+| :-: | :-: |
+| ![Screensaver](pics/screens/en/screensaver.png) | ![Settings](pics/screens/en/settings.png) |
 
 - **Screensaver:** comes on after the idle time set in the panel's brightness entities and shows the clock, the
   date, the indoor temperature (the same as card 1 of the summary) and up to 4 sensors chosen in the blueprint, with name and

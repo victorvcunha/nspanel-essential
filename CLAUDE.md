@@ -33,6 +33,7 @@ As mudanças do visual Guition já estão direto na fonte `hmi/src/nspanel_portr
 - **`ferramentas/`:**
   - `gerar_imagens.py` (+ `compor.py`): gera as imagens no estilo Guition (59 slots do tema escuro a partir de `hmi/dev/pics/mapping.yaml`, mais 136, 137 e 138). Roda no Windows com `pillow`, `pyyaml` e `pycairo`; as imagens geradas vão para `hmi/src/nspanel_portrait/pictures/picture-NNNN.png`.
   - `simular.py`: simulador headless do nxwright, com capturas e testes de toque e deslize. No simulador, o eixo vertical sai invertido em relação ao aparelho.
+  - `capturas.py`: gera as capturas da documentação (`docs/pics/screens/en` e `pt`) no simulador, com dados de exemplo; rodar de novo ao mudar uma página.
   - `personalizar.py`: histórico do patch já aplicado.
 - **Firmware ↔ TFT:** o TFT novo depende do firmware novo (o timer `cor_guition` e o redirecionamento da Home saíram do TFT). Atualizar os dois juntos.
 - **Releases:** `release.yml` (manual) grava a versão, compila o TFT, cria a tag `v<versão>`, move a `latest` e publica a release. `ref_url`, `nextion_update_base_url` e o `source_url` do blueprint apontam para este repositório. O `nextion_update_url` do painel tem prioridade sobre a URL da release.

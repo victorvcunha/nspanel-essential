@@ -8,6 +8,8 @@
 
 namespace esphome::nspanel_essential {
 
+bool temp_fahrenheit = false;
+
 std::string adjustDecimalSeparator(const std::string &input, char decimalSeparator) {
   if (decimalSeparator == '.') {
     return input;

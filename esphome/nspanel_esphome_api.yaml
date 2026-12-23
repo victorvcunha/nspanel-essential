@@ -314,7 +314,7 @@ script:
             // An unknown page name would resolve to UINT8_MAX, which is not a valid
             // page and would break the back button, so fall back to the home page.
             if (!back_page.empty()) {
-              // "home" is the main page (`home_page`)
+              // "home" is the home page (home_page_id)
               uint8_t back_page_id = (back_page == "home") ? home_page_id : get_page_id(back_page.c_str());
               if (back_page_id == UINT8_MAX) {
                 ESP_LOGW("${TAG_API}", "Unknown back_page '%s', falling back to home", back_page.c_str());

@@ -17,11 +17,11 @@ substitutions:
   friendly_name: "Living Room Switch"
   wifi_ssid: !secret wifi_ssid
   wifi_password: !secret wifi_password
-  home_page: buttonpage02
-  buttons_bar_text_follow_color: "true"
+  wakeup_with_button_press: true
 ```
 
-The language of the screen is not a substitution: it is chosen in the blueprint (see [Language](localization.md)).
+Not substitutions: the language, the temperature unit and the color of the labels are chosen in the blueprint, and the home
+page in the panel's **Wake-up page** entity (see [Interface](interface.md#button-pages)).
 
 ## General
 
@@ -30,11 +30,9 @@ The language of the screen is not a substitution: it is chosen in the blueprint 
 | :- | :- | :- |
 | `device_name` | `nspanel` | Device name in ESPHome; it also makes up the entity IDs. |
 | `friendly_name` | `${device_name}` | Name in Home Assistant. |
-| `name` | `${device_name}` | Old name, for configurations from old versions. Prefer `device_name`. |
 | `api_encryption_key` | `""` | Encryption key of the communication with Home Assistant. Empty turns it off. See [Customization](customization.md#api-encryption). |
 | `ota_encryption` | `false` | Encrypts OTA with the API key and starts requiring it. Recommended. See [Customization](customization.md#ota-encryption). |
 | `ota_password` | `""` | OTA password. Empty turns it off. With `ota_encryption`, it only helps migrate a panel that still expects a password. |
-| `temp_units` | `°C` | Temperature unit (`°C` or `°F`) of everything the panel shows on its own. The blueprint must use the same. |
 | `sntp_servers` | `""` | Time servers (up to 3, separated by `;`), to show the time before Home Assistant connects. Empty uses Home Assistant only. |
 <!-- markdownlint-enable MD013 -->
 
@@ -43,8 +41,6 @@ The language of the screen is not a substitution: it is chosen in the blueprint 
 <!-- markdownlint-disable MD013 -->
 | Substitution | Default | What it does |
 | :- | :- | :- |
-| `home_page` | `buttonpage01` | Home page: where the panel goes back to after the idle time, when it wakes up and on every navigation to "home". It can be `buttonpage01` to `buttonpage04` or `entitypage01` (summary). |
-| `require_disarm_before_rearm` | `false` | With the alarm armed, hides the other modes: it must be disarmed first. See [Alarm](alarm.md). |
 | `wakeup_with_button_press` | `false` | A press on a hardware button wakes the screen up from the screensaver. |
 | `wakeup_with_button_press_dimmed` | `false` | Woken up by the hardware button, the screen stays at the dimmed brightness. |
 <!-- markdownlint-enable MD013 -->
@@ -54,7 +50,6 @@ The language of the screen is not a substitution: it is chosen in the blueprint 
 <!-- markdownlint-disable MD013 -->
 | Substitution | Default | What it does |
 | :- | :- | :- |
-| `buttons_bar_text_follow_color` | `false` | Draws each button's label in the color of its bar (which follows the state), instead of the color chosen in the blueprint. |
 | `hw_button_left_double_click` / `hw_button_right_double_click` | `false` | Turns on the double press for the button. With it, every single press is delayed by `multi_click_gap`. See [Customization](customization.md#double-press-on-the-hardware-buttons). |
 | `multi_click_press` / `multi_click_gap` | `600ms` / `350ms` | Double press timings. |
 | `invalid_cooldown` | `100ms` | Pause after an invalid sequence of presses. |

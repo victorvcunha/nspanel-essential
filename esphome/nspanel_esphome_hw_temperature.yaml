@@ -7,12 +7,6 @@
 #####################################################################################################
 ---
 substitutions:
-  ##############################
-  ## Change only in your      ##
-  ## local yaml substitutions ##
-  temp_units: "°C"
-  ##############################
-  TEMP_UNIT_IS_FAHRENHEIT: ${temp_units == "°F" or temp_units == "F" or temp_units == "°f" or temp_units == "f"}
   GPIO_TEMPERATURE_ADC_PIN: 38
   ntc_source_filter_delta: 0.002  # adjust to your sensor's voltage jitter level
   ntc_source_filter_heartbeat: 5min
@@ -25,18 +19,17 @@ substitutions:
 esphome:
   build_flags:
     - -D NSPANEL_ESSENTIAL_HW_TEMPERATURE
-    - -D NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT=${1 if TEMP_UNIT_IS_FAHRENHEIT else 0}
 
 number:
-  - id: temperature_correction  # Temperature correction
+  - id: temperature_correction  # Always in °C, as the sensor itself, whatever unit the panel shows
     name: Temperature Correction
     platform: template
     entity_category: config
-    unit_of_measurement: ${temp_units}
-    min_value: ${ -18.0 if TEMP_UNIT_IS_FAHRENHEIT else -10.0 }
-    max_value: ${ 18.0 if TEMP_UNIT_IS_FAHRENHEIT else 10.0 }
+    unit_of_measurement: °C
+    min_value: -10.0
+    max_value: 10.0
     initial_value: 0
-    step: ${ 1.0 if TEMP_UNIT_IS_FAHRENHEIT else 0.1 }
+    step: 0.1
     mode: box
     restore_value: true
     internal: false
@@ -53,7 +46,7 @@ script:
   - id: !extend dump_config
     then:
       - lambda: |-
-          ESP_LOGCONFIG("${TAG_HW_TEMPERATURE}", "Temperature unit: ${temp_units}");
+          ESP_LOGCONFIG("${TAG_HW_TEMPERATURE}", "Temperature unit: %s", temp_unit_text());
 
 interval:
   - interval: 1min  # Auto-calibration against a Home Assistant reference; one sample per minute
@@ -71,22 +64,14 @@ interval:
 
           const float raw_c = temp_nspanel->get_raw_state();
 
-          #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
-          const float correction_c = temperature_correction->state / 1.8f;  // Offset is a delta, no 32° shift
-          #else   // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           const float correction_c = temperature_correction->state;
-          #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
 
           const optional<float> next_c = temp_calibration_sample(raw_c, correction_c,
                                                                  ${temp_calibration_max_age} * 60000UL,
                                                                  1.0f / ${temp_calibration_time_constant});
           if (!next_c.has_value()) return;
 
-          #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
-          float next = *next_c * 1.8f;
-          #else   // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
           float next = *next_c;
-          #endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
 
           // Publish only whole steps, and only once the smoothed value is ${temp_calibration_hysteresis} of a step away
           // from the current correction. Plain rounding would flap between two steps whenever the offset sits near
@@ -97,7 +82,7 @@ interval:
                        temperature_correction->traits.get_min_value(), temperature_correction->traits.get_max_value());
           if (fabsf(next - temperature_correction->state) < step / 2) return;  // Clamped back onto the current value
 
-          ESP_LOGD("${TAG_HW_TEMPERATURE}", "Auto-calibration: temperature correction %.1f -> %.1f${temp_units}",
+          ESP_LOGD("${TAG_HW_TEMPERATURE}", "Auto-calibration: temperature correction %.1f -> %.1f °C",
                    temperature_correction->state, next);
           auto call = temperature_correction->make_call();
           call.set_value(next);
@@ -167,14 +152,7 @@ sensor:
 
       # Apply offset
       - lambda: |-
-          // Apply offset based on correction units
-          #if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
-            // Offset is in °F, convert delta to °C before applying
-            return x + (temperature_correction->state / 1.8f);
-          #else
-            // Offset already in °C
-            return x + temperature_correction->state;
-          #endif
+          return x + temperature_correction->state;
 
     on_value:
       then:

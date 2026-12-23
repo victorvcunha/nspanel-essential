@@ -46,8 +46,9 @@ When on, the card gets a cyan border and an amber icon. The dots at the bottom s
 
 A swipe never triggers the button where the finger started.
 
-`buttonpage01` is the home page: the panel goes back to it after the idle timeout and when it wakes up.
-To choose another one, use the `home_page` substitution (see [Substitutions](substitutions.md)).
+The home page is the one chosen in the panel's **Wake-up page** entity, in Home Assistant (`buttonpage01` by default): the panel
+goes back to it after the idle timeout and when it wakes up. With `climate`, the panel wakes up on the air conditioner page and
+the home page is `buttonpage01`.
 
 ## Summary
 
@@ -235,8 +236,8 @@ A tall card in the center, with the icon and the state. Tapping the card turns i
 
 The two buttons below the screen control the relays or the entities chosen in the blueprint.
 The colored bar above each button shows its state, and the label (text or icon) shows on the pages chosen in
-"Hardware Buttons - Labels Pages". For the text to follow the bar color, use
-`buttons_bar_text_follow_color: "true"` (see [Substitutions](substitutions.md#hardware-buttons)).
+"Hardware Buttons - Labels Pages". For the text to follow the bar color, turn on
+"Hardware Buttons - Labels follow the bar color".
 
 ## Other pages
 

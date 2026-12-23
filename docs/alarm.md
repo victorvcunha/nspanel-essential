@@ -39,5 +39,4 @@ A tap on the button opens the alarm page, where each mode is one tap. The button
 
 The available states depend on the alarm's integration in Home Assistant.
 
-The `require_disarm_before_rearm: true` substitution forces disarming before arming in another mode.
 The page can also be opened with the [`page_alarm`](api.md#alarm-page-page_alarm) action.

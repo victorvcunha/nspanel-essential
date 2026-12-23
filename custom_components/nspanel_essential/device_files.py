@@ -18,7 +18,7 @@ def valid_name(name: str) -> bool:
     return bool(NAME_RE.match(name))
 
 
-def device_text(name: str, friendly_name: str, temp_units: str) -> str:
+def device_text(name: str, friendly_name: str) -> str:
     """The panel's YAML: the same as the installation guide, with a new API key."""
     key = base64.b64encode(secrets.token_bytes(32)).decode()
     friendly_name = (friendly_name or name).replace('"', "'")
@@ -31,7 +31,6 @@ substitutions:
   wifi_password: !secret wifi_password
   api_encryption_key: "{key}"  # This panel's key for the API and OTA
   ota_encryption: true
-  temp_units: "{temp_units}"
   upload_tft_automatically: true
 
 # Customizations
@@ -51,12 +50,12 @@ packages:
 """
 
 
-def create_device(esphome_folder: str, name: str, friendly_name: str, temp_units: str) -> bool:
+def create_device(esphome_folder: str, name: str, friendly_name: str) -> bool:
     """Create <esphome_folder>/<name>.yaml. Return False, without touching it, if the file already exists."""
     path = os.path.join(esphome_folder, f"{name}.yaml")
     if os.path.exists(path):
         return False
     os.makedirs(esphome_folder, exist_ok=True)
     with open(path, "x", encoding="utf-8", newline="\n") as f:
-        f.write(device_text(name, friendly_name, temp_units))
+        f.write(device_text(name, friendly_name))
     return True

@@ -12,6 +12,7 @@
 #include "esphome/core/log.h"
 
 #include "base.h"  // For api_stale
+#include "text.h"  // For temp_fahrenheit
 
 namespace esphome::nspanel_essential {
 
@@ -61,11 +62,7 @@ void temp_reference_render(const SubBinding &binding, const SubRuntime &rt, cons
   const optional<float> value = api_stale ? optional<float>{} : parse_number<float>(state);
   const bool usable = value.has_value() && std::isfinite(*value);
   if (usable) {
-#if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
-    const float celsius = fahrenheit_to_celsius(*value);
-#else   // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
-    const float celsius = *value;
-#endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
+    const float celsius = temp_fahrenheit ? fahrenheit_to_celsius(*value) : *value;
 
     // Only a real change refreshes the age: the same value is re-applied on page
     // changes and re-sent by Home Assistant on reconnection.

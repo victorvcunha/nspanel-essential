@@ -9,7 +9,6 @@ Supported configuration keys
 -----------------------------
 - ``psram_clk_pin``            - GPIO number for the PSRAM clock signal.
 - ``psram_cs_pin``             - GPIO number for the PSRAM chip-select signal.
-- ``require_disarm_before_rearm`` - Gate re-arm on an explicit disarm first.
 - ``on_setup``                 - Automation trigger fired once on device setup.
 - ``on_dump_config``           - Automation trigger fired on config dump.
 """
@@ -40,7 +39,6 @@ CONF_ON_SETUP = "on_setup"
 CONF_UNITS_SEPARATOR_ID = "units_separator_id"
 PSRAM_CLK_PIN = "psram_clk_pin"
 PSRAM_CS_PIN = "psram_cs_pin"
-REQUIRE_DISARM_BEFORE_REARM = "require_disarm_before_rearm"
 
 NSPanelEssentialComponent = nspanel_essential_ns.class_("NSPanelEssentialComponent", cg.Component)
 SetupTrigger = nspanel_essential_ns.class_("SetupTrigger", automation.Trigger.template())
@@ -64,7 +62,6 @@ CONFIG_SCHEMA = cv.Schema({
     cv.Required(CONF_UNITS_SEPARATOR_ID): cv.use_id(globals_component.GlobalsComponent),
     cv.Optional(PSRAM_CLK_PIN): pins.internal_gpio_output_pin_number,
     cv.Optional(PSRAM_CS_PIN): pins.internal_gpio_output_pin_number,
-    cv.Optional(REQUIRE_DISARM_BEFORE_REARM): cv.boolean,
 })
 
 
@@ -78,7 +75,6 @@ async def to_code(config):
     - Wires up any ``on_setup`` / ``on_dump_config`` automation triggers declared in the configuration.
     - Emits a deprecation warning when the Arduino framework is in use.
     - Forwards optional PSRAM pin settings to the ESP-IDF sdkconfig.
-    - Defines ``USE_REQUIRE_DISARM_BEFORE_REARM`` when requested
     - Unconditionally defines ``USE_NSPANEL_ESSENTIAL`` plus the global ``esphome::nspanel_essential`` namespace alias.
 
     Args:
@@ -120,9 +116,6 @@ async def to_code(config):
     if PSRAM_CS_PIN in config:
         cs_pin = config[PSRAM_CS_PIN]
         add_idf_sdkconfig_option("CONFIG_D0WD_PSRAM_CS_IO", cs_pin)
-
-    if REQUIRE_DISARM_BEFORE_REARM in config and config[REQUIRE_DISARM_BEFORE_REARM]:
-        cg.add_define("USE_REQUIRE_DISARM_BEFORE_REARM")
 
     cg.add_define("USE_NSPANEL_ESSENTIAL")
     cg.add_global(cg.RawExpression("using namespace esphome::nspanel_essential"))

@@ -122,18 +122,14 @@ static int8_t resumo_tempo = -1;    ///< Index in RESUMO_TEMPOS of the condition
 
 /**
  * @brief Format a temperature as the other pages do: Celsius with one decimal, Fahrenheit with none.
- * @param value Temperature in the unit set by `temp_units`.
+ * @param value Temperature in the unit chosen in the Blueprint.
  * @param out Destination buffer.
  * @param size Size of the destination buffer.
  */
 static void resumo_format_temp(float value, char *out, size_t size) {
   char buffer[16];
   const char *separator = (units_separator_str != nullptr) ? units_separator_str->c_str() : "";
-#if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
-  snprintf(buffer, sizeof(buffer), "%.0f%s\u00b0F", value, separator);
-#else   // Celsius
-  snprintf(buffer, sizeof(buffer), "%.1f%s\u00b0C", value, separator);
-#endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
+  snprintf(buffer, sizeof(buffer), temp_fahrenheit ? "%.0f%s%s" : "%.1f%s%s", value, separator, temp_unit_text());
   const char decimal =
       (decimal_separator_str == nullptr || decimal_separator_str->empty()) ? '.' : (*decimal_separator_str)[0];
   const std::string adjusted = adjustDecimalSeparator(buffer, decimal);
@@ -150,11 +146,7 @@ void resumo_cards_send() {
   // Card 1: Home Assistant's indoor temperature while it is usable, otherwise the panel's own sensor
   float interna = api_stale ? NAN : resumo_interna;
   if (std::isnan(interna) && !std::isnan(resumo_local_c)) {
-#if NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
-    interna = (resumo_local_c * 1.8f) + 32.0f;
-#else   // Celsius
-    interna = resumo_local_c;
-#endif  // NSPANEL_ESSENTIAL_HW_TEMPERATURE_IS_FAHRENHEIT
+    interna = temp_fahrenheit ? (resumo_local_c * 1.8f) + 32.0f : resumo_local_c;
   }
   if (std::isnan(interna)) {
     strncpy(text, RESUMO_SEM_VALOR, sizeof(text));

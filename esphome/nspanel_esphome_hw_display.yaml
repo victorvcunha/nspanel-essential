@@ -38,9 +38,6 @@ substitutions:
       TEXT: "NSPanel US"
 
   TAG_HW_DISPLAY: nspanel.hw.display
-  # NSPanel Essential: the main page, where the panel falls back after the timeout and that every "home"
-  # navigation opens. Any page name (see page_names in pages.h).
-  home_page: buttonpage01
   include_action_wake_up: false
   _pkg_action_wake_up:
     api:
@@ -188,15 +185,6 @@ number:
                   brightness: !lambda return x;
 
 script:
-  # The main page (`home_page`), set before the display starts, as it is sent to it on boot
-  - id: !extend boot_preparation
-    then:
-      - lambda: |-
-          constexpr uint8_t HOME_PAGE_ID = get_page_id("${home_page}");
-          static_assert(HOME_PAGE_ID < PAGE_COUNT, "home_page is not the name of a page");
-          home_page_id = HOME_PAGE_ID;
-          ESP_LOGI("${TAG_HW_DISPLAY}", "Main page: ${home_page}");
-
   - id: !extend action_component_val
     then:
       - lambda: |-
@@ -218,12 +206,11 @@ script:
   - id: !extend boot_nextion
     then:
       - lambda: |-
-          disp1->send_command_printf("home_page_id=%" PRIu8, home_page_id);
           wakeup_page_id = get_page_id(wakeup_page_name->current_option().c_str());
           if (wakeup_page_id >= PAGE_COUNT) {
             // Not the name of a page: keep a valid id, as it is used to look up the name of the page
-            ESP_LOGW("${TAG_HW_DISPLAY}", "Unknown wake-up page, using home");
-            wakeup_page_id = home_page_id;
+            ESP_LOGW("${TAG_HW_DISPLAY}", "Unknown wake-up page, using buttonpage01");
+            wakeup_page_id = get_page_id("buttonpage01");
           }  // if (wakeup_page_id >= PAGE_COUNT)
           wakeup_page_update->execute();
 
@@ -735,10 +722,13 @@ script:
             timer_dim->execute();
           }
 
-  - id: wakeup_page_update  # Sends the page the display wakes up to, as resolved for the current connection
+  # Sends the page the display wakes up to, as resolved for the current connection, and the home page, which follows it
+  - id: wakeup_page_update
     mode: restart
     then:
       - lambda: |-
+          home_page_id = home_page_resolve();
+          disp1->send_command_printf("home_page_id=%" PRIu8, home_page_id);
           const uint8_t target_page_id = wakeup_page_resolve(api_server->is_connected_with_state_subscription());
           if (target_page_id == get_page_id("boot") or target_page_id == get_page_id("screensaver")) return;
           disp1->send_command_printf("wakeup_page_id=%" PRIu8, target_page_id);
@@ -792,8 +782,8 @@ select:
             wakeup_page_id = get_page_id(x.c_str());
             if (wakeup_page_id >= PAGE_COUNT) {
               // Not the name of a page (e.g. an option of a customization): keep a page the display can open
-              ESP_LOGW("${TAG_HW_DISPLAY}", "Unknown wake-up page '%s', using home", x.c_str());
-              wakeup_page_id = home_page_id;
+              ESP_LOGW("${TAG_HW_DISPLAY}", "Unknown wake-up page '%s', using buttonpage01", x.c_str());
+              wakeup_page_id = get_page_id("buttonpage01");
             }  // if (wakeup_page_id >= PAGE_COUNT)
             wakeup_page_update->execute();
             wait_to_be_ready->execute();

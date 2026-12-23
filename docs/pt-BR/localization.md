@@ -29,15 +29,7 @@ Não é preciso instalar o firmware de novo para trocar.
 
 ## Unidade de temperatura
 
-A unidade é definida em dois lugares, que precisam bater:
+A unidade é escolhida no blueprint, em **Temperature Unit** (Localization), e fica guardada no painel. Vale para tudo,
+inclusive o que o painel mostra sozinho, sem o Home Assistant (como o card 1 do resumo com o sensor do painel).
 
-- **Blueprint:** a opção **Temperature Unit**, em Localization. Vale para os valores que o blueprint manda ao painel.
-- **ESPHome:** a substitution `temp_units`. Vale para o que o painel mostra sozinho, inclusive sem o Home Assistant
-  (como o card 1 do resumo com o sensor do painel).
-
-```yaml
-substitutions:
-  temp_units: "°F"
-```
-
-Definir só um dos dois deixa o painel com as unidades misturadas.
+A entidade **Temperature Correction** é sempre em °C, como o sensor do painel (o Home Assistant converte o sensor para a unidade dele).

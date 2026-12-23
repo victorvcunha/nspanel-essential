@@ -39,5 +39,4 @@ O toque no botão abre a página do alarme, onde cada modo é um toque. O ícone
 
 Os estados disponíveis dependem da integração do alarme no Home Assistant.
 
-A substitution `require_disarm_before_rearm: true` obriga a desarmar antes de armar em outro modo.
 A página também pode ser aberta pela ação [`page_alarm`](api.md#página-do-alarme-page_alarm).

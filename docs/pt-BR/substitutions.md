@@ -17,11 +17,11 @@ substitutions:
   friendly_name: "Interruptor da Sala"
   wifi_ssid: !secret wifi_ssid
   wifi_password: !secret wifi_password
-  home_page: buttonpage02
-  buttons_bar_text_follow_color: "true"
+  wakeup_with_button_press: true
 ```
 
-O idioma da tela não é uma substitution: ele é escolhido no blueprint (veja [Idioma](localization.md)).
+Não são substitutions: o idioma, a unidade de temperatura e a cor dos rótulos são escolhidos no blueprint, e a página
+principal, na entidade **Wake-up page** do painel (veja [Interface](interface.md#páginas-de-botões)).
 
 ## Geral
 
@@ -30,11 +30,9 @@ O idioma da tela não é uma substitution: ele é escolhido no blueprint (veja [
 | :- | :- | :- |
 | `device_name` | `nspanel` | Nome do dispositivo no ESPHome; também forma os IDs das entidades. |
 | `friendly_name` | `${device_name}` | Nome no Home Assistant. |
-| `name` | `${device_name}` | Nome antigo, para configurações de versões antigas. Prefira `device_name`. |
 | `api_encryption_key` | `""` | Chave de criptografia da comunicação com o Home Assistant. Vazio desliga. Veja [Personalização](customization.md#criptografia-da-api). |
 | `ota_encryption` | `false` | Criptografa o OTA com a chave da API e passa a exigi-la. Recomendado. Veja [Personalização](customization.md#criptografia-do-ota). |
 | `ota_password` | `""` | Senha do OTA. Vazio desliga. Com `ota_encryption`, só serve para migrar um painel que ainda espera senha. |
-| `temp_units` | `°C` | Unidade de temperatura (`°C` ou `°F`) de tudo que o painel mostra sozinho. O blueprint precisa usar a mesma. |
 | `sntp_servers` | `""` | Servidores de hora (até 3, separados por `;`), para mostrar a hora antes do Home Assistant conectar. Vazio usa só o Home Assistant. |
 <!-- markdownlint-enable MD013 -->
 
@@ -43,8 +41,6 @@ O idioma da tela não é uma substitution: ele é escolhido no blueprint (veja [
 <!-- markdownlint-disable MD013 -->
 | Substitution | Padrão | O que faz |
 | :- | :- | :- |
-| `home_page` | `buttonpage01` | Página principal: para onde o painel volta depois do tempo sem uso, ao acordar e em toda navegação para "home". Pode ser `buttonpage01` a `buttonpage04` ou `entitypage01` (resumo). |
-| `require_disarm_before_rearm` | `false` | Com o alarme armado, esconde os outros modos: é preciso desarmar antes. Veja [Alarme](alarm.md). |
 | `wakeup_with_button_press` | `false` | Um toque num botão físico acorda a tela do protetor de tela. |
 | `wakeup_with_button_press_dimmed` | `false` | Acordada pelo botão físico, a tela fica no brilho reduzido. |
 <!-- markdownlint-enable MD013 -->
@@ -54,7 +50,6 @@ O idioma da tela não é uma substitution: ele é escolhido no blueprint (veja [
 <!-- markdownlint-disable MD013 -->
 | Substitution | Padrão | O que faz |
 | :- | :- | :- |
-| `buttons_bar_text_follow_color` | `false` | Desenha o rótulo de cada botão na cor da barra (que segue o estado), em vez da cor escolhida no blueprint. |
 | `hw_button_left_double_click` / `hw_button_right_double_click` | `false` | Liga o toque duplo no botão. Com ele, todo toque simples atrasa `multi_click_gap`. Veja [Personalização](customization.md#toque-duplo-nos-botões-físicos). |
 | `multi_click_press` / `multi_click_gap` | `600ms` / `350ms` | Tempos do toque duplo. |
 | `invalid_cooldown` | `100ms` | Pausa depois de uma sequência de toques inválida. |

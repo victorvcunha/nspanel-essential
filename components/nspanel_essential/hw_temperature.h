@@ -40,7 +40,7 @@ static constexpr float TEMP_CALIBRATION_MAX_OFFSET_C = 10.0f;  ///< Largest plau
  * nothing when an attribute disappears, as it does when the entity becomes
  * unavailable, so only the state reveals that the last value is no longer valid.
  *
- * The value is read in the unit set by `temp_units`; a mismatch is caught by the
+ * The value is read in the unit chosen in the Blueprint; a mismatch is caught by the
  * plausibility checks of its consumers.
  *
  * @param binding Binding being applied.

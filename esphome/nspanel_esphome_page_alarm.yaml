@@ -7,7 +7,6 @@
 #####################################################################################################
 ---
 substitutions:
-  require_disarm_before_rearm: false
   TAG_PAGE_ALARM: nspanel.page.alarm
 
 api:
@@ -28,9 +27,6 @@ api:
 esphome:
   build_flags:
     - -D NSPANEL_ESSENTIAL_PAGE_ALARM
-
-nspanel_essential:
-  require_disarm_before_rearm: ${require_disarm_before_rearm}
 
 script:
   - id: !extend event_from_display  # Defined by hw_display
@@ -89,7 +85,6 @@ script:
           auto update_alarm_button = [&](
               const char* button_name,  // Button prefix (e.g., "bt_home", "bt_disarm")
               const char* armed_state,  // State string (e.g., "armed_home", "disarmed")
-              bool is_armed,
               bool is_triggered,
               AlarmFeature feature_bit  // Supported feature bit (ALWAYS_SHOW = always show)
           ) {
@@ -123,11 +118,7 @@ script:
               should_hide = is_this_state;
             } else {
               // Armed mode buttons: hide based on configuration
-              #ifdef USE_REQUIRE_DISARM_BEFORE_REARM
-              should_hide = is_this_state || is_triggered || is_armed;
-              #else  // USE_REQUIRE_DISARM_BEFORE_REARM
               should_hide = is_this_state || is_triggered;
-              #endif  // USE_REQUIRE_DISARM_BEFORE_REARM
             }
 
             #if ESPHOME_VERSION_CODE >= VERSION_CODE(2025, 11, 0)  // ESPHome v2025.11.0+
@@ -142,20 +133,16 @@ script:
           detailed_entity->publish_state(entity.c_str());
 
           // Determine alarm states
-          const bool is_armed = (state.find("armed_") == 0) || (state == "arming") || (state == "pending");
           const bool is_triggered = (state == "triggered");
-          #ifdef USE_REQUIRE_DISARM_BEFORE_REARM
-          ESP_LOGV("${TAG_PAGE_ALARM}", "Alarm is armed: %s", YESNO(is_armed));
-          #endif  // USE_REQUIRE_DISARM_BEFORE_REARM
           ESP_LOGV("${TAG_PAGE_ALARM}", "Alarm is triggered: %s", YESNO(is_triggered));
 
           // Update all alarm mode buttons
-          update_alarm_button("bt_home", "armed_home", is_armed, is_triggered, AlarmFeature::ARM_HOME);
-          update_alarm_button("bt_away", "armed_away", is_armed, is_triggered, AlarmFeature::ARM_AWAY);
-          update_alarm_button("bt_night", "armed_night", is_armed, is_triggered, AlarmFeature::ARM_NIGHT);
-          update_alarm_button("bt_vacat", "armed_vacation", is_armed, is_triggered, AlarmFeature::ARM_VACATION);
-          update_alarm_button("bt_bypass", "armed_custom_bypass", is_armed, is_triggered, AlarmFeature::ARM_CUSTOM_BYPASS);
-          update_alarm_button("bt_disarm", "disarmed", is_armed, is_triggered, AlarmFeature::ALWAYS_SHOW);
+          update_alarm_button("bt_home", "armed_home", is_triggered, AlarmFeature::ARM_HOME);
+          update_alarm_button("bt_away", "armed_away", is_triggered, AlarmFeature::ARM_AWAY);
+          update_alarm_button("bt_night", "armed_night", is_triggered, AlarmFeature::ARM_NIGHT);
+          update_alarm_button("bt_vacat", "armed_vacation", is_triggered, AlarmFeature::ARM_VACATION);
+          update_alarm_button("bt_bypass", "armed_custom_bypass", is_triggered, AlarmFeature::ARM_CUSTOM_BYPASS);
+          update_alarm_button("bt_disarm", "disarmed", is_triggered, AlarmFeature::ALWAYS_SHOW);
 
           // State card: icon and text
           update_alarm_icon->execute("state_icon", state);

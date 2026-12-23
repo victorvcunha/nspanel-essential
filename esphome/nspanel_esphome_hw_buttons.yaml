@@ -33,7 +33,6 @@ substitutions:
   multi_click_gap: 350ms
   buttons_color_on: ${COLOR_CYAN_BRIGHT}
   buttons_color_off: ${COLOR_BLUE_INDIGO}
-  buttons_bar_text_follow_color: false  # Labels' font color follows the bar color
   GPIO_BUTTON_LEFT_PIN:
     number: 14
     inverted: true
@@ -238,6 +237,12 @@ globals:
     restore_value: true
     initial_value: '${COLOR_GRAY_LIGHT}'
 
+  # Labels in the color of their bars (which follow the state), instead of their own color
+  - id: buttons_label_follow_bar
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+
   # Bitmask of the pages (by page id) where the labels are drawn - the button pages by default
   - id: buttons_labels_pages
     type: uint64_t
@@ -396,6 +401,10 @@ script:
             } else if (component == "hw_bt_right") {
               id(hardware_settings).button_right_state = (val != 0);
               refresh_hardware_buttons_bars->execute(2, false);
+            } else if (component == "buttons_label_follow_bar") {
+              if (id(buttons_label_follow_bar) == (val != 0)) return;
+              id(buttons_label_follow_bar) = (val != 0);
+              refresh_hardware_buttons_labels->execute(false);
             } else if (component == "button_left") {
               id(hardware_settings).button_left_enabled = (val != 0);
             } else if (component == "button_right") {
@@ -487,7 +496,7 @@ script:
           ESP_LOGV("${TAG_HW_BUTTONS}", "    right_enabled:    %s", YESNO(id(hardware_settings).button_right_enabled));
           ESP_LOGV("${TAG_HW_BUTTONS}", "    right_state:      %s", ONOFF(id(hardware_settings).button_right_state));
           // Labels' font color follows the bar color: redraw the labels when a bar color changes
-          if (${'true' if buttons_bar_text_follow_color else 'false'}) {
+          if (id(buttons_label_follow_bar)) {
             static uint16_t labels_last_color_left;
             static uint16_t labels_last_color_right;
             const uint16_t color_left = id(hardware_settings).button_left_state ? id(buttons_color_on)
@@ -499,7 +508,7 @@ script:
               labels_last_color_right = color_right;
               refresh_hardware_buttons_labels->execute(false);
             }  // if (bar color changed)
-          }  // if (buttons_bar_text_follow_color)
+          }  // if (buttons_label_follow_bar)
 
           if (current_page_id >= PAGE_COUNT or (id(buttons_bars_pages) & (1ULL << current_page_id)) == 0) {
             ESP_LOGV("${TAG_HW_BUTTONS}", "Buttons bars not visible");
@@ -583,7 +592,7 @@ script:
           }  // if (current_page_id)
 
           // Labels' font color follows the bar color, when enabled
-          const bool follow_color = ${'true' if buttons_bar_text_follow_color else 'false'};
+          const bool follow_color = id(buttons_label_follow_bar);
           uint16_t color_left = id(button_left_label_color);
           uint16_t color_right = id(button_right_label_color);
           if (follow_color and id(hardware_settings).button_left_enabled) {

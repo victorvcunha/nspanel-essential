@@ -47,7 +47,7 @@ See [Interface](interface.md) for the gestures.
 <!-- markdownlint-disable MD013 -->
 | NSPanel Easy feature | In NSPanel Essential |
 | :- | :- |
-| Home page (and simple Home) | Does not exist. The home page is `buttonpage01` (`home_page` substitution). |
+| Home page (and simple Home) | Does not exist. The home page is the one in the **Wake-up page** entity (`buttonpage01` by default). |
 | Chips | Do not exist. |
 | Home values and graphs | Use the summary cards. |
 | Home custom buttons | Use the button pages. |
@@ -91,6 +91,11 @@ Also check:
   `qrcode_background_color`, `qrcode_foreground_color`, `qrcode_border_size`, `qrcode_restore_value`, `qrcode_initial_value`,
   `qrcode_title_initial_value`, `button_back_font`, `tone_notification` and `language` (the language is now chosen in the
   blueprint). They do not break the build, but no longer do anything.
+  The same goes for `require_disarm_before_rearm`, `temp_units` and `buttons_bar_text_follow_color` (the last two are now
+  options of the blueprint).
+- **`name` substitution:** replace it with `device_name`. If the YAML only has `name`, the panel is compiled as `nspanel` and
+  shows up in Home Assistant as another device.
+- **Fahrenheit:** the **Temperature Correction** entity is now in °C. Set it again if you had adjusted it.
 - **Customizations** that used the Home page, the chips, the notification page or Entities pages 02 to 04 must go
   (for example `home_vis_set`, `home_value_redraw`, `is_home_page`): those scripts no longer exist and the build fails.
 - **C++ customizations** (lambdas) that used the `nspanel_easy::` namespace or the `NSPANEL_EASY_...` flags now

@@ -44,8 +44,7 @@ class PanelSubentryFlow(ConfigSubentryFlow):
                 errors["device_name"] = "invalid_name"
             else:
                 created = await self.hass.async_add_executor_job(
-                    device_files.create_device, esphome_folder, name, friendly_name,
-                    self.hass.config.units.temperature_unit)
+                    device_files.create_device, esphome_folder, name, friendly_name)
                 if not created:
                     errors["device_name"] = "already_exists"
                 else:

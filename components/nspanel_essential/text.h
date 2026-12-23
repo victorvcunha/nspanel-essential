@@ -19,6 +19,11 @@ namespace esphome::nspanel_essential {
  */
 std::string adjustDecimalSeparator(const std::string &input, char decimalSeparator);
 
+extern bool temp_fahrenheit;  ///< Temperature unit chosen in the Blueprint: true for °F, false for °C
+
+/// @brief Text of the temperature unit chosen in the Blueprint.
+inline const char *temp_unit_text() { return temp_fahrenheit ? "\u00b0F" : "\u00b0C"; }
+
 /**
  * Wraps text to fit within specified line length limits for Nextion displays.
  * Uses word boundaries when possible and adds "\\r" line breaks for Nextion compatibility.

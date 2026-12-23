@@ -65,7 +65,7 @@ The integration creates `/config/esphome/<device name>.yaml`, which shows up in 
 - an API key of its own, which also encrypts OTA (`api_encryption_key` and `ota_encryption: true`);
 - the Wi-Fi from the ESPHome secrets (`wifi_ssid` and `wifi_password`, which the Device Builder creates the first time it is
   used; check them in **Secrets**);
-- the temperature unit of Home Assistant (`temp_units`) and the remote package with `ref: latest`.
+- the remote package with `ref: latest`.
 
 If a file with that name already exists, nothing is overwritten. Removing the panel from the integration's page does not delete
 the file.
@@ -88,7 +88,6 @@ the file.
      wifi_password: !secret wifi_password
      api_encryption_key: !secret api_encryption_key_panel_1
      ota_encryption: true                      # Encrypts OTA with the API key
-     temp_units: "°C"
      upload_tft_automatically: true            # Writes the .tft on its own when the version changes
 
    # Customizations

@@ -17,7 +17,6 @@ substitutions:
   friendly_name: ${device_name}
   GPIO_PSRAM_CLK_PIN: '5'
   GPIO_PSRAM_CS_PIN: '18'
-  name: ${device_name}
   project_tag: nspanel_essential
   TAG_BASE: nspanel.base
   ref_url: https://github.com/victorvcunha/nspanel-essential
@@ -36,7 +35,7 @@ esp32:
     type: esp-idf
 
 esphome:
-  name: ${name}
+  name: ${device_name}
   friendly_name: ${friendly_name}
   comment: NSPanel Essential
   project:

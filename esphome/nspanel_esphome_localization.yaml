@@ -42,6 +42,12 @@ globals:
     max_restore_data_length: 15
     initial_value: '"${TIME_FORMAT_DEFAULT}"'
 
+  # Temperature unit of the panel (true = °F, false = °C), as the Blueprint last sent it
+  - id: mui_fahrenheit
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+
   - id: units_separator
     type: std::string
     restore_value: true
@@ -76,6 +82,15 @@ script:
             id(mui_time_format) = txt;
             return;
           }
+          if (component == "temp_unit") {
+            const bool fahrenheit = !txt.empty() and (txt.back() == 'F' or txt.back() == 'f');
+            if (fahrenheit == temp_fahrenheit) return;
+            temp_fahrenheit = fahrenheit;
+            id(mui_fahrenheit) = fahrenheit;
+            ESP_LOGI("${TAG_LOCALIZATION}", "Temperature unit: %s", temp_unit_text());
+            localization_units_separator_update->execute();  // Values with a unit are written again
+            return;
+          }
           if (component == "units_separator") {
             // Home Assistant strips whitespace from rendered templates, so a single space cannot be sent as is.
             // The Blueprint sends "space" or "none" instead; any other text is used as the separator itself.
@@ -94,6 +109,7 @@ script:
   - id: !extend boot_nextion
     then:
       - lambda: |-
+          temp_fahrenheit = id(mui_fahrenheit);  // Restored temperature unit, for the same reason
           // Restored language, so the texts are right before Home Assistant connects
           ui_lang = (id(mui_language) == static_cast<uint8_t>(Lang::PT)) ? Lang::PT : Lang::EN;
           disp1->send_command_printf("boot.lang.val=%" PRIu8, static_cast<uint8_t>(ui_lang));
@@ -107,6 +123,7 @@ script:
           ESP_LOGCONFIG("${TAG_LOCALIZATION}", "  Language: '%s'", language_code());
           ESP_LOGCONFIG("${TAG_LOCALIZATION}", "  Date format: '%s'", id(mui_date_format).c_str());
           ESP_LOGCONFIG("${TAG_LOCALIZATION}", "  Time format: '%s'", id(mui_time_format).c_str());
+          ESP_LOGCONFIG("${TAG_LOCALIZATION}", "  Temperature unit: '%s'", temp_unit_text());
           ESP_LOGCONFIG("${TAG_LOCALIZATION}", "  Units separator: '%s'", id(units_separator).c_str());
 
   - id: !extend stop_all

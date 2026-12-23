@@ -215,20 +215,8 @@ blueprint:
         temperature_unit:
           name: Temperature Unit
           description: >-
-            Select the temperature unit for sensors provided by Home Assistant without a pre-defined unit.
-
-
-            IMPORTANT!
-
-            The panel's embedded sensor is managed locally
-            and requires its own setting as a substitution in your panel's YAML:
-
-            ```yaml
-
-            substitutions:
-              temp_units: "°F"
-
-            ```
+            Unit of the temperatures shown on the panel, including the ones it shows on its own (such as the embedded
+            sensor), and of the temperatures of the entities chosen here. It is kept on the panel.
           default: '°C'
           selector:
             select:
@@ -299,7 +287,7 @@ blueprint:
             You may select either a temperature `sensor` entity or a `climate` entity,
             in which case its **current temperature** is used. The panel's own sensor cannot be selected.
 
-            The entity must report in the same unit as `temp_units` in your ESPHome settings.
+            The entity must report in the unit chosen in **Temperature Unit**.
 
             *Only one entity may be selected.*
           default: *selector_entity_single_default_empty
@@ -320,7 +308,7 @@ blueprint:
             own sensor, which also works without a network. With a main climate entity (in "Climate entity"),
             tapping the card opens its page.
 
-            The entity must use the same unit as `temp_units` in the ESPHome settings.
+            The entity must use the unit chosen in **Temperature Unit**.
 
             *Only one entity may be selected.*
           default: *selector_entity_single_default_empty
@@ -340,7 +328,7 @@ blueprint:
             outdoor temperature. Empty: the temperature of the weather entity. Tapping the card opens the forecast
             pages.
 
-            The entity must use the same unit as `temp_units` in the ESPHome settings.
+            The entity must use the unit chosen in **Temperature Unit**.
 
             *Only one entity may be selected.*
           default: *selector_entity_single_default_empty
@@ -832,6 +820,14 @@ blueprint:
           description: "Choose a color for the button's bars when the controlled entity is `Off`."
           default: [126, 139, 163]
           selector: *color_selector
+        hw_buttons_label_follow_bar:
+          name: Hardware Buttons - Labels follow the bar color
+          description: >
+            Draws each button's label in the color of its bar, which follows the state,
+            instead of the text color chosen for the button.
+          default: false
+          selector:
+            boolean:
         hw_button_bar_left_always_show:
           name: Hardware Buttons - Left - Always Show Bar
           description: >
@@ -6820,6 +6816,15 @@ actions:
                             continue_on_error: true
                           - *delay_boot
                           ### LABELS Font Color ###
+                          - variables:
+                              hw_buttons_label_follow_bar: !input hw_buttons_label_follow_bar
+                          - action: 'esphome.{{ action_prefix }}_component_val'
+                            data:
+                              page: mem
+                              id: buttons_label_follow_bar
+                              val: '{{ hw_buttons_label_follow_bar | int(0) }}'
+                            continue_on_error: true
+                          - *delay_boot
                           - action: 'esphome.{{ action_prefix }}_component_color'
                             data:
                               page: mem

@@ -118,7 +118,7 @@ script:
           const std::string &sep = id(mui_decimal_separator);
           const char dec_sep = sep.empty() ? '.' : sep[0];
           const std::string suffix = std::string(entity_snapshot.compact_unit_display ? "" : " ") +
-                                     (view.humidifier ? "%" : "${temp_units}");
+                                     (view.humidifier ? "%" : temp_unit_text());
 
           // Slider configuration and current value
           disp1->set_component_text("temp_unit", suffix.c_str());

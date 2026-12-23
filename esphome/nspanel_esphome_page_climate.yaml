@@ -196,7 +196,7 @@ script:
     then:
       - lambda: |-
           if (current_page_id != get_page_id("climate")) return;
-          disp1->set_component_text("temp_unit", (id(units_separator) + "${temp_units}").c_str());
+          disp1->set_component_text("temp_unit", (id(units_separator) + temp_unit_text()).c_str());
 
   - id: !extend page_change
     then:
@@ -279,18 +279,18 @@ script:
     then:
       - lambda: |-
           ESP_LOGV("${TAG_PAGE_CLIMATE}", "Script: set_climate");
-          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  current_temp: %f%s${temp_units}", current_temp,
-                                                                              id(units_separator).c_str());
+          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  current_temp: %f%s%s", current_temp,
+                                                                              id(units_separator).c_str(), temp_unit_text());
           ESP_LOGV("${TAG_PAGE_CLIMATE}", "  supported_features: %" PRIu32, supported_features);
-          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  target_temp: %f%s${temp_units}", target_temp, id(units_separator).c_str());
-          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  target_temp_high: %f%s${temp_units}", target_temp_high,
-                                                                                    id(units_separator).c_str());
-          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  target_temp_low: %f%s${temp_units}", target_temp_low,
-                                                                                  id(units_separator).c_str());
-          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  temp_step: %u%s${temp_units}", temp_step, id(units_separator).c_str());
+          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  target_temp: %f%s%s", target_temp, id(units_separator).c_str(), temp_unit_text());
+          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  target_temp_high: %f%s%s", target_temp_high,
+                                                                                    id(units_separator).c_str(), temp_unit_text());
+          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  target_temp_low: %f%s%s", target_temp_low,
+                                                                                  id(units_separator).c_str(), temp_unit_text());
+          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  temp_step: %u%s%s", temp_step, id(units_separator).c_str(), temp_unit_text());
           ESP_LOGV("${TAG_PAGE_CLIMATE}", "  total_steps: %u", total_steps);
-          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  temp_offset: %" PRId32 "%s${temp_units}", temp_offset,
-                                                                                       id(units_separator).c_str());
+          ESP_LOGV("${TAG_PAGE_CLIMATE}", "  temp_offset: %" PRId32 "%s%s", temp_offset,
+                                                                                       id(units_separator).c_str(), temp_unit_text());
           ESP_LOGV("${TAG_PAGE_CLIMATE}", "  climate_icon: %s", climate_icon.c_str());
 
           if (current_page_id != get_page_id("climate")) {
@@ -306,7 +306,7 @@ script:
           disp1->send_command_printf("slider_low.maxval=%i",    total_steps);
           disp1->set_component_value("temp_offset",             temp_offset);
           disp1->set_component_value("temp_step",               temp_step);
-          disp1->set_component_text("temp_unit",                (id(units_separator) + "${temp_units}").c_str());
+          disp1->set_component_text("temp_unit",                (id(units_separator) + temp_unit_text()).c_str());
           const std::string& sep = id(mui_decimal_separator);
           const char dec_sep = sep.empty() ? '.' : sep[0];
           disp1->show_component("current_temp");
@@ -319,8 +319,8 @@ script:
             ESP_LOGV("${TAG_PAGE_CLIMATE}", "Show current temperature");
             // As on the home page and the screensaver (one decimal in Celsius, none in Fahrenheit), not with the
             // decimals of the target's step: with a step of 1 °C, 17.6 °C would show as 18 °C (issue #873)
-            snprintf(buffer, sizeof(buffer), "${ '%.0f' if TEMP_UNIT_IS_FAHRENHEIT else '%.1f' }%s${temp_units}",
-                     current_temp, id(units_separator).c_str());
+            snprintf(buffer, sizeof(buffer), temp_fahrenheit ? "%.0f%s%s" : "%.1f%s%s",
+                     current_temp, id(units_separator).c_str(), temp_unit_text());
             disp1->set_component_text("current_temp", adjustDecimalSeparator(buffer, dec_sep).c_str());
           } else {
             ESP_LOGV("${TAG_PAGE_CLIMATE}", "Show current temperature 'unavailable'");
@@ -334,9 +334,9 @@ script:
           if (target_temp > -999) {  // Target temp enabled
             active_slider = 0;
 
-            snprintf(buffer, sizeof(buffer), (useDecimal) ? "%.1f%s${temp_units}" : "%.0f%s${temp_units}",
+            snprintf(buffer, sizeof(buffer), (useDecimal) ? "%.1f%s%s" : "%.0f%s%s",
                                                                                     target_temp,
-                                                                                    id(units_separator).c_str());
+                                                                                    id(units_separator).c_str(), temp_unit_text());
             // NSPanel Essential: a single target, big in the middle of the card (as in the Guition panel); the
             // sliders only keep the value for the - and + buttons and stay hidden
             disp1->set_component_text("target_temp", adjustDecimalSeparator(buffer, dec_sep).c_str());
@@ -354,9 +354,9 @@ script:
             if (target_temp_low > -999) {  // Target temp low enabled
               active_slider = 2;
 
-              snprintf(buffer, sizeof(buffer), (useDecimal) ? "%.1f%s${temp_units}" : "%.0f%s${temp_units}",
+              snprintf(buffer, sizeof(buffer), (useDecimal) ? "%.1f%s%s" : "%.0f%s%s",
                                                                                       target_temp_low,
-                                                                                      id(units_separator).c_str());
+                                                                                      id(units_separator).c_str(), temp_unit_text());
               disp1->set_component_text("target_low", adjustDecimalSeparator(buffer, dec_sep).c_str());
 
               disp1->set_component_value("slider_low", round(((10*target_temp_low) - temp_offset) / temp_step));
@@ -372,9 +372,9 @@ script:
             if (target_temp_high > -999) {  // Target temp high enabled
               active_slider = 1;
 
-              snprintf(buffer, sizeof(buffer), (useDecimal) ? "%.1f%s${temp_units}" : "%.0f%s${temp_units}",
+              snprintf(buffer, sizeof(buffer), (useDecimal) ? "%.1f%s%s" : "%.0f%s%s",
                                                                                       target_temp_high,
-                                                                                      id(units_separator).c_str());
+                                                                                      id(units_separator).c_str(), temp_unit_text());
               disp1->set_component_text("target_high", adjustDecimalSeparator(buffer, dec_sep).c_str());
 
               disp1->set_component_value("slider_high", round(((10*target_temp_high) - temp_offset) / temp_step));

@@ -66,7 +66,7 @@ A integração cria `/config/esphome/<nome do dispositivo>.yaml`, que aparece no
 - uma chave da API própria, que também criptografa o OTA (`api_encryption_key` e `ota_encryption: true`);
 - o Wi-Fi dos segredos do ESPHome (`wifi_ssid` e `wifi_password`, que o Device Builder cria no primeiro uso; confira em
   **Secrets**);
-- a unidade de temperatura do Home Assistant (`temp_units`) e o pacote remoto com `ref: latest`.
+- o pacote remoto com `ref: latest`.
 
 Se já existir um arquivo com esse nome, nada é sobrescrito. Remover o painel da página da integração não apaga o arquivo.
 
@@ -88,7 +88,6 @@ Se já existir um arquivo com esse nome, nada é sobrescrito. Remover o painel d
      wifi_password: !secret wifi_password
      api_encryption_key: !secret api_encryption_key_painel_1
      ota_encryption: true                  # Criptografa o OTA com a chave da API
-     temp_units: "°C"
      upload_tft_automatically: true        # Grava o .tft sozinho quando a versão muda
 
    # Personalizações

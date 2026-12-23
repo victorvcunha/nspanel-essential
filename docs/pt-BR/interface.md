@@ -46,8 +46,9 @@ Ligado, o card ganha borda ciano e ícone âmbar. Os pontinhos no rodapé indica
 
 Um deslize nunca aciona o botão em que o dedo começou.
 
-A `buttonpage01` é a página principal: é para ela que o painel volta depois do tempo sem uso e ao acordar.
-Para escolher outra, use a substitution `home_page` (veja [Substituições](substitutions.md)).
+A página principal é a escolhida na entidade **Wake-up page** do painel, no Home Assistant (padrão `buttonpage01`): é para ela que
+o painel volta depois do tempo sem uso e ao acordar. Com `climate`, o painel acorda na página do ar e a página principal é a
+`buttonpage01`.
 
 ## Resumo
 
@@ -235,8 +236,8 @@ Um card alto no centro, com o ícone e o estado. Tocar no card liga e desliga, o
 
 Os dois botões abaixo da tela controlam os relés ou as entidades escolhidas no blueprint.
 A barra colorida acima de cada botão indica o estado, e o rótulo (texto ou ícone) aparece nas páginas marcadas em
-"Hardware Buttons - Labels Pages". Para o texto acompanhar a cor da barra, use
-`buttons_bar_text_follow_color: "true"` (veja [Substituições](substitutions.md#botões-físicos)).
+"Hardware Buttons - Labels Pages". Para o texto acompanhar a cor da barra, ligue
+"Hardware Buttons - Labels follow the bar color".
 
 ## Outras páginas
 

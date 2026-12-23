@@ -29,15 +29,7 @@ There is no need to install the firmware again to change it.
 
 ## Temperature unit
 
-The unit is set in two places, which must match:
+The unit is chosen in the blueprint, in **Temperature Unit** (Localization), and kept on the panel. It applies to everything,
+including what the panel shows on its own without Home Assistant (like card 1 of the summary with the panel's sensor).
 
-- **Blueprint:** the **Temperature Unit** option, in Localization. It applies to the values the blueprint sends to the panel.
-- **ESPHome:** the `temp_units` substitution. It applies to what the panel shows on its own, even without Home Assistant
-  (like card 1 of the summary with the panel's sensor).
-
-```yaml
-substitutions:
-  temp_units: "°F"
-```
-
-Setting only one of them leaves the panel with mixed units.
+The **Temperature Correction** entity is always in °C, like the panel's sensor (Home Assistant converts the sensor to its own unit).

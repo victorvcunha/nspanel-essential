@@ -171,6 +171,21 @@ constexpr bool is_page_offline_capable(uint8_t page_id) {
 }
 
 /**
+ * @brief Resolve the home page from the wake-up page.
+ *
+ * The home page is the one chosen in the "Wake-up page" entity. It has to open without Home Assistant, so a page
+ * that needs it (climate) keeps the first button page as home.
+ *
+ * @return Page id of the home page.
+ */
+inline uint8_t home_page_resolve() {
+  if (wakeup_page_id < PAGE_COUNT && is_page_offline_capable(wakeup_page_id)) {
+    return wakeup_page_id;
+  }
+  return get_page_id("buttonpage01");
+}
+
+/**
  * @brief Resolve the page the display should wake up to.
  *
  * Falls back to home_page_id when Home Assistant is not connected and the

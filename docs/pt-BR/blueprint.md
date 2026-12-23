@@ -29,7 +29,7 @@ O painel que esta automação configura. A lista mostra os dispositivos ESPHome 
 - **Language:** o idioma da tela e das notificações do blueprint: **Home Assistant language** (o padrão), inglês ou
   português (veja [Idioma](localization.md)). Fica salvo no painel; trocar leva o painel de volta à página principal.
 - **Date Format** e **Time Format:** como a data e a hora aparecem no resumo e nas páginas de previsão.
-- **Temperature Unit:** precisa ser a mesma da substitution `temp_units` do firmware.
+- **Temperature Unit:** °C ou °F, para tudo que o painel mostra (veja [Idioma](localization.md#unidade-de-temperatura)).
 - **System settings - Decimal Separator:** separador decimal dos números.
 - **Compact unit display:** tira o espaço entre o número e a unidade.
 
@@ -76,7 +76,7 @@ não muda há 2 horas (`temp_calibration_max_age`); ou quando a diferença passa
 indicar unidade diferente.
 
 > [!NOTE]
-> A referência precisa estar na mesma unidade de `temp_units`. Com uma referência escolhida, mudanças manuais na
+> A referência precisa estar na unidade escolhida em **Temperature Unit**. Com uma referência escolhida, mudanças manuais na
 > Temperature Correction são sobrescritas. Escolher ou trocar a referência reinicia o painel uma vez, como qualquer
 > [assinatura da API](api_subscribe.md). Os tempos podem ser mudados por [substituições](substitutions.md#avançado).
 
@@ -117,8 +117,8 @@ Os dois botões físicos abaixo da tela.
   Sem o Home Assistant, o rótulo fica apagado, a não ser que o botão controle o relé localmente.
 - **Hold assignment** e **custom hold action:** o que o toque longo faz.
 - **State Indicator Entity:** outra entidade para a barra e o ícone mostrarem o estado.
-- **Text color:** cor do rótulo. Para o rótulo seguir a cor da barra, use a substitution
-  `buttons_bar_text_follow_color: "true"`.
+- **Text color:** cor do rótulo. Para o rótulo seguir a cor da barra, ligue
+  **Hardware Buttons - Labels follow the bar color**.
 
 ## Button pages
 

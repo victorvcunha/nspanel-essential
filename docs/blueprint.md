@@ -29,7 +29,7 @@ The panel this automation configures. The list shows the NSPanel Essential ESPHo
   English or Portuguese (see [Language](localization.md)). It is saved on the panel; changing it takes the panel back to its
   home page.
 - **Date Format** and **Time Format:** how the date and time show on the summary and on the forecast pages.
-- **Temperature Unit:** must be the same as the firmware's `temp_units` substitution.
+- **Temperature Unit:** °C or °F, for everything the panel shows (see [Language](localization.md#temperature-unit)).
 - **System settings - Decimal Separator:** the decimal separator of numbers.
 - **Compact unit display:** removes the space between the number and its unit.
 
@@ -77,7 +77,7 @@ has not changed for 2 hours (`temp_calibration_max_age`); or when the difference
 means a different unit.
 
 > [!NOTE]
-> The reference must be in the same unit as `temp_units`. With a reference chosen, manual changes to the
+> The reference must be in the unit chosen in **Temperature Unit**. With a reference chosen, manual changes to the
 > Temperature Correction are overwritten. Choosing or changing the reference restarts the panel once, like any
 > [API subscription](api_subscribe.md). The timings can be changed with [substitutions](substitutions.md#advanced).
 
@@ -119,8 +119,8 @@ The two hardware buttons below the screen.
   Without Home Assistant, the label is dimmed, unless the button controls the relay locally.
 - **Hold assignment** and **custom hold action:** what a long press does.
 - **State Indicator Entity:** another entity for the bar and the icon to show the state of.
-- **Text color:** the label color. For the label to follow the bar color, use the
-  `buttons_bar_text_follow_color: "true"` substitution.
+- **Text color:** the label color. For the label to follow the bar color, turn on
+  **Hardware Buttons - Labels follow the bar color**.
 
 ## Button pages
 

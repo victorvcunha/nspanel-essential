@@ -154,7 +154,7 @@ bco = "#000000"
 picc = "picture-0147"
 pco = "#b8c4d8"
 xcen = 1
-txt = "Oscila\u00e7\u00e3o"
+txt = "Oscillation"
 txt_maxl = 30
 
 [[component]]

@@ -253,7 +253,7 @@ def ventilador():
     pagina("fan", Z)
     cabecalho(Z)                                                                              # 1-3
     cartao("power", 8, 56, 148, 108, "\ue424", "Turn on", A, "power_button")                     # 4-6
-    cartao("osc", 8, 176, 148, 108, "\ue069", "Oscilação", A, "bt_oscillate")                  # 7-9
+    cartao("osc", 8, 176, 148, 108, "\ue069", "Oscillation", A, "bt_oscillate")                  # 7-9
     cartao("mode", 8, 296, 148, 108, "\uf541", "Mode", A, "mode_button")                       # 10-12
     texto("pnl_vel", 164, 56, 148, 348, "font-00", picc=A, maxl=1)                            # 13
     texto("fan_value", 170, 64, 136, 30, "font-02", picc=A, maxl=10)                          # 14

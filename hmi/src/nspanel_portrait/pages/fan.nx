@@ -6,6 +6,7 @@ on fan.load:
   if(boot.lang.val==1)
   {
     power_text.txt="Ligar"
+    osc_text.txt="Oscilação"
     mode_text.txt="Modo"
     cap_vel.txt="Velocidade"
   }

@@ -95,24 +95,4 @@ constexpr bool strings_equal(const char *a, const char *b) {
  */
 void replace_all(std::string &str, const char *token, const char *value);
 
-/**
- * @brief Calculates the adjusted display length of a string for font selection purposes.
- *
- * Iterates over each UTF-8 character in the string and weights it by its
- * rendered width, relative to a Latin digit:
- * - Characters found in @p half_width_chars count as 0.5. This is checked
- *   first, so it overrides any other rule.
- * - Wide characters (CJK, Hangul, Kana and full-width forms) count as 1.5.
- * - Any other character counts as 1.0.
- *
- * Invalid UTF-8 bytes count as 1.0 each. The result is rounded up to the
- * nearest integer, allowing direct comparison against font switching
- * thresholds without floating-point arithmetic at the call site.
- *
- * @param text             The string to measure.
- * @param half_width_chars Set of UTF-8 characters to count as half-width (0.5).
- * @return Adjusted length rounded up to the nearest integer, saturated at 255.
- */
-uint8_t adjusted_text_length(const std::string &text, const std::string &half_width_chars);
-
 }  // namespace esphome::nspanel_essential

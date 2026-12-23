@@ -45,8 +45,6 @@ The language of the screen is not a substitution: it is chosen in the blueprint 
 | :- | :- | :- |
 | `home_page` | `buttonpage01` | Home page: where the panel goes back to after the idle time, when it wakes up and on every navigation to "home". It can be `buttonpage01` to `buttonpage04` or `entitypage01` (summary). |
 | `require_disarm_before_rearm` | `false` | With the alarm armed, hides the other modes: it must be disarmed first. See [Alarm](alarm.md). |
-| `page_entities_value_font_large_max_len` | `8` | Longest value (in characters; narrow ones like `i`, `l`, `.` count as half) shown with the large font on the summary cards; longer ones use a smaller font. |
-| `page_entities_value_font_medium_max_len` | `12` | Longest value shown with the medium font; longer ones use the smallest. It cannot be smaller than the previous one. |
 | `wakeup_with_button_press` | `false` | A press on a hardware button wakes the screen up from the screensaver. |
 | `wakeup_with_button_press_dimmed` | `false` | Woken up by the hardware button, the screen stays at the dimmed brightness. |
 <!-- markdownlint-enable MD013 -->
